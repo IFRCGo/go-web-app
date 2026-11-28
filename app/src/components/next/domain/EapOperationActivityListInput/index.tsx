@@ -14,7 +14,7 @@ import {
 import {
     type ActivityInputType,
     type OperationActivityFormFields,
-} from '#components/domain/EapOperationActivityInput/schema';
+} from '#components/next/domain/EapOperationActivityInput/schema';
 import { type TimeFrameEnumKey } from '#utils/constants';
 
 import EapOperationActivityInput from '../EapOperationActivityInput';
