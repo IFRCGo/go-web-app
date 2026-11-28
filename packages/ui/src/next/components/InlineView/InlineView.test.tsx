@@ -15,7 +15,7 @@ function forbiddenCombinations() {
             {/* @ts-expect-error padding belongs to the surface around the row */}
             <InlineView withPadding />
             {/* @ts-expect-error alignment uses the same values as ListView */}
-            <InlineView alignItems="end" />
+            <InlineView alignItems="stretch" />
         </>
     );
 }
