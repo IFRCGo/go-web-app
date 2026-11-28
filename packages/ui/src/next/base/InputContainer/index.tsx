@@ -51,6 +51,8 @@ export interface Props {
      * group-level `aria-describedby` pointing at the hint/error nodes.
      */
     role?: 'radiogroup' | 'group';
+    /** Accessible name for a grouped container without a visible label */
+    ariaLabel?: string;
 
     disabled?: boolean;
     readOnly?: boolean;
@@ -90,6 +92,7 @@ function InputContainer(props: Props) {
         hintId,
         errorId,
         role,
+        ariaLabel,
         label,
         readOnly,
         required,
@@ -106,9 +109,13 @@ function InputContainer(props: Props) {
     const isRequired = required;
     const paddingClassName = getSpacingClassName({
         spacing,
-        offset: variant === 'inline' ? -2 : -3,
+        offset: variant === 'general' ? -3 : -2,
         modes: withoutInputSectionPadding ? [] : ['padding-inline'],
     });
+    // NOTE: the label of a boxed input lines up with the text inside the box (Figma)
+    const labelClassName = (variant === 'form' && !withoutInputSectionPadding)
+        ? paddingClassName
+        : undefined;
 
     // Group-level description for radiogroup/group containers; individual
     // text-style fields wire aria-describedby on the control itself instead.
@@ -129,6 +136,8 @@ function InputContainer(props: Props) {
             role={role}
             aria-describedby={groupDescribedBy}
             aria-labelledby={labelId}
+            aria-label={isGrouped && !labelId ? ariaLabel : undefined}
+            aria-readonly={isGrouped && readOnly ? true : undefined}
             aria-invalid={isGrouped && !!error ? true : undefined}
             aria-required={isGrouped && isRequired ? true : undefined}
             layout="block"
@@ -154,6 +163,7 @@ function InputContainer(props: Props) {
             withPadding={withPadding}
         >
             <InputLabel
+                className={labelClassName}
                 id={labelId}
                 htmlFor={inputId}
                 disabled={disabled}

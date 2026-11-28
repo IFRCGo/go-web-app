@@ -4,7 +4,7 @@
  * Each spec follows the same shape: one class per token on the scale, applied
  * by components through the get<Spec>ClassName resolvers. Property-carrying
  * selectors are doubled (.x.x) so a spec value set via props wins over
- * same-specificity component rules regardless of bundle order — matching the
+ * same-specificity component rules regardless of bundle order, matching the
  * behavior of the runtime-injected spacing styles this system replaces.
  *
  * Spacing splits token and mode: token classes only set custom properties;
@@ -287,6 +287,14 @@
 }
 
 /* A dark surface: navy background, and on-dark values for the surface text colours */
+.surface-light.surface-light {
+    --go-ui-surface-color-text: var(--go-ui-color-text);
+    --go-ui-surface-color-text-light: var(--go-ui-color-text-light);
+    --go-ui-surface-color-text-strong: var(--go-ui-color-text-black);
+    --go-ui-surface-color-text-brand: var(--go-ui-color-primary-red);
+    color: var(--go-ui-surface-color-text);
+}
+
 .surface-dark.surface-dark {
     --go-ui-surface-color-text: var(--go-ui-color-text-on-dark);
     --go-ui-surface-color-text-light: var(--go-ui-color-text-on-dark-light);

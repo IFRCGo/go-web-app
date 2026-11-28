@@ -1,0 +1,18 @@
+.inline-heading {
+    display: inline;
+}
+
+.info {
+    white-space: nowrap;
+
+    .icon {
+        display: inline-flex;
+        margin-inline-start: var(--go-ui-spacing-2xs);
+        vertical-align: middle;
+    }
+}
+
+/* NOTE: the asterisk takes the text colour, as on input labels (Figma) */
+.asterisk {
+    margin-inline-start: var(--go-ui-spacing-4xs);
+}
