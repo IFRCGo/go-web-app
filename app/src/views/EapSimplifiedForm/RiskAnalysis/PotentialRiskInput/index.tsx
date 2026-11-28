@@ -1,21 +1,15 @@
-import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
-import {
-    Container,
-    IconButton,
-    InlineLayout,
-    TextInput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { randomString } from '@togglecorp/fujs';
 import {
-    type ArrayError,
+    RemovableItem,
+    TextInput,
+} from '@ifrc-go/ui/next';
+import {
+    type Error,
     getErrorObject,
-    type SetValueArg,
-    useFormObject,
+    getErrorString,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
-import { type PartialSimplifiedEapType } from '#views/EapSimplifiedForm/schema';
+import { type PartialSimplifiedEapType } from '../../schema';
 
 import i18n from './i18n.json';
 
@@ -25,66 +19,42 @@ type PotentialRiskFormFields = NonNullable<
 
 interface Props {
     value: PotentialRiskFormFields;
-    error: ArrayError<PotentialRiskFormFields> | undefined;
-    onChange: (value: SetValueArg<PotentialRiskFormFields>, index: number) => void;
-    onRemove: (index: number) => void;
-    index: number;
-    disabled?: boolean;
-    readOnly?: boolean;
+    error: Error<PotentialRiskFormFields> | undefined;
+    onChange: (clientId: string, value: PotentialRiskFormFields) => void;
+    onRemove: (clientId: string) => void;
 }
 
 function PotentialRiskInput(props: Props) {
     const {
-        error: errorFromProps,
-        onChange,
         value,
-        index,
+        onChange,
         onRemove,
-        disabled,
-        readOnly,
+        error: errorFromProps,
     } = props;
 
     const strings = useTranslation(i18n);
+    const error = getErrorObject(errorFromProps);
 
-    const onFieldChange = useFormObject(index, onChange, () => ({
-        client_id: randomString(),
-    }));
-
-    const error = value && value.client_id && errorFromProps
-        ? getErrorObject(errorFromProps?.[value.client_id])
-        : undefined;
+    const handleRiskChange = (risk: string | undefined) => {
+        onChange(value.client_id, { ...value, risk });
+    };
 
     return (
-        <Container
-            spacing="sm"
-            headerDescription={error && (
-                <NonFieldError error={error} />
-            )}
+        <RemovableItem
+            name={value.client_id}
+            onRemove={onRemove}
+            removeLabel={strings.potentialRiskRemoveButtonTitle}
+            error={getErrorString(errorFromProps)}
         >
-            <InlineLayout
-                after={(
-                    <IconButton
-                        name={index}
-                        onClick={onRemove}
-                        styleVariant="action"
-                        disabled={disabled || readOnly}
-                        title={strings.potentialRiskRemoveButtonTitle}
-                        ariaLabel={strings.potentialRiskRemoveButtonTitle}
-                    >
-                        <DeleteBinTwoLineIcon />
-                    </IconButton>
-                )}
-            >
-                <TextInput
-                    name="risk"
-                    value={value.risk}
-                    onChange={onFieldChange}
-                    readOnly={readOnly}
-                    disabled={disabled}
-                    error={error?.risk}
-                />
-            </InlineLayout>
-        </Container>
+            <TextInput
+                name="risk"
+                ariaLabel={strings.potentialRiskInputLabel}
+                value={value.risk}
+                onChange={handleRiskChange}
+                error={getErrorString(error?.risk)}
+                required
+            />
+        </RemovableItem>
     );
 }
 

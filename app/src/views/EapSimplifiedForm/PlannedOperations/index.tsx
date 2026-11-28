@@ -1,18 +1,14 @@
-import {
-    useCallback,
-    useMemo,
-} from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Checklist,
-    ConfirmModal,
-    Container,
+    ConfirmDialog,
     Description,
+    FieldGroup,
+    FormSection,
     Heading,
-    InputSection,
-    Label,
     ListView,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Text,
+} from '@ifrc-go/ui/next';
 import { stringValueSelector } from '@ifrc-go/ui/utils';
 import {
     isDefined,
@@ -22,11 +18,10 @@ import {
     type EntriesAsList,
     type Error,
     getErrorObject,
+    getErrorString,
     useFormArray,
 } from '@togglecorp/toggle-form';
 
-import ExplanatoryNote from '#components/ExplanatoryNote';
-import NonFieldError from '#components/NonFieldError';
 import TabPage from '#components/TabPage';
 import { type components } from '#generated/types';
 import useChecklistFormArray from '#hooks/domain/useChecklistFormArray';
@@ -35,7 +30,7 @@ import { type GoApiResponse } from '#utils/restRequest';
 
 import GuidanceSeap from '../GuidanceSeap';
 import { type PartialSimplifiedEapType } from '../schema';
-import OperationInput from './OperationsInput';
+import OperationsInput from './OperationsInput';
 
 import i18n from './i18n.json';
 
@@ -80,41 +75,35 @@ function PlannedOperations(props: Props) {
     const strings = useTranslation(i18n);
     const { eap_sector: eapSectorOptions } = useGlobalEnums();
 
-    const eapSectorLabelMapping = useMemo(() => (
-        listToMap(
-            eapSectorOptions,
-            ({ key }) => key,
-            ({ value: label }) => label,
-        )
-    ), [eapSectorOptions]);
+    const eapSectorLabelMapping = listToMap(
+        eapSectorOptions,
+        ({ key }) => key,
+        ({ value: label }) => label,
+    );
 
+    // NOTE: sector rows follow their checklist, so they are matched by index
+    // and keyed by sector instead of a client_id
     const {
-        setValue: onOperationChange,
-        removeValue: onOperationRemove,
+        setValue: setPlannedOperation,
+        removeValue: removePlannedOperation,
     } = useFormArray<'planned_operations', PlannedOperationFormFields>(
         'planned_operations',
         setFieldValue,
     );
-
-    const setPlannedOperations = useCallback((getNewValue: (
-        previousValue: PlannedOperationFormFields[] | undefined,
-    ) => PlannedOperationFormFields[] | undefined) => {
-        setFieldValue(getNewValue, 'planned_operations');
-    }, [setFieldValue]);
+    const plannedOperationsError = getErrorObject(error?.planned_operations);
 
     const {
         selectedKeys: selectedSectors,
         pendingRemoval: pendingSectorRemoval,
-        handleChecklistChange: handleOperationChecklistChange,
-        handleRemoveClick: handleOperationRemoveClick,
+        handleChecklistChange: handleSectorChecklistChange,
         handleRemovalCancel: handleSectorRemovalCancel,
         handleRemovalConfirm: handleSectorRemovalConfirm,
     } = useChecklistFormArray({
-        value: value?.planned_operations,
+        value: value.planned_operations,
         keySelector: operationSectorSelector,
         createItem: createOperation,
-        setValue: setPlannedOperations,
-        removeValue: onOperationRemove,
+        setValue: (getNewValue) => setFieldValue(getNewValue, 'planned_operations'),
+        removeValue: removePlannedOperation,
     });
 
     return (
@@ -123,123 +112,80 @@ function PlannedOperations(props: Props) {
                 <GuidanceSeap
                     heading={strings.plannedSectionHeading}
                     content={(
-                        <ListView layout="block" withSpacingOpticalCorrection>
-                            <Heading level={5}>
-                                {strings.eapPlannedSectionHeading}
-                            </Heading>
-                            <Label strong>
-                                {strings.plannedSectionCriteriaIntroduction1}
-                            </Label>
-                            <ListView spacing="xs" layout="block" withSpacingOpticalCorrection>
-                                <Description>
-                                    {strings.plannedSectionCriteriaComment11}
-                                </Description>
-                                <Description>
-                                    {strings.plannedSectionCriteriaComment12}
-                                </Description>
-                                <Description>
-                                    {strings.plannedSectionCriteriaComment13}
-                                </Description>
+                        <ListView layout="block">
+                            <Heading>{strings.eapPlannedSectionHeading}</Heading>
+                            <ListView layout="block" spacing="xs">
+                                <Text variant="strong">
+                                    {strings.plannedSectionCriteriaIntroduction1}
+                                </Text>
+                                <Description>{strings.plannedSectionCriteriaComment11}</Description>
+                                <Description>{strings.plannedSectionCriteriaComment12}</Description>
+                                <Description>{strings.plannedSectionCriteriaComment13}</Description>
                             </ListView>
-                            <Label strong>
-                                {strings.plannedSectionCriteriaIntroduction2}
-                            </Label>
-                            <ListView spacing="xs" layout="block" withSpacingOpticalCorrection>
-                                <Description>
-                                    {strings.plannedSectionCriteriaComment21}
-                                </Description>
-                                <Description>
-                                    {strings.plannedSectionCriteriaComment22}
-                                </Description>
-                                <Description>
-                                    {strings.plannedSectionCriteriaComment23}
-                                </Description>
-                                <Description>
-                                    {strings.plannedSectionCriteriaComment24}
-                                </Description>
+                            <ListView layout="block" spacing="xs">
+                                <Text variant="strong">
+                                    {strings.plannedSectionCriteriaIntroduction2}
+                                </Text>
+                                <Description>{strings.plannedSectionCriteriaComment21}</Description>
+                                <Description>{strings.plannedSectionCriteriaComment22}</Description>
+                                <Description>{strings.plannedSectionCriteriaComment23}</Description>
+                                <Description>{strings.plannedSectionCriteriaComment24}</Description>
                             </ListView>
-                            <Heading level={5}>
-                                {strings.monitoringSectionCriteriaHeading}
-                            </Heading>
-                            <Label strong>
-                                {strings.plannedSectionCriteriaIntroduction3}
-                            </Label>
-                            <ListView spacing="xs" layout="block" withSpacingOpticalCorrection>
-                                <Description>
-                                    {strings.plannedSectionCriteriaComment31}
-                                </Description>
-                                <Description>
-                                    {strings.plannedSectionCriteriaComment32}
-                                </Description>
+                            <Heading>{strings.monitoringSectionCriteriaHeading}</Heading>
+                            <ListView layout="block" spacing="xs">
+                                <Text variant="strong">
+                                    {strings.plannedSectionCriteriaIntroduction3}
+                                </Text>
+                                <Description>{strings.plannedSectionCriteriaComment31}</Description>
+                                <Description>{strings.plannedSectionCriteriaComment32}</Description>
                             </ListView>
                         </ListView>
                     )}
                 />
             )}
         >
-            <Container
+            <FormSection
                 heading={strings.plannedOperationsTitle}
-                variant="form"
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <ListView
-                    layout="block"
-                    spacing="sm"
+                <FieldGroup
+                    heading={strings.plannedOperationsTitle}
+                    description={strings.plannedOperationsDescription}
+                    info={<Description>{strings.plannedOperationsTooltipDescription}</Description>}
+                    required
+                    error={getErrorString(error?.planned_operations)}
                 >
-                    <InputSection
-                        title={strings.plannedOperationsTitle}
-                        description={strings.plannedOperationsDescription}
-                        headerActions={(
-                            <ExplanatoryNote
-                                heading={strings.plannedOperationsTitle}
-                                ariaLabel={strings.plannedOperationsTitle}
-                                title={strings.plannedOperationsTitle}
-                                content={(
-                                    <Description>
-                                        {strings.plannedOperationsTooltipDescription}
-                                    </Description>
-                                )}
-                            />
-                        )}
-                        withAsteriskOnTitle
-                    >
-                        <NonFieldError error={getErrorObject(error?.planned_operations)} />
-                        <Checklist
-                            name={undefined}
-                            options={eapSectorOptions}
-                            value={selectedSectors}
-                            onChange={handleOperationChecklistChange}
-                            disabled={disabled}
-                            keySelector={sectorKeySelector}
-                            labelSelector={stringValueSelector}
-                            checkListLayout="grid"
-                            checkListLayoutPreferredGridColumns={3}
-                            readOnly={readOnly}
-                        />
-
-                    </InputSection>
-                    {value?.planned_operations?.map((operation, index) => (
-                        <OperationInput
-                            operationTitle={eapSectorLabelMapping?.[operation.sector]}
-                            key={operation.sector}
-                            index={index}
-                            value={operation}
-                            onChange={onOperationChange}
-                            onRemove={handleOperationRemoveClick}
-                            error={getErrorObject(error?.planned_operations)}
-                            sectorApCodeOption={sectorApCodeOption}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                            leadTimeframeUnit={value?.seap_lead_timeframe_unit}
-                        />
-                    ))}
-                </ListView>
-            </Container>
+                    <Checklist
+                        name={undefined}
+                        ariaLabel={strings.plannedOperationsTitle}
+                        options={eapSectorOptions}
+                        keySelector={sectorKeySelector}
+                        labelSelector={stringValueSelector}
+                        value={selectedSectors}
+                        onChange={handleSectorChecklistChange}
+                        layout="grid"
+                        layoutOptions={{ numPreferredColumns: 3 }}
+                    />
+                </FieldGroup>
+                {value.planned_operations?.map((operation, index) => (
+                    <OperationsInput
+                        key={operation.sector}
+                        index={index}
+                        value={operation}
+                        onChange={setPlannedOperation}
+                        onRemove={removePlannedOperation}
+                        error={getErrorObject(plannedOperationsError?.[operation.sector])}
+                        operationTitle={eapSectorLabelMapping?.[operation.sector]}
+                        sectorApCodeOption={sectorApCodeOption}
+                        leadTimeframeUnit={value.seap_lead_timeframe_unit}
+                    />
+                ))}
+            </FormSection>
             {isDefined(pendingSectorRemoval) && (
-                <ConfirmModal
+                <ConfirmDialog
                     name={undefined}
-                    message={pendingSectorRemoval.type === 'checklist'
-                        ? strings.plannedOperationsSectorUnselectConfirmation
-                        : strings.plannedOperationsSectorRemoveConfirmation}
+                    message={strings.plannedOperationsSectorUnselectConfirmation}
                     onCancel={handleSectorRemovalCancel}
                     onConfirm={handleSectorRemovalConfirm}
                 />

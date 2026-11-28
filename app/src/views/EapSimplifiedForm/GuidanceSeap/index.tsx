@@ -1,7 +1,10 @@
 import { CheckboxMultipleBlankFillIcon } from '@ifrc-go/icons';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-
-import InfoModal from '#components/domain/InfoModal';
+import {
+    Button,
+    Dialog,
+    useDialogState,
+} from '@ifrc-go/ui/next';
 
 import i18n from './i18n.json';
 
@@ -10,6 +13,7 @@ interface Props {
     heading: string;
 }
 
+/** The sEAP guidance of a form section, opened in a dialog */
 function GuidanceSeap(props: Props) {
     const {
         content,
@@ -17,15 +21,26 @@ function GuidanceSeap(props: Props) {
     } = props;
 
     const strings = useTranslation(i18n);
+    const dialog = useDialogState();
 
     return (
-        <InfoModal
-            name={undefined}
-            heading={heading}
-            modalContent={content}
-            label={strings.guidanceSeapLabel}
-            after={(<CheckboxMultipleBlankFillIcon />)}
-        />
+        <>
+            <Button
+                name={undefined}
+                onClick={dialog.open}
+                after={<CheckboxMultipleBlankFillIcon />}
+            >
+                {strings.guidanceSeapLabel}
+            </Button>
+            {dialog.isOpen && (
+                <Dialog
+                    heading={heading}
+                    onClose={dialog.close}
+                >
+                    {content}
+                </Dialog>
+            )}
+        </>
     );
 }
 

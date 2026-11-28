@@ -4,6 +4,7 @@
         "operationPeopleTargeted": "People Targeted",
         "operationBudget": "Budget(CHF)",
         "operationApCode": "AP Code",
-        "operationRemoveButton": "Remove"
+        "operationRemoveButton": "Remove",
+        "plannedOperationsSectorRemoveConfirmation": "Removing this sector will delete all the data entered for it. Do you want to continue?"
     }
 }
