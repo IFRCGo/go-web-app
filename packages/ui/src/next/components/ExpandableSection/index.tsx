@@ -14,6 +14,8 @@ import styles from './styles.module.css';
 
 interface BaseProps {
     className?: string;
+    /** Anchor id, so a link can point at the section */
+    id?: string;
     /** The always-visible summary */
     heading: React.ReactNode;
     description?: React.ReactNode;
@@ -36,6 +38,7 @@ export type Props = BaseProps & ContentLayoutProps;
 function ExpandableSection(props: Props) {
     const {
         className,
+        id,
         heading,
         description,
         icon,
@@ -55,6 +58,7 @@ function ExpandableSection(props: Props) {
 
     return (
         <details
+            id={id}
             className={_cs(styles.expandableSection, className)}
             name={name}
             open={initiallyExpanded}
