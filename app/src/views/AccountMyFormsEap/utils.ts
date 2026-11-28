@@ -32,3 +32,17 @@ export type EapExpandedItem = {
     eap: EapListItem;
     expandedItems: EapExpandedListItem[];
 };
+
+/** A registration, or one of its stages in the sub-rows */
+export type EapRow = EapListItem | EapExpandedListItem;
+
+export function isStageRow(row: EapRow): row is EapExpandedListItem {
+    return 'eap' in row;
+}
+
+export function getEapRowKey(row: EapRow) {
+    if (!isStageRow(row)) {
+        return row.id;
+    }
+    return `${row.eap.id}-${row.type}-${row.details?.data.id ?? 'none'}`;
+}

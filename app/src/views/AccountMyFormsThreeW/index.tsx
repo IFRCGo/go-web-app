@@ -2,28 +2,28 @@ import {
     useContext,
     useMemo,
 } from 'react';
-import {
-    Container,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    createActionColumn,
     createDateColumn,
-    createElementColumn,
-    createListDisplayColumn,
+    createLinkColumn,
     createNumberColumn,
     createStringColumn,
+    ListView,
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
     numericIdSelector,
     sumSafe,
 } from '@ifrc-go/ui/utils';
-import { _cs } from '@togglecorp/fujs';
 
-import ThreeWDecommissionMessage from '#components/domain/ThreeWDecommissionMessage';
-import Link from '#components/Link';
+import ThreeWDecommissionMessage from '#components/next/domain/ThreeWDecommissionMessage';
+import Link from '#components/next/Link';
 import UserContext from '#contexts/user';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
-import { createLinkColumn } from '#utils/domain/tableHelpers';
+import { createCountryColumn } from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     useRequest,
@@ -32,12 +32,9 @@ import {
 import ThreeWTableActions, { type Props as ThreeWTableActionsProps } from './ThreeWTableActions';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type ActivitiesResponse = GoApiResponse<'/api/v2/emergency-project/'>;
 type ActivityListItem = NonNullable<ActivitiesResponse['results']>[number];
-
-type DistrictDetails = ActivityListItem['districts_details'][number];
 
 function getPeopleReachedInActivity(activity: NonNullable<ActivityListItem['activities']>[number]) {
     const {
@@ -110,29 +107,19 @@ function getPeopleReached(activity: ActivityListItem) {
     return peopleReached;
 }
 
-function DistrictNameOutput({ districtName }: { districtName: string }) {
-    return districtName;
-}
-
-interface Props {
-    className?: string;
-}
-
 // eslint-disable-next-line import/prefer-default-export
-export function Component(props: Props) {
-    const { className } = props;
+export function Component() {
     const strings = useTranslation(i18n);
     const { userAuth: userDetails } = useContext(UserContext);
 
-    const {
-        page: activityActivePage,
-        setPage: setActivityActivePage,
-        limit: activityLimit,
-        offset: activityOffset,
-    } = useFilterState<object>({
+    const filterState = useFilterState<object>({
         filter: {},
         pageSize: 5,
     });
+    const {
+        limit,
+        offset,
+    } = filterState;
 
     const {
         response: activityResponse,
@@ -141,11 +128,13 @@ export function Component(props: Props) {
         url: '/api/v2/emergency-project/',
         preserveResponse: true,
         query: {
-            limit: activityLimit,
-            offset: activityOffset,
+            limit,
+            offset,
             user: userDetails?.id,
         },
     });
+
+    const getRouteHref = useRouteHref();
 
     const activityColumns = useMemo(
         () => ([
@@ -160,78 +149,57 @@ export function Component(props: Props) {
                             ?.society_name
                         : item.reporting_ns_details?.society_name
                 ),
-                { columnClassName: styles.ns },
+                { width: 'sm' },
             ),
             createLinkColumn<ActivityListItem, number>(
                 'title',
                 strings.threeWEmergencyTitle,
                 (item) => item.title,
-                (item) => ({
+                (item) => getRouteHref({
                     to: 'threeWActivityDetail',
                     urlParams: { activityId: item.id },
                 }),
-                { columnClassName: styles.title },
+                { stretch: true },
             ),
             createDateColumn<ActivityListItem, number>(
                 'start_date',
                 strings.threeWEmergencyStartDate,
                 (item) => item.start_date,
-                { columnClassName: styles.startDate },
             ),
-            createLinkColumn<ActivityListItem, number>(
+            createCountryColumn<ActivityListItem, number>(
                 'country',
                 strings.threeWEmergencyCountryName,
-                (item) => item.country_details?.name,
-                (item) => ({
-                    to: 'countriesLayout',
-                    urlParams: { countryId: item.id },
-                }),
-                { columnClassName: styles.country },
+                (item) => item.country_details,
+                getRouteHref,
             ),
-            createListDisplayColumn<
-                ActivityListItem,
-                number,
-                DistrictDetails,
-                { districtName: string }
-            >(
+            createStringColumn<ActivityListItem, number>(
                 'districts',
                 strings.threeWEmergencyRegion,
-                (activity) => ({
-                    list: activity.districts_details,
-                    renderer: DistrictNameOutput,
-                    rendererParams: (districtDetail) => ({ districtName: districtDetail.name }),
-                    keySelector: (districtDetail) => districtDetail.id,
-                }),
-                { columnClassName: styles.district },
+                (item) => item.districts_details.map((district) => district.name).join(', '),
+                { width: 'sm' },
             ),
             createStringColumn<ActivityListItem, number>(
                 'status',
                 strings.threeWEmergencyStatus,
                 (item) => item.status_display,
-                { columnClassName: styles.status },
+                { width: 'xs' },
             ),
             createNumberColumn<ActivityListItem, number>(
                 'people_reached',
-                strings.threeWEmergencyServices, // People Reached
+                strings.threeWEmergencyServices,
                 (item) => getPeopleReached(item),
-                { columnClassName: styles.peopleReached },
+                { width: 'sm' },
             ),
-            createElementColumn<
-                ActivityListItem,
-                number,
-                ThreeWTableActionsProps
-            >(
+            createActionColumn<ActivityListItem, number, ThreeWTableActionsProps>(
                 'actions',
-                '',
-                ThreeWTableActions,
-                (activityId) => ({
-                    type: 'activity',
-                    activityId,
-                }),
-                { columnClassName: styles.actions },
+                {
+                    renderer: ThreeWTableActions,
+                    rendererParams: (activityId) => ({ activityId }),
+                },
             ),
         ]),
         [
+            getRouteHref,
             strings.threeWNationalSociety,
             strings.threeWEmergencyTitle,
             strings.threeWEmergencyStartDate,
@@ -243,39 +211,36 @@ export function Component(props: Props) {
     );
 
     return (
-        <div className={_cs(styles.accountThreeWForms, className)}>
+        <ListView
+            layout="block"
+            spacing="3xl"
+        >
             <ThreeWDecommissionMessage />
-            <Container
+            <Section
                 heading={strings.threeWActivities}
-                headerActions={(
+                actions={(
                     <Link
                         to="allThreeWActivity"
+                        variant="underline"
                         withLinkIcon
-                        withUnderline
                     >
                         {strings.threeWViewAllActivityLabel}
                     </Link>
                 )}
-                withHeaderBorder
-                footerActions={(
-                    <Pager
-                        activePage={activityActivePage}
-                        onActivePageChange={setActivityActivePage}
-                        itemsCount={activityResponse?.count ?? 0}
-                        maxItemsPerPage={activityLimit}
-                    />
-                )}
+                list={{
+                    state: filterState,
+                    response: activityResponse,
+                    pending: activityResponsePending,
+                }}
             >
                 <Table
-                    pending={activityResponsePending}
-                    className={styles.activityTable}
+                    caption={strings.threeWActivities}
                     data={activityResponse?.results}
                     columns={activityColumns}
                     keySelector={numericIdSelector}
-                    filtered={false}
                 />
-            </Container>
-        </div>
+            </Section>
+        </ListView>
     );
 }
 

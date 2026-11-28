@@ -1,6 +1,7 @@
 {
     "namespace": "accountMyFormsLayout",
     "strings": {
+        "tabListLabel": "My Forms",
         "fieldReportTabTitle": "Field Report",
         "perTabTitle": "PER",
         "drefTabTitle": "DREF Applications",

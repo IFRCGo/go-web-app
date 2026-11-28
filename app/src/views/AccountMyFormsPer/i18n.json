@@ -8,6 +8,8 @@
         "tablePerCycleTitle": "PER Cycle",
         "tablePerPhaseTitle": "PER Phase",
         "allRegions": "All Regions",
-        "allCountries": "All Countries"
+        "allCountries": "All Countries",
+        "filterRegionLabel": "Region",
+        "filterCountryLabel": "Country"
     }
 }
