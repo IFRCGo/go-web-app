@@ -1,39 +1,29 @@
 import {
-    useCallback,
     useMemo,
     useState,
 } from 'react';
-import {
-    Container,
-    Pager,
-    Table,
-    TableBodyContent,
-} from '@ifrc-go/ui';
-import { type RowOptions } from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    createActionColumn,
     createDateColumn,
-    createElementColumn,
-    createEmptyColumn,
-    createExpandColumn,
-    createExpansionIndicatorColumn,
+    createLinkColumn,
     createNumberColumn,
     createStringColumn,
-    DEFAULT_INVALID_TEXT,
-    numericIdSelector,
-} from '@ifrc-go/ui/utils';
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import { numericIdSelector } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import RegionSelectInput, { type RegionOption } from '#components/domain/RegionSelectInput';
-import Link from '#components/Link';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import RegionSelectInput, { type RegionOption } from '#components/next/domain/RegionSelectInput';
+import Link from '#components/next/Link';
 import WikiLink from '#components/WikiLink';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
-import { createCountryColumn } from '#utils/domain/tableHelpers';
 import {
     type GoApiResponse,
     useRequest,
@@ -42,7 +32,6 @@ import {
 import PerTableActions, { type Props as PerTableActionsProps } from './PerTableActions';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type AggregatedPerProcessStatusResponse = GoApiResponse<'/api/v2/aggregated-per-process-status/'>;
 type PerProcessStatusItem = NonNullable<AggregatedPerProcessStatusResponse['results']>[number];
@@ -50,18 +39,7 @@ type PerProcessStatusItem = NonNullable<AggregatedPerProcessStatusResponse['resu
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
     const strings = useTranslation(i18n);
-    const {
-        sortState,
-        ordering,
-        rawFilter,
-        filter,
-        filtered,
-        setFilterField,
-        limit,
-        offset,
-        page,
-        setPage,
-    } = useFilterState<{
+    const filterState = useFilterState<{
         region?: RegionOption['key'],
         country?: number,
     }>({
@@ -69,8 +47,15 @@ export function Component() {
         ordering: { name: 'date_of_assessment', direction: 'dsc' },
         pageSize: 10,
     });
-
-    const [expandedRow, setExpandedRow] = useState<PerProcessStatusItem | undefined>();
+    const {
+        sortState,
+        ordering,
+        rawFilter,
+        filter,
+        setFilterField,
+        limit,
+        offset,
+    } = filterState;
 
     const {
         pending: aggregatedStatusPending,
@@ -87,10 +72,12 @@ export function Component() {
         },
     });
 
-    const {
-        // pending: countryStatusPending,
-        response: countryStatusResponse,
-    } = useRequest({
+    const [expandedKey, setExpandedKey] = useState<number | undefined>();
+    const expandedRow = aggregatedStatusResponse?.results?.find(
+        (row) => row.id === expandedKey,
+    );
+
+    const { response: countryStatusResponse } = useRequest({
         skip: isNotDefined(expandedRow),
         url: '/api/v2/per-process-status/',
         query: {
@@ -101,28 +88,39 @@ export function Component() {
         },
     });
 
-    const handleExpandClick = useCallback(
-        (row: PerProcessStatusItem) => {
-            setExpandedRow(
-                (prevValue) => (prevValue?.id === row.id ? undefined : row),
-            );
-        },
-        [],
-    );
+    // NOTE: one row at a time, since its earlier processes are requested by its country
+    const handleExpandedKeysChange = (keys: number[]) => {
+        setExpandedKey(keys.find((key) => key !== expandedKey));
+    };
 
-    const baseColumn = useMemo(
+    // NOTE: a country's earlier processes load when its row is expanded; until
+    // then the row stands in for them, so that its expand button is enabled
+    const getSubRows = (row: PerProcessStatusItem) => {
+        if ((row.assessment_number ?? 0) <= 1) {
+            return undefined;
+        }
+        if (row.id !== expandedKey) {
+            return [row];
+        }
+        return countryStatusResponse?.results?.filter((subRow) => subRow.id !== row.id);
+    };
+
+    const getRouteHref = useRouteHref();
+
+    const columns = useMemo(
         () => ([
-            createCountryColumn<PerProcessStatusItem, number>(
+            createLinkColumn<PerProcessStatusItem, number>(
                 'country',
                 strings.tableCountryTitle,
                 (item) => item.country_details?.name,
-                (item) => ({
+                (item) => getRouteHref({
                     to: 'countryPreparedness',
                     urlParams: {
                         countryId: item.country,
                         perId: item.id,
                     },
                 }),
+                { width: 'sm' },
             ),
             createDateColumn<PerProcessStatusItem, number>(
                 'date_of_assessment',
@@ -134,29 +132,29 @@ export function Component() {
                 'assessment_number',
                 strings.tablePerCycleTitle,
                 (item) => item.assessment_number,
+                { width: 'xs' },
             ),
             createStringColumn<PerProcessStatusItem, number>(
                 'phase',
                 strings.tablePerPhaseTitle,
-                (item) => (isDefined(item.phase) ? `${item.phase} - ${item.phase_display}` : DEFAULT_INVALID_TEXT),
-                {
-                    sortable: true,
-                    columnClassName: styles.phaseColumn,
-                },
+                (item) => (isDefined(item.phase) ? `${item.phase} - ${item.phase_display}` : undefined),
+                { sortable: true },
             ),
-            createElementColumn<PerProcessStatusItem, number, PerTableActionsProps>(
+            createActionColumn<PerProcessStatusItem, number, PerTableActionsProps>(
                 'actions',
-                '',
-                PerTableActions,
-                (perId, statusItem) => ({
-                    perId,
-                    phase: statusItem.phase,
-                    phaseDisplay: statusItem.phase_display,
-                    country: statusItem.country_details.name ?? '--',
-                }),
+                {
+                    renderer: PerTableActions,
+                    rendererParams: (perId, statusItem) => ({
+                        perId,
+                        phase: statusItem.phase,
+                        phaseDisplay: statusItem.phase_display,
+                        country: statusItem.country_details.name ?? '--',
+                    }),
+                },
             ),
         ]),
         [
+            getRouteHref,
             strings.tableCountryTitle,
             strings.tableStartDateTitle,
             strings.tablePerCycleTitle,
@@ -164,75 +162,18 @@ export function Component() {
         ],
     );
 
-    const aggregatedColumns = useMemo(
-        () => ([
-            createExpansionIndicatorColumn<PerProcessStatusItem, number>(
-                false,
-            ),
-            ...baseColumn,
-            createExpandColumn<PerProcessStatusItem, number>(
-                'expandRow',
-                '',
-                (row) => ({
-                    onClick: handleExpandClick,
-                    expanded: row.id === expandedRow?.id,
-                    disabled: (row.assessment_number ?? 0) <= 1,
-                }),
-            ),
-        ]),
-        [handleExpandClick, baseColumn, expandedRow?.id],
-    );
-
-    const detailColumns = useMemo(
-        () => ([
-            createExpansionIndicatorColumn<PerProcessStatusItem, number>(
-                true,
-            ),
-            ...baseColumn,
-            createEmptyColumn(),
-        ]),
-        [baseColumn],
-    );
-
-    const rowModifier = useCallback(
-        ({ row, datum }: RowOptions<PerProcessStatusItem, number>) => {
-            if (datum.country !== expandedRow?.country) {
-                return row;
-            }
-
-            const subRows = countryStatusResponse?.results?.filter(
-                (subRow) => subRow.id !== datum.id,
-            );
-
-            return (
-                <>
-                    {row}
-                    <TableBodyContent
-                        keySelector={numericIdSelector}
-                        data={subRows}
-                        columns={detailColumns}
-                        cellClassName={styles.subCell}
-                    />
-                </>
-            );
-        },
-        [expandedRow, detailColumns, countryStatusResponse],
-    );
-
     return (
-        <Container
-            className={styles.accountPerForms}
+        <Section
             heading={strings.processStatusTitle}
-            withHeaderBorder
-            headerActions={(
+            actions={(
                 <>
                     <Link
                         to="newPerOverviewForm"
-                        colorVariant="primary"
-                        styleVariant="filled"
+                        variant="primary"
                     >
                         {strings.newProcessButtonLabel}
                     </Link>
+                    {/* FIXME: no next WikiLink yet (an icon-only link needs a name) */}
                     <WikiLink
                         pathName="user_guide/Preparedness#register-or-update-a-per-process"
                     />
@@ -241,41 +182,41 @@ export function Component() {
             filters={(
                 <>
                     <RegionSelectInput
-                        placeholder={strings.allRegions}
                         name="region"
+                        ariaLabel={strings.filterRegionLabel}
+                        placeholder={strings.allRegions}
                         value={rawFilter.region}
                         onChange={setFilterField}
                         disabled={isDefined(rawFilter.country)}
                     />
                     <CountrySelectInput
-                        placeholder={strings.allCountries}
                         name="country"
+                        ariaLabel={strings.filterCountryLabel}
+                        placeholder={strings.allCountries}
                         value={rawFilter.country}
-                        disabled={isDefined(rawFilter.region)}
                         onChange={setFilterField}
+                        disabled={isDefined(rawFilter.region)}
                     />
                 </>
             )}
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    onActivePageChange={setPage}
-                    itemsCount={aggregatedStatusResponse?.count ?? 0}
-                    maxItemsPerPage={limit}
-                />
-            )}
+            list={{
+                state: filterState,
+                response: aggregatedStatusResponse,
+                pending: aggregatedStatusPending,
+            }}
         >
-            <SortContext.Provider value={sortState}>
-                <Table
-                    pending={aggregatedStatusPending}
-                    columns={aggregatedColumns}
-                    keySelector={numericIdSelector}
-                    data={aggregatedStatusResponse?.results}
-                    rowModifier={rowModifier}
-                    filtered={filtered}
-                />
-            </SortContext.Provider>
-        </Container>
+            <Table
+                caption={strings.processStatusTitle}
+                columns={columns}
+                keySelector={numericIdSelector}
+                data={aggregatedStatusResponse?.results}
+                sorting={sortState.sorting}
+                onSortingChange={sortState.setSorting}
+                getSubRows={getSubRows}
+                expandedKeys={isDefined(expandedKey) ? [expandedKey] : []}
+                onExpandedKeysChange={handleExpandedKeysChange}
+            />
+        </Section>
     );
 }
 

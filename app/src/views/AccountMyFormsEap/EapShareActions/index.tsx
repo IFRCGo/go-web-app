@@ -1,20 +1,16 @@
-import { useCallback } from 'react';
 import { ShareLineIcon } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    type ButtonProps,
     TableActions,
-} from '@ifrc-go/ui';
-import {
-    useBooleanState,
-    useTranslation,
-} from '@ifrc-go/ui/hooks';
+    useDialogState,
+} from '@ifrc-go/ui/next';
 
 import EapShareModal from '#components/domain/EapShareModal';
-import DropdownMenuItem from '#components/DropdownMenuItem';
+import MenuItem from '#components/next/MenuItem';
 
 import i18n from './i18n.json';
 
-export interface Props {
+interface Props {
     id: number;
     disabled?: boolean;
 }
@@ -23,35 +19,24 @@ function EapShareActions(props: Props) {
     const { id, disabled } = props;
 
     const strings = useTranslation(i18n);
-
-    const [
-        showShareModal,
-        { setTrue: setShowShareModalTrue, setFalse: setShowShareModalFalse },
-    ] = useBooleanState(false);
-
-    const handleShareClick: NonNullable<ButtonProps<undefined>['onClick']> = useCallback(() => {
-        setShowShareModalTrue();
-    }, [setShowShareModalTrue]);
+    const shareDialog = useDialogState();
 
     return (
         <>
-            <TableActions
-                extraActions={(
-                    <DropdownMenuItem
-                        name={undefined}
-                        type="button"
-                        before={<ShareLineIcon />}
-                        onClick={handleShareClick}
-                        disabled={disabled}
-                    >
-                        {strings.shareDropDownLabel}
-                    </DropdownMenuItem>
-                )}
-            />
-            {showShareModal && (
+            <TableActions>
+                <MenuItem
+                    name={undefined}
+                    before={<ShareLineIcon />}
+                    onClick={shareDialog.open}
+                    disabled={disabled}
+                >
+                    {strings.shareDropDownLabel}
+                </MenuItem>
+            </TableActions>
+            {shareDialog.isOpen && (
                 <EapShareModal
-                    onCancel={setShowShareModalFalse}
-                    onSuccess={setShowShareModalFalse}
+                    onCancel={shareDialog.close}
+                    onSuccess={shareDialog.close}
                     eapId={id}
                 />
             )}

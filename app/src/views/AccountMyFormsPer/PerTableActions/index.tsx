@@ -1,14 +1,14 @@
-import { useCallback } from 'react';
-import { TableActions } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { TableActions } from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
 import {
     isDefined,
+    isNotDefined,
     listToMap,
 } from '@togglecorp/fujs';
 
-import DropdownMenuItem from '#components/DropdownMenuItem';
-import Link from '#components/Link';
+import Link from '#components/next/Link';
+import MenuItem from '#components/next/MenuItem';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useAlert from '#hooks/useAlert';
 import { downloadFile } from '#utils/common';
@@ -28,6 +28,26 @@ import i18n from './i18n.json';
 
 type AggregatedPerProcessStatusResponse = GoApiResponse<'/api/v2/aggregated-per-process-status/'>;
 type PerPhase = NonNullable<AggregatedPerProcessStatusResponse['results']>[number]['phase'];
+
+const perPhaseFormRoutes = {
+    [PER_PHASE_OVERVIEW]: 'perOverviewForm',
+    [PER_PHASE_ASSESSMENT]: 'perAssessmentForm',
+    [PER_PHASE_PRIORITIZATION]: 'perPrioritizationForm',
+    [PER_PHASE_WORKPLAN]: 'perWorkPlanForm',
+} as const;
+
+function getPhaseFormRoute(phase: number) {
+    if (
+        phase === PER_PHASE_OVERVIEW
+        || phase === PER_PHASE_ASSESSMENT
+        || phase === PER_PHASE_PRIORITIZATION
+        || phase === PER_PHASE_WORKPLAN
+    ) {
+        return perPhaseFormRoutes[phase];
+    }
+
+    return undefined;
+}
 
 export interface Props {
     phase: PerPhase;
@@ -51,29 +71,6 @@ function PerTableActions(props: Props) {
         per_perphases,
         ({ key }) => key,
         ({ value }) => value,
-    );
-
-    const getRouteUrl = useCallback(
-        (currentPhase: number) => {
-            const perPhaseUrl = {
-                [PER_PHASE_OVERVIEW]: 'perOverviewForm',
-                [PER_PHASE_ASSESSMENT]: 'perAssessmentForm',
-                [PER_PHASE_PRIORITIZATION]: 'perPrioritizationForm',
-                [PER_PHASE_WORKPLAN]: 'perWorkPlanForm',
-            } as const;
-
-            if (
-                currentPhase === PER_PHASE_OVERVIEW
-                || currentPhase === PER_PHASE_ASSESSMENT
-                || currentPhase === PER_PHASE_PRIORITIZATION
-                || currentPhase === PER_PHASE_WORKPLAN
-            ) {
-                return perPhaseUrl[currentPhase];
-            }
-
-            return undefined;
-        },
-        [],
     );
 
     const {
@@ -103,81 +100,85 @@ function PerTableActions(props: Props) {
         },
     });
 
-    const handleExportClick = useCallback(() => {
+    const handleExportClick = () => {
         triggerPerExcelExport(null);
-    }, [triggerPerExcelExport]);
+    };
+
+    if (isNotDefined(phase)) {
+        return null;
+    }
 
     return (
         <TableActions
-            extraActions={isDefined(phase) && (
+            actions={(
                 <>
-                    {phase === PER_PHASE_OVERVIEW ? (
-                        <DropdownMenuItem
-                            type="link"
-                            to="perOverviewForm"
+                    {phase <= PER_PHASE_WORKPLAN && (
+                        <Link
+                            to={getPhaseFormRoute(phase)}
                             urlParams={{ perId }}
+                            variant="secondary"
                         >
-                            {resolveToString(strings.tableActionEditLabel, { phaseDisplay: phaseMap?.[PER_PHASE_OVERVIEW] ?? '--' })}
-                        </DropdownMenuItem>
-                    ) : (
-                        <DropdownMenuItem
-                            type="link"
-                            to="perOverviewForm"
-                            urlParams={{ perId }}
-                        >
-                            {resolveToString(strings.tableActionViewLabel, { phaseDisplay: phaseMap?.[PER_PHASE_OVERVIEW] ?? '--' })}
-                        </DropdownMenuItem>
+                            {resolveToString(
+                                strings.tableActionEditLabel,
+                                { phaseDisplay },
+                            )}
+                        </Link>
                     )}
-                    {phase > PER_PHASE_ASSESSMENT && (
-                        <DropdownMenuItem
-                            type="link"
-                            to="perAssessmentForm"
+                    {phase === PER_PHASE_ACTION && (
+                        <Link
+                            to="perWorkPlanForm"
                             urlParams={{ perId }}
+                            variant="secondary"
                         >
-                            {resolveToString(strings.tableActionViewLabel, { phaseDisplay: phaseMap?.[PER_PHASE_ASSESSMENT] ?? '--' })}
-                        </DropdownMenuItem>
+                            {resolveToString(
+                                strings.tableActionEditLabel,
+                                { phaseDisplay: phaseMap?.[PER_PHASE_WORKPLAN] ?? '--' },
+                            )}
+                        </Link>
                     )}
-                    {phase > PER_PHASE_PRIORITIZATION && (
-                        <DropdownMenuItem
-                            type="link"
-                            to="perPrioritizationForm"
-                            urlParams={{ perId }}
-                        >
-                            {resolveToString(strings.tableActionEditLabel, { phaseDisplay: phaseMap?.[PER_PHASE_PRIORITIZATION] ?? '--' })}
-                        </DropdownMenuItem>
-                    )}
-                    <DropdownMenuItem
-                        type="button"
-                        name="export"
-                        disabled={exportPending}
-                        onClick={handleExportClick}
-                    >
-                        {strings.dropdownPerActionExportLabel}
-                    </DropdownMenuItem>
                 </>
             )}
         >
-            {isDefined(phase) && phase <= PER_PHASE_WORKPLAN && (
-                <Link
-                    to={getRouteUrl(phase)}
+            <MenuItem
+                to="perOverviewForm"
+                urlParams={{ perId }}
+            >
+                {resolveToString(
+                    phase === PER_PHASE_OVERVIEW
+                        ? strings.tableActionEditLabel
+                        : strings.tableActionViewLabel,
+                    { phaseDisplay: phaseMap?.[PER_PHASE_OVERVIEW] ?? '--' },
+                )}
+            </MenuItem>
+            {phase > PER_PHASE_ASSESSMENT && (
+                <MenuItem
+                    to="perAssessmentForm"
                     urlParams={{ perId }}
-                    withUnderline
+                >
+                    {resolveToString(
+                        strings.tableActionViewLabel,
+                        { phaseDisplay: phaseMap?.[PER_PHASE_ASSESSMENT] ?? '--' },
+                    )}
+                </MenuItem>
+            )}
+            {phase > PER_PHASE_PRIORITIZATION && (
+                <MenuItem
+                    to="perPrioritizationForm"
+                    urlParams={{ perId }}
                 >
                     {resolveToString(
                         strings.tableActionEditLabel,
-                        { phaseDisplay },
+                        { phaseDisplay: phaseMap?.[PER_PHASE_PRIORITIZATION] ?? '--' },
                     )}
-                </Link>
+                </MenuItem>
             )}
-            {isDefined(phase) && phase === PER_PHASE_ACTION && (
-                <Link
-                    to="perWorkPlanForm"
-                    urlParams={{ perId }}
-                    withUnderline
-                >
-                    {resolveToString(strings.tableActionEditLabel, { phaseDisplay: phaseMap?.[PER_PHASE_WORKPLAN] ?? '--' })}
-                </Link>
-            )}
+            <MenuItem
+                name={undefined}
+                disabled={exportPending}
+                onClick={handleExportClick}
+            >
+                {strings.dropdownPerActionExportLabel}
+            </MenuItem>
         </TableActions>
     );
 }
