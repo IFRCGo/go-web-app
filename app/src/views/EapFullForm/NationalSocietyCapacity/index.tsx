@@ -17,11 +17,11 @@ import {
 } from '@togglecorp/toggle-form';
 
 import GoMultiFileInput from '#components/next/domain/GoMultiFileInput';
+import SourceInformationInput from '#components/next/domain/SourceInformationInput';
 import TabPage from '#components/TabPage';
 import { EAP_ACCEPTED_FILE_FORMATS } from '#utils/constants';
 
 import { wordLimits } from '../common';
-import EAPSourceInformationInput from '../EAPSourceInformationInput';
 import { type PartialEapFullFormType } from '../schema';
 import SectionQualityCriteria from '../SectionQualityCriteria';
 
@@ -185,7 +185,7 @@ function NationalSocietyCapacity(props: Props) {
                         error={getErrorString(error?.ns_capacity_source_of_information)}
                     >
                         {value.ns_capacity_source_of_information?.map((source) => (
-                            <EAPSourceInformationInput
+                            <SourceInformationInput
                                 key={source.client_id}
                                 value={source}
                                 onChange={sources.update}

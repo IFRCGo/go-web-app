@@ -360,25 +360,19 @@ function Overview(props: Props) {
                         error={getErrorString(error?.country)}
                         readOnly
                     />
-                    <ListView layout="block" spacing="xs">
-                        <DistrictSearchSelectInput
-                            name="district"
-                            label={strings.drefFormAddRegion}
-                            multiple
-                            withSelectAllButton
-                            countryId={value.country}
-                            options={districtOptions}
-                            onOptionsChange={setDistrictOptions}
-                            value={value?.district}
-                            onChange={setFieldValue}
-                            error={getErrorString(error?.district)}
-                        />
-                        {isDefined(geoWarning) && (
-                            <Description status="warning">
-                                {geoWarning}
-                            </Description>
-                        )}
-                    </ListView>
+                    <DistrictSearchSelectInput
+                        name="district"
+                        label={strings.drefFormAddRegion}
+                        multiple
+                        withSelectAllButton
+                        countryId={value.country}
+                        options={districtOptions}
+                        onOptionsChange={setDistrictOptions}
+                        value={value?.district}
+                        onChange={setFieldValue}
+                        warning={geoWarning}
+                        error={getErrorString(error?.district)}
+                    />
                 </FieldGroup>
                 <FieldGroup
                     heading={strings.drefFormTitle}

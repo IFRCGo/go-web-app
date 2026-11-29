@@ -35,7 +35,6 @@ type TabKeys = 'overview' | 'eventDetail' | 'actions' | 'operation' | 'submissio
 // FORM ERROR
 
 const overviewFields: (keyof PartialFinalReport)[] = [
-    'total_dref_allocation',
     'main_donors',
     'title',
     'national_society',
@@ -51,7 +50,6 @@ const overviewFields: (keyof PartialFinalReport)[] = [
 
 const eventDetailFields: (keyof PartialFinalReport)[] = [
     'number_of_people_affected',
-    'num_assisted',
     'people_in_need',
     'estimated_number_of_affected_male',
     'estimated_number_of_affected_female',
@@ -76,6 +74,7 @@ const actionsFields: (keyof PartialFinalReport)[] = [
     'un_or_other_actor',
     'needs_identified',
     'is_there_major_coordination_mechanism',
+    'major_coordination_mechanism',
 ] satisfies (keyof PartialFinalReport)[];
 
 const operationFields: (keyof PartialFinalReport)[] = [
@@ -86,10 +85,11 @@ const operationFields: (keyof PartialFinalReport)[] = [
     'financial_report_description',
 
     'people_assisted',
-    'women',
-    'men',
-    'girls',
-    'boys',
+    'num_assisted',
+    'assisted_num_of_women',
+    'assisted_num_of_men',
+    'assisted_num_of_girls_under_18',
+    'assisted_num_of_boys_under_18',
     'disability_people_per',
     'people_per_urban',
     'people_per_local',
@@ -98,8 +98,19 @@ const operationFields: (keyof PartialFinalReport)[] = [
     'operation_objective',
     'response_strategy',
     'planned_interventions',
+    'selection_criteria',
     'risk_security',
     'risk_security_concern',
+    'has_anti_fraud_corruption_policy',
+    'has_sexual_abuse_policy',
+    'has_child_protection_policy',
+    'has_whistleblower_protection_policy',
+    'has_anti_sexual_harassment_policy',
+    'has_child_safeguarding_risk_analysis_assessment',
+    'proposed_action',
+    'sub_total_cost',
+    'total_cost',
+    'indirect_cost',
     'sub_total_expenditure_cost',
     'total_expenditure_cost',
     'indirect_expenditure_cost',
@@ -107,11 +118,13 @@ const operationFields: (keyof PartialFinalReport)[] = [
     'surge_deployment_expenditure_cost',
     'lessons_learned_and_challenges',
     'mitigation_efforts_and_achievements',
+    'total_dref_allocation',
 ] satisfies (keyof PartialFinalReport)[];
 
 const submissionFields: (keyof PartialFinalReport)[] = [
     'operation_start_date',
     'total_operation_timeframe',
+    'total_operation_timeframe_imminent',
     'operation_end_date',
     'date_of_publication',
 

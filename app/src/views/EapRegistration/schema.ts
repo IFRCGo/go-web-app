@@ -23,6 +23,12 @@ export const defaultFormValue: EapRegisterFormFields = {
 
 export type EapRegisterFormFields = PartialForm<EapRegisterRequestBody>;
 
+export function isDisasterSubTypeApplicable(
+    disasterType: EapRegisterFormFields['disaster_type'],
+) {
+    return disasterType === DISASTER_TYPE_EPIDEMIC || disasterType === DISASTER_TYPE_OTHER;
+}
+
 type FormSchema = ObjectSchema<EapRegisterFormFields>;
 type FormSchemaFields = ReturnType<FormSchema['fields']>
 
@@ -69,8 +75,7 @@ export const formSchema: FormSchema = {
             ['disaster_type'],
             ['disaster_sub_type'],
             (val): Pick<FormSchemaFields, 'disaster_sub_type'> => {
-                if (val?.disaster_type === DISASTER_TYPE_EPIDEMIC
-                     || val?.disaster_type === DISASTER_TYPE_OTHER) {
+                if (isDisasterSubTypeApplicable(val?.disaster_type)) {
                     return {
                         disaster_sub_type: {},
                     };

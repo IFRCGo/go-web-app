@@ -6,7 +6,6 @@ import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createActionColumn,
     createDateColumn,
-    createLinkColumn,
     createNumberColumn,
     createStringColumn,
     Section,
@@ -21,9 +20,10 @@ import {
 import CountrySelectInput from '#components/next/domain/CountrySelectInput';
 import RegionSelectInput, { type RegionOption } from '#components/next/domain/RegionSelectInput';
 import Link from '#components/next/Link';
-import WikiLink from '#components/WikiLink';
+import WikiLink from '#components/next/WikiLink';
 import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
+import { createCountryColumn } from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     useRequest,
@@ -93,34 +93,34 @@ export function Component() {
         setExpandedKey(keys.find((key) => key !== expandedKey));
     };
 
-    // NOTE: a country's earlier processes load when its row is expanded; until
-    // then the row stands in for them, so that its expand button is enabled
+    const hasEarlierProcesses = (row: PerProcessStatusItem) => (row.assessment_number ?? 0) > 1;
+
+    // NOTE: a country's earlier processes load when its row is expanded; right
+    // after a switch, the response is still that of the previous country
     const getSubRows = (row: PerProcessStatusItem) => {
-        if ((row.assessment_number ?? 0) <= 1) {
+        if (row.id !== expandedKey) {
             return undefined;
         }
-        if (row.id !== expandedKey) {
-            return [row];
-        }
-        return countryStatusResponse?.results?.filter((subRow) => subRow.id !== row.id);
+        return countryStatusResponse?.results?.filter(
+            (subRow) => subRow.country === row.country && subRow.id !== row.id,
+        );
     };
 
     const getRouteHref = useRouteHref();
 
     const columns = useMemo(
         () => ([
-            createLinkColumn<PerProcessStatusItem, number>(
+            createCountryColumn<PerProcessStatusItem, number>(
                 'country',
                 strings.tableCountryTitle,
-                (item) => item.country_details?.name,
-                (item) => getRouteHref({
-                    to: 'countryPreparedness',
-                    urlParams: {
-                        countryId: item.country,
-                        perId: item.id,
+                (item) => item.country_details,
+                getRouteHref,
+                {
+                    countryPage: {
+                        to: 'countryPreparedness',
+                        urlParamsSelector: (item) => ({ perId: item.id }),
                     },
-                }),
-                { width: 'sm' },
+                },
             ),
             createDateColumn<PerProcessStatusItem, number>(
                 'date_of_assessment',
@@ -173,7 +173,6 @@ export function Component() {
                     >
                         {strings.newProcessButtonLabel}
                     </Link>
-                    {/* FIXME: no next WikiLink yet (an icon-only link needs a name) */}
                     <WikiLink
                         pathName="user_guide/Preparedness#register-or-update-a-per-process"
                     />
@@ -213,6 +212,7 @@ export function Component() {
                 sorting={sortState.sorting}
                 onSortingChange={sortState.setSorting}
                 getSubRows={getSubRows}
+                hasSubRows={hasEarlierProcesses}
                 expandedKeys={isDefined(expandedKey) ? [expandedKey] : []}
                 onExpandedKeysChange={handleExpandedKeysChange}
             />

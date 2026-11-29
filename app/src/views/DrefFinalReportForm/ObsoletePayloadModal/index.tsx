@@ -5,6 +5,7 @@ import {
     Dialog,
     Text,
 } from '@ifrc-go/ui/next';
+import { resolveToComponent } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     isNotDefined,
@@ -68,18 +69,18 @@ function ObsoletePayloadResolutionModal(props: Props) {
             {!finalReportPending && (
                 <>
                     <Description>
-                        {strings.drefConflictWhileSaving}
-                        <Text variant="strong">
-                            {getUserName(finalReportResponse?.modified_by_details)}
-                        </Text>
+                        {resolveToComponent(
+                            strings.drefChangesNewerVersionMessage,
+                            {
+                                userName: (
+                                    <Text variant="strong">
+                                        {getUserName(finalReportResponse?.modified_by_details)}
+                                    </Text>
+                                ),
+                            },
+                        )}
                     </Description>
                     <Description>
-                        {strings.drefChangesWillBeOverridden}
-                    </Description>
-                    <Description>
-                        <Text variant="strong">
-                            {strings.drefChangesNoteLabel}
-                        </Text>
                         {strings.drefChangesWillBeOverridden}
                     </Description>
                 </>

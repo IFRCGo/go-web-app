@@ -1,13 +1,9 @@
-import {
-    useContext,
-    useState,
-} from 'react';
-import { FormStateContext } from '@ifrc-go/ui/contexts';
+import { useState } from 'react';
 import { useDebouncedValue } from '@ifrc-go/ui/hooks';
 import {
-    SelectLayout,
-    type SelectLayoutProps,
-} from '@ifrc-go/ui/next/base';
+    SearchSelectInput,
+    type SearchSelectInputProps,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -20,6 +16,7 @@ import {
     useLazyRequest,
     useRequest,
 } from '#utils/restRequest';
+import { type DistributiveOmit } from '#utils/types';
 
 import { type DomainSearchSelectInputProps } from '../types';
 
@@ -35,12 +32,9 @@ function labelSelector(district: DistrictItem) {
     return district.name;
 }
 
-/** Omit that keeps the branches of a union apart (a plain Omit merges them) */
-type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
-
 type Props<NAME> = DistributiveOmit<
     DomainSearchSelectInputProps<NAME, DistrictItem, number>,
-    'withDiffView' | 'prevValue'
+    'withDiffView' | 'prevValue' | 'onSelectAll'
 > & {
     /** Searches only the districts of this country */
     countryId?: number;
@@ -57,11 +51,12 @@ function DistrictSearchSelectInput<const NAME>(props: Props<NAME>) {
         label,
         ariaLabel,
         hint,
+        warning,
         error,
-        disabled: disabledFromProps,
-        readOnly: readOnlyFromProps,
+        disabled,
+        readOnly,
         required,
-        variant: variantFromProps,
+        variant,
         options,
         onOptionsChange,
         placeholder,
@@ -74,11 +69,6 @@ function DistrictSearchSelectInput<const NAME>(props: Props<NAME>) {
         withSelectAllButton,
         countryId,
     } = props;
-
-    const formState = useContext(FormStateContext);
-    const disabled = disabledFromProps ?? formState.disabled;
-    const readOnly = readOnlyFromProps ?? formState.readOnly;
-    const variant = variantFromProps ?? formState.inputVariant ?? 'form';
 
     const [opened, setOpened] = useState(false);
     const [searchText, setSearchText] = useState<string | undefined>('');
@@ -128,21 +118,33 @@ function DistrictSearchSelectInput<const NAME>(props: Props<NAME>) {
         });
     };
 
+    // NOTE: the props unions pair label with ariaLabel, and `multiple` with the
+    // value, handler and select-all types
+    const unionProps = {
+        label,
+        ariaLabel,
+        multiple,
+        value,
+        onChange,
+        withoutClearButton,
+        withSelectAllButton: withSelectAllButton && isDefined(countryId),
+        onSelectAll: handleSelectAll,
+    } as SearchSelectInputProps<NAME, DistrictItem, number>;
+
     return (
-        <SelectLayout
+        <SearchSelectInput
             // eslint-disable-next-line react/jsx-props-no-spreading
-            {...({ multiple, value, onChange } as SelectLayoutProps<NAME, DistrictItem, number>)}
+            {...unionProps}
             className={className}
             name={name}
-            label={label}
-            ariaLabel={ariaLabel}
             hint={hint}
+            warning={warning}
             error={error}
-            disabled={disabled || selectAllPending}
+            disabled={selectAllPending ? true : disabled}
             readOnly={readOnly}
             required={required}
             variant={variant}
-            icons={before}
+            before={before}
             options={options}
             onOptionsChange={onOptionsChange}
             searchOptions={response?.results}
@@ -155,11 +157,6 @@ function DistrictSearchSelectInput<const NAME>(props: Props<NAME>) {
             labelSelector={labelSelector}
             placeholder={placeholder}
             autoFocus={autoFocus}
-            selectedOnTop
-            withoutClearButton={withoutClearButton}
-            onSelectAll={withSelectAllButton && isDefined(countryId)
-                ? handleSelectAll
-                : undefined}
         />
     );
 }

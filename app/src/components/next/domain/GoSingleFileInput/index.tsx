@@ -148,17 +148,18 @@ function GoSingleFileInput<const NAME>(props: Props<NAME>) {
     return (
         <ListView layout="block" spacing="sm">
             <ListView spacing="sm" layoutOptions={{ wrap: true }}>
-                <FileInputButton
-                    name={name}
-                    accept={accept}
-                    variant={variant}
-                    before={before}
-                    onChange={handleFileChange}
-                    disabled={inputDisabled}
-                    readOnly={readOnlyFromProps}
-                >
-                    {children}
-                </FileInputButton>
+                {!readOnly && (
+                    <FileInputButton
+                        name={name}
+                        accept={accept}
+                        variant={variant}
+                        before={before}
+                        onChange={handleFileChange}
+                        disabled={inputDisabled}
+                    >
+                        {children}
+                    </FileInputButton>
+                )}
                 {isNotDefined(selectedFileUrl) && !withoutStatus && (
                     <Description variant="light">
                         {strings.goSingleFileInputNoFileMessage}

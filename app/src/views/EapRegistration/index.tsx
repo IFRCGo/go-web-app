@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import {
+    useRef,
+    useState,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
@@ -43,6 +46,7 @@ import {
     type EapRegisterFormFields,
     type EapRegisterRequestBody,
     formSchema,
+    isDisasterSubTypeApplicable,
 } from './schema';
 
 import i18n from './i18n.json';
@@ -128,17 +132,23 @@ export function Component() {
         triggerEapRegistration(formValues as EapRegisterRequestBody);
     };
 
-    // NOTE: the errors are shown at the top of the form
+    const pageRef = useRef<HTMLDivElement>(null);
+
+    // NOTE: the required fields, and so the first errors, are at the top of the form
     const handleFormError = () => {
-        window.scrollTo({ top: 0 });
+        pageRef.current?.scrollIntoView();
     };
 
-    const handleSubmitButtonClick = createSubmitHandler(
-        validate,
-        setError,
-        handleRegisterFormValidation,
-        handleFormError,
-    );
+    // NOTE: built on click, since the error handler reads the page ref
+    const handleSubmitButtonClick = () => {
+        const submit = createSubmitHandler(
+            validate,
+            setError,
+            handleRegisterFormValidation,
+            handleFormError,
+        );
+        submit();
+    };
 
     const handleDisasterTypeChange = (newValue: number | undefined) => {
         setFieldValue(newValue, 'disaster_type');
@@ -160,6 +170,7 @@ export function Component() {
 
     return (
         <Page
+            elementRef={pageRef}
             heading={strings.registrationHeading}
             description={resolveToComponent(
                 strings.registrationDescription,
@@ -226,14 +237,16 @@ export function Component() {
                         onChange={handleDisasterTypeChange}
                         error={getErrorString(error?.disaster_type)}
                     />
-                    <TextInput
-                        name="disaster_sub_type"
-                        ariaLabel={strings.disasterSubTypeLabel}
-                        placeholder={strings.disasterSubTypePlaceholder}
-                        value={value?.disaster_sub_type}
-                        onChange={setFieldValue}
-                        error={getErrorString(error?.disaster_sub_type)}
-                    />
+                    {isDisasterSubTypeApplicable(value?.disaster_type) && (
+                        <TextInput
+                            name="disaster_sub_type"
+                            ariaLabel={strings.disasterSubTypeLabel}
+                            placeholder={strings.disasterSubTypePlaceholder}
+                            value={value?.disaster_sub_type}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.disaster_sub_type)}
+                        />
+                    )}
                 </FieldGroup>
                 <FieldGroup
                     heading={strings.type}

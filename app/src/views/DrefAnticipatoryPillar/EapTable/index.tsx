@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
-    createLinkColumn,
     createStringColumn,
     Section,
     Table,
@@ -23,6 +22,7 @@ import {
     createBudgetColumn,
     createCountryColumn,
     createDisasterTypeColumn,
+    createTitleLinkColumn,
 } from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
@@ -93,7 +93,7 @@ function EapTable() {
             ),
             // EAP name links to the generated EAP Summary PDF.
             // TODO: open in a new window once the export route supports it.
-            createLinkColumn<EapListItem, Key>(
+            createTitleLinkColumn<EapListItem, Key>(
                 'name',
                 strings.eapTableName,
                 (item) => [item.country_details?.name, item.disaster_type_details?.name]
@@ -103,7 +103,6 @@ function EapTable() {
                     to: 'eapSummaryExport',
                     urlParams: { eapId: item.id },
                 }),
-                { stretch: true },
             ),
             createStringColumn<EapListItem, Key>(
                 'status',

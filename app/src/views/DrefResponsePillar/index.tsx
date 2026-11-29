@@ -16,7 +16,6 @@ import FaqHeading from '#components/next/domain/Faq/FaqHeading';
 import TermText from '#components/next/domain/Faq/TermText';
 import FaqList from '#components/next/domain/FaqList';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import { DREF_TYPE_RESPONSE } from '#utils/constants';
 import {
     DREF_ADVANCE_PAYMENT_FORM_URL,
@@ -39,8 +38,14 @@ export function Component() {
     const strings = useTranslation(i18n);
 
     return (
-        <TabPage>
-            <ListView layout="grid">
+        <ListView
+            layout="block"
+            spacing="3xl"
+        >
+            <ListView
+                layout="grid"
+                layoutOptions={{ minColumnSize: 'md' }}
+            >
                 <Description>
                     {strings.responseIntro}
                 </Description>
@@ -316,7 +321,7 @@ export function Component() {
             <DrefOperationsMap />
             <DrefOperationsTable />
             <DrefKeyResources pillar="response" />
-        </TabPage>
+        </ListView>
     );
 }
 
