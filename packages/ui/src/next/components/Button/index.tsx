@@ -6,9 +6,11 @@ import {
 import FormStateContext from '#contexts/form-state';
 import ButtonLayout from '#next/base/ButtonLayout';
 import RawButton from '#next/base/RawButton';
+import TooltipLayout from '#next/base/TooltipLayout';
 import {
     type ButtonVariant,
     buttonVariantToLook,
+    iconLook,
 } from '#next/utils/button';
 
 import ConfirmDialog from '../ConfirmDialog';
@@ -19,11 +21,8 @@ interface BaseProps<NAME> {
     className?: string;
     elementRef?: React.Ref<HTMLButtonElement>;
     name: NAME;
+    /** The label, or the icon of an icon button */
     children: React.ReactNode;
-    /** Defaults to secondary */
-    variant?: ButtonVariant;
-    before?: React.ReactNode;
-    after?: React.ReactNode;
     /** A submit button is also disabled when its form section is disabled or read-only */
     disabled?: boolean;
     type?: 'button' | 'submit' | 'reset';
@@ -45,11 +44,33 @@ interface ConfirmProps<NAME> {
     confirmHeading?: React.ReactNode;
 }
 
-export type Props<NAME> = BaseProps<NAME> & (ClickProps<NAME> | ConfirmProps<NAME>);
+/** An icon button needs a name, shown as its tooltip; other buttons are named by their label */
+type LookProps =
+    | {
+        /** Defaults to secondary */
+        variant?: ButtonVariant;
+        ariaLabel?: never;
+        before?: React.ReactNode;
+        after?: React.ReactNode;
+    }
+    | {
+        /** A bare icon: the children are the icon */
+        variant: 'icon';
+        /** The tooltip and the accessible name */
+        ariaLabel: string;
+        before?: never;
+        after?: never;
+    };
+
+export type Props<NAME> = BaseProps<NAME>
+    & LookProps
+    & (ClickProps<NAME> | ConfirmProps<NAME>);
 
 /**
  * A button. With `onConfirm` it asks for confirmation first, in a dialog
- * whose confirming action carries the button's own label.
+ * whose confirming action carries the button's own label. With
+ * `variant="icon"` it shows only its icon, and `ariaLabel` names it and is
+ * shown as its tooltip.
  */
 function Button<const NAME>(props: Props<NAME>) {
     const {
@@ -58,6 +79,7 @@ function Button<const NAME>(props: Props<NAME>) {
         name,
         children,
         variant = 'secondary',
+        ariaLabel,
         before,
         after,
         disabled: disabledFromProps,
@@ -92,10 +114,11 @@ function Button<const NAME>(props: Props<NAME>) {
                 onClick={handleClick}
                 disabled={disabled}
                 type={type}
+                aria-label={ariaLabel}
             >
                 <ButtonLayout
                     // eslint-disable-next-line react/jsx-props-no-spreading
-                    {...buttonVariantToLook[variant]}
+                    {...(variant === 'icon' ? iconLook : buttonVariantToLook[variant])}
                     className={className}
                     before={before}
                     after={after}
@@ -103,13 +126,16 @@ function Button<const NAME>(props: Props<NAME>) {
                 >
                     {children}
                 </ButtonLayout>
+                {variant === 'icon' && (
+                    <TooltipLayout description={ariaLabel} withoutTriggerDescription />
+                )}
             </RawButton>
             {confirming && (
                 <ConfirmDialog
                     name={name}
                     heading={confirmHeading}
                     message={confirmMessage}
-                    confirmLabel={children}
+                    confirmLabel={variant === 'icon' ? ariaLabel : children}
                     onConfirm={handleConfirm}
                     onCancel={() => setConfirming(false)}
                 />

@@ -11,6 +11,8 @@
     .item {
         display: flex;
         align-items: center;
+        /* NOTE: apps often give list items a margin; crumbs sit on one line */
+        margin: 0;
         color: var(--go-ui-surface-color-text-light);
 
         /* NOTE: parent crumbs are muted links (v2 links turned black over the gray) */

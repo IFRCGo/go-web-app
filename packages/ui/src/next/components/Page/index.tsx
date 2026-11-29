@@ -21,6 +21,8 @@ import styles from './styles.module.css';
 
 export interface Props extends AsyncStateProps {
     className?: string;
+    /** Ref to the page's root element, for scrolling it into view */
+    elementRef?: React.RefObject<HTMLDivElement | null>;
     breadcrumbs?: React.ReactNode;
     /** A link back to the parent page, in place of breadcrumbs; it always has the back look */
     backLink?: { href: string | null | undefined; label: React.ReactNode };
@@ -60,6 +62,7 @@ const surfaces = {
 function Page(props: Props) {
     const {
         className,
+        elementRef,
         breadcrumbs,
         backLink,
         overline,
@@ -85,7 +88,7 @@ function Page(props: Props) {
     }), [disabled, readOnly, parentFormState]);
 
     return (
-        <div className={_cs(styles.page, className)}>
+        <div ref={elementRef} className={_cs(styles.page, className)}>
             {banner}
             <PageHeader
                 className={styles.header}

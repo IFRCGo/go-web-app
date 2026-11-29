@@ -70,3 +70,8 @@
         transform: translateY(-5pt);
     }
 }
+
+.close-button {
+    display: inline-flex;
+    position: static;
+}

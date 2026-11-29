@@ -2,6 +2,7 @@ import { _cs } from '@togglecorp/fujs';
 
 import CheckboxLayout from '#next/base/CheckboxLayout';
 import InputError from '#next/base/InputError';
+import InputWarning from '#next/base/InputWarning';
 import {
     type AccessibleNameProps,
     type CommonInputProps,
@@ -27,6 +28,7 @@ function Switch<const NAME>(props: Props<NAME>) {
         name,
         label,
         ariaLabel,
+        warning,
         error,
         disabled: disabledFromProps,
         readOnly: readOnlyFromProps,
@@ -40,12 +42,14 @@ function Switch<const NAME>(props: Props<NAME>) {
     const {
         disabled,
         readOnly,
+        warningId,
         errorId,
         describedBy,
         invalid,
     } = useInputState({
         disabled: disabledFromProps,
         readOnly: readOnlyFromProps,
+        warning,
         error,
     });
 
@@ -71,6 +75,7 @@ function Switch<const NAME>(props: Props<NAME>) {
                 invalid={invalid}
                 required={required}
             />
+            {!error && warning && <InputWarning id={warningId}>{warning}</InputWarning>}
             {error && <InputError id={errorId}>{error}</InputError>}
         </div>
     );

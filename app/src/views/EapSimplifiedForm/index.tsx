@@ -20,7 +20,6 @@ import {
     Button,
     Description,
     Dialog,
-    IconButton,
     InlineView,
     ListView,
     Message,
@@ -739,14 +738,15 @@ export function Component() {
                                 {strings.saveButtonLabel}
                             </Button>
                             {canShare && (
-                                <IconButton
+                                <Button
+                                    variant="icon"
                                     name={undefined}
                                     onClick={setShowShareModalTrue}
                                     disabled={isNotDefined(eapId) || readOnly}
-                                    label={strings.formShareButtonAriaLabel}
+                                    ariaLabel={strings.formShareButtonAriaLabel}
                                 >
                                     <ShareFillIcon />
-                                </IconButton>
+                                </Button>
                             )}
                         </>
                     ) : (

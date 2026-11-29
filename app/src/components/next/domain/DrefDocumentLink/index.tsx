@@ -7,7 +7,7 @@ interface Props {
     /** Not every DREF document is published yet */
     url: string | undefined;
     /** Defaults to the outlined button look */
-    variant?: LinkVariant;
+    variant?: Exclude<LinkVariant, 'icon'>;
 }
 
 /** A link to a DREF document, shown disabled until the document has a URL */

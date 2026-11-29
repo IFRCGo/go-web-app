@@ -56,8 +56,6 @@ export type { Props as HeadingProps, HeadingVariant } from './components/Heading
 export { default as Heading } from './components/Heading';
 export type { Props as HtmlDisplayProps } from './components/HtmlDisplay';
 export { default as HtmlDisplay } from './components/HtmlDisplay';
-export type { Props as IconButtonProps } from './components/IconButton';
-export { default as IconButton } from './components/IconButton';
 export type { Props as IframeProps } from './components/Iframe';
 export { default as Iframe } from './components/Iframe';
 export type { Props as ImageProps } from './components/Image';
@@ -106,6 +104,8 @@ export type { Props as ProgressBarProps } from './components/ProgressBar';
 export { default as ProgressBar } from './components/ProgressBar';
 export type { Props as RadioInputProps } from './components/RadioInput';
 export { default as RadioInput } from './components/RadioInput';
+export type { Props as ReducedListDisplayProps } from './components/ReducedListDisplay';
+export { default as ReducedListDisplay } from './components/ReducedListDisplay';
 export type { Props as RemovableItemProps } from './components/RemovableItem';
 export { default as RemovableItem } from './components/RemovableItem';
 export type { Props as RepeatableListProps } from './components/RepeatableList';
@@ -134,6 +134,7 @@ export type {
     ActionColumnParams,
     ColumnOptions,
     TableColumn,
+    ValueColumnOptions,
 } from './components/Table/columns';
 export {
     createActionColumn,

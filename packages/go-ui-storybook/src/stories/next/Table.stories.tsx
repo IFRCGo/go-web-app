@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import {
+    useEffect,
+    useState,
+} from 'react';
 import {
     Button,
     createActionColumn,
@@ -150,6 +153,56 @@ export const PagedList: Story = {
         columns,
     },
     render: () => <PagedExample />,
+};
+
+// NOTE: sub-rows fetched when a row first expands; a loading row shows meanwhile
+function LazySubRowsExample() {
+    const [expandedKeys, setExpandedKeys] = useState<number[]>([]);
+    const [loadedUpdates, setLoadedUpdates] = useState<Record<number, Operation[]>>({});
+
+    useEffect(() => {
+        const pendingKeys = expandedKeys.filter((key) => !loadedUpdates[key]);
+        if (pendingKeys.length === 0) {
+            return undefined;
+        }
+        const timeout = window.setTimeout(() => {
+            setLoadedUpdates((prev) => ({
+                ...prev,
+                ...Object.fromEntries(pendingKeys.map((key) => [
+                    key,
+                    operations.find((operation) => operation.id === key)?.updates ?? [],
+                ])),
+            }));
+        }, 1500);
+        return () => window.clearTimeout(timeout);
+    }, [expandedKeys, loadedUpdates]);
+
+    return (
+        <Section heading="Operations">
+            <Table
+                caption="Operations"
+                data={operations}
+                keySelector={keySelector}
+                columns={[
+                    ...columns.slice(0, 1),
+                    createNumberColumn<Operation, number>('people', 'People affected', (row) => row.people, { invalidText: '' }),
+                ]}
+                hasSubRows={(row) => (row.updates?.length ?? 0) > 0}
+                getSubRows={(row) => loadedUpdates[row.id]}
+                expandedKeys={expandedKeys}
+                onExpandedKeysChange={setExpandedKeys}
+            />
+        </Section>
+    );
+}
+
+export const LazySubRows: Story = {
+    args: {
+        data: operations,
+        keySelector,
+        columns,
+    },
+    render: () => <LazySubRowsExample />,
 };
 
 export const FilteredEmpty: Story = {

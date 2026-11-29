@@ -2,11 +2,11 @@ import {
     AddLineIcon,
     DeleteBinLineIcon,
     MoreFillIcon,
+    QuestionLineIcon,
 } from '@ifrc-go/icons';
 import {
     Button,
     Dropdown,
-    IconButton,
     Link,
     ListView,
     Menu,
@@ -14,6 +14,7 @@ import {
     MoreInfo,
     Pagination,
     Tag,
+    Text,
 } from '@ifrc-go/ui/next';
 import type {
     Meta,
@@ -44,7 +45,7 @@ export const Variants: Story = {
             <Button name="s" onClick={fn()}>Secondary</Button>
             <Button name="t" variant="tertiary" onClick={fn()}>Tertiary</Button>
             <Button name="d" onConfirm={fn()} confirmMessage="The report will be deleted.">Delete</Button>
-            <IconButton name="i" label="Remove" onClick={fn()}><DeleteBinLineIcon /></IconButton>
+            <Button name="i" variant="icon" ariaLabel="Remove" onClick={fn()}><DeleteBinLineIcon /></Button>
         </ListView>
     ),
 };
@@ -56,7 +57,24 @@ export const Links: Story = {
             <Link href="/emergencies/" variant="underline" withLinkIcon>View All Emergencies</Link>
             <Link href="https://ifrc.org">External</Link>
             <Link href="https://ifrc.org" variant="secondary">Open dashboard</Link>
+            <Link href="https://go-wiki.ifrc.org" variant="icon" ariaLabel="Wiki"><QuestionLineIcon /></Link>
         </ListView>
+    ),
+};
+
+export const LinksInText: Story = {
+    render: () => (
+        <Text>
+            The early action protocol is reviewed by the
+            {' '}
+            <Link href="https://ifrc.org">Validation Committee of the Disaster Response Emergency Fund</Link>
+            {' '}
+            before activation; see the
+            {' '}
+            <Link href="/emergencies/" variant="underline">list of active emergencies</Link>
+            {' '}
+            for the current state.
+        </Text>
     ),
 };
 
