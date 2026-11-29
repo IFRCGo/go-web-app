@@ -701,8 +701,9 @@ export const formSchema: FormSchema = {
                     wordLimits.rcrc_movement_involvement,
                 )],
             },
+            // NOTE: the total is the sum of the readiness, pre-positioning and
+            // early action budgets, which are required themselves
             total_budget: {
-                required: isSubmit,
                 validations: [
                     positiveIntegerCondition,
                     maxBudgetCondition('Total budget'),

@@ -76,12 +76,6 @@ function ObsoletePayloadResolutionModal(props: Props) {
                     <Description>
                         {strings.drefChangesWillBeOverridden}
                     </Description>
-                    <Description>
-                        <Text variant="strong">
-                            {strings.drefChangesNoteLabel}
-                        </Text>
-                        {strings.drefChangesWillBeOverridden}
-                    </Description>
                 </>
             )}
         </Dialog>
