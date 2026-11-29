@@ -101,7 +101,8 @@ function PageHeader(props: Props) {
                             )}
                             {description && (
                                 <TextLayout
-                                    as="p"
+                                    // NOTE: links in a description render blocks
+                                    as="div"
                                     className={styles.description}
                                     textAlign="center"
                                 >

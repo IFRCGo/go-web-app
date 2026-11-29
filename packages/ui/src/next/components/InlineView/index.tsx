@@ -17,7 +17,7 @@ export interface Props {
      */
     wrapBreakpoint?: 'sm' | 'md' | 'lg' | 'none';
     /** Cross-axis alignment of the slots; defaults to center */
-    alignItems?: 'start' | 'center';
+    alignItems?: 'start' | 'center' | 'end';
 }
 
 /**

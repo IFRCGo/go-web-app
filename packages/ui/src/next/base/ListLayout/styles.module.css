@@ -98,6 +98,10 @@
         &.with-start-alignment {
             align-items: start;
         }
+
+        &.with-end-alignment {
+            align-items: end;
+        }
     }
 
     &.block-layout {
