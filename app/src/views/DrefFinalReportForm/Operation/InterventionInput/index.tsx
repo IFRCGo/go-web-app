@@ -1,217 +1,183 @@
+import { useContext } from 'react';
 import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
-import {
-    Button,
-    Container,
-    InputSection,
-    NumberInput,
-    TextArea,
-} from '@ifrc-go/ui';
+import { FormStateContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    isDefined,
-    isNotDefined,
-} from '@togglecorp/fujs';
+    Button,
+    Description,
+    ExpandableSection,
+    FieldGroup,
+    ListView,
+    NumberInput,
+    TextArea,
+    useRepeatableList,
+} from '@ifrc-go/ui/next';
+import { isDefined } from '@togglecorp/fujs';
 import {
-    type ArrayError,
+    type Error,
     getErrorObject,
-    type SetValueArg,
-    useFormArray,
-    useFormObject,
+    getErrorString,
 } from '@togglecorp/toggle-form';
-
-import NonFieldError from '#components/NonFieldError';
 
 import { type PartialFinalReport } from '../../schema';
 import IndicatorInput from './IndicatorInput';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type PlannedInterventionFormFields = NonNullable<PartialFinalReport['planned_interventions']>[number];
-type IndicatorFormFields = NonNullable<PlannedInterventionFormFields['indicators']>[number];
-
-const defaultInterventionValue: PlannedInterventionFormFields = {
-    client_id: '-1',
-};
 
 interface Props {
     value: PlannedInterventionFormFields;
-    error: ArrayError<PlannedInterventionFormFields> | undefined;
-    onChange: (
-        value: SetValueArg<PlannedInterventionFormFields>,
-        index: number,
-    ) => void;
-    onRemove: (index: number) => void;
-    index: number;
+    /** The row's own error (the list error keyed by its client_id) */
+    error: Error<PlannedInterventionFormFields> | undefined;
+    onChange: (clientId: string, value: PlannedInterventionFormFields) => void;
+    onRemove: (clientId: string) => void;
     titleMap: Record<string, string> | undefined;
-    readOnly: boolean;
-    disabled?: boolean;
 }
 
 function InterventionInput(props: Props) {
     const {
+        value,
         error: errorFromProps,
         onChange,
-        value,
-        index,
         onRemove,
         titleMap,
-        readOnly,
-        disabled,
     } = props;
 
     const strings = useTranslation(i18n);
+    const { disabled, readOnly } = useContext(FormStateContext);
+    const error = getErrorObject(errorFromProps);
+    const rowError = getErrorString(errorFromProps);
 
-    const onFieldChange = useFormObject(index, onChange, defaultInterventionValue);
+    const interventionLabel = (isDefined(value.title) && titleMap?.[value.title]) || '--';
 
-    const interventionLabel = isDefined(value.title)
-        ? titleMap?.[value.title]
-        : undefined;
+    const handleFieldChange = <K extends keyof PlannedInterventionFormFields>(
+        fieldValue: PlannedInterventionFormFields[K],
+        fieldName: K,
+    ) => {
+        onChange(value.client_id, { ...value, [fieldName]: fieldValue });
+    };
 
-    const error = (value && value.client_id && errorFromProps)
-        ? getErrorObject(errorFromProps?.[value.client_id])
-        : undefined;
-
-    const {
-        setValue: onIndicatorChange,
-    } = useFormArray<'indicators', IndicatorFormFields>(
+    // NOTE: the indicators come from the DREF; rows are only updated, never added or removed
+    const indicators = useRepeatableList(
         'indicators' as const,
-        onFieldChange,
+        value.indicators,
+        handleFieldChange,
     );
+    const indicatorsError = getErrorObject(error?.indicators);
+    const hasIndicators = (value.indicators?.length ?? 0) > 0;
 
     return (
-        <InputSection
-            title={interventionLabel ?? '--'}
-            numPreferredColumns={1}
-            description={(
-                <>
-                    <NumberInput
-                        label={strings.drefFormInterventionBudgetLabel}
-                        name="budget"
-                        value={value.budget}
-                        onChange={onFieldChange}
-                        error={error?.budget}
-                        disabled={disabled}
-                        readOnly={readOnly}
-                        withAsterisk
-                    />
-                    <NumberInput
-                        label={strings.drefFormInterventionPersonTargetedLabel}
-                        name="person_targeted"
-                        value={value.person_targeted}
-                        onChange={onFieldChange}
-                        error={error?.person_targeted}
-                        disabled={disabled}
-                        readOnly={readOnly}
-                        withAsterisk
-                    />
-                    <NumberInput
-                        label={strings.drefFormInterventionPersonAssistedLabel}
-                        name="person_assisted"
-                        value={value.person_assisted}
-                        onChange={onFieldChange}
-                        error={error?.person_assisted}
-                        disabled={disabled}
-                        readOnly={readOnly}
-                        withAsterisk
-                    />
-                    <NumberInput
-                        label={strings.drefOperationalUpdateIndicatorMaleLabel}
-                        name="male"
-                        value={value.male}
-                        onChange={onFieldChange}
-                        error={error?.male}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <NumberInput
-                        label={strings.drefOperationalUpdateIndicatorFemaleLabel}
-                        name="female"
-                        value={value.female}
-                        onChange={onFieldChange}
-                        error={error?.female}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                </>
-            )}
+        <ExpandableSection
+            heading={interventionLabel}
+            initiallyExpanded
         >
-            <div className={styles.action}>
-                <Button
-                    name={index}
-                    onClick={onRemove}
-                    styleVariant="action"
-                    title={strings.drefFormRemoveIntervention}
-                    disabled={disabled || readOnly}
-                    before={<DeleteBinTwoLineIcon />}
-                >
-                    {strings.drefFinalReportRemoveIntervention}
-                </Button>
-            </div>
-            <NonFieldError error={error} />
+            {isDefined(rowError) && (
+                <Description status="negative">{rowError}</Description>
+            )}
+            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+                <NumberInput
+                    name="budget"
+                    label={strings.drefFormInterventionBudgetLabel}
+                    value={value.budget}
+                    onChange={handleFieldChange}
+                    error={getErrorString(error?.budget)}
+                    required
+                />
+                <NumberInput
+                    name="person_targeted"
+                    label={strings.drefFormInterventionPersonTargetedLabel}
+                    value={value.person_targeted}
+                    onChange={handleFieldChange}
+                    error={getErrorString(error?.person_targeted)}
+                    required
+                />
+                <NumberInput
+                    name="person_assisted"
+                    label={strings.drefFormInterventionPersonAssistedLabel}
+                    value={value.person_assisted}
+                    onChange={handleFieldChange}
+                    error={getErrorString(error?.person_assisted)}
+                    required
+                />
+                <NumberInput
+                    name="male"
+                    label={strings.drefOperationalUpdateIndicatorMaleLabel}
+                    value={value.male}
+                    onChange={handleFieldChange}
+                    error={getErrorString(error?.male)}
+                />
+                <NumberInput
+                    name="female"
+                    label={strings.drefOperationalUpdateIndicatorFemaleLabel}
+                    value={value.female}
+                    onChange={handleFieldChange}
+                    error={getErrorString(error?.female)}
+                />
+            </ListView>
             <TextArea
-                label={strings.drefFormListOfActivities}
                 name="description"
+                label={strings.drefFormListOfActivities}
                 value={value.description}
-                onChange={onFieldChange}
-                error={error?.description}
-                readOnly={readOnly}
-                disabled={disabled}
-                autoBullets
+                onChange={handleFieldChange}
+                error={getErrorString(error?.description)}
+                withAutoBullets
             />
             <TextArea
-                label={strings.finalReportPlannedInterventionNarrativeAchievement}
                 name="narrative_description_of_achievements"
+                label={strings.finalReportPlannedInterventionNarrativeAchievement}
                 value={value.narrative_description_of_achievements}
-                onChange={onFieldChange}
-                error={error?.narrative_description_of_achievements}
-                disabled={disabled}
-                readOnly={readOnly}
-                autoBullets
+                onChange={handleFieldChange}
+                error={getErrorString(error?.narrative_description_of_achievements)}
+                withAutoBullets
             />
             <TextArea
-                label={strings.finalReportPlannedInterventionLessonsLearnt}
                 name="lessons_learnt"
+                label={strings.finalReportPlannedInterventionLessonsLearnt}
                 value={value.lessons_learnt}
-                onChange={onFieldChange}
-                error={error?.lessons_learnt}
-                disabled={disabled}
-                readOnly={readOnly}
-                autoBullets
+                onChange={handleFieldChange}
+                error={getErrorString(error?.lessons_learnt)}
+                withAutoBullets
             />
             <TextArea
-                label={strings.finalReportPlannedInterventionChallenges}
                 name="challenges"
+                label={strings.finalReportPlannedInterventionChallenges}
                 value={value.challenges}
-                onChange={onFieldChange}
-                error={error?.challenges}
-                disabled={disabled}
-                readOnly={readOnly}
-                autoBullets
+                onChange={handleFieldChange}
+                error={getErrorString(error?.challenges)}
+                withAutoBullets
             />
-            <Container
+            <FieldGroup
                 heading={strings.drefFormIndicatorsLabel}
-                headingLevel={5}
+                error={getErrorString(error?.indicators)}
             >
-                <NonFieldError error={getErrorObject(error?.indicators)} />
-                {value?.indicators?.map((indicator, i) => (
+                {hasIndicators ? value.indicators?.map((indicator) => (
                     <IndicatorInput
                         key={indicator.client_id}
-                        index={i}
                         value={indicator}
-                        onChange={onIndicatorChange}
-                        error={getErrorObject(error?.indicators)}
-                        disabled={disabled}
-                        readOnly={readOnly}
+                        onChange={indicators.update}
+                        error={getErrorObject(indicatorsError?.[indicator.client_id])}
                     />
-                ))}
-                {(isNotDefined(value.indicators) || value.indicators.length === 0) && (
-                    <div className={styles.emptyMessage}>
+                )) : (
+                    <Description variant="light">
                         {strings.drefFormNoIndicatorMessage}
-                    </div>
+                    </Description>
                 )}
-            </Container>
-        </InputSection>
+            </FieldGroup>
+            {!readOnly && (
+                <ListView layoutOptions={{ align: 'end' }}>
+                    <Button
+                        name={value.client_id}
+                        variant="tertiary"
+                        before={<DeleteBinTwoLineIcon />}
+                        onClick={onRemove}
+                        disabled={disabled}
+                    >
+                        {strings.drefFinalReportRemoveIntervention}
+                    </Button>
+                </ListView>
+            )}
+        </ExpandableSection>
     );
 }
 

@@ -1,15 +1,13 @@
 import { useMemo } from 'react';
-import {
-    Container,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
+    createLinkColumn,
     createStringColumn,
-    numericIdSelector,
-} from '@ifrc-go/ui/utils';
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import { numericIdSelector } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     isNotDefined,
@@ -18,12 +16,14 @@ import {
 
 import useAuth from '#hooks/domain/useAuth';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
 import { EAP_TYPE_FULL } from '#utils/constants';
 import {
     createBudgetColumn,
-    createLinkColumn,
-} from '#utils/domain/tableHelpers';
+    createCountryColumn,
+    createDisasterTypeColumn,
+} from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     type GoApiUrlQuery,
@@ -39,28 +39,21 @@ type Key = EapListItem['id'];
 
 const PAGE_SIZE = 10;
 
-interface Props {
-    className?: string;
-}
-
-function EapTable(props: Props) {
-    const { className } = props;
+function EapTable() {
     const strings = useTranslation(i18n);
     const { eap_eap_status: eapStatusOptions } = useGlobalEnums();
     // Public page, private endpoint: without the skip this reads as an empty
     // table rather than a login prompt.
     const { isAuthenticated } = useAuth();
 
-    const {
-        page,
-        setPage,
-        limit,
-        offset,
-        filtered,
-    } = useFilterState<{ status?: number }>({
+    const filterState = useFilterState<{ status?: number }>({
         filter: {},
         pageSize: PAGE_SIZE,
     });
+    const {
+        limit,
+        offset,
+    } = filterState;
 
     const query = useMemo<EapQueryParams>(
         () => ({
@@ -79,6 +72,8 @@ function EapTable(props: Props) {
         preserveResponse: true,
         query,
     });
+
+    const getRouteHref = useRouteHref();
 
     const eapStatusMap = useMemo(
         () => listToMap(
@@ -104,22 +99,24 @@ function EapTable(props: Props) {
                 (item) => [item.country_details?.name, item.disaster_type_details?.name]
                     .filter(isDefined)
                     .join(' – '),
-                (item) => ({
+                (item) => getRouteHref({
                     to: 'eapSummaryExport',
                     urlParams: { eapId: item.id },
                 }),
+                { stretch: true },
             ),
             createStringColumn<EapListItem, Key>(
                 'status',
                 strings.eapTableStatus,
                 (item) => (isDefined(item.status) ? eapStatusMap?.[item.status] : undefined),
             ),
-            createStringColumn<EapListItem, Key>(
+            createCountryColumn<EapListItem, Key>(
                 'country',
                 strings.eapTableCountry,
-                (item) => item.country_details?.name,
+                (item) => item.country_details,
+                getRouteHref,
             ),
-            createStringColumn<EapListItem, Key>(
+            createDisasterTypeColumn<EapListItem, Key>(
                 'disaster_type',
                 strings.eapTableDisasterType,
                 (item) => item.disaster_type_details?.name,
@@ -147,6 +144,7 @@ function EapTable(props: Props) {
         ]),
         [
             eapStatusMap,
+            getRouteHref,
             strings.eapTableDate,
             strings.eapTableName,
             strings.eapTableStatus,
@@ -157,29 +155,22 @@ function EapTable(props: Props) {
     );
 
     return (
-        <Container
-            className={className}
+        <Section
             heading={strings.eapTableHeading}
-            withHeaderBorder
-            empty={!isAuthenticated}
-            emptyMessage={strings.eapTableLoginRequired}
-            footerActions={isAuthenticated ? (
-                <Pager
-                    activePage={page}
-                    itemsCount={response?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            ) : undefined}
+            list={{
+                state: filterState,
+                response,
+                pending,
+            }}
+            messages={isAuthenticated ? undefined : { empty: strings.eapTableLoginRequired }}
         >
             <Table
+                caption={strings.eapTableHeading}
                 columns={columns}
                 keySelector={numericIdSelector}
                 data={response?.results}
-                pending={pending}
-                filtered={filtered}
             />
-        </Container>
+        </Section>
     );
 }
 

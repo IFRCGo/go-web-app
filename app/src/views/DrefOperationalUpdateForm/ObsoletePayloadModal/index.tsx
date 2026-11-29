@@ -1,9 +1,10 @@
-import {
-    BlockLoading,
-    Button,
-    Modal,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Button,
+    Description,
+    Dialog,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -13,7 +14,6 @@ import { getUserName } from '#utils/domain/user';
 import { useRequest } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 interface Props {
     opsUpdateId: number;
@@ -42,21 +42,21 @@ function ObsoletePayloadResolutionModal(props: Props) {
     });
 
     return (
-        <Modal
+        <Dialog
             heading={strings.drefChangesConflictWhileSaving}
-            headingLevel={3}
-            className={styles.obsoletePayloadResolutionModal}
+            size="sm"
+            pending={opsUpdatePending}
             footerActions={(
                 <>
                     <Button
                         name={false}
-                        styleVariant="outline"
                         onClick={onCancelButtonClick}
                     >
                         {strings.drefChangesCancelButton}
                     </Button>
                     <Button
                         name={opsUpdateResponse?.modified_at}
+                        variant="primary"
                         disabled={opsUpdatePending}
                         onClick={onOverwriteButtonClick}
                     >
@@ -65,30 +65,26 @@ function ObsoletePayloadResolutionModal(props: Props) {
                 </>
             )}
         >
-            {opsUpdatePending && (
-                <BlockLoading />
-            )}
             {!opsUpdatePending && (
                 <>
-                    <div>
+                    <Description>
                         {strings.drefConflictWhileSaving}
-                        <strong>
+                        <Text variant="strong">
                             {getUserName(opsUpdateResponse?.modified_by_details)}
-                        </strong>
-                    </div>
-                    <div>
+                        </Text>
+                    </Description>
+                    <Description>
                         {strings.drefChangesWillBeOverridden}
-                    </div>
-                    <br />
-                    <div>
-                        <strong>
+                    </Description>
+                    <Description>
+                        <Text variant="strong">
                             {strings.drefChangesNoteLabel}
-                        </strong>
+                        </Text>
                         {strings.drefChangesWillBeOverridden}
-                    </div>
+                    </Description>
                 </>
             )}
-        </Modal>
+        </Dialog>
     );
 }
 

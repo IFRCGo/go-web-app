@@ -1,33 +1,23 @@
-import {
-    useCallback,
-    useMemo,
-    useState,
-} from 'react';
-import {
-    Button,
-    InlineLayout,
-    InputSection,
-    ListView,
-    NumberInput,
-    SelectInput,
-} from '@ifrc-go/ui';
+import { useState } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    isNotDefined,
-    listToMap,
-    randomString,
-} from '@togglecorp/fujs';
+    Button,
+    FieldGroup,
+    Image,
+    InlineView,
+    NumberInput,
+    SelectInput,
+    useRepeatableList,
+} from '@ifrc-go/ui/next';
+import { isNotDefined } from '@togglecorp/fujs';
 import {
-    type ArrayError,
+    type Error,
     getErrorObject,
-    type SetValueArg,
-    useFormArray,
-    useFormObject,
+    getErrorString,
 } from '@togglecorp/toggle-form';
 
 import earlyActionsLogo from '#assets/icons/early_actions.svg';
 import earlyResponseLogo from '#assets/icons/early_response.svg';
-import NonFieldError from '#components/NonFieldError';
 import {
     type GoApiResponse,
     useRequest,
@@ -41,10 +31,8 @@ import { type PartialDref } from '../../schema';
 import ActivitiesInput from './ActivitiesInput';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type ProposedActionsFormFields = NonNullable<PartialDref['proposed_action']>[number];
-type ActivitiesFormFields = NonNullable<ProposedActionsFormFields['activities']>[number];
 type ActivityOptions = NonNullable<GoApiResponse<'/api/v2/primarysector'>>[number];
 
 function sectorLabelSelector(option: ActivityOptions) {
@@ -55,32 +43,26 @@ function sectorKeySelector(option: ActivityOptions) {
     return option.key;
 }
 
-const defaultProposedActionsValue: ProposedActionsFormFields = {
-    client_id: '-1',
-};
-
 interface Props {
     value: ProposedActionsFormFields;
     readOnly: boolean;
-    error: ArrayError<ProposedActionsFormFields> | undefined;
-    onChange: (
-        value: SetValueArg<ProposedActionsFormFields>,
-        index: number,
-    ) => void;
-    index: number;
+    /** The row's own error (the list error keyed by its client_id) */
+    error: Error<ProposedActionsFormFields> | undefined;
+    onChange: (clientId: string, value: ProposedActionsFormFields) => void;
     disabled?: boolean;
 }
+
 function ProposedActionsInput(props: Props) {
     const {
-        error: errorFromProps,
-        onChange,
         value,
         readOnly,
-        index,
+        error: errorFromProps,
+        onChange,
         disabled,
     } = props;
 
     const strings = useTranslation(i18n);
+    const error = getErrorObject(errorFromProps);
 
     const {
         pending: activityOptionPending,
@@ -94,149 +76,108 @@ function ProposedActionsInput(props: Props) {
         setSelectedSector,
     ] = useState<ActivityOptions['key'] | undefined>();
 
-    const onProposedActionChange = useFormObject(index, onChange, defaultProposedActionsValue);
+    const handleFieldChange = <K extends keyof ProposedActionsFormFields>(
+        fieldValue: ProposedActionsFormFields[K],
+        fieldName: K,
+    ) => {
+        onChange(value.client_id, { ...value, [fieldName]: fieldValue });
+    };
 
-    const {
-        setValue: onActivityChange,
-        removeValue: onActivityRemove,
-    } = useFormArray<'activities', ActivitiesFormFields>(
+    const activities = useRepeatableList(
         'activities' as const,
-        onProposedActionChange,
+        value.activities,
+        handleFieldChange,
     );
+    const activitiesError = getErrorObject(error?.activities);
 
-    const handleActivityAddButtonClick = useCallback(
-        () => {
-            const newActivityItem: ActivitiesFormFields = {
-                client_id: randomString(),
-                sector: selectedSector,
-            };
+    const handleActivityAddButtonClick = () => {
+        activities.add({ sector: selectedSector });
+        setSelectedSector(undefined);
+    };
 
-            onProposedActionChange(
-                (oldValue: ActivitiesFormFields[] | undefined) => (
-                    [...(oldValue ?? []), newActivityItem]
-                ),
-                'activities' as const,
-            );
-            setSelectedSector(undefined);
-        },
-        [onProposedActionChange, selectedSector],
+    const activityFilteredOptions = activityOptionResponse?.filter(
+        (option) => !value.activities?.some((activity) => activity.sector === option.key),
     );
-
-    const activityFilteredOptions = useMemo(() => {
-        const valueMap = listToMap(
-            value.activities,
-            (activity) => activity.sector ?? '<no-key>',
-            (activity) => ({
-                type: value.proposed_type,
-                sector: activity.sector,
-                isFilter: true,
-            }),
-        );
-
-        return activityOptionResponse?.filter(
-            (response) => !valueMap?.[response.key]?.isFilter,
-        );
-    }, [value, activityOptionResponse]);
-
-    const error = (value && value.client_id && errorFromProps)
-        ? getErrorObject(errorFromProps?.[value.client_id])
-        : undefined;
 
     const isRequired = value.proposed_type === EARLY_ACTION;
 
-    const proposedActionType = useMemo<{ imgSrc: string, label: string } | undefined>(() => {
-        if (value.proposed_type === EARLY_ACTION) {
-            return {
-                imgSrc: earlyActionsLogo,
-                label: strings.drefFormProposedEarlyActionLabel,
-            };
-        }
-
-        if (value.proposed_type === EARLY_RESPONSE) {
-            return {
-                imgSrc: earlyResponseLogo,
-                label: strings.drefFormProposedEarlyResponseLabel,
-            };
-        }
-
-        return undefined;
-    }, [value, strings]);
+    let proposedActionType: { imgSrc: string, label: string } | undefined;
+    if (value.proposed_type === EARLY_ACTION) {
+        proposedActionType = {
+            imgSrc: earlyActionsLogo,
+            label: strings.drefFormProposedEarlyActionLabel,
+        };
+    } else if (value.proposed_type === EARLY_RESPONSE) {
+        proposedActionType = {
+            imgSrc: earlyResponseLogo,
+            label: strings.drefFormProposedEarlyResponseLabel,
+        };
+    }
 
     if (!proposedActionType) {
         return null;
     }
 
     return (
-        <InputSection
-            title={proposedActionType.label}
+        <FieldGroup
+            heading={proposedActionType.label}
             description={(
-                <img
-                    className={styles.proposedActionLogo}
+                <Image
                     src={proposedActionType.imgSrc}
-                    alt={strings.drefFormProposedEarlyActionLabel}
+                    alt={proposedActionType.label}
+                    size="sm"
+                    withContainedFit
+                    withoutBackground
                 />
             )}
+            error={getErrorString(errorFromProps)}
         >
-            <NonFieldError error={error} />
-            <ListView layout="grid">
-                <NumberInput
-                    name="total_budget"
-                    value={value.total_budget}
-                    onChange={onProposedActionChange}
-                    error={error?.total_budget}
-                    label={strings.drefFormProposedActionBudgetLabel}
-                    readOnly={readOnly}
-                    disabled={disabled}
-                    required
-                />
-            </ListView>
-            <InlineLayout
-                after={(
-                    <Button
+            <NumberInput
+                name="total_budget"
+                label={strings.drefFormProposedActionBudgetLabel}
+                value={value.total_budget}
+                onChange={handleFieldChange}
+                error={getErrorString(error?.total_budget)}
+                required
+            />
+            {!readOnly && (
+                <InlineView
+                    alignItems="end"
+                    after={(
+                        <Button
+                            name={undefined}
+                            onClick={handleActivityAddButtonClick}
+                            disabled={isNotDefined(selectedSector) || disabled}
+                        >
+                            {strings.drefFormAddProposedActionLabel}
+                        </Button>
+                    )}
+                >
+                    <SelectInput
                         name={undefined}
-                        onClick={handleActivityAddButtonClick}
-                        disabled={
-                            isNotDefined(selectedSector)
-                            || disabled
-                            || readOnly
-                        }
-                    >
-                        {strings.drefFormAddProposedActionLabel}
-                    </Button>
-                )}
-            >
-                <SelectInput
-                    name={undefined}
-                    label={strings.drefFormProposedActionSectorLabel}
-                    value={selectedSector}
-                    onChange={setSelectedSector}
-                    keySelector={sectorKeySelector}
-                    labelSelector={sectorLabelSelector}
-                    options={activityFilteredOptions}
-                    disabled={disabled || activityOptionPending}
-                    readOnly={readOnly}
-                    required={isRequired}
-                />
-            </InlineLayout>
-            <ListView
-                layout="block"
-                spacing="2xs"
-            >
-                <NonFieldError error={getErrorObject(error?.activities)} />
-                {value.activities?.map((activity, i) => (
-                    <ActivitiesInput
-                        key={activity.client_id}
-                        index={i}
-                        value={activity}
-                        onChange={onActivityChange}
-                        onRemove={onActivityRemove}
-                        error={getErrorObject(error?.activities)}
-                        readOnly={readOnly}
-                        activityOptions={activityOptionResponse}
+                        label={strings.drefFormProposedActionSectorLabel}
+                        options={activityFilteredOptions}
+                        keySelector={sectorKeySelector}
+                        labelSelector={sectorLabelSelector}
+                        value={selectedSector}
+                        onChange={setSelectedSector}
+                        error={getErrorString(error?.activities)}
+                        disabled={disabled || activityOptionPending}
+                        required={isRequired}
                     />
-                ))}
-            </ListView>
-        </InputSection>
+                </InlineView>
+            )}
+            {value.activities?.map((activity) => (
+                <ActivitiesInput
+                    key={activity.client_id}
+                    value={activity}
+                    onChange={activities.update}
+                    onRemove={activities.remove}
+                    error={getErrorObject(activitiesError?.[activity.client_id])}
+                    activityOptions={activityOptionResponse}
+                />
+            ))}
+        </FieldGroup>
     );
 }
 

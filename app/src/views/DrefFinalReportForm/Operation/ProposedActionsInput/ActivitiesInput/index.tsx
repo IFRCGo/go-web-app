@@ -1,17 +1,14 @@
-import { DeleteBinLineIcon } from '@ifrc-go/icons';
-import {
-    IconButton,
-    InlineLayout,
-    ListView,
-    SelectInput,
-    TextArea,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    type ArrayError,
+    ListView,
+    RemovableItem,
+    SelectInput,
+    TextArea,
+} from '@ifrc-go/ui/next';
+import {
+    type Error,
     getErrorObject,
-    type SetValueArg,
-    useFormObject,
+    getErrorString,
 } from '@togglecorp/toggle-form';
 
 import { type GoApiResponse } from '#utils/restRequest';
@@ -32,85 +29,64 @@ function sectorLabelSelector(option: ActivityOptions) {
     return option.label;
 }
 
-const defaultActivitiesValue: ActivitiesFormFields = {
-    client_id: '-1',
-};
-
 interface Props {
     value: ActivitiesFormFields;
-    error: ArrayError<ActivitiesFormFields> | undefined;
-    onChange: (value: SetValueArg<ActivitiesFormFields>, index: number) => void;
-    onRemove: (index: number) => void;
-    index: number;
-    disabled?: boolean;
-    readOnly: boolean;
+    /** The row's own error (the list error keyed by its client_id) */
+    error: Error<ActivitiesFormFields> | undefined;
+    onChange: (clientId: string, value: ActivitiesFormFields) => void;
+    onRemove: (clientId: string) => void;
     activityOptions?: ActivityOptions[];
 }
+
 function ActivitiesInput(props: Props) {
     const {
+        value,
         error: errorFromProps,
         onChange,
-        value,
-        readOnly,
-        index,
         onRemove,
-        disabled,
         activityOptions,
     } = props;
 
     const strings = useTranslation(i18n);
+    const error = getErrorObject(errorFromProps);
 
-    const onFieldChange = useFormObject(index, onChange, defaultActivitiesValue);
-
-    const error = (value && value.client_id && errorFromProps)
-        ? getErrorObject(errorFromProps?.[value.client_id])
-        : undefined;
+    const handleSectorChange = (sector: ActivitiesFormFields['sector'] | undefined) => {
+        onChange(value.client_id, { ...value, sector });
+    };
+    const handleActivityChange = (activity: string | undefined) => {
+        onChange(value.client_id, { ...value, activity });
+    };
 
     return (
-        <ListView
-            layout="block"
-            withDarkBackground
-            withPadding
+        <RemovableItem
+            name={value.client_id}
+            onRemove={onRemove}
+            removeLabel={strings.drefFormProposedActionRemoveSector}
+            error={getErrorString(errorFromProps)}
         >
-            <InlineLayout
-                after={(
-                    <IconButton
-                        name={index}
-                        onClick={onRemove}
-                        title={strings.drefFormProposedActionRemoveSector}
-                        ariaLabel={strings.drefFormProposedActionRemoveSector}
-                        disabled={disabled || readOnly}
-                    >
-                        <DeleteBinLineIcon />
-                    </IconButton>
-                )}
-            >
-                <ListView layout="grid">
-                    <SelectInput
-                        required
-                        name="sector"
-                        label={strings.drefFormProposedActionSector}
-                        options={activityOptions}
-                        keySelector={sectorKeySelector}
-                        labelSelector={sectorLabelSelector}
-                        error={error?.sector}
-                        onChange={onFieldChange}
-                        value={value.sector}
-                        readOnly
-                    />
-                    <TextArea
-                        label={strings.drefFormProposedActionsListOfActivities}
-                        name="activity"
-                        value={value.activity}
-                        onChange={onFieldChange}
-                        error={error?.activity}
-                        disabled={disabled}
-                        readOnly={readOnly}
-                        autoBullets
-                    />
-                </ListView>
-            </InlineLayout>
-        </ListView>
+            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+                <SelectInput
+                    name="sector"
+                    label={strings.drefFormProposedActionSector}
+                    options={activityOptions}
+                    keySelector={sectorKeySelector}
+                    labelSelector={sectorLabelSelector}
+                    value={value.sector}
+                    onChange={handleSectorChange}
+                    error={getErrorString(error?.sector)}
+                    required
+                    readOnly
+                />
+                <TextArea
+                    name="activity"
+                    label={strings.drefFormProposedActionsListOfActivities}
+                    value={value.activity}
+                    onChange={handleActivityChange}
+                    error={getErrorString(error?.activity)}
+                    withAutoBullets
+                />
+            </ListView>
+        </RemovableItem>
     );
 }
 

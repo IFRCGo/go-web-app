@@ -1,0 +1,7 @@
+{
+    "namespace": "common",
+    "strings": {
+        "formFailedToLoadMessageHeading": "Failed to load the data!",
+        "formFailedToLoadMessageHelpText": "Please make sure that the entity with given id exists and you have the permission to edit it!"
+    }
+}

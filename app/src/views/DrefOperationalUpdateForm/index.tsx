@@ -6,19 +6,21 @@ import {
 } from 'react';
 import { useParams } from 'react-router-dom';
 import { DownloadTwoFillIcon } from '@ifrc-go/icons';
-import type { ButtonProps } from '@ifrc-go/ui';
 import {
+    useBooleanState,
+    useTranslation,
+} from '@ifrc-go/ui/hooks';
+import {
+    Alert,
     Button,
+    ListView,
     Message,
     Tab,
     TabList,
     TabPanel,
     Tabs,
-} from '@ifrc-go/ui';
-import {
-    useBooleanState,
-    useTranslation,
-} from '@ifrc-go/ui/hooks';
+    TopBanner,
+} from '@ifrc-go/ui/next';
 import {
     injectClientId,
     isSimilarArray,
@@ -30,17 +32,18 @@ import {
     isTruthyString,
 } from '@togglecorp/fujs';
 import {
+    analyzeErrors,
+    getErrorString,
     removeNull,
     useForm,
 } from '@togglecorp/toggle-form';
 
-import { type DistrictItem } from '#components/domain/DistrictSearchMultiSelectInput';
 import DrefExportModal from '#components/domain/DrefExportModal';
-import LanguageMismatchMessage from '#components/domain/LanguageMismatchMessage';
-import Link from '#components/Link';
-import NonFieldError from '#components/NonFieldError';
-import Page from '#components/Page';
-import ViewOnlyModeBanner from '#components/ViewOnlyModeBanner';
+import { type DistrictItem } from '#components/next/domain/DistrictSearchSelectInput';
+import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
+import LanguageMismatchMessage from '#components/next/domain/LanguageMismatchMessage';
+import Link from '#components/next/Link';
+import Page from '#components/next/Page';
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
 import useAlert from '#hooks/useAlert';
 import {
@@ -76,7 +79,6 @@ import opsUpdateSchema, { type OpsUpdateRequestBody } from './schema';
 import Submission from './Submission';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type GetOpsUpdateResponse = GoApiResponse<'/api/v2/dref-op-update/{id}/'>;
 
@@ -572,20 +574,13 @@ export function Component() {
         ],
     );
 
-    const handleExportClick: NonNullable<ButtonProps<undefined>['onClick']> = useCallback(
-        () => {
-            setShowExportModalTrue();
-        },
-        [setShowExportModalTrue],
-    );
-
     const disabled = fetchingOpsUpdate
         || updateOpsUpdatePending
         || fetchingDref
         || fetchingPrevOpsUpdate;
 
-    const languageMismatch = currentLanguage
-        !== opsUpdateResponse?.translation_module_original_language;
+    const languageMismatch = isDefined(opsUpdateResponse)
+        && currentLanguage !== opsUpdateResponse.translation_module_original_language;
 
     const isEditable = useMemo(() => {
         if (isNotDefined(drefId)) {
@@ -617,34 +612,60 @@ export function Component() {
     const shouldHideForm = fetchingOpsUpdate
         || isDefined(opsUpdateResponseError);
 
+    const formErrorMessage = getErrorString(formError)
+        ?? (analyzeErrors(formError) ? strings.formErrorFallbackMessage : undefined);
+
+    type Tab = {
+        key: TabKeys;
+        label: string;
+    }
+
+    const tabs: Tab[] = value.type_of_dref === TYPE_LOAN
+        ? [
+            { key: 'overview', label: strings.formTabOverviewLabel },
+            { key: 'eventDetail', label: strings.formTabEventDetailLabel },
+            { key: 'submission', label: strings.formTabSubmissionLabel },
+        ] : [
+            { key: 'overview', label: strings.formTabOverviewLabel },
+            { key: 'eventDetail', label: strings.formTabEventDetailLabel },
+            { key: 'actions', label: strings.formTabActionsLabel },
+            { key: 'operation', label: strings.formTabOperationLabel },
+            { key: 'submission', label: strings.formTabSubmissionLabel },
+        ];
+
     return (
         <Tabs
             value={activeTab}
             // NOTE: not using handleTabChange here
             onChange={setActiveTab}
-            styleVariant="step"
+            variant="step"
         >
             <Page
-                className={styles.drefOperationalUpdateForm}
                 title={strings.formPageTitle}
                 heading={strings.formPageHeading}
                 description={(
                     <Link
                         href="https://forms.office.com/e/wFQsu0V7Zb"
-                        styleVariant="action"
+                        variant="underline"
                         external
-                        withLinkIcon
-                        withUnderline
                     >
                         {strings.drefFeedbackForm}
                     </Link>
+                )}
+                variant="form"
+                disabled={disabled}
+                readOnly={readOnly}
+                banner={!fetchingOpsUpdate && readOnly && (
+                    <TopBanner status="warning">
+                        {strings.formReadOnlyBannerMessage}
+                    </TopBanner>
                 )}
                 actions={(
                     <>
                         {isTruthyString(opsUpdateId) && (
                             <Button
                                 name={undefined}
-                                onClick={handleExportClick}
+                                onClick={setShowExportModalTrue}
                                 before={<DownloadTwoFillIcon />}
                             >
                                 {strings.formExportLabel}
@@ -659,85 +680,51 @@ export function Component() {
                         </Button>
                     </>
                 )}
-                info={!shouldHideForm && (
-                    <TabList
-                        elementRef={tabListRef}
-                        className={styles.tabList}
-                    >
-                        <Tab
-                            name="overview"
-                            step={1}
-                            errored={checkTabErrors(formError, 'overview')}
-                        >
-                            {strings.formTabOverviewLabel}
-                        </Tab>
-                        <Tab
-                            name="eventDetail"
-                            step={2}
-                            errored={checkTabErrors(formError, 'eventDetail')}
-                        >
-                            {strings.formTabEventDetailLabel}
-                        </Tab>
-                        {value.type_of_dref !== TYPE_LOAN && (
+                navigation={!shouldHideForm && (
+                    <TabList elementRef={tabListRef}>
+                        {tabs.map((tab, i) => (
                             <Tab
-                                name="actions"
-                                step={3}
-                                errored={checkTabErrors(formError, 'actions')}
+                                key={tab.key}
+                                name={tab.key}
+                                step={i + 1}
+                                errored={checkTabErrors(formError, tab.key)}
                             >
-                                {strings.formTabActionsLabel}
+                                {tab.label}
                             </Tab>
-                        )}
-                        {value.type_of_dref !== TYPE_LOAN && (
-                            <Tab
-                                name="operation"
-                                step={4}
-                                errored={checkTabErrors(formError, 'operation')}
-                            >
-                                {strings.formTabOperationLabel}
-                            </Tab>
-                        )}
-                        <Tab
-                            name="submission"
-                            step={value.type_of_dref === TYPE_LOAN ? 3 : 5}
-                            errored={checkTabErrors(formError, 'submission')}
-                        >
-                            {strings.formTabSubmissionLabel}
-                        </Tab>
+                        ))}
                     </TabList>
-                )}
-                withBackgroundColorInMainSection
-                mainSectionClassName={styles.content}
-                beforeHeaderContent={!fetchingOpsUpdate && readOnly && (
-                    <ViewOnlyModeBanner />
                 )}
             >
                 {fetchingOpsUpdate && (
                     <Message
+                        heading={strings.formLoadingMessage}
                         pending
-                        title={strings.formLoadingMessage}
                     />
                 )}
                 {!fetchingOpsUpdate && languageMismatch && (
                     <LanguageMismatchMessage
-                        title={strings.formNotAvailableInSelectedLanguageMessage}
+                        heading={strings.formNotAvailableInSelectedLanguageMessage}
                         originalLanguage={opsUpdateResponse?.translation_module_original_language}
                         selectedLanguage={currentLanguage}
                     />
                 )}
                 {isDefined(opsUpdateResponseError) && (
-                    <Message
-                        variant="error"
-                        title={strings.formLoadErrorTitle}
+                    <FormFailedToLoadMessage
+                        heading={strings.formLoadErrorTitle}
                         description={opsUpdateResponseError.value.messageForNotification}
-                        actions={strings.formLoadErrorHelpText}
+                        helpText={strings.formLoadErrorHelpText}
                     />
                 )}
                 {!shouldHideForm && (
                     <>
-                        <NonFieldError
-                            error={formError}
-                            withFallbackError
-                        />
+                        {isDefined(formErrorMessage) && (
+                            <Alert
+                                name="form-error"
+                                status="negative"
+                                heading={formErrorMessage}
+                                withoutCloseButton
+                            />
+                        )}
                         <TabPanel name="overview">
                             <Overview
                                 value={value}
@@ -804,33 +791,31 @@ export function Component() {
                                 disabled={disabled}
                             />
                         </TabPanel>
-                        <div className={styles.actions}>
-                            <div className={styles.pageActions}>
+                        <ListView layoutOptions={{ align: 'center' }}>
+                            <Button
+                                name={prevStep ?? activeTab}
+                                onClick={handleTabChange}
+                                disabled={isNotDefined(prevStep)}
+                            >
+                                {strings.formBackButtonLabel}
+                            </Button>
+                            {isDefined(nextStep) ? (
                                 <Button
-                                    name={prevStep ?? activeTab}
+                                    name={nextStep ?? activeTab}
                                     onClick={handleTabChange}
-                                    disabled={isNotDefined(prevStep)}
                                 >
-                                    {strings.formBackButtonLabel}
+                                    {strings.formContinueButtonLabel}
                                 </Button>
-                                {isDefined(nextStep) ? (
-                                    <Button
-                                        name={nextStep ?? activeTab}
-                                        onClick={handleTabChange}
-                                    >
-                                        {strings.formContinueButtonLabel}
-                                    </Button>
-                                ) : (
-                                    <Button
-                                        name={undefined}
-                                        onClick={handleFormSubmit}
-                                        disabled={disabled || readOnly}
-                                    >
-                                        {strings.formSaveButtonLabel}
-                                    </Button>
-                                )}
-                            </div>
-                        </div>
+                            ) : (
+                                <Button
+                                    name={undefined}
+                                    onClick={handleFormSubmit}
+                                    disabled={disabled || readOnly}
+                                >
+                                    {strings.formSaveButtonLabel}
+                                </Button>
+                            )}
+                        </ListView>
                     </>
                 )}
                 {isTruthyString(opsUpdateId) && showObsoletePayloadModal && (
