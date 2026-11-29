@@ -6,10 +6,12 @@ import {
 
 import inputContainerStyles from '#next/base/InputContainer/styles.module.css';
 
+import Checkbox from '../Checkbox';
 import DateInput from '../DateInput';
 import FormSection from '../FormSection';
 import NumberInput from '../NumberInput';
 import PasswordInput from '../PasswordInput';
+import SearchSelectInput from '../SearchSelectInput';
 import Section from '../Section';
 import TextArea from '../TextArea';
 import TextInput from '.';
@@ -66,6 +68,48 @@ test('an error replaces the hint in the description', () => {
     const id = html.match(/<input[^>]* id="([^"]+)"/)?.[1];
     expect(html).toContain(`aria-describedby="${id}-error"`);
     expect(html).toContain('aria-invalid="true"');
+});
+
+test('a warning describes the input in place of the hint, until there is an error', () => {
+    const warned = renderToStaticMarkup(
+        <TextInput name="end" label="End" hint="Short" warning="Before the start" value="" onChange={noop} />,
+    );
+    const id = warned.match(/<input[^>]* id="([^"]+)"/)?.[1];
+    expect(warned).toContain(`aria-describedby="${id}-warning"`);
+    expect(warned).toContain(`id="${id}-warning"`);
+    expect(warned).not.toContain('Short');
+    expect(warned).not.toContain('aria-invalid="true"');
+
+    const errored = renderToStaticMarkup(
+        <TextInput name="end" label="End" warning="Before the start" error="Required" value="" onChange={noop} />,
+    );
+    expect(errored).not.toContain('Before the start');
+    expect(errored).toContain('-error"');
+});
+
+test('every input shows its warning', () => {
+    const checkbox = renderToStaticMarkup(
+        <Checkbox name="a" label="Agree" value={false} onChange={noop} warning="Needed to submit" />,
+    );
+    expect(checkbox).toContain('Needed to submit');
+    expect(checkbox).toMatch(/aria-describedby="[^"]+-warning"/);
+
+    const select = renderToStaticMarkup(
+        <SearchSelectInput
+            name="country"
+            label="Country"
+            options={undefined}
+            searchOptions={undefined}
+            onSearchValueChange={noop}
+            keySelector={(option: { id: string }) => option.id}
+            labelSelector={(option: { id: string }) => option.id}
+            value={undefined}
+            onChange={noop}
+            warning="Outside the region"
+        />,
+    );
+    expect(select).toContain('Outside the region');
+    expect(select).toMatch(/aria-describedby="[^"]+-warning"/);
 });
 
 test('state and look come from the surroundings unless set', () => {

@@ -11,6 +11,7 @@ import {
     RadioInput,
     RemovableItem,
     RepeatableList,
+    SearchSelectInput,
     SegmentInput,
     SelectInput,
     Switch,
@@ -70,6 +71,7 @@ function TextLikeInputs() {
             <NumberInput name="n" label="People" value={people} onChange={setPeople} />
             <TextArea name="a" label="Notes" value={notes} onChange={setNotes} maxWords={50} />
             <DateInput name="d" label="Start date" value="2026-01-05" onChange={fn()} error="Required" />
+            <DateInput name="e" label="End date" value="2025-12-01" onChange={fn()} hint="The last day of the operation" warning="Before the start date" />
             <PasswordInput name="p" label="Password" value="secret" onChange={fn()} />
             <TextInput name="x" label="With diff" value="New title" onChange={fn()} withDiffView prevValue="Old title" />
         </ListView>
@@ -103,6 +105,22 @@ function Selects() {
         <ListView layout="block">
             <SelectInput name="s" label="Hazard" options={hazards} keySelector={keySelector} labelSelector={labelSelector} value={one} onChange={setOne} />
             <SelectInput name="m" label="Hazards" options={hazards} keySelector={keySelector} labelSelector={labelSelector} multiple withSelectAllButton value={many} onChange={setMany} />
+            <SearchSelectInput
+                name="r"
+                label="Hazards (server search)"
+                options={hazards}
+                searchOptions={hazards.slice(0, 2)}
+                totalOptionsCount={hazards.length}
+                onSearchValueChange={fn()}
+                keySelector={keySelector}
+                labelSelector={labelSelector}
+                multiple
+                withSelectAllButton
+                // NOTE: selects every result, not only the loaded page
+                onSelectAll={() => setMany(hazards.map(keySelector))}
+                value={many}
+                onChange={setMany}
+            />
         </ListView>
     );
 }
@@ -121,7 +139,7 @@ function Rows() {
         <ListView layout="block">
             <RepeatableList addLabel="Add source" onAdd={() => add()}>
                 {sources.map((source, index) => (
-                    <RemovableItem key={source.client_id} name={source.client_id} onRemove={remove} removeLabel="Remove source" removeAriaLabel={`Remove source ${index + 1}`}>
+                    <RemovableItem key={source.client_id} name={source.client_id} onRemove={remove} removeLabel={`Remove source ${index + 1}`}>
                         <TextInput name="name" label="Name" value={source.name} onChange={(name) => update(source.client_id, { ...source, name })} />
                     </RemovableItem>
                 ))}

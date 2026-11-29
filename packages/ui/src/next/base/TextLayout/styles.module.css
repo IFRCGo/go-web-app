@@ -19,6 +19,14 @@
         text-transform: uppercase;
     }
 
+    &.text-decoration-underline {
+        text-decoration: underline;
+    }
+
+    &.text-decoration-underline-dotted {
+        text-decoration: underline dotted;
+    }
+
     &.text-wrap-balance {
         text-wrap: balance;
     }

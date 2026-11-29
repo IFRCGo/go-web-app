@@ -3,8 +3,7 @@ import {
     type SelectInputProps,
 } from '@ifrc-go/ui/next';
 
-/** Omit that keeps the branches of a union apart (a plain Omit merges them) */
-type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+import { type DistributiveOmit } from '#utils/types';
 
 /**
  * The props of a select over a fixed set of GO records: the domain select

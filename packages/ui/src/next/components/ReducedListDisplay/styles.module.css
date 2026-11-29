@@ -1,0 +1,26 @@
+.reduced-list-display {
+    overflow-wrap: break-word;
+}
+
+/* NOTE: doubled to win over the popup's default width (the trigger width, at least 16rem) */
+.popup.popup {
+    width: max-content;
+    min-width: min(12rem, calc(100vw - 2rem));
+    max-width: min(30rem, calc(100vw - 2rem));
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--go-ui-spacing-xs);
+    padding: var(--go-ui-spacing-md);
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    gap: var(--go-ui-spacing-2xs);
+}

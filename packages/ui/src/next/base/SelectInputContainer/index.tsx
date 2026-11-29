@@ -10,7 +10,6 @@ import {
 } from '@ifrc-go/icons';
 import {
     _cs,
-    isDefined,
     isTruthyString,
 } from '@togglecorp/fujs';
 
@@ -20,6 +19,7 @@ import i18n from '#components/SelectInputContainer/i18n.json';
 import useBlurEffect from '#hooks/useBlurEffect';
 import useKeyboard from '#hooks/useKeyboard';
 import useTranslation from '#hooks/useTranslation';
+import { getInputMessageIds } from '#next/utils/input';
 import { extractInputContainerProps } from '#next/utils/inputs';
 
 import ButtonLayout from '../ButtonLayout';
@@ -173,11 +173,13 @@ function SelectInputContainer<
     const inputId = generatedId;
     const listboxId = `${generatedId}-listbox`;
     const getOptionNodeId = (key: OPTION_KEY) => `${generatedId}-option-${key}`;
-    const hasError = isDefined(inputContainerProps.error);
-    const hasHint = isDefined(inputContainerProps.hint);
-    const errorId = hasError ? `${generatedId}-error` : undefined;
-    const hintId = hasHint ? `${generatedId}-hint` : undefined;
-    const describedBy = [hintId, errorId].filter(isDefined).join(' ') || undefined;
+    const hasError = !!inputContainerProps.error;
+    const {
+        hintId,
+        warningId,
+        errorId,
+        describedBy,
+    } = getInputMessageIds(generatedId, inputContainerProps);
 
     // FIXME(frozenhelium): useCallback removed for React Compiler compatibility
     const handleSearchInputChange = (value: string | undefined) => {
@@ -283,6 +285,7 @@ function SelectInputContainer<
                 inputSectionRef={inputSectionRef}
                 inputId={inputId}
                 hintId={hintId}
+                warningId={warningId}
                 errorId={errorId}
                 disabled={disabled}
                 readOnly={readOnly}

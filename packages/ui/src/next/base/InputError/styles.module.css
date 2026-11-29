@@ -1,5 +1,10 @@
 .error-content {
     color: var(--go-ui-color-negative);
+
+    /* NOTE: one line tall, so the icon sits on the first line of a long message */
+    .icon {
+        height: 1lh;
+    }
 }
 
 .input-error {

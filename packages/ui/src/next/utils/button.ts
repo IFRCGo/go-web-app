@@ -14,3 +14,6 @@ export const buttonVariantToLook: Record<ButtonVariant, ButtonLook> = {
     secondary: { tone: 'primary', fill: 'none', withBorder: true },
     tertiary: { tone: 'neutral', fill: 'none', shape: 'inline' },
 };
+
+/** The bare icon of icon-only buttons and links */
+export const iconLook: ButtonLook = { tone: 'neutral', fill: 'none', shape: 'icon' };

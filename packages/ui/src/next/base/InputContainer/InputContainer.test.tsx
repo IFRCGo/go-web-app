@@ -14,6 +14,7 @@ function render(props: Partial<React.ComponentProps<typeof InputContainer>>) {
             label="DREF Title"
             inputId="title"
             hintId="title-hint"
+            warningId="title-warning"
             errorId="title-error"
             input={<input id="title" />}
             // eslint-disable-next-line react/jsx-props-no-spreading
@@ -36,6 +37,17 @@ test('an error replaces the hint and is announced', () => {
     expect(html).not.toContain('title-hint');
     expect(html).toContain('id="title-error"');
     expect(html).toContain('role="alert"');
+});
+
+test('a warning replaces the hint, and an error replaces the warning', () => {
+    const warned = render({ hint: 'A hint', warning: 'Later than the end date' });
+    expect(warned).not.toContain('A hint');
+    expect(warned).toContain('id="title-warning"');
+    expect(warned).toContain('role="status"');
+
+    const errored = render({ hint: 'A hint', warning: 'Later than the end date', error: 'Required' });
+    expect(errored).not.toContain('Later than the end date');
+    expect(errored).toContain('id="title-error"');
 });
 
 test('required marks the label with a hidden asterisk', () => {

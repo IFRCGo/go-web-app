@@ -7,7 +7,3 @@
         outline: none;
     }
 }
-
-.icon-trigger {
-    font-size: var(--go-ui-height-icon-multiplier);
-}
