@@ -308,20 +308,14 @@ function Operation(props: Props) {
                             />
                         </>
                     )}
-                    <ListView layout="block" spacing="xs">
-                        <NumberInput
-                            name="total_targeted_population"
-                            label={strings.drefFormTotal}
-                            value={value.total_targeted_population}
-                            onChange={setFieldValue}
-                            error={getErrorString(error?.total_targeted_population)}
-                        />
-                        {isDefined(peopleTargetedWarning) && (
-                            <Description status="warning">
-                                {peopleTargetedWarning}
-                            </Description>
-                        )}
-                    </ListView>
+                    <NumberInput
+                        name="total_targeted_population"
+                        label={strings.drefFormTotal}
+                        value={value.total_targeted_population}
+                        onChange={setFieldValue}
+                        warning={peopleTargetedWarning}
+                        error={getErrorString(error?.total_targeted_population)}
+                    />
                 </FieldGroup>
                 <FieldGroup
                     heading={strings.drefFormEstimateResponse}
@@ -558,20 +552,14 @@ function Operation(props: Props) {
                     heading={strings.drefOperationalUpdateAdditionalAllocationRequested}
                     layoutOptions={{ numPreferredColumns: 2 }}
                 >
-                    <ListView layout="block" spacing="xs">
-                        <NumberInput
-                            name="additional_allocation"
-                            ariaLabel={strings.drefOperationalUpdateAdditionalAllocationRequested}
-                            value={value.additional_allocation}
-                            onChange={handleAdditionalAllocationChange}
-                            error={getErrorString(error?.additional_allocation)}
-                        />
-                        {isDefined(budgetWarning) && (
-                            <Description status="warning">
-                                {budgetWarning}
-                            </Description>
-                        )}
-                    </ListView>
+                    <NumberInput
+                        name="additional_allocation"
+                        ariaLabel={strings.drefOperationalUpdateAdditionalAllocationRequested}
+                        value={value.additional_allocation}
+                        onChange={handleAdditionalAllocationChange}
+                        warning={budgetWarning}
+                        error={getErrorString(error?.additional_allocation)}
+                    />
                 </FieldGroup>
                 <FieldGroup
                     heading={strings.drefOperationalUpdateTotalAllocation}

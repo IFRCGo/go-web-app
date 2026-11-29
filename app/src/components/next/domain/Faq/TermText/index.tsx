@@ -14,12 +14,6 @@ interface Props {
     variant: Variant;
 }
 
-// FIXME: TextLayout has no dotted underline, so underlined terms are medium weight
-const variantToFontWeight = {
-    bold: 'semibold',
-    underline: 'medium',
-} as const satisfies Record<Variant, string>;
-
 /** A term followed by its explanation, as in "Operating timeframe: 45 days" */
 function TermText(props: Props) {
     const {
@@ -30,7 +24,10 @@ function TermText(props: Props) {
 
     return (
         <>
-            <TextLayout fontWeight={variantToFontWeight[variant]}>
+            <TextLayout
+                fontWeight={variant === 'bold' ? 'semibold' : undefined}
+                textDecoration={variant === 'underline' ? 'underline-dotted' : undefined}
+            >
                 {term}
             </TextLayout>
             {isDefined(children) && (

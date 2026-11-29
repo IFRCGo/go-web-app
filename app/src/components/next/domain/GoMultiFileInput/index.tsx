@@ -181,36 +181,39 @@ function GoMultiFileInput<const NAME>(props: Props<NAME>) {
 
     return (
         <ListView layout="block" spacing="sm">
-            <ListView spacing="sm" layoutOptions={{ wrap: true }}>
-                <FileInputButton
-                    name={name}
-                    accept={accept}
-                    variant={variant}
-                    before={before}
-                    multiple
-                    onChange={handleFilesChange}
-                    disabled={inputDisabled}
-                    readOnly={readOnlyFromProps}
-                >
-                    {children}
-                </FileInputButton>
-                {clearable && hasFiles && !readOnly && (
-                    <Button
-                        variant="icon"
-                        name={undefined}
-                        onClick={handleClear}
-                        ariaLabel={strings.goMultiFileInputClearLabel}
-                        disabled={inputDisabled}
-                    >
-                        <DeleteBinTwoLineIcon />
-                    </Button>
-                )}
-                {!hasFiles && (
-                    <Description variant="light">
-                        {strings.goMultiFileInputNoFileMessage}
-                    </Description>
-                )}
-            </ListView>
+            {(!readOnly || !hasFiles) && (
+                <ListView spacing="sm" layoutOptions={{ wrap: true }}>
+                    {!readOnly && (
+                        <FileInputButton
+                            name={name}
+                            accept={accept}
+                            variant={variant}
+                            before={before}
+                            multiple
+                            onChange={handleFilesChange}
+                            disabled={inputDisabled}
+                        >
+                            {children}
+                        </FileInputButton>
+                    )}
+                    {clearable && hasFiles && !readOnly && (
+                        <Button
+                            variant="icon"
+                            name={undefined}
+                            onClick={handleClear}
+                            ariaLabel={strings.goMultiFileInputClearLabel}
+                            disabled={inputDisabled}
+                        >
+                            <DeleteBinTwoLineIcon />
+                        </Button>
+                    )}
+                    {!hasFiles && (
+                        <Description variant="light">
+                            {strings.goMultiFileInputNoFileMessage}
+                        </Description>
+                    )}
+                </ListView>
+            )}
             {!withoutPreview && hasFiles && (
                 <ListView
                     layout="grid"

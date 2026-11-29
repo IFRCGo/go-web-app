@@ -25,6 +25,7 @@ import Admin2Input from '#components/next/domain/Admin2Input';
 import GoMultiFileInput from '#components/next/domain/GoMultiFileInput';
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
+import SourceInformationInput from '#components/next/domain/SourceInformationInput';
 import Link from '#components/next/Link';
 import TabPage from '#components/TabPage';
 import { type components } from '#generated/types';
@@ -37,7 +38,6 @@ import {
 } from '#utils/restRequest';
 
 import { wordLimits } from '../common';
-import EAPSourceInformationInput from '../EAPSourceInformationInput';
 import { type PartialEapFullFormType } from '../schema';
 import SectionQualityCriteria from '../SectionQualityCriteria';
 
@@ -301,7 +301,7 @@ function TriggerModel(props: Props) {
                         error={getErrorString(error?.trigger_statement_source_of_information)}
                     >
                         {value.trigger_statement_source_of_information?.map((source) => (
-                            <EAPSourceInformationInput
+                            <SourceInformationInput
                                 key={source.client_id}
                                 value={source}
                                 onChange={sourcesForecast.update}
@@ -555,7 +555,7 @@ function TriggerModel(props: Props) {
                         error={getErrorString(error?.trigger_model_source_of_information)}
                     >
                         {value.trigger_model_source_of_information?.map((source) => (
-                            <EAPSourceInformationInput
+                            <SourceInformationInput
                                 key={source.client_id}
                                 value={source}
                                 onChange={sourcesOfInformation.update}

@@ -10,7 +10,6 @@ function DrefDecisionTreeCallout() {
     const strings = useTranslation(i18n);
 
     return (
-        // FIXME: v2 centred the callout at 40rem; Section has no narrow width
         <Section
             heading={strings.drefDecisionTreeCalloutHeading}
             actions={<DrefDecisionTreeButton />}
