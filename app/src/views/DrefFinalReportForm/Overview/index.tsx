@@ -1,28 +1,25 @@
 import {
     type Dispatch,
     type SetStateAction,
-    useCallback,
-    useMemo,
+    useState,
 } from 'react';
-import {
-    ShareLineIcon,
-    WikiHelpSectionLineIcon,
-} from '@ifrc-go/icons';
-import {
-    Button,
-    Container,
-    InlineLayout,
-    InputSection,
-    ListView,
-    RawList,
-    SelectInput,
-    TextArea,
-    TextInput,
-} from '@ifrc-go/ui';
+import { ShareLineIcon } from '@ifrc-go/icons';
 import {
     useBooleanState,
     useTranslation,
 } from '@ifrc-go/ui/hooks';
+import {
+    Button,
+    Description,
+    FieldGroup,
+    FormSection,
+    InlineView,
+    ListView,
+    SelectInput,
+    Tag,
+    TextArea,
+    TextInput,
+} from '@ifrc-go/ui/next';
 import { stringValueSelector } from '@ifrc-go/ui/utils';
 import {
     isDefined,
@@ -36,19 +33,18 @@ import {
     type SetBaseValueArg,
 } from '@togglecorp/toggle-form';
 
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
-import DistrictSearchMultiSelectInput, { type DistrictItem } from '#components/domain/DistrictSearchMultiSelectInput';
 import DrefShareModal from '#components/domain/DrefShareModal';
-import ImageWithCaptionInput from '#components/domain/ImageWithCaptionInput';
-import NationalSocietySelectInput from '#components/domain/NationalSocietySelectInput';
-import ShareUserItem from '#components/domain/ShareUserItem';
-import { type User } from '#components/domain/UserSearchMultiSelectInput';
-import Link from '#components/Link';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
+import DistrictSearchSelectInput, { type DistrictItem } from '#components/next/domain/DistrictSearchSelectInput';
+import ImageWithCaptionInput from '#components/next/domain/ImageWithCaptionInput';
+import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
+import Link from '#components/next/Link';
+import TabPage from '#components/TabPage';
 import useCountry from '#hooks/domain/useCountry';
 import useDisasterType from '#hooks/domain/useDisasterType';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
-import useInputState from '#hooks/useInputState';
+import { getUserName } from '#utils/domain/user';
 import {
     type GoApiResponse,
     useRequest,
@@ -69,6 +65,7 @@ type GlobalEnumsResponse = GoApiResponse<'/api/v2/global-enums/'>;
 type DrefTypeOption = NonNullable<GlobalEnumsResponse['dref_dref_dref_type']>[number];
 type DisasterCategoryOption = NonNullable<GlobalEnumsResponse['dref_dref_disaster_category']>[number];
 type OnsetTypeOption = NonNullable<GlobalEnumsResponse['dref_dref_onset_type']>[number];
+type DrefShareUser = GoApiResponse<'/api/v2/dref-share-user/{id}/'>['users_details'][number];
 
 function typeOfDrefKeySelector(option: DrefTypeOption) {
     return option.key;
@@ -79,8 +76,6 @@ function disasterCategoryKeySelector(option: DisasterCategoryOption) {
 function onsetTypeKeySelector(option: OnsetTypeOption) {
     return option.key;
 }
-
-const userKeySelector = (item: User) => item.id;
 
 interface Props {
     value: PartialFinalReport;
@@ -114,7 +109,7 @@ function Overview(props: Props) {
     } = props;
 
     const strings = useTranslation(i18n);
-    const [drefUsers, setDrefUsers] = useInputState<User[] | undefined | null>([]);
+    const [drefUsers, setDrefUsers] = useState<DrefShareUser[]>([]);
     const [showShareModal, {
         setTrue: setShowShareModalTrue,
         setFalse: setShowShareModalFalse,
@@ -129,12 +124,13 @@ function Overview(props: Props) {
 
     const disasterTypes = useDisasterType();
 
-    const handleNSChange = useCallback((nationalSociety: number | undefined) => {
+    const isImminent = value?.type_of_dref === TYPE_IMMINENT;
+
+    const handleNSChange = (nationalSociety: number | undefined) => {
         setFieldValue(nationalSociety, 'national_society');
         setFieldValue(nationalSociety, 'country');
-    }, [setFieldValue]);
+    };
 
-    // FIXME(frozenhelium): useCallback removed for React Compiler compatibility
     const handleGenerateTitleButtonClick = () => {
         const countryName = countryOptions?.find(
             (country) => country.id === value?.country,
@@ -148,22 +144,11 @@ function Overview(props: Props) {
         setFieldValue(title, 'title');
     };
 
-    const userRendererParams = useCallback((userId: number, user: User) => ({
-        userId,
-        user,
-    }), []);
-
-    const imminentFilteredTypeOfDrefOptions = useMemo(() => (
-        typeOfDrefOptions?.filter(
-            (option) => option.key !== TYPE_LOAN,
-        )
-    ), [typeOfDrefOptions]);
-
-    const filteredTypeOfDrefOptions = useMemo(() => (
-        typeOfDrefOptions?.filter(
-            (option) => option.key !== TYPE_LOAN && option.key !== TYPE_IMMINENT,
-        )
-    ), [typeOfDrefOptions]);
+    // NOTE: the imminent type is offered only when the report already was imminent
+    const typeOfDrefOptionsForReport = typeOfDrefOptions?.filter(
+        (option) => option.key !== TYPE_LOAN
+            && (isPreviousImminent || option.key !== TYPE_IMMINENT),
+    );
 
     const {
         retrigger: getDrefUsers,
@@ -176,15 +161,12 @@ function Overview(props: Props) {
         },
     });
 
-    const handleUserShareSuccess = useCallback(() => {
+    const handleUserShareSuccess = () => {
         setShowShareModalFalse();
         getDrefUsers();
-    }, [
-        getDrefUsers,
-        setShowShareModalFalse,
-    ]);
+    };
 
-    const handleTypeofDrefChange = useCallback((
+    const handleTypeofDrefChange = (
         typeOfDref: DrefTypeOption['key'] | undefined,
         name: 'type_of_dref',
     ) => {
@@ -193,262 +175,232 @@ function Overview(props: Props) {
             setValue((oldValue) => ({
                 ...oldValue,
                 [name]: typeOfDref,
-                ...(typeOfDref === TYPE_IMMINENT ? { type_of_onset: ONSET_SUDDEN } : {}),
+                type_of_onset: ONSET_SUDDEN,
             }));
         }
-    }, [setFieldValue, setValue]);
+    };
 
     const error = getErrorObject(formError);
 
     return (
-        <ListView
-            layout="block"
-            spacing="xl"
-        >
-            <Container heading={strings.drefFormSharingHeading}>
-                <InputSection
-                    title={strings.drefOperationalShareApplicationLabel}
+        <TabPage>
+            <FormSection heading={strings.drefFormSharingHeading}>
+                <FieldGroup
+                    heading={strings.drefOperationalShareApplicationLabel}
                     description={strings.drefOperationalShareApplicationDescription}
-                    numPreferredColumns={1}
-                >
-                    <Container
-                        empty={isNotDefined(drefUsers) || drefUsers.length === 0}
-                        emptyMessage={strings.userListEmptyMessage}
-                    >
-                        <ListView
-                            withWrap
-                            spacing="xs"
+                    actions={(
+                        <Button
+                            name={undefined}
+                            onClick={setShowShareModalTrue}
+                            before={<ShareLineIcon />}
+                            disabled={isNotDefined(drefId)}
                         >
-                            <RawList
-                                data={drefUsers}
-                                renderer={ShareUserItem}
-                                keySelector={userKeySelector}
-                                rendererParams={userRendererParams}
-                            />
-                        </ListView>
-                    </Container>
-                    <Button
-                        name={undefined}
-                        onClick={setShowShareModalTrue}
-                        disabled={isNotDefined(drefId)}
-                        before={<ShareLineIcon />}
-                    >
-                        {strings.formShareButtonLabel}
-                    </Button>
-                </InputSection>
-            </Container>
-            <Container heading={strings.drefFormEssentialInformation}>
-                <ListView layout="block">
-                    <InputSection
-                        title={strings.drefFormNationalSociety}
-                        description={strings.drefFormNationalSocietyDescription}
-                        numPreferredColumns={2}
-                        withAsteriskOnTitle
-                    >
-                        <NationalSocietySelectInput
-                            error={error?.national_society}
-                            name="national_society"
-                            onChange={handleNSChange}
-                            value={value?.national_society}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                        />
-                    </InputSection>
-                    <InputSection
-                        title={strings.drefFormDrefTypeTitle}
-                        numPreferredColumns={2}
-                        withAsteriskOnTitle
-                    >
-                        <SelectInput
-                            name="type_of_dref"
-                            label={strings.drefFormTypeOfDref}
-                            options={
-                                isPreviousImminent ? imminentFilteredTypeOfDrefOptions
-                                    : filteredTypeOfDrefOptions
-                            }
-                            keySelector={typeOfDrefKeySelector}
-                            labelSelector={stringValueSelector}
-                            onChange={handleTypeofDrefChange}
-                            value={value?.type_of_dref}
-                            error={error?.type_of_dref}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                        />
-                    </InputSection>
-                    <InputSection
-                        title={
-                            value?.type_of_dref === TYPE_IMMINENT
-                                ? strings.drefFormImminentDisasterDetails
-                                : strings.drefFormDisasterDetails
-                        }
-                        numPreferredColumns={2}
-                    >
-                        <DisasterTypeSelectInput
-                            label={
-                                value?.type_of_dref === TYPE_IMMINENT
-                                    ? strings.drefFormImminentDisasterTypeLabel
-                                    : strings.drefFormDisasterTypeLabel
-                            }
-                            name="disaster_type"
-                            value={value?.disaster_type}
-                            onChange={setFieldValue}
-                            error={error?.disaster_type}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                        />
-                        <SelectInput
-                            name="type_of_onset"
-                            label={strings.drefFormTypeOfOnsetLabel}
-                            options={drefOnsetTypeOptions}
-                            keySelector={onsetTypeKeySelector}
-                            labelSelector={stringValueSelector}
-                            value={value?.type_of_onset}
-                            onChange={setFieldValue}
-                            error={error?.type_of_onset}
-                            disabled={disabled}
-                            withAsterisk
-                            readOnly={value?.type_of_dref === TYPE_IMMINENT || readOnly}
-                        />
-                        {value?.type_of_dref !== TYPE_IMMINENT && (
-                            <SelectInput
-                                name="disaster_category"
-                                label={(
-                                    <>
-                                        strings.drefFormDisasterCategoryLabel
-                                        <Link
-                                            title={strings
-                                                .drefFormClickEmergencyResponseFrameworkLabel}
-                                            href={disasterCategoryLink}
-                                            external
-                                            styleVariant="action"
-                                        >
-                                            <WikiHelpSectionLineIcon />
-                                        </Link>
-                                    </>
-                                )}
-                                options={drefDisasterCategoryOptions}
-                                keySelector={disasterCategoryKeySelector}
-                                labelSelector={stringValueSelector}
-                                value={value?.disaster_category}
-                                onChange={setFieldValue}
-                                error={error?.disaster_category}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                        )}
-                    </InputSection>
-                    <InputSection
-                        title={
-                            value?.type_of_dref !== TYPE_IMMINENT
-                                ? strings.drefFormAffectedCountryAndProvince
-                                : strings.drefFormRiskCountryLabelImminent
-                        }
-                        numPreferredColumns={2}
-                        withAsteriskOnTitle
-                    >
-                        <CountrySelectInput
-                            name="country"
-                            label={strings.drefFormAddCountry}
-                            value={value?.country}
-                            onChange={setFieldValue}
-                            error={error?.country}
-                            disabled={disabled}
-                            withAsterisk
-                        />
-                        <DistrictSearchMultiSelectInput
-                            name="district"
-                            countryId={value.country}
-                            label={strings.drefFormAddRegion}
-                            options={districtOptions}
-                            onChange={setFieldValue}
-                            value={value?.district}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                            onOptionsChange={setDistrictOptions}
-                            error={getErrorString(error?.district)}
-                            withAsterisk
-                        />
-                    </InputSection>
-                    <InputSection title={strings.drefFormTitle}>
-                        <InlineLayout
-                            after={(
-                                <Button
-                                    name={undefined}
-                                    onClick={handleGenerateTitleButtonClick}
-                                    disabled={disabled
-                                        || readOnly
-                                        || isNotDefined(value?.country)
-                                        || isNotDefined(value?.disaster_type)
-                                        || isNotDefined(disasterTypes)}
-                                >
-                                    {strings.drefFormGenerateTitle}
-                                </Button>
-                            )}
-                        >
-                            <TextInput
-                                name="title"
-                                value={value?.title}
-                                onChange={setFieldValue}
-                                error={error?.title}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                        </InlineLayout>
-                    </InputSection>
-                    {value?.type_of_dref !== TYPE_IMMINENT && (
-                        <InputSection
-                            title={strings.drefFormUploadMap}
-                            description={strings.drefFormUploadMapDescription}
-                            numPreferredColumns={2}
-                        >
-                            <ImageWithCaptionInput
-                                name="event_map_file"
-                                url="/api/v2/dref-files/"
-                                value={value?.event_map_file}
-                                onChange={setFieldValue}
-                                error={getErrorObject(error?.event_map_file)}
-                                fileIdToUrlMap={fileIdToUrlMap}
-                                setFileIdToUrlMap={setFileIdToUrlMap}
-                                label={strings.drefFormUploadAnImageLabel}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                                useCurrentLanguageForMutation
-                            />
-                        </InputSection>
+                            {strings.formShareButtonLabel}
+                        </Button>
                     )}
-                    <InputSection
-                        title={strings.drefFormUploadCoverImage}
-                        description={strings.drefFormUploadCoverImageDescription}
-                        numPreferredColumns={2}
+                >
+                    {drefUsers.length > 0 ? (
+                        <ListView spacing="sm" layoutOptions={{ wrap: true }}>
+                            {drefUsers.map((user) => (
+                                <Tag
+                                    key={user.id}
+                                    label={getUserName(user)}
+                                />
+                            ))}
+                        </ListView>
+                    ) : (
+                        <Description variant="light">
+                            {strings.userListEmptyMessage}
+                        </Description>
+                    )}
+                </FieldGroup>
+            </FormSection>
+            <FormSection
+                heading={strings.drefFormEssentialInformation}
+                disabled={disabled}
+                readOnly={readOnly}
+            >
+                <FieldGroup
+                    heading={strings.drefFormNationalSociety}
+                    description={strings.drefFormNationalSocietyDescription}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                    required
+                >
+                    <NationalSocietySelectInput
+                        name="national_society"
+                        ariaLabel={strings.drefFormNationalSociety}
+                        value={value?.national_society}
+                        onChange={handleNSChange}
+                        error={getErrorString(error?.national_society)}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormDrefTypeTitle}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                    required
+                >
+                    <SelectInput
+                        name="type_of_dref"
+                        label={strings.drefFormTypeOfDref}
+                        options={typeOfDrefOptionsForReport}
+                        keySelector={typeOfDrefKeySelector}
+                        labelSelector={stringValueSelector}
+                        value={value?.type_of_dref}
+                        onChange={handleTypeofDrefChange}
+                        error={getErrorString(error?.type_of_dref)}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={isImminent
+                        ? strings.drefFormImminentDisasterDetails
+                        : strings.drefFormDisasterDetails}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <DisasterTypeSelectInput
+                        name="disaster_type"
+                        label={isImminent
+                            ? strings.drefFormImminentDisasterTypeLabel
+                            : strings.drefFormDisasterTypeLabel}
+                        value={value?.disaster_type}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.disaster_type)}
+                    />
+                    <SelectInput
+                        name="type_of_onset"
+                        label={strings.drefFormTypeOfOnsetLabel}
+                        options={drefOnsetTypeOptions}
+                        keySelector={onsetTypeKeySelector}
+                        labelSelector={stringValueSelector}
+                        value={value?.type_of_onset}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.type_of_onset)}
+                        readOnly={isImminent || readOnly}
+                        required
+                    />
+                    {!isImminent && (
+                        <SelectInput
+                            name="disaster_category"
+                            label={strings.drefFormDisasterCategoryLabel}
+                            hint={(
+                                <Link
+                                    href={disasterCategoryLink}
+                                    variant="underline"
+                                    external
+                                >
+                                    {strings.drefFormClickEmergencyResponseFrameworkLabel}
+                                </Link>
+                            )}
+                            options={drefDisasterCategoryOptions}
+                            keySelector={disasterCategoryKeySelector}
+                            labelSelector={stringValueSelector}
+                            value={value?.disaster_category}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.disaster_category)}
+                        />
+                    )}
+                </FieldGroup>
+                <FieldGroup
+                    heading={isImminent
+                        ? strings.drefFormRiskCountryLabelImminent
+                        : strings.drefFormAffectedCountryAndProvince}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                    required
+                >
+                    <CountrySelectInput
+                        name="country"
+                        label={strings.drefFormAddCountry}
+                        value={value?.country}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.country)}
+                        required
+                    />
+                    <DistrictSearchSelectInput
+                        name="district"
+                        label={strings.drefFormAddRegion}
+                        multiple
+                        countryId={value.country}
+                        options={districtOptions}
+                        onOptionsChange={setDistrictOptions}
+                        value={value?.district}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.district)}
+                        required
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormTitle}
+                    required
+                >
+                    <InlineView
+                        after={(
+                            <Button
+                                name={undefined}
+                                onClick={handleGenerateTitleButtonClick}
+                                disabled={disabled
+                                    || readOnly
+                                    || isNotDefined(value?.country)
+                                    || isNotDefined(value?.disaster_type)
+                                    || isNotDefined(disasterTypes)}
+                            >
+                                {strings.drefFormGenerateTitle}
+                            </Button>
+                        )}
+                    >
+                        <TextInput
+                            name="title"
+                            ariaLabel={strings.drefFormTitle}
+                            value={value?.title}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.title)}
+                        />
+                    </InlineView>
+                </FieldGroup>
+                {!isImminent && (
+                    <FieldGroup
+                        heading={strings.drefFormUploadMap}
+                        description={strings.drefFormUploadMapDescription}
+                        layoutOptions={{ numPreferredColumns: 2 }}
                     >
                         <ImageWithCaptionInput
-                            name="cover_image_file"
+                            name="event_map_file"
                             url="/api/v2/dref-files/"
-                            value={value?.cover_image_file}
+                            value={value?.event_map_file}
                             onChange={setFieldValue}
-                            error={getErrorObject(error?.cover_image_file)}
+                            error={getErrorObject(error?.event_map_file)}
                             fileIdToUrlMap={fileIdToUrlMap}
                             setFileIdToUrlMap={setFileIdToUrlMap}
                             label={strings.drefFormUploadAnImageLabel}
-                            readOnly={readOnly}
-                            disabled={disabled}
                             useCurrentLanguageForMutation
                         />
-                    </InputSection>
-                    <InputSection
-                        title={strings.finalReportMainDonor}
-                    >
-                        <TextArea
-                            name="main_donors"
-                            value={value.main_donors}
-                            onChange={setFieldValue}
-                            error={error?.main_donors}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                        />
-                    </InputSection>
-                </ListView>
-            </Container>
+                    </FieldGroup>
+                )}
+                <FieldGroup
+                    heading={strings.drefFormUploadCoverImage}
+                    description={strings.drefFormUploadCoverImageDescription}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <ImageWithCaptionInput
+                        name="cover_image_file"
+                        url="/api/v2/dref-files/"
+                        value={value?.cover_image_file}
+                        onChange={setFieldValue}
+                        error={getErrorObject(error?.cover_image_file)}
+                        fileIdToUrlMap={fileIdToUrlMap}
+                        setFileIdToUrlMap={setFileIdToUrlMap}
+                        label={strings.drefFormUploadAnImageLabel}
+                        useCurrentLanguageForMutation
+                    />
+                </FieldGroup>
+                <FieldGroup heading={strings.finalReportMainDonor}>
+                    <TextArea
+                        name="main_donors"
+                        ariaLabel={strings.finalReportMainDonor}
+                        value={value.main_donors}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.main_donors)}
+                    />
+                </FieldGroup>
+            </FormSection>
             {showShareModal && isDefined(drefId) && (
                 <DrefShareModal
                     onCancel={setShowShareModalFalse}
@@ -456,7 +408,7 @@ function Overview(props: Props) {
                     drefId={drefId}
                 />
             )}
-        </ListView>
+        </TabPage>
     );
 }
 

@@ -28,6 +28,7 @@
         "drefFormUploadCoverImageDescription": "Upload a image for the cover page of the publicly published DREF application.",
         "drefFormDrefTypeTitle": "DREF Type",
         "drefFormClickEmergencyResponseFrameworkLabel": "Click to view Emergency Response Framework",
-        "userListEmptyMessage": "The DREF Final report is not shared with anyone."
+        "userListEmptyMessage": "The DREF Final report is not shared with anyone.",
+        "drefFormDisasterCategoryLabel": "Disaster Category"
     }
 }

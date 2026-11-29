@@ -1,30 +1,27 @@
-import { useCallback } from 'react';
-import {
-    ErrorWarningFillIcon,
-    WikiHelpSectionLineIcon,
-} from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
-    Button,
-    Container,
     DateInput,
-    InputSection,
+    Description,
+    FieldGroup,
+    FormSection,
     NumberInput,
+    RepeatableList,
     TextArea,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
-import { randomString } from '@togglecorp/fujs';
+    useRepeatableList,
+} from '@ifrc-go/ui/next';
+import { isDefined } from '@togglecorp/fujs';
 import {
     type EntriesAsList,
     type Error,
     getErrorObject,
-    useFormArray,
+    getErrorString,
 } from '@togglecorp/toggle-form';
 
-import MultiImageWithCaptionInput from '#components/domain/MultiImageWithCaptionInput';
-import SourceInformationInput from '#components/domain/SourceInformationInput';
-import Link from '#components/Link';
-import NonFieldError from '#components/NonFieldError';
+import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
+import SourceInformationInput from '#components/next/domain/SourceInformationInput';
+import Link from '#components/next/Link';
+import TabPage from '#components/TabPage';
 import { DREF_ERF_URL } from '#utils/domain/dref';
 
 import {
@@ -36,10 +33,8 @@ import {
 import { type PartialOpsUpdate } from '../schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type Value = PartialOpsUpdate;
-type SourceInformationFormFields = NonNullable<PartialOpsUpdate['source_information']>[number];
 
 interface Props {
     value: Value;
@@ -74,272 +69,213 @@ function EventDetail(props: Props) {
 
     const error = getErrorObject(formError);
 
-    const {
-        setValue: onSourceInformationChange,
-        removeValue: onSourceInformationRemove,
-    } = useFormArray<'source_information', SourceInformationFormFields>(
+    const sourceInformation = useRepeatableList(
         'source_information',
+        value.source_information,
         setFieldValue,
     );
+    const sourceInformationError = getErrorObject(error?.source_information);
 
-    const handleSourceInformationAdd = useCallback(() => {
-        const newSourceInformationItem: SourceInformationFormFields = {
-            client_id: randomString(),
-        };
-
-        setFieldValue(
-            (oldValue: SourceInformationFormFields[] | undefined) => (
-                [...(oldValue ?? []), newSourceInformationItem]
-            ),
-            'source_information' as const,
-        );
-    }, [setFieldValue]);
+    const isImminent = value.type_of_dref === TYPE_IMMINENT;
+    const isLoan = value.type_of_dref === TYPE_LOAN;
+    const eventDateLabel = value.type_of_onset === ONSET_SUDDEN
+        ? strings.drefFormEventDate
+        : strings.drefFormSlowEventDate;
+    const eventDescriptionLabel = isImminent
+        ? strings.drefFormImminentDisaster
+        : strings.drefFormWhatWhereWhen;
+    const changingGeographicLocationLabel = strings
+        .drefOperationalUpdateSummaryAreYouChangingGeographicalLocation;
 
     return (
-        <div className={styles.eventDetail}>
-            {value.type_of_dref !== TYPE_LOAN && (
-                <Container
+        <TabPage>
+            {!isLoan && (
+                <FormSection
                     heading={strings.drefOperationalUpdateSummaryChangeHeading}
+                    disabled={disabled}
+                    readOnly={readOnly}
                 >
-                    <InputSection
-                        title={strings.drefOperationalUpdateSummaryAreYouChangingTimeFrame}
+                    <FieldGroup
+                        heading={strings.drefOperationalUpdateSummaryAreYouChangingTimeFrame}
                     >
-                        <div>
-                            <BooleanInput
-                                name="changing_timeframe_operation"
-                                value={value.changing_timeframe_operation}
-                                onChange={setFieldValue}
-                                error={error?.changing_timeframe_operation}
-                                readOnly={readOnly}
-                                disabled={disabled}
-                            />
-                            {operationTimeframeWarning && (
-                                <div className={styles.warning}>
-                                    <ErrorWarningFillIcon />
-                                    {operationTimeframeWarning}
-                                </div>
-                            )}
-                        </div>
-                    </InputSection>
-                    <InputSection
-                        title={strings.drefOperationalUpdateSummaryAreYouChangingStrategy}
+                        <BooleanInput
+                            name="changing_timeframe_operation"
+                            ariaLabel={strings.drefOperationalUpdateSummaryAreYouChangingTimeFrame}
+                            value={value.changing_timeframe_operation}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.changing_timeframe_operation)}
+                        />
+                        {isDefined(operationTimeframeWarning) && (
+                            <Description status="warning">
+                                {operationTimeframeWarning}
+                            </Description>
+                        )}
+                    </FieldGroup>
+                    <FieldGroup
+                        heading={strings.drefOperationalUpdateSummaryAreYouChangingStrategy}
                     >
                         <BooleanInput
                             name="changing_operation_strategy"
+                            ariaLabel={strings.drefOperationalUpdateSummaryAreYouChangingStrategy}
                             value={value.changing_operation_strategy}
                             onChange={setFieldValue}
-                            error={error?.changing_operation_strategy}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            error={getErrorString(error?.changing_operation_strategy)}
                         />
-                    </InputSection>
-                    <InputSection
-                        title={strings.drefOperationalUpdateSummaryAreYouChangingTargetPopulation}
+                    </FieldGroup>
+                    <FieldGroup
+                        heading={strings.drefOperationalUpdateSummaryAreYouChangingTargetPopulation}
                     >
-                        <div>
-                            <BooleanInput
-                                name="changing_target_population_of_operation"
-                                value={value.changing_target_population_of_operation}
-                                onChange={setFieldValue}
-                                error={error?.changing_target_population_of_operation}
-                                readOnly={readOnly}
-                                disabled={disabled}
-                            />
-                            {peopleTargetedWarning && (
-                                <div className={styles.warning}>
-                                    <ErrorWarningFillIcon />
-                                    {peopleTargetedWarning}
-                                </div>
-                            )}
-                        </div>
-                    </InputSection>
-                    <InputSection
-                        // eslint-disable-next-line max-len
-                        title={strings.drefOperationalUpdateSummaryAreYouChangingGeographicalLocation}
-                    >
-                        <div>
-                            <BooleanInput
-                                name="changing_geographic_location"
-                                value={value.changing_geographic_location}
-                                onChange={setFieldValue}
-                                error={error?.changing_geographic_location}
-                                readOnly={readOnly}
-                                disabled={disabled}
-                            />
-                            {geoWarning && (
-                                <div className={styles.warning}>
-                                    <ErrorWarningFillIcon />
-                                    {geoWarning}
-                                </div>
-                            )}
-                        </div>
-                    </InputSection>
-                    <InputSection
-                        title={strings.drefOperationalUpdateSummaryAreYouChangingBudget}
-                    >
-                        <div>
-                            <BooleanInput
-                                name="changing_budget"
-                                value={value.changing_budget}
-                                onChange={setFieldValue}
-                                error={error?.changing_budget}
-                                readOnly={readOnly}
-                                disabled={disabled}
-                            />
-                            {budgetWarning && (
-                                <div className={styles.warning}>
-                                    <ErrorWarningFillIcon />
-                                    {budgetWarning}
-                                </div>
-                            )}
-                        </div>
-                    </InputSection>
-                    <InputSection
-                        title={strings.drefOperationalUpdateSummaryRequestForSecondAllocation}
+                        <BooleanInput
+                            name="changing_target_population_of_operation"
+                            ariaLabel={
+                                strings.drefOperationalUpdateSummaryAreYouChangingTargetPopulation
+                            }
+                            value={value.changing_target_population_of_operation}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.changing_target_population_of_operation)}
+                        />
+                        {isDefined(peopleTargetedWarning) && (
+                            <Description status="warning">
+                                {peopleTargetedWarning}
+                            </Description>
+                        )}
+                    </FieldGroup>
+                    <FieldGroup heading={changingGeographicLocationLabel}>
+                        <BooleanInput
+                            name="changing_geographic_location"
+                            ariaLabel={changingGeographicLocationLabel}
+                            value={value.changing_geographic_location}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.changing_geographic_location)}
+                        />
+                        {isDefined(geoWarning) && (
+                            <Description status="warning">
+                                {geoWarning}
+                            </Description>
+                        )}
+                    </FieldGroup>
+                    <FieldGroup heading={strings.drefOperationalUpdateSummaryAreYouChangingBudget}>
+                        <BooleanInput
+                            name="changing_budget"
+                            ariaLabel={strings.drefOperationalUpdateSummaryAreYouChangingBudget}
+                            value={value.changing_budget}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.changing_budget)}
+                        />
+                        {isDefined(budgetWarning) && (
+                            <Description status="warning">
+                                {budgetWarning}
+                            </Description>
+                        )}
+                    </FieldGroup>
+                    <FieldGroup
+                        heading={strings.drefOperationalUpdateSummaryRequestForSecondAllocation}
                     >
                         <BooleanInput
                             name="request_for_second_allocation"
+                            ariaLabel={
+                                strings.drefOperationalUpdateSummaryRequestForSecondAllocation
+                            }
                             value={value.request_for_second_allocation}
                             onChange={setFieldValue}
-                            error={error?.request_for_second_allocation}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            error={getErrorString(error?.request_for_second_allocation)}
                         />
-                    </InputSection>
-                    {value.type_of_dref === TYPE_IMMINENT && (
-                        <InputSection
-                            title={strings.drefOperationalUpdateEventMaterializeExplain}
-                            // eslint-disable-next-line max-len
-                            description={strings.drefOperationalUpdateEventMaterializeExplainDescription}
+                    </FieldGroup>
+                    {isImminent && (
+                        <FieldGroup
+                            heading={strings.drefOperationalUpdateEventMaterializeExplain}
+                            description={
+                                strings.drefOperationalUpdateEventMaterializeExplainDescription
+                            }
                         >
                             <TextArea
                                 name="specified_trigger_met"
+                                ariaLabel={strings.drefOperationalUpdateEventMaterializeExplain}
+                                placeholder={strings.drefOperationalUpdateSummaryExplain}
                                 value={value.specified_trigger_met}
                                 onChange={setFieldValue}
-                                error={error?.specified_trigger_met}
-                                placeholder={strings.drefOperationalUpdateSummaryExplain}
-                                readOnly={readOnly}
-                                disabled={disabled}
+                                error={getErrorString(error?.specified_trigger_met)}
                             />
-                        </InputSection>
+                        </FieldGroup>
                     )}
-                    <InputSection title={strings.drefOperationalUpdateSummaryExplain}>
+                    <FieldGroup heading={strings.drefOperationalUpdateSummaryExplain}>
                         <TextArea
                             name="summary_of_change"
+                            ariaLabel={strings.drefOperationalUpdateSummaryExplain}
+                            placeholder={strings.drefOperationalUpdateSummaryExplain}
                             value={value.summary_of_change}
                             onChange={setFieldValue}
-                            error={error?.summary_of_change}
-                            placeholder={strings.drefOperationalUpdateSummaryExplain}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            error={getErrorString(error?.summary_of_change)}
                         />
-                    </InputSection>
-                </Container>
+                    </FieldGroup>
+                </FormSection>
             )}
-            <Container
+            <FormSection
                 heading={strings.drefFormDescriptionEvent}
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                {value.type_of_dref === TYPE_IMMINENT ? (
-                    <InputSection
-                        title={strings.drefFormApproximateDateOfImpact}
-                    >
+                {isImminent ? (
+                    <FieldGroup heading={strings.drefFormApproximateDateOfImpact}>
                         <TextArea
                             name="event_text"
+                            ariaLabel={strings.drefFormApproximateDateOfImpact}
                             value={value.event_text}
                             onChange={setFieldValue}
-                            error={error?.event_text}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            error={getErrorString(error?.event_text)}
                         />
-                    </InputSection>
+                    </FieldGroup>
                 ) : (
-                    <InputSection
-                        title={(
-                            value.type_of_onset === ONSET_SUDDEN
-                                ? strings.drefFormEventDate
-                                : strings.drefFormSlowEventDate
-                        )}
-                        numPreferredColumns={2}
+                    <FieldGroup
+                        heading={eventDateLabel}
+                        layoutOptions={{ numPreferredColumns: 2 }}
                     >
                         <DateInput
                             name="event_date"
+                            ariaLabel={eventDateLabel}
                             value={value.event_date}
                             onChange={setFieldValue}
-                            error={error?.event_date}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            error={getErrorString(error?.event_date)}
                         />
-                    </InputSection>
+                    </FieldGroup>
                 )}
-                <InputSection
-                    title={strings.numericDetails}
-                    numPreferredColumns={2}
+                <FieldGroup
+                    heading={strings.numericDetails}
+                    description={(
+                        <Link
+                            href={DREF_ERF_URL}
+                            variant="underline"
+                            external
+                        >
+                            {strings.drefFormClickEmergencyResponseFramework}
+                        </Link>
+                    )}
+                    layoutOptions={{ numPreferredColumns: 2 }}
                 >
                     <NumberInput
                         name="number_of_people_affected"
-                        label={value?.type_of_dref === TYPE_IMMINENT ? (
-                            <>
-                                {strings.drefFormRiskPeopleLabel}
-                                <Link
-                                    title={strings.drefFormClickEmergencyResponseFramework}
-                                    href={DREF_ERF_URL}
-                                    external
-                                >
-                                    <WikiHelpSectionLineIcon />
-                                </Link>
-                            </>
-                        ) : (
-                            <>
-                                {strings.drefFormPeopleAffected}
-                                <Link
-                                    title={strings.drefFormClickEmergencyResponseFramework}
-                                    href={DREF_ERF_URL}
-                                    external
-                                >
-                                    <WikiHelpSectionLineIcon />
-                                </Link>
-                            </>
-                        )}
+                        label={isImminent
+                            ? strings.drefFormRiskPeopleLabel
+                            : strings.drefFormPeopleAffected}
+                        hint={isImminent
+                            ? strings.drefFormPeopleAffectedDescriptionImminent
+                            : strings.drefFormPeopleAffectedDescriptionSlowSudden}
                         value={value?.number_of_people_affected}
                         onChange={setFieldValue}
-                        error={error?.number_of_people_affected}
-                        hint={(
-                            value?.type_of_dref === TYPE_IMMINENT
-                                ? strings.drefFormPeopleAffectedDescriptionImminent
-                                : strings.drefFormPeopleAffectedDescriptionSlowSudden
-                        )}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.number_of_people_affected)}
                     />
-                    {value?.type_of_dref !== TYPE_LOAN && (
+                    {!isLoan && (
                         <NumberInput
-                            label={(
-                                <>
-                                    {
-                                        value?.type_of_dref === TYPE_IMMINENT
-                                            ? strings.drefFormEstimatedPeopleInNeed
-                                            : strings.drefFormPeopleInNeed
-                                    }
-                                    <Link
-                                        title={strings.drefFormClickEmergencyResponseFramework}
-                                        href={DREF_ERF_URL}
-                                        external
-                                    >
-                                        <WikiHelpSectionLineIcon />
-                                    </Link>
-                                </>
-                            )}
                             name="people_in_need"
+                            label={isImminent
+                                ? strings.drefFormEstimatedPeopleInNeed
+                                : strings.drefFormPeopleInNeed}
+                            hint={isImminent
+                                ? strings.drefFormPeopleInNeedDescriptionImminent
+                                : strings.drefFormPeopleInNeedDescriptionSlowSudden}
                             value={value?.people_in_need}
                             onChange={setFieldValue}
-                            error={error?.people_in_need}
-                            hint={(
-                                value?.type_of_dref === TYPE_IMMINENT
-                                    ? strings.drefFormPeopleInNeedDescriptionImminent
-                                    : strings.drefFormPeopleInNeedDescriptionSlowSudden
-                            )}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            error={getErrorString(error?.people_in_need)}
                         />
                     )}
                     <NumberInput
@@ -347,171 +283,138 @@ function EventDetail(props: Props) {
                         label={strings.drefFormAffectedMaleLabel}
                         value={value?.estimated_number_of_affected_male}
                         onChange={setFieldValue}
-                        error={error?.estimated_number_of_affected_male}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.estimated_number_of_affected_male)}
                     />
                     <NumberInput
                         name="estimated_number_of_affected_female"
                         label={strings.drefFormAffectedFemaleLabel}
                         value={value?.estimated_number_of_affected_female}
                         onChange={setFieldValue}
-                        error={error?.estimated_number_of_affected_female}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.estimated_number_of_affected_female)}
                     />
                     <NumberInput
                         name="estimated_number_of_affected_girls_under_18"
                         label={strings.drefFormAffectedMinorGirlsLabel}
                         value={value?.estimated_number_of_affected_girls_under_18}
                         onChange={setFieldValue}
-                        error={error?.estimated_number_of_affected_girls_under_18}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.estimated_number_of_affected_girls_under_18)}
                     />
                     <NumberInput
                         name="estimated_number_of_affected_boys_under_18"
                         label={strings.drefFormAffectedMinorBoysLabel}
                         value={value?.estimated_number_of_affected_boys_under_18}
                         onChange={setFieldValue}
-                        error={error?.estimated_number_of_affected_boys_under_18}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.estimated_number_of_affected_boys_under_18)}
                     />
-                    {/* NOTE: Empty div to preserve the layout */}
-                    <div />
-                </InputSection>
-                {value.type_of_dref === TYPE_LOAN && (
-                    <Container>
-                        <InputSection
-                            title={strings.drefOperationalUpdateAllocationSoFarForTypeLoan}
-                        >
-                            <NumberInput
-                                name="total_dref_allocation"
-                                value={value?.total_dref_allocation}
-                                onChange={setFieldValue}
-                                error={error?.total_dref_allocation}
-                                readOnly={readOnly}
-                                disabled={disabled}
-                            />
-                        </InputSection>
-                    </Container>
+                </FieldGroup>
+                {isLoan && (
+                    <FieldGroup heading={strings.drefOperationalUpdateAllocationSoFarForTypeLoan}>
+                        <NumberInput
+                            name="total_dref_allocation"
+                            ariaLabel={strings.drefOperationalUpdateAllocationSoFarForTypeLoan}
+                            value={value?.total_dref_allocation}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.total_dref_allocation)}
+                        />
+                    </FieldGroup>
                 )}
-                {value.type_of_dref !== TYPE_LOAN && (
-                    <InputSection
-                        title={
-                            value.type_of_dref !== TYPE_IMMINENT
-                                ? strings.drefFormWhatWhereWhen
-                                : strings.drefFormImminentDisaster
-                        }
-                        description={value.type_of_dref !== TYPE_IMMINENT && (
+                {!isLoan && (
+                    <FieldGroup
+                        heading={eventDescriptionLabel}
+                        description={!isImminent && (
                             <>
-                                <p>
-                                    {strings.drefFormWhatWhereWhenDescriptionHeading}
-                                </p>
+                                {strings.drefFormWhatWhereWhenDescriptionHeading}
                                 <ol>
-                                    <li>
-                                        {strings.drefFormWhatWhereWhenDescriptionPoint1}
-                                    </li>
-                                    <li>
-                                        {strings.drefFormWhatWhereWhenDescriptionPoint2}
-                                    </li>
-                                    <li>
-                                        {strings.drefFormWhatWhereWhenDescriptionPoint3}
-                                    </li>
+                                    <li>{strings.drefFormWhatWhereWhenDescriptionPoint1}</li>
+                                    <li>{strings.drefFormWhatWhereWhenDescriptionPoint2}</li>
+                                    <li>{strings.drefFormWhatWhereWhenDescriptionPoint3}</li>
                                 </ol>
                             </>
                         )}
                     >
                         <TextArea
                             name="event_description"
-                            onChange={setFieldValue}
+                            ariaLabel={eventDescriptionLabel}
                             value={value.event_description}
-                            error={error?.event_description}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.event_description)}
                         />
-                    </InputSection>
+                    </FieldGroup>
                 )}
-                {value.type_of_dref === TYPE_IMMINENT && (
-                    <InputSection
-                        title={strings.drefFormTargetCommunities}
+                {isImminent && (
+                    <FieldGroup
+                        heading={strings.drefFormTargetCommunities}
                         description={strings.drefFormTargetCommunitiesDescription}
                     >
                         <TextArea
                             name="anticipatory_actions"
-                            onChange={setFieldValue}
+                            ariaLabel={strings.drefFormTargetCommunities}
                             value={value.anticipatory_actions}
-                            error={error?.anticipatory_actions}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.anticipatory_actions)}
                         />
-                    </InputSection>
+                    </FieldGroup>
                 )}
-                {value.type_of_dref !== TYPE_LOAN && (
-                    <InputSection
-                        title={strings.drefFormUploadPhotos}
+                {!isLoan && (
+                    <FieldGroup
+                        heading={strings.drefFormUploadPhotos}
                         description={strings.drefFormUploadPhotosLimitation}
                     >
-                        <MultiImageWithCaptionInput
-                            label={strings.drefOperationalUpdateFormSelectImages}
-                            url="/api/v2/dref-files/multiple/"
+                        <MultiFileObjectInput
                             name="images_file"
+                            url="/api/v2/dref-files/multiple/"
+                            accept="image/*"
                             value={value.images_file}
                             onChange={setFieldValue}
+                            error={getErrorObject(error?.images_file)}
                             fileIdToUrlMap={fileIdToUrlMap}
                             setFileIdToUrlMap={setFileIdToUrlMap}
-                            error={getErrorObject(error?.images_file)}
-                            readOnly={readOnly}
-                            disabled={disabled}
                             useCurrentLanguageForMutation
-                        />
-                    </InputSection>
+                        >
+                            {strings.drefOperationalUpdateFormSelectImages}
+                        </MultiFileObjectInput>
+                    </FieldGroup>
                 )}
-                {value.type_of_dref !== TYPE_ASSESSMENT && value.type_of_dref !== TYPE_LOAN && (
-                    <InputSection
-                        title={strings.drefFormScopeAndScaleEvent}
+                {value.type_of_dref !== TYPE_ASSESSMENT && !isLoan && (
+                    <FieldGroup
+                        heading={strings.drefFormScopeAndScaleEvent}
                         description={strings.drefFormScopeAndScaleDescription}
                     >
                         <TextArea
                             name="event_scope"
-                            onChange={setFieldValue}
+                            ariaLabel={strings.drefFormScopeAndScaleEvent}
                             value={value.event_scope}
-                            error={error?.event_scope}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.event_scope)}
                         />
-                    </InputSection>
+                    </FieldGroup>
                 )}
-                {value.type_of_dref !== TYPE_LOAN && (
-                    <InputSection
-                        title={strings.drefFormSourceInformationTitle}
+                {!isLoan && (
+                    <FieldGroup
+                        heading={strings.drefFormSourceInformationTitle}
                         description={strings.drefFormSourceInformationDescription}
                     >
-                        <NonFieldError error={getErrorObject(error?.source_information)} />
-                        {value.source_information?.map((source, index) => (
-                            <SourceInformationInput
-                                key={source.client_id}
-                                index={index}
-                                value={source}
-                                onChange={onSourceInformationChange}
-                                onRemove={onSourceInformationRemove}
-                                error={getErrorObject(error?.source_information)}
-                                readOnly={readOnly}
-                                disabled={disabled}
-                            />
-                        ))}
-                        <Button
-                            name={undefined}
-                            onClick={handleSourceInformationAdd}
-                            disabled={disabled || readOnly}
+                        <RepeatableList
+                            addLabel={strings.drefFormSourceInformationAddButton}
+                            onAdd={sourceInformation.add}
+                            error={getErrorString(error?.source_information)}
                         >
-                            {strings.drefFormSourceInformationAddButton}
-                        </Button>
-                    </InputSection>
+                            {value.source_information?.map((source) => (
+                                <SourceInformationInput
+                                    key={source.client_id}
+                                    value={source}
+                                    onChange={sourceInformation.update}
+                                    onRemove={sourceInformation.remove}
+                                    error={getErrorObject(
+                                        sourceInformationError?.[source.client_id],
+                                    )}
+                                />
+                            ))}
+                        </RepeatableList>
+                    </FieldGroup>
                 )}
-            </Container>
-        </div>
+            </FormSection>
+        </TabPage>
     );
 }
 

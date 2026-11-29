@@ -1,97 +1,73 @@
-import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
-import {
-    Button,
-    TextArea,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { randomString } from '@togglecorp/fujs';
 import {
-    type ArrayError,
+    ListView,
+    RemovableItem,
+    TextArea,
+} from '@ifrc-go/ui/next';
+import {
+    type Error,
     getErrorObject,
-    type SetValueArg,
-    useFormObject,
+    getErrorString,
 } from '@togglecorp/toggle-form';
-
-import NonFieldError from '#components/NonFieldError';
 
 import { type PartialOpsUpdate } from '../../schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type RiskSecurityFormFields = NonNullable<PartialOpsUpdate['risk_security']>[number];
 
 interface Props {
     value: RiskSecurityFormFields;
-    error: ArrayError<RiskSecurityFormFields> | undefined;
-    onChange: (value: SetValueArg<RiskSecurityFormFields>, index: number) => void;
-    onRemove: (index: number) => void;
-    index: number;
-    readOnly: boolean;
-    disabled?: boolean;
+    /** The row's own error (the list error keyed by its client_id) */
+    error: Error<RiskSecurityFormFields> | undefined;
+    onChange: (clientId: string, value: RiskSecurityFormFields) => void;
+    onRemove: (clientId: string) => void;
 }
 
 function RiskSecurityInput(props: Props) {
     const {
+        value,
         error: errorFromProps,
         onChange,
-        value,
-        index,
         onRemove,
-        readOnly,
-        disabled,
     } = props;
 
     const strings = useTranslation(i18n);
+    const error = getErrorObject(errorFromProps);
 
-    const onFieldChange = useFormObject(
-        index,
-        onChange,
-        () => ({
-            client_id: randomString(),
-        }),
-    );
-
-    const error = (value && value.client_id && errorFromProps)
-        ? getErrorObject(errorFromProps?.[value.client_id])
-        : undefined;
+    const handleFieldChange = (
+        fieldValue: string | undefined,
+        fieldName: 'risk' | 'mitigation',
+    ) => {
+        onChange(value.client_id, { ...value, [fieldName]: fieldValue });
+    };
 
     return (
-        <div className={styles.riskSecurityInput}>
-            <NonFieldError error={error} />
-            <TextArea
-                className={styles.input}
-                label={strings.drefFormRiskSecurityRiskLabel}
-                name="risk"
-                value={value.risk}
-                error={error?.risk}
-                onChange={onFieldChange}
-                disabled={disabled}
-                readOnly={readOnly}
-                withAsterisk
-            />
-            <TextArea
-                className={styles.input}
-                label={strings.drefFormRiskSecurityMitigationLabel}
-                name="mitigation"
-                value={value.mitigation}
-                error={error?.mitigation}
-                onChange={onFieldChange}
-                disabled={disabled}
-                readOnly={readOnly}
-                withAsterisk
-            />
-            <Button
-                className={styles.removeButton}
-                name={index}
-                onClick={onRemove}
-                styleVariant="action"
-                disabled={disabled || readOnly}
-                title={strings.drefOperationalUpdateFormDeleteRisk}
-            >
-                <DeleteBinTwoLineIcon />
-            </Button>
-        </div>
+        <RemovableItem
+            name={value.client_id}
+            onRemove={onRemove}
+            removeLabel={strings.drefOperationalUpdateFormDeleteRisk}
+            error={getErrorString(errorFromProps)}
+        >
+            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+                <TextArea
+                    name="risk"
+                    label={strings.drefFormRiskSecurityRiskLabel}
+                    value={value.risk}
+                    onChange={handleFieldChange}
+                    error={getErrorString(error?.risk)}
+                    required
+                />
+                <TextArea
+                    name="mitigation"
+                    label={strings.drefFormRiskSecurityMitigationLabel}
+                    value={value.mitigation}
+                    onChange={handleFieldChange}
+                    error={getErrorString(error?.mitigation)}
+                    required
+                />
+            </ListView>
+        </RemovableItem>
     );
 }
 

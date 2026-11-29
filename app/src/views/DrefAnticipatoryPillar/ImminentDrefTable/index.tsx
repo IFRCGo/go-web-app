@@ -1,16 +1,14 @@
 import { useMemo } from 'react';
 import { SearchLineIcon } from '@ifrc-go/icons';
-import {
-    Button,
-    Container,
-    Pager,
-    SelectInput,
-    Table,
-    TextInput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
+    Section,
+    SelectInput,
+    Table,
+    TextInput,
+} from '@ifrc-go/ui/next';
+import {
     numericIdSelector,
     numericKeySelector,
     stringValueSelector,
@@ -21,14 +19,15 @@ import {
 } from '@togglecorp/fujs';
 
 import useDisasterTypes from '#hooks/domain/useDisasterType';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
 import { DREF_TYPE_IMMINENT } from '#utils/constants';
 import {
     createAppealCodeColumn,
     createCountryColumn,
     createDisasterTypeColumn,
-    createLinkColumn,
-} from '#utils/domain/tableHelpers';
+    createEventColumn,
+} from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     type GoApiUrlQuery,
@@ -57,24 +56,20 @@ function ImminentDrefTable() {
     const strings = useTranslation(i18n);
     const disasterTypes = useDisasterTypes();
 
-    const {
-        page,
-        setPage,
-        limit,
-        offset,
-        rawFilter,
-        filter,
-        setFilterField,
-        resetFilter,
-        rawFiltered,
-        filtered,
-    } = useFilterState<{
+    const filterState = useFilterState<{
         search?: string,
         year?: number,
     }>({
         filter: {},
         pageSize: PAGE_SIZE,
     });
+    const {
+        limit,
+        offset,
+        rawFilter,
+        filter,
+        setFilterField,
+    } = filterState;
 
     const query = useMemo<ActiveDrefQueryParams>(
         () => ({
@@ -103,6 +98,8 @@ function ImminentDrefTable() {
         query,
     });
 
+    const getRouteHref = useRouteHref();
+
     const disasterTypeMap = useMemo(
         () => listToMap(
             disasterTypes ?? [],
@@ -124,19 +121,12 @@ function ImminentDrefTable() {
                 strings.imminentCode,
                 (item) => item.appeal_code,
             ),
-            createLinkColumn<ActiveDrefItem, Key>(
+            createEventColumn<ActiveDrefItem, Key>(
                 'operation',
                 strings.imminentOperation,
                 (item) => item.title,
-                (item) => (isDefined(item.event)
-                    ? {
-                        to: 'emergenciesLayout',
-                        urlParams: { emergencyId: item.event },
-                    }
-                    : {
-                        to: undefined,
-                        withUnderline: false,
-                    }),
+                (item) => item.event,
+                getRouteHref,
             ),
             createDisasterTypeColumn<ActiveDrefItem, Key>(
                 'disaster_type',
@@ -148,20 +138,13 @@ function ImminentDrefTable() {
             createCountryColumn<ActiveDrefItem, Key>(
                 'country',
                 strings.imminentCountry,
-                (item) => item.country_details?.name,
-                (item) => (isDefined(item.country)
-                    ? {
-                        to: 'countriesLayout',
-                        urlParams: { countryId: item.country },
-                    }
-                    : {
-                        to: undefined,
-                        withUnderline: false,
-                    }),
+                (item) => item.country_details,
+                getRouteHref,
             ),
         ]),
         [
             disasterTypeMap,
+            getRouteHref,
             strings.imminentStartDate,
             strings.imminentCode,
             strings.imminentOperation,
@@ -171,54 +154,44 @@ function ImminentDrefTable() {
     );
 
     return (
-        <Container
+        <Section
             heading={strings.imminentTableHeading}
-            withHeaderBorder
             filters={(
                 <>
                     <TextInput
                         name="search"
+                        ariaLabel={strings.imminentFilterSearchPlaceholder}
                         placeholder={strings.imminentFilterSearchPlaceholder}
+                        type="search"
                         value={rawFilter.search}
                         onChange={setFilterField}
-                        icons={<SearchLineIcon />}
+                        before={<SearchLineIcon />}
                     />
                     <SelectInput
-                        placeholder={strings.imminentFilterAllYears}
                         name="year"
+                        ariaLabel={strings.imminentFilterYearLabel}
+                        placeholder={strings.imminentFilterAllYears}
                         value={rawFilter.year}
                         onChange={setFilterField}
                         keySelector={numericKeySelector}
                         labelSelector={stringValueSelector}
                         options={yearOptions}
                     />
-                    {rawFiltered && (
-                        <Button
-                            name={undefined}
-                            onClick={resetFilter}
-                        >
-                            {strings.imminentClearFilters}
-                        </Button>
-                    )}
                 </>
             )}
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={response?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
+            list={{
+                state: filterState,
+                response,
+                pending,
+            }}
         >
             <Table
+                caption={strings.imminentTableHeading}
                 columns={columns}
                 keySelector={numericIdSelector}
                 data={response?.results}
-                pending={pending}
-                filtered={filtered}
             />
-        </Container>
+        </Section>
     );
 }
 
