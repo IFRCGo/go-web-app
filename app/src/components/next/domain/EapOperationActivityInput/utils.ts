@@ -1,4 +1,4 @@
-import { type ActivityInputType } from '#components/domain/EapOperationActivityInput/schema';
+import { type ActivityInputType } from '#components/next/domain/EapOperationActivityInput/schema';
 import {
     TIMEFRAME_YEAR,
     type TimeFrameEnumKey,

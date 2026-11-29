@@ -1,14 +1,14 @@
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Checkbox,
-    Container,
     Description,
-    InputSection,
-    Label,
+    FieldGroup,
+    FormSection,
     ListView,
     NumberInput,
+    Text,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     type EntriesAsList,
     type Error,
@@ -16,12 +16,11 @@ import {
     getErrorString,
 } from '@togglecorp/toggle-form';
 
-import ContactInputsSection from '#components/domain/ContactInputsSection';
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
-import ImageWithCaptionInput from '#components/domain/ImageWithCaptionInput';
-import NationalSocietyMultiSelectInput from '#components/domain/NationalSocietyMultiSelectInput';
-import NationalSocietySelectInput from '#components/domain/NationalSocietySelectInput';
+import ContactFieldGroup from '#components/next/domain/ContactFieldGroup';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
+import ImageWithCaptionInput from '#components/next/domain/ImageWithCaptionInput';
+import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
 import TabPage from '#components/TabPage';
 import {
     DISASTER_TYPE_EPIDEMIC,
@@ -62,6 +61,7 @@ function Overview(props: Props) {
     const strings = useTranslation(i18n);
     const error = getErrorObject(formError);
 
+    // NOTE: the registration details are shown here but edited elsewhere
     const noOp = () => {};
 
     const isEpidemicDisasterType = eapRegistrationDetail
@@ -75,16 +75,16 @@ function Overview(props: Props) {
                 <GuidanceSeap
                     heading={strings.overviewSectionHeading}
                     content={(
-                        <ListView withSpacingOpticalCorrection layout="block">
-                            <ListView spacing="xs" layout="block" withSpacingOpticalCorrection>
-                                <Label strong>
+                        <ListView layout="block">
+                            <ListView layout="block" spacing="xs">
+                                <Text variant="strong">
                                     {strings.sectionCriteriaIntroduction11}
-                                </Label>
-                                <Label>
+                                </Text>
+                                <Text>
                                     {strings.sectionCriteriaIntroduction12}
-                                </Label>
+                                </Text>
                             </ListView>
-                            <ListView spacing="xs" layout="block" withSpacingOpticalCorrection>
+                            <ListView layout="block" spacing="xs">
                                 <Description>
                                     {strings.sectionCriteriaComment11}
                                 </Description>
@@ -97,190 +97,160 @@ function Overview(props: Props) {
                 />
             )}
         >
-            <Container
+            <FormSection
                 heading={strings.detailsHeading}
-                variant="form"
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <ListView
-                    layout="block"
-                    spacing="sm"
+                <FieldGroup
+                    heading={strings.nationalSociety}
+                    description={strings.nationalSocietyDescription}
+                    required
+                    layoutOptions={{ numPreferredColumns: 2 }}
                 >
-                    <InputSection
-                        title={strings.nationalSociety}
-                        description={strings.nationalSocietyDescription}
-                        withAsteriskOnTitle
-                        numPreferredColumns={2}
-                    >
-                        <NationalSocietySelectInput
-                            name="national_society"
+                    <NationalSocietySelectInput
+                        name="national_society"
+                        ariaLabel={strings.nationalSociety}
+                        value={eapRegistrationDetail?.national_society}
+                        onChange={noOp}
+                        readOnly
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.country}
+                    description={strings.countryDescription}
+                    required
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <CountrySelectInput
+                        name="country"
+                        ariaLabel={strings.country}
+                        value={eapRegistrationDetail?.country}
+                        onChange={noOp}
+                        readOnly
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.disasterType}
+                    description={strings.disasterTypeDescription}
+                    required
+                >
+                    <DisasterTypeSelectInput
+                        name="disaster_type"
+                        ariaLabel={strings.disasterType}
+                        value={eapRegistrationDetail?.disaster_type}
+                        onChange={noOp}
+                        readOnly
+                    />
+                    {(isEpidemicDisasterType || isOtherDisasterType) && (
+                        <TextInput
+                            name="disaster_sub_type"
+                            label={isEpidemicDisasterType
+                                ? strings.epidemicType
+                                : strings.otherDisasterType}
+                            value={eapRegistrationDetail?.disaster_sub_type}
                             onChange={noOp}
-                            value={eapRegistrationDetail?.national_society}
-                            disabled={disabled}
                             readOnly
                         />
-                    </InputSection>
-                    <InputSection
-                        title={strings.country}
-                        description={strings.countryDescription}
-                        withAsteriskOnTitle
-                        numPreferredColumns={2}
-                    >
-                        <CountrySelectInput
-                            name="country"
-                            value={eapRegistrationDetail?.country}
-                            onChange={noOp}
-                            disabled={disabled}
-                            readOnly
-                        />
-                    </InputSection>
-                    <InputSection
-                        title={strings.disasterType}
-                        description={strings.disasterTypeDescription}
-                        withAsteriskOnTitle
-                    >
-                        <DisasterTypeSelectInput
-                            name="disaster_type"
-                            value={eapRegistrationDetail?.disaster_type}
-                            onChange={noOp}
-                            disabled={disabled}
-                            readOnly
-                        />
-                        {(isEpidemicDisasterType || isOtherDisasterType) && (
-                            <TextInput
-                                name="disaster_sub_type"
-                                value={eapRegistrationDetail?.disaster_sub_type}
-                                onChange={noOp}
-                                disabled={disabled}
-                                label={isEpidemicDisasterType
-                                    ? strings.epidemicType
-                                    : strings.otherDisasterType}
-                                readOnly
-                            />
-                        )}
-                    </InputSection>
-                    <InputSection
-                        title={strings.uploadCoverImage}
-                        description={strings.uploadCoverImageDescription}
-                        withAsteriskOnTitle
-                        numPreferredColumns={2}
-                    >
-                        <ImageWithCaptionInput
-                            name="cover_image_file"
-                            url="/api/v2/eap-file/"
-                            value={value?.cover_image_file}
-                            onChange={setFieldValue}
-                            error={getErrorObject(error?.cover_image_file)}
-                            fileIdToUrlMap={fileIdToUrlMap}
-                            setFileIdToUrlMap={setFileIdToUrlMap}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                        />
-                    </InputSection>
-                    <InputSection
-                        title={strings.timeframe}
-                        description={strings.timeframeDescription}
-                        withAsteriskOnTitle
-                        numPreferredColumns={2}
-                    >
-                        <NumberInput
-                            name="seap_timeframe"
-                            value={value?.seap_timeframe}
-                            onChange={setFieldValue}
-                            error={error?.seap_timeframe}
-                            disabled={disabled}
-                            readOnly
-                        />
-                    </InputSection>
-                    <InputSection
-                        title={strings.partnersInvolved}
-                        description={strings.partnersInvolvedDescription}
-                    >
-                        <ListView layout="block">
-                            <NationalSocietyMultiSelectInput
-                                name="partners"
-                                value={value.partners}
-                                error={getErrorString(error?.partners)}
-                                onChange={setFieldValue}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                            <Checkbox
-                                name="include_rcrc_climate_center"
-                                disabled={disabled}
-                                readOnly={readOnly}
-                                value={value?.include_rcrc_climate_center}
-                                onChange={setFieldValue}
-                                error={error?.include_rcrc_climate_center}
-                                label={strings.rcrcClimateCenter}
-                            />
-                        </ListView>
-                    </InputSection>
-                </ListView>
-            </Container>
-            <Container
+                    )}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.uploadCoverImage}
+                    description={strings.uploadCoverImageDescription}
+                    required
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <ImageWithCaptionInput
+                        name="cover_image_file"
+                        url="/api/v2/eap-file/"
+                        value={value?.cover_image_file}
+                        onChange={setFieldValue}
+                        error={getErrorObject(error?.cover_image_file)}
+                        fileIdToUrlMap={fileIdToUrlMap}
+                        setFileIdToUrlMap={setFileIdToUrlMap}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.timeframe}
+                    description={strings.timeframeDescription}
+                    required
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <NumberInput
+                        name="seap_timeframe"
+                        ariaLabel={strings.timeframe}
+                        value={value?.seap_timeframe}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.seap_timeframe)}
+                        readOnly
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.partnersInvolved}
+                    description={strings.partnersInvolvedDescription}
+                >
+                    <NationalSocietySelectInput
+                        name="partners"
+                        ariaLabel={strings.partnersInvolved}
+                        multiple
+                        value={value.partners}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.partners)}
+                    />
+                    <Checkbox
+                        name="include_rcrc_climate_center"
+                        label={strings.rcrcClimateCenter}
+                        value={value?.include_rcrc_climate_center}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.include_rcrc_climate_center)}
+                    />
+                </FieldGroup>
+            </FormSection>
+            <FormSection
                 heading={strings.contacts}
-                variant="form"
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <Container
-                    headingLevel={4}
-                    variant="form"
-                >
-                    <ListView
-                        layout="block"
-                        spacing="sm"
-                    >
-                        <ContactInputsSection
-                            title={strings.nSContact}
-                            description={strings.nSContactDescription}
-                            namePrefix="national_society_contact"
-                            value={value}
-                            setFieldValue={setFieldValue}
-                            error={error}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                            withRequiredNameAndEmail
-                            withRequiredTitle
-                        />
-                        <ContactInputsSection
-                            title={strings.drefFocalPoint}
-                            description={strings.drefFocalPointDescription}
-                            namePrefix="dref_focal_point"
-                            value={value}
-                            setFieldValue={setFieldValue}
-                            error={error}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                        />
-                        <ContactInputsSection
-                            title={strings.regionalFocalPoint}
-                            namePrefix="ifrc_regional_focal_point"
-                            value={value}
-                            setFieldValue={setFieldValue}
-                            error={error}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                        />
-                        <ContactInputsSection
-                            title={strings.regionalManager}
-                            namePrefix="ifrc_regional_ops_manager"
-                            value={value}
-                            setFieldValue={setFieldValue}
-                            error={error}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                        />
-                        <ContactInputsSection
-                            title={strings.regionalHead}
-                            namePrefix="ifrc_regional_head_dcc"
-                            value={value}
-                            setFieldValue={setFieldValue}
-                            error={error}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                        />
-                    </ListView>
-                </Container>
-            </Container>
+                <ContactFieldGroup
+                    heading={strings.nSContact}
+                    description={strings.nSContactDescription}
+                    namePrefix="national_society_contact"
+                    value={value}
+                    setFieldValue={setFieldValue}
+                    error={error}
+                    withRequiredNameAndEmail
+                    withRequiredTitle
+                />
+                <ContactFieldGroup
+                    heading={strings.drefFocalPoint}
+                    description={strings.drefFocalPointDescription}
+                    namePrefix="dref_focal_point"
+                    value={value}
+                    setFieldValue={setFieldValue}
+                    error={error}
+                />
+                <ContactFieldGroup
+                    heading={strings.regionalFocalPoint}
+                    namePrefix="ifrc_regional_focal_point"
+                    value={value}
+                    setFieldValue={setFieldValue}
+                    error={error}
+                />
+                <ContactFieldGroup
+                    heading={strings.regionalManager}
+                    namePrefix="ifrc_regional_ops_manager"
+                    value={value}
+                    setFieldValue={setFieldValue}
+                    error={error}
+                />
+                <ContactFieldGroup
+                    heading={strings.regionalHead}
+                    namePrefix="ifrc_regional_head_dcc"
+                    value={value}
+                    setFieldValue={setFieldValue}
+                    error={error}
+                />
+            </FormSection>
         </TabPage>
     );
 }
