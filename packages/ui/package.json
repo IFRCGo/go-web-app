@@ -22,7 +22,8 @@
         "lint:js": "eslint src",
         "lint:css": "stylelint \"./src/**/*.css\"",
         "lint": "pnpm lint:js && pnpm lint:css",
-        "lint:fix": "pnpm lint:js --fix && pnpm lint:css --fix"
+        "lint:fix": "pnpm lint:js --fix && pnpm lint:css --fix",
+        "codemod:move-component": "tsx codemods/move-component.ts"
     },
     "files": [
         "dist/*"
@@ -51,6 +52,14 @@
         "./printable": {
             "import": "./dist/components/printable/index.js",
             "types": "./dist/components/printable/index.d.ts"
+        },
+        "./next": {
+            "import": "./dist/next/index.js",
+            "types": "./dist/next/index.d.ts"
+        },
+        "./next/base": {
+            "import": "./dist/next/base.js",
+            "types": "./dist/next/base.d.ts"
         }
     },
     "dependencies": {
@@ -77,9 +86,11 @@
         "@typescript-eslint/parser": "^8.58.0",
         "@vitejs/plugin-react-swc": "^4.0.0",
         "autoprefixer": "^10.4.27",
+        "browserslist-to-esbuild": "2.1.1",
         "eslint": "^9.39.4",
         "eslint-config-airbnb": "19.0.4",
         "eslint-import-resolver-typescript": "^4.0.0",
+        "eslint-plugin-compat": "7.0.2",
         "eslint-plugin-import": "^2.32.0",
         "eslint-plugin-import-newlines": "^1.4.1",
         "eslint-plugin-jsx-a11y": "^6.10.2",
@@ -97,7 +108,10 @@
         "stylelint": "^17.0.0",
         "stylelint-config-concentric": "^2.0.2",
         "stylelint-config-recommended": "^18.0.0",
+        "stylelint-no-unsupported-browser-features": "8.1.2",
         "stylelint-value-no-unknown-custom-properties": "^6.1.1",
+        "ts-morph": "28.0.0",
+        "tsx": "^4.21.0",
         "typescript": "^5.9.3",
         "typescript-eslint": "^8.58.0",
         "vite": "^6.0.0",
