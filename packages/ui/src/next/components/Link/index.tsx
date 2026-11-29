@@ -3,19 +3,25 @@ import {
     ArrowRightUpLineIcon,
     ChevronRightLineIcon,
 } from '@ifrc-go/icons';
-import { isFalsyString } from '@togglecorp/fujs';
+import {
+    _cs,
+    isFalsyString,
+} from '@togglecorp/fujs';
 
 import LinkContext, { getHrefKind } from '#contexts/link';
 import ButtonLayout, { type Props as ButtonLayoutProps } from '#next/base/ButtonLayout';
+import TooltipLayout from '#next/base/TooltipLayout';
+import { iconLook } from '#next/utils/button';
 
 import styles from './styles.module.css';
 
 /**
  * text: reads like text, red on hover (the default);
  * underline: record names in tables, "View All" and sources;
- * primary and secondary: the filled and outlined button looks.
+ * primary and secondary: the filled and outlined button looks;
+ * icon: a bare icon, named by `ariaLabel`.
  */
-export type LinkVariant = 'text' | 'underline' | 'primary' | 'secondary';
+export type LinkVariant = 'text' | 'underline' | 'primary' | 'secondary' | 'icon';
 
 type LinkLook = Pick<ButtonLayoutProps, 'tone' | 'fill' | 'withBorder' | 'shape' | 'withUnderline'>;
 
@@ -26,24 +32,43 @@ const variantToLook: Record<LinkVariant, LinkLook> = {
     },
     primary: { tone: 'primary', fill: 'solid' },
     secondary: { tone: 'primary', fill: 'none', withBorder: true },
+    icon: iconLook,
 };
 
-export interface Props {
+interface BaseProps {
     className?: string;
     /** Without an href the content renders as plain text */
     href: string | null | undefined;
+    /** The text, or the icon of an icon link */
     children?: React.ReactNode;
-    variant?: LinkVariant;
     /**
      * Forces the external treatment (new tab, up-right arrow); by default it
      * applies to absolute URLs on another origin
      */
     external?: boolean;
-    /** Adds a chevron after an internal link */
-    withLinkIcon?: boolean;
-    before?: React.ReactNode;
     disabled?: boolean;
 }
+
+/** An icon link needs a name, shown as its tooltip, and shows nothing but its icon */
+type LookProps =
+    | {
+        /** Defaults to text */
+        variant?: Exclude<LinkVariant, 'icon'>;
+        ariaLabel?: never;
+        /** Adds a chevron after an internal link */
+        withLinkIcon?: boolean;
+        before?: React.ReactNode;
+    }
+    | {
+        /** A bare icon: the children are the icon; an external one shows no arrow */
+        variant: 'icon';
+        /** The tooltip and the accessible name */
+        ariaLabel: string;
+        withLinkIcon?: never;
+        before?: never;
+    };
+
+export type Props = BaseProps & LookProps;
 
 function getOrigin() {
     return typeof window === 'undefined' ? 'http://localhost' : window.location.origin;
@@ -52,8 +77,9 @@ function getOrigin() {
 /**
  * A link. Internal links render through the router component given to the
  * link context, so navigation stays client-side; external links open in a
- * new tab and always show the up-right arrow. On a dark surface the colours
- * switch automatically.
+ * new tab and show the up-right arrow. Text-like links flow with the text
+ * around them, so they wrap inside a paragraph. On a dark surface the
+ * colours switch automatically.
  */
 function Link(props: Props) {
     const {
@@ -64,6 +90,7 @@ function Link(props: Props) {
         external: externalFromProps,
         withLinkIcon,
         before,
+        ariaLabel,
         disabled,
     } = props;
 
@@ -73,37 +100,58 @@ function Link(props: Props) {
     const external = externalFromProps ?? hrefKind === 'external';
     const inactive = disabled || isFalsyString(href);
 
+    const iconOnly = variant === 'icon';
+    const look = variantToLook[variant];
+    const withTextFlow = look.shape === 'inline';
+
     let icon: React.ReactNode;
-    if (external) {
+    if (external && !iconOnly) {
         icon = <ArrowRightUpLineIcon />;
     } else if (withLinkIcon) {
         icon = <ChevronRightLineIcon />;
     }
 
     const content = (
-        <ButtonLayout
-            // eslint-disable-next-line react/jsx-props-no-spreading
-            {...variantToLook[variant]}
-            className={className}
-            before={before}
-            after={icon}
-            disabled={disabled}
-        >
-            {children}
-        </ButtonLayout>
+        <>
+            <ButtonLayout
+                // eslint-disable-next-line react/jsx-props-no-spreading
+                {...look}
+                withTextFlow={withTextFlow}
+                className={className}
+                before={before}
+                after={icon}
+                disabled={disabled}
+            >
+                {children}
+            </ButtonLayout>
+            {iconOnly && (
+                <TooltipLayout description={ariaLabel} withoutTriggerDescription />
+            )}
+        </>
     );
 
+    const linkClassName = _cs(styles.link, withTextFlow && styles.withTextFlow);
+
     if (inactive) {
-        return <span className={styles.link}>{content}</span>;
+        return (
+            <span
+                className={linkClassName}
+                role={iconOnly ? 'img' : undefined}
+                aria-label={ariaLabel}
+            >
+                {content}
+            </span>
+        );
     }
 
     if (external) {
         return (
             <a
-                className={styles.link}
+                className={linkClassName}
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={ariaLabel}
             >
                 {content}
             </a>
@@ -112,14 +160,14 @@ function Link(props: Props) {
 
     if (hrefKind === 'internal' && InternalLink) {
         return (
-            <InternalLink className={styles.link} href={href}>
+            <InternalLink className={linkClassName} href={href} aria-label={ariaLabel}>
                 {content}
             </InternalLink>
         );
     }
 
     return (
-        <a className={styles.link} href={href}>
+        <a className={linkClassName} href={href} aria-label={ariaLabel}>
             {content}
         </a>
     );

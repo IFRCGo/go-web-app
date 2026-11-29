@@ -19,8 +19,8 @@ import {
     undefinedValue,
 } from '@togglecorp/toggle-form';
 
-import indicatorSchema from '#components/domain/EapIndicatorInput/schema';
-import operationActivitySchema from '#components/domain/EapOperationActivityInput/schema';
+import indicatorSchema from '#components/next/domain/EapIndicatorInput/schema';
+import operationActivitySchema from '#components/next/domain/EapOperationActivityInput/schema';
 import { lengthSmallerOrEqualToCondition } from '#utils/common';
 import {
     positiveIntegerCondition,
@@ -701,8 +701,9 @@ export const formSchema: FormSchema = {
                     wordLimits.rcrc_movement_involvement,
                 )],
             },
+            // NOTE: the total is the sum of the readiness, pre-positioning and
+            // early action budgets, which are required themselves
             total_budget: {
-                required: isSubmit,
                 validations: [
                     positiveIntegerCondition,
                     maxBudgetCondition('Total budget'),

@@ -1,16 +1,17 @@
 import {
     type Dispatch,
     type SetStateAction,
+    useCallback,
     useContext,
 } from 'react';
 import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
 import { FormStateContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    Button,
     type ButtonVariant,
     Description,
     FileInputButton,
-    IconButton,
     InlineView,
     ListView,
 } from '@ifrc-go/ui/next';
@@ -140,76 +141,95 @@ function GoMultiFileInput<const NAME>(props: Props<NAME>) {
         },
     });
 
-    const handleFilesChange = (files: File[] | undefined) => {
-        if (isNotDefined(files) || files.length === 0) {
-            return;
-        }
-        const acceptedFiles = files.filter((file) => isFileAccepted(file, accept));
-        const rejectedFiles = files.filter((file) => !isFileAccepted(file, accept));
+    const handleFilesChange = useCallback(
+        (files: File[] | undefined) => {
+            if (isNotDefined(files) || files.length === 0) {
+                return;
+            }
+            const acceptedFiles = files.filter((file) => isFileAccepted(file, accept));
+            const rejectedFiles = files.filter((file) => !isFileAccepted(file, accept));
 
-        if (rejectedFiles.length > 0) {
-            alert.show(
-                strings.goMultiFileInputUnsupportedFormatMessage,
-                {
-                    variant: 'danger',
-                    description: resolveToString(
-                        strings.goMultiFileInputUnsupportedFormatDescription,
-                        {
-                            fileNames: rejectedFiles.map((file) => file.name).join(', '),
-                            fileFormats: accept ?? '',
-                        },
-                    ),
-                },
-            );
-        }
-        if (acceptedFiles.length > 0) {
-            triggerFileUpload({ files: acceptedFiles });
-        }
-    };
+            if (rejectedFiles.length > 0) {
+                alert.show(
+                    strings.goMultiFileInputUnsupportedFormatMessage,
+                    {
+                        variant: 'danger',
+                        description: resolveToString(
+                            strings.goMultiFileInputUnsupportedFormatDescription,
+                            {
+                                fileNames: rejectedFiles.map((file) => file.name).join(', '),
+                                fileFormats: accept ?? '',
+                            },
+                        ),
+                    },
+                );
+            }
+            if (acceptedFiles.length > 0) {
+                triggerFileUpload({ files: acceptedFiles });
+            }
+        },
+        [accept, alert, strings, triggerFileUpload],
+    );
 
-    const handleClear = () => {
-        onChange(undefined, name);
-    };
+    const handleClear = useCallback(
+        () => {
+            onChange(undefined, name);
+        },
+        [onChange, name],
+    );
 
-    const handleFileRemove = (fileId: number) => {
-        onChange(value?.filter((id) => id !== fileId), name);
-    };
+    const handleFileRemove = useCallback(
+        (fileId: number) => {
+            onChange(value?.filter((id) => id !== fileId), name);
+        },
+        [onChange, value, name],
+    );
 
     // NOTE: an undefined state falls back to the surrounding form section
     const inputDisabled = pending ? true : disabled;
     const hasFiles = isDefined(value) && value.length > 0;
 
     return (
-        <ListView layout="block" spacing="sm">
-            <ListView spacing="sm" layoutOptions={{ wrap: true }}>
-                <FileInputButton
-                    name={name}
-                    accept={accept}
-                    variant={variant}
-                    before={before}
-                    multiple
-                    onChange={handleFilesChange}
-                    disabled={inputDisabled}
-                    readOnly={readOnlyFromProps}
+        <ListView
+            layout="block"
+            spacing="sm"
+        >
+            {(!readOnly || !hasFiles) && (
+                <ListView
+                    spacing="sm"
+                    layoutOptions={{ wrap: true }}
                 >
-                    {children}
-                </FileInputButton>
-                {clearable && hasFiles && !readOnly && (
-                    <IconButton
-                        name={undefined}
-                        onClick={handleClear}
-                        label={strings.goMultiFileInputClearLabel}
-                        disabled={inputDisabled}
-                    >
-                        <DeleteBinTwoLineIcon />
-                    </IconButton>
-                )}
-                {!hasFiles && (
-                    <Description variant="light">
-                        {strings.goMultiFileInputNoFileMessage}
-                    </Description>
-                )}
-            </ListView>
+                    {!readOnly && (
+                        <FileInputButton
+                            name={name}
+                            accept={accept}
+                            variant={variant}
+                            before={before}
+                            multiple
+                            onChange={handleFilesChange}
+                            disabled={inputDisabled}
+                        >
+                            {children}
+                        </FileInputButton>
+                    )}
+                    {clearable && hasFiles && !readOnly && (
+                        <Button
+                            variant="icon"
+                            name={undefined}
+                            onClick={handleClear}
+                            ariaLabel={strings.goMultiFileInputClearLabel}
+                            disabled={inputDisabled}
+                        >
+                            <DeleteBinTwoLineIcon />
+                        </Button>
+                    )}
+                    {!hasFiles && (
+                        <Description variant="light">
+                            {strings.goMultiFileInputNoFileMessage}
+                        </Description>
+                    )}
+                </ListView>
+            )}
             {!withoutPreview && hasFiles && (
                 <ListView
                     layout="grid"
@@ -223,14 +243,15 @@ function GoMultiFileInput<const NAME>(props: Props<NAME>) {
                                 key={fileId}
                                 wrapBreakpoint="none"
                                 after={!readOnly && (
-                                    <IconButton
+                                    <Button
+                                        variant="icon"
                                         name={fileId}
                                         onClick={handleFileRemove}
-                                        label={strings.goMultiFileInputRemoveLabel}
+                                        ariaLabel={strings.goMultiFileInputRemoveLabel}
                                         disabled={inputDisabled}
                                     >
                                         <DeleteBinTwoLineIcon />
-                                    </IconButton>
+                                    </Button>
                                 )}
                             >
                                 <Link href={fileUrl}>
@@ -242,7 +263,10 @@ function GoMultiFileInput<const NAME>(props: Props<NAME>) {
                 </ListView>
             )}
             {description && (
-                <Description variant="light" textSize="sm">
+                <Description
+                    variant="light"
+                    textSize="sm"
+                >
                     {description}
                 </Description>
             )}

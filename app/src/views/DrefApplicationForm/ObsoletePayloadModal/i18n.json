@@ -5,7 +5,6 @@
         "drefChangesWillBeOverridden": "If you continue saving, the previous changes will be overwritten by your changes.",
         "drefChangesConflictWhileSaving": "Conflict while saving",
         "drefChangesCancelButton": "Cancel",
-        "drefChangesOverwriteButton": "Overwrite",
-        "drefChangesNoteLabel": "Note:"
+        "drefChangesOverwriteButton": "Overwrite"
     }
 }

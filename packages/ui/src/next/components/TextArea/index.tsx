@@ -49,6 +49,7 @@ function TextArea<const NAME>(props: Props<NAME>) {
         label,
         ariaLabel,
         hint,
+        warning,
         error,
         disabled: disabledFromProps,
         readOnly: readOnlyFromProps,
@@ -73,6 +74,7 @@ function TextArea<const NAME>(props: Props<NAME>) {
         variant,
         inputId,
         hintId,
+        warningId,
         errorId,
         describedBy,
         invalid,
@@ -81,6 +83,7 @@ function TextArea<const NAME>(props: Props<NAME>) {
         readOnly: readOnlyFromProps,
         variant: variantFromProps,
         hint,
+        warning,
         error,
     });
 
@@ -120,9 +123,11 @@ function TextArea<const NAME>(props: Props<NAME>) {
             className={className}
             label={label}
             hint={hint}
+            warning={warning}
             error={error}
             inputId={inputId}
             hintId={hintId}
+            warningId={warningId}
             errorId={errorId}
             disabled={disabled}
             readOnly={readOnly}

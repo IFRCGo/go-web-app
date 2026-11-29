@@ -30,6 +30,7 @@ import {
 import GoMultiFileInput from '#components/next/domain/GoMultiFileInput';
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
+import SourceInformationInput from '#components/next/domain/SourceInformationInput';
 import Link from '#components/next/Link';
 import TabPage from '#components/TabPage';
 import { type components } from '#generated/types';
@@ -39,7 +40,6 @@ import { EAP_ACCEPTED_FILE_FORMATS } from '#utils/constants';
 import { useRequest } from '#utils/restRequest';
 
 import { wordLimits } from '../common';
-import EAPSourceInformationInput from '../EAPSourceInformationInput';
 import { type PartialEapFullFormType } from '../schema';
 import SectionQualityCriteria from '../SectionQualityCriteria';
 import ApproachesInput from './ApproachesInput';
@@ -432,7 +432,7 @@ function SelectionActions(props: Props) {
                         error={getErrorString(error?.evidence_base_source_of_information)}
                     >
                         {value.evidence_base_source_of_information?.map((source) => (
-                            <EAPSourceInformationInput
+                            <SourceInformationInput
                                 key={source.client_id}
                                 value={source}
                                 onChange={sourcesOfInformation.update}

@@ -7,6 +7,7 @@ import RouterStateContext from '#contexts/router-state';
 import useLink from '#hooks/domain/useLink';
 import { type WrappedRoutes } from '#routes';
 import { type UrlParams } from '#utils/domain/link';
+import { type DistributiveOmit } from '#utils/types';
 
 interface RouteProps {
     /** A route key, never a path */
@@ -29,7 +30,7 @@ interface HrefProps {
     state?: never;
 }
 
-type Props = Omit<LinkBaseProps, 'href'> & (RouteProps | HrefProps);
+type Props = DistributiveOmit<LinkBaseProps, 'href'> & (RouteProps | HrefProps);
 
 /**
  * The library Link with route keys: it resolves the route into an href and

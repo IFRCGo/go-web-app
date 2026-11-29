@@ -8,6 +8,10 @@ import { _cs } from '@togglecorp/fujs';
 
 import AlertContext, { type AlertType } from '#contexts/alert';
 import Portal from '#next/base/Portal';
+import {
+    raisePopover,
+    subscribeModalOpen,
+} from '#next/utils/topLayer';
 import type { StatusType } from '#utils/style';
 
 import Alert from '../Alert';
@@ -38,18 +42,16 @@ function AlertContainer(props: Props) {
     const timeouts = useRef<Record<string, number>>({});
     const containerRef = useRef<HTMLDivElement>(null);
 
-    // NOTE: toasts live in the top layer, re-raised on every change, so they
-    // show above an open modal dialog too
+    // NOTE: toasts live in the top layer, re-raised on every change and
+    // whenever a modal dialog opens, so they show above dialogs too, even
+    // one opened in the same update as the toast
     useEffect(() => {
-        const container = containerRef.current;
-        if (!container || typeof container.showPopover !== 'function') {
-            return;
-        }
-        if (container.matches(':popover-open')) {
-            container.hidePopover();
-        }
-        container.showPopover();
+        raisePopover(containerRef.current);
     }, [alerts]);
+
+    useEffect(() => subscribeModalOpen(() => {
+        raisePopover(containerRef.current);
+    }), []);
 
     useEffect(() => {
         alerts.filter((alert) => !alert.nonDismissable).forEach((alert) => {

@@ -2,12 +2,16 @@ import {
     useContext,
     useMemo,
 } from 'react';
+import { _cs } from '@togglecorp/fujs';
 
 import ContainerStateContext from '#contexts/container-state';
 import useTranslation from '#hooks/useTranslation';
+import StateMessage from '#next/base/StateMessage';
 import TableLayout from '#next/base/TableLayout';
 import type { Sorting } from '#next/base/TableLayout/sorting';
 import TableBodyContent from '#next/base/TableLayout/TableBodyContent';
+import TableData from '#next/base/TableLayout/TableData';
+import TableRow from '#next/base/TableLayout/TableRow';
 import type { RowOptions } from '#next/base/TableLayout/types';
 
 import {
@@ -51,11 +55,25 @@ type SortingProps =
 /** Sub-rows need the rows, the expanded row keys and their change handler */
 type SubRowProps<DATUM, KEY> =
     | {
+        /**
+         * The sub-rows of a row: null when it has none, undefined while they
+         * are not loaded yet (an expanded row then shows a loading row)
+         */
         getSubRows: (datum: DATUM) => DATUM[] | null | undefined;
+        /**
+         * Which rows can expand, for sub-rows loaded on expand; defaults to
+         * the rows whose sub-rows are a non-empty list
+         */
+        hasSubRows?: (datum: DATUM) => boolean;
         expandedKeys: KEY[];
         onExpandedKeysChange: (keys: KEY[]) => void;
     }
-    | { getSubRows?: never; expandedKeys?: never; onExpandedKeysChange?: never };
+    | {
+        getSubRows?: never;
+        hasSubRows?: never;
+        expandedKeys?: never;
+        onExpandedKeysChange?: never;
+    };
 
 export type Props<DATUM, KEY extends TableKey> = BaseProps<DATUM, KEY>
     & SortingProps
@@ -79,7 +97,9 @@ function emptyCell() {
  * A table of records. Columns come from the create*Column helpers; numbers
  * align right and dates get their width. Sortable columns show a sort
  * toggle wired to `sorting`. With `getSubRows`, rows that have sub-rows get
- * an expand button and show them below, tied by a line.
+ * an expand button and show them below, tied by a line. Sub-rows can load
+ * on expand: `hasSubRows` enables the button, and a loading row shows until
+ * `getSubRows` returns them.
  */
 function Table<DATUM, KEY extends TableKey>(props: Props<DATUM, KEY>) {
     const {
@@ -95,6 +115,7 @@ function Table<DATUM, KEY extends TableKey>(props: Props<DATUM, KEY>) {
         sorting,
         onSortingChange,
         getSubRows,
+        hasSubRows: hasSubRowsFromProps,
         expandedKeys,
         onExpandedKeysChange,
     } = props;
@@ -156,7 +177,11 @@ function Table<DATUM, KEY extends TableKey>(props: Props<DATUM, KEY>) {
 
     const subRowContext = useMemo<SubRowContextProps>(() => ({
         isExpanded: (rowKey) => !!expandedKeys?.includes(rowKey as KEY),
-        hasSubRows: (datum) => (getSubRows?.(datum as DATUM)?.length ?? 0) > 0,
+        hasSubRows: (datum) => (
+            hasSubRowsFromProps
+                ? hasSubRowsFromProps(datum as DATUM)
+                : (getSubRows?.(datum as DATUM)?.length ?? 0) > 0
+        ),
         toggle: (rowKey) => {
             const key = rowKey as KEY;
             const keys = expandedKeys ?? [];
@@ -164,12 +189,36 @@ function Table<DATUM, KEY extends TableKey>(props: Props<DATUM, KEY>) {
                 keys.includes(key) ? keys.filter((item) => item !== key) : [...keys, key],
             );
         },
-    }), [expandedKeys, getSubRows, onExpandedKeysChange]);
+    }), [expandedKeys, getSubRows, hasSubRowsFromProps, onExpandedKeysChange]);
 
     const rowModifier = withSubRows
         ? ({ row, rowKey, datum }: RowOptions<DATUM, KEY>) => {
+            if (!expandedKeys?.includes(rowKey) || !subRowContext.hasSubRows(datum)) {
+                return row;
+            }
             const subRows = getSubRows?.(datum);
-            if (!expandedKeys?.includes(rowKey) || !subRows || subRows.length === 0) {
+            if (subRows === undefined) {
+                return (
+                    <>
+                        {row}
+                        <TableRow>
+                            <TableData
+                                className={_cs(styles.indicatorCell, styles.subRowCell)}
+                                withoutBorder
+                            >
+                                <IndicatorCell position="single" />
+                            </TableData>
+                            <TableData
+                                className={styles.subRowCell}
+                                colSpan={rowColumns.length - 1}
+                            >
+                                <StateMessage pending compact />
+                            </TableData>
+                        </TableRow>
+                    </>
+                );
+            }
+            if (!subRows || subRows.length === 0) {
                 return row;
             }
             return (

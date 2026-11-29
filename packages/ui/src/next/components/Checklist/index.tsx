@@ -47,6 +47,7 @@ function Checklist<const NAME, OPTION, KEY extends ChecklistKey>(
         label,
         ariaLabel,
         hint,
+        warning,
         error,
         disabled: disabledFromProps,
         readOnly: readOnlyFromProps,
@@ -67,11 +68,13 @@ function Checklist<const NAME, OPTION, KEY extends ChecklistKey>(
         disabled,
         readOnly,
         hintId,
+        warningId,
         errorId,
     } = useInputState({
         disabled: disabledFromProps,
         readOnly: readOnlyFromProps,
         hint,
+        warning,
         error,
     });
 
@@ -116,8 +119,10 @@ function Checklist<const NAME, OPTION, KEY extends ChecklistKey>(
             label={label}
             ariaLabel={ariaLabel}
             hint={hint}
+            warning={warning}
             error={error}
             hintId={hintId}
+            warningId={warningId}
             errorId={errorId}
             disabled={disabled}
             readOnly={readOnly}

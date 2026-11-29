@@ -33,6 +33,8 @@ export type { Props as InputHintProps } from './base/InputHint';
 export { default as InputHint } from './base/InputHint';
 export type { Props as InputLabelProps } from './base/InputLabel';
 export { default as InputLabel } from './base/InputLabel';
+export type { Props as InputWarningProps } from './base/InputWarning';
+export { default as InputWarning } from './base/InputWarning';
 export type {
     BlockLayoutOptions,
     ColumnSizeType,

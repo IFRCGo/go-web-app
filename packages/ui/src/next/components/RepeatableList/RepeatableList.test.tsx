@@ -36,7 +36,7 @@ test('the forbidden combinations are compile errors', () => {
 test('rows get a specific remove name; an empty list shows its message', () => {
     const html = renderToStaticMarkup(
         <RepeatableList addLabel="Add source" onAdd={noop}>
-            <RemovableItem name="a" onRemove={noop} removeLabel="Remove source" removeAriaLabel="Remove source 1">
+            <RemovableItem name="a" onRemove={noop} removeLabel="Remove source 1">
                 row
             </RemovableItem>
         </RepeatableList>,

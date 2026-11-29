@@ -8,6 +8,7 @@ import { _cs } from '@togglecorp/fujs';
 import ButtonLayout from '#next/base/ButtonLayout';
 import RawButton from '#next/base/RawButton';
 import RawDisplay from '#next/base/RawDisplay';
+import TooltipLayout from '#next/base/TooltipLayout';
 import type { DateLike } from '#utils/common';
 import type {
     NumberFormatOptions,
@@ -27,12 +28,24 @@ interface CellBase {
     className?: string;
 }
 
-export function TextCell(props: CellBase & { value: string | null | undefined }) {
-    const { className, value } = props;
-    return <RawDisplay className={className} valueType="text" value={value} />;
+interface ValueCellBase extends CellBase {
+    /** Shown for a missing value; defaults to the shared empty value */
+    invalidText?: React.ReactNode;
 }
 
-export function NumberCell(props: CellBase & {
+export function TextCell(props: ValueCellBase & { value: string | null | undefined }) {
+    const { className, value, invalidText } = props;
+    return (
+        <RawDisplay
+            className={className}
+            valueType="text"
+            value={value}
+            invalidText={invalidText}
+        />
+    );
+}
+
+export function NumberCell(props: ValueCellBase & {
     value: number | null | undefined;
     format?: NumberFormatPreset;
     formatOptions?: NumberFormatOptions;
@@ -42,6 +55,7 @@ export function NumberCell(props: CellBase & {
         value,
         format,
         formatOptions,
+        invalidText,
     } = props;
     return (
         <RawDisplay
@@ -50,30 +64,56 @@ export function NumberCell(props: CellBase & {
             value={value}
             format={format}
             formatOptions={formatOptions}
+            invalidText={invalidText}
         />
     );
 }
 
-export function DateCell(props: CellBase & {
+export function DateCell(props: ValueCellBase & {
     value: DateLike | null | undefined;
     format?: string;
 }) {
-    const { className, value, format } = props;
-    return <RawDisplay className={className} valueType="date" value={value} format={format} />;
+    const {
+        className,
+        value,
+        format,
+        invalidText,
+    } = props;
+    return (
+        <RawDisplay
+            className={className}
+            valueType="date"
+            value={value}
+            format={format}
+            invalidText={invalidText}
+        />
+    );
 }
 
-export function BooleanCell(props: CellBase & { value: boolean | null | undefined }) {
-    const { className, value } = props;
-    return <RawDisplay className={className} valueType="boolean" value={value} />;
+export function BooleanCell(props: ValueCellBase & { value: boolean | null | undefined }) {
+    const { className, value, invalidText } = props;
+    return (
+        <RawDisplay
+            className={className}
+            valueType="boolean"
+            value={value}
+            invalidText={invalidText}
+        />
+    );
 }
 
-export function LinkCell(props: CellBase & {
+export function LinkCell(props: ValueCellBase & {
     label: React.ReactNode;
     href: string | null | undefined;
 }) {
-    const { className, label, href } = props;
+    const {
+        className,
+        label,
+        href,
+        invalidText,
+    } = props;
     if (!label) {
-        return <RawDisplay className={className} value={undefined} />;
+        return <RawDisplay className={className} value={undefined} invalidText={invalidText} />;
     }
     return (
         <Link className={className} href={href} variant="underline">
@@ -82,10 +122,18 @@ export function LinkCell(props: CellBase & {
     );
 }
 
-export function TagCell(props: CellBase & { label: React.ReactNode; status?: StatusType }) {
-    const { className, label, status } = props;
+export function TagCell(props: ValueCellBase & {
+    label: React.ReactNode;
+    status?: StatusType;
+}) {
+    const {
+        className,
+        label,
+        status,
+        invalidText,
+    } = props;
     if (!label) {
-        return <RawDisplay className={className} value={undefined} />;
+        return <RawDisplay className={className} value={undefined} invalidText={invalidText} />;
     }
     return <Tag className={className} label={label} status={status} />;
 }
@@ -129,11 +177,11 @@ export function ExpandCell(props: CellBase & {
             disabled={disabled}
             aria-expanded={expanded}
             aria-label={label}
-            title={label}
         >
-            <ButtonLayout shape="inline" disabled={disabled}>
+            <ButtonLayout shape="icon" disabled={disabled}>
                 {expanded ? <ChevronUpLineIcon /> : <ChevronDownLineIcon />}
             </ButtonLayout>
+            <TooltipLayout description={label} withoutTriggerDescription />
         </RawButton>
     );
 }

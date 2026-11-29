@@ -46,7 +46,7 @@ export interface InlineLayoutOptions extends CommonLayoutOptions {
     wrap?: boolean;
     /** Main-axis distribution of the items */
     align?: 'start' | 'center' | 'end' | 'between';
-    alignItems?: 'start' | 'center';
+    alignItems?: 'start' | 'center' | 'end';
     numPreferredColumns?: never;
     minColumnSize?: never;
     sidebar?: never;
@@ -184,6 +184,7 @@ function ListLayout(props: Props) {
                 layout !== 'grid' && spacingClassName,
                 wrap && styles.withWrap,
                 alignItems === 'start' && styles.withStartAlignment,
+                alignItems === 'end' && styles.withEndAlignment,
                 align === 'between' && styles.withSpaceBetweenContents,
                 align === 'center' && styles.withCenteredContents,
                 layout === 'inline' && align === 'end' && styles.withEndContents,

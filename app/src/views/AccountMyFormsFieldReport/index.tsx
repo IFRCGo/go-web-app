@@ -1,27 +1,29 @@
 import { useMemo } from 'react';
-import {
-    Container,
-    NumberOutput,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
+    createElementColumn,
+    NumberDisplay,
+    ReducedListDisplay,
+    type ReducedListDisplayProps,
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
     numericIdSelector,
     resolveToComponent,
 } from '@ifrc-go/ui/utils';
 import { isNotDefined } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useUserMe from '#hooks/domain/useUserMe';
 import useFilterState from '#hooks/useFilterState';
 import {
-    createCountryListColumn,
     createDisasterTypeColumn,
     createEventColumn,
-} from '#utils/domain/tableHelpers';
+    createTitleLinkColumn,
+} from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     useRequest,
@@ -31,22 +33,38 @@ import i18n from './i18n.json';
 
 type FieldReportResponse = GoApiResponse<'/api/v2/field-report/'>;
 type FieldReportListItem = NonNullable<FieldReportResponse['results']>[number];
+type CountryItem = FieldReportListItem['countries_details'][number];
+
+function countryKeySelector(country: CountryItem) {
+    return country.id;
+}
+
+function countryLabelSelector(country: CountryItem) {
+    return (
+        <Link
+            to="countriesLayout"
+            urlParams={{ countryId: country.id }}
+            variant="underline"
+        >
+            {country.name}
+        </Link>
+    );
+}
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
     const userMe = useUserMe();
     const strings = useTranslation(i18n);
-    const {
-        sortState,
-        ordering,
-        page,
-        setPage,
-        limit,
-        offset,
-    } = useFilterState<object>({
+    const filterState = useFilterState<object>({
         filter: {},
         pageSize: 10,
     });
+    const {
+        sortState,
+        ordering,
+        limit,
+        offset,
+    } = filterState;
 
     const {
         response: fieldReportResponse,
@@ -63,6 +81,8 @@ export function Component() {
         preserveResponse: true,
     });
 
+    const getRouteHref = useRouteHref();
+
     const columns = useMemo(
         () => ([
             createDateColumn<FieldReportListItem, number>(
@@ -71,11 +91,11 @@ export function Component() {
                 (item) => item.start_date,
                 { sortable: true },
             ),
-            createEventColumn<FieldReportListItem, number>(
+            createTitleLinkColumn<FieldReportListItem, number>(
                 'summary',
                 strings.nameHeading,
                 (item) => item.summary,
-                (item) => ({
+                (item) => getRouteHref({
                     to: 'fieldReportDetails',
                     urlParams: { fieldReportId: item.id },
                 }),
@@ -85,26 +105,30 @@ export function Component() {
                 'event_name',
                 strings.emergencyHeading,
                 (item) => item.event_details?.name,
-                (item) => ({
-                    to: 'emergenciesLayout',
-                    urlParams: { emergencyId: item.event },
-                }),
+                (item) => item.event,
+                getRouteHref,
             ),
             createDisasterTypeColumn<FieldReportListItem, number>(
                 'dtype',
                 strings.disasterTypeHeading,
                 (item) => item.dtype_details?.name,
-                {
-                    sortable: true,
-                },
+                { sortable: true },
             ),
-            createCountryListColumn<FieldReportListItem, number>(
+            createElementColumn<FieldReportListItem, number, ReducedListDisplayProps<CountryItem>>(
                 'countries',
                 strings.countryHeading,
-                (item) => item.countries_details,
+                ReducedListDisplay,
+                (_, item) => ({
+                    data: item.countries_details,
+                    keySelector: countryKeySelector,
+                    labelSelector: countryLabelSelector,
+                    heading: strings.countryHeading,
+                }),
+                { width: 'md' },
             ),
         ]),
         [
+            getRouteHref,
             strings.createdAtHeading,
             strings.nameHeading,
             strings.emergencyHeading,
@@ -113,52 +137,42 @@ export function Component() {
         ],
     );
 
-    const heading = useMemo(
-        () => resolveToComponent(
-            strings.pageHeading,
-            {
-                numFieldReports: (
-                    <NumberOutput
-                        value={fieldReportResponse?.count}
-                    />
-                ),
-            },
-        ),
-        [fieldReportResponse, strings.pageHeading],
+    const heading = resolveToComponent(
+        strings.pageHeading,
+        {
+            numFieldReports: (
+                <NumberDisplay value={fieldReportResponse?.count} />
+            ),
+        },
     );
 
     return (
-        <Container
+        <Section
             heading={heading}
-            withHeaderBorder
-            headerActions={(
+            actions={(
                 <Link
                     to="allFieldReports"
+                    variant="underline"
                     withLinkIcon
-                    withUnderline
                 >
                     {strings.viewAllReportsButtonLabel}
                 </Link>
             )}
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={fieldReportResponse?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
+            list={{
+                state: filterState,
+                response: fieldReportResponse,
+                pending: fieldReportResponsePending,
+            }}
         >
-            <SortContext.Provider value={sortState}>
-                <Table
-                    pending={fieldReportResponsePending}
-                    filtered={false}
-                    columns={columns}
-                    keySelector={numericIdSelector}
-                    data={fieldReportResponse?.results}
-                />
-            </SortContext.Provider>
-        </Container>
+            <Table
+                caption={heading}
+                columns={columns}
+                keySelector={numericIdSelector}
+                data={fieldReportResponse?.results}
+                sorting={sortState.sorting}
+                onSortingChange={sortState.setSorting}
+            />
+        </Section>
     );
 }
 

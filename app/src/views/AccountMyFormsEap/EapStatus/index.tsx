@@ -1,31 +1,27 @@
-import {
-    useCallback,
-    useMemo,
-    useState,
-} from 'react';
+import { useState } from 'react';
 import {
     ArrowRightFillIcon,
     UploadLineIcon,
 } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Alert,
     Button,
     Description,
-    DropdownMenu,
-    Label,
+    Dialog,
+    FileInputButton,
     ListView,
-    Modal,
-    RawFileInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Menu,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
     listToMap,
 } from '@togglecorp/fujs';
 
-import DropdownMenuItem from '#components/DropdownMenuItem';
-import Link from '#components/Link';
+import Link from '#components/next/Link';
+import MenuItem from '#components/next/MenuItem';
 import { type components } from '#generated/types';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useAlert from '#hooks/useAlert';
@@ -69,7 +65,7 @@ const validStatusTransition: Record<EapStatus, EapStatus[]> = {
     [EAP_STATUS_PROJECT_AGREEMENT_SIGNED]: [],
 };
 
-export interface Props {
+interface Props {
     eapId: number;
     status: EapStatus;
     onStatusUpdate?: () => void;
@@ -86,17 +82,12 @@ function EapStatus(props: Props) {
         details,
     } = props;
 
-    const latestId = useMemo(() => {
-        if (details.eap_type === EAP_TYPE_SIMPLIFIED) {
-            return details.latest_simplified_eap ?? undefined;
-        }
-
-        if (details.eap_type === EAP_TYPE_FULL) {
-            return details.latest_full_eap ?? undefined;
-        }
-
-        return undefined;
-    }, [details]);
+    let latestId: number | undefined;
+    if (details.eap_type === EAP_TYPE_SIMPLIFIED) {
+        latestId = details.latest_simplified_eap ?? undefined;
+    } else if (details.eap_type === EAP_TYPE_FULL) {
+        latestId = details.latest_full_eap ?? undefined;
+    }
 
     const latestSimplifiedEap = details.eap_type === EAP_TYPE_SIMPLIFIED
         ? details.simplified_eap_details.find(({ id }) => latestId === id)
@@ -163,20 +154,17 @@ function EapStatus(props: Props) {
     });
 
     // FIXME: fix typings in the server
-    const requestBody = useMemo<EapStatusBody>(
-        () => ({
-            status: newStatus,
-            review_checklist_file: checklistFile,
-            final_review_checklist_file: finalChecklistFile,
-        } as EapStatusBody),
-        [newStatus, checklistFile, finalChecklistFile],
-    );
+    const requestBody = {
+        status: newStatus,
+        review_checklist_file: checklistFile,
+        final_review_checklist_file: finalChecklistFile,
+    } as EapStatusBody;
 
-    const handleStatusUpdateCancel = useCallback(() => {
+    const handleStatusUpdateCancel = () => {
         setNewStatus(undefined);
         setChecklistFile(undefined);
         setFinalChecklistFile(undefined);
-    }, []);
+    };
 
     const isSimplifiedEapLocked = status === EAP_STATUS_NS_ADDRESSING_COMMENTS
         && latestSimplifiedEap?.is_locked;
@@ -194,33 +182,28 @@ function EapStatus(props: Props) {
 
     return (
         <>
-            <DropdownMenu
-                label={statusLabelMapping?.[status] ?? '--'}
-                labelColorVariant="text"
-                labelStyleVariant="translucent"
-            >
+            <Menu label={statusLabelMapping?.[status] ?? '--'}>
                 {eapStatusOptions?.map((option) => (
-                    <DropdownMenuItem
+                    <MenuItem
                         key={option.key}
-                        type="button"
                         name={option.key}
                         disabled={!validStatusTransition[status].includes(option.key)
                             || isNotDefined(latestId)}
                         onClick={setNewStatus}
                     >
                         {option.value}
-                    </DropdownMenuItem>
+                    </MenuItem>
                 ))}
-            </DropdownMenu>
+            </Menu>
             {isDefined(newStatus) && (
-                <Modal
+                <Dialog
                     heading={strings.updateStatusHeading}
                     onClose={handleStatusUpdateCancel}
                     footerActions={(
-                        <ListView>
+                        <>
                             {!isSimplifiedEapLocked
                                 && details.eap_type === EAP_TYPE_SIMPLIFIED
-                                && responseFormErrors
+                                && isDefined(responseFormErrors)
                                 && (
                                     <Link
                                         to="simplifiedEapForm"
@@ -228,17 +211,15 @@ function EapStatus(props: Props) {
                                         urlSearch={isDefined(latestSimplifiedEap?.version)
                                             ? `version=${latestSimplifiedEap.version}`
                                             : undefined}
-                                        title={strings.editSimplifiedEapFormLinkLabel}
                                         state={{ error: responseFormErrors }}
-                                        styleVariant="outline"
-                                        colorVariant="primary"
+                                        variant="secondary"
                                     >
                                         {strings.editSimplifiedEapFormLinkLabel}
                                     </Link>
                                 )}
                             {!isFullEapLocked
                                 && details.eap_type === EAP_TYPE_FULL
-                                && responseFormErrors
+                                && isDefined(responseFormErrors)
                                 && (
                                     <Link
                                         to="fullEapForm"
@@ -246,10 +227,8 @@ function EapStatus(props: Props) {
                                         urlSearch={isDefined(latestFullEap?.version)
                                             ? `version=${latestFullEap.version}`
                                             : undefined}
-                                        title={strings.editFullEapFormLinkLabel}
                                         state={{ error: responseFormErrors }}
-                                        styleVariant="outline"
-                                        colorVariant="primary"
+                                        variant="secondary"
                                     >
                                         {strings.editFullEapFormLinkLabel}
                                     </Link>
@@ -258,100 +237,111 @@ function EapStatus(props: Props) {
                                 name={requestBody}
                                 onClick={triggerStatusUpdate}
                                 disabled={confirmDisabled}
+                                variant="primary"
                             >
                                 {strings.confirmStatusButtonLabel}
                             </Button>
-                        </ListView>
+                        </>
                     )}
                 >
+                    <Description>
+                        {strings.updateStatusDescription}
+                    </Description>
                     <ListView
-                        layout="block"
+                        spacing="sm"
+                        layoutOptions={{ alignItems: 'center' }}
                     >
-                        <Description>
-                            {strings.updateStatusDescription}
-                        </Description>
-                        <ListView spacing="sm">
-                            <Label strong>
-                                {statusLabelMapping?.[status]}
-                            </Label>
-                            <ArrowRightFillIcon />
-                            <Label strong>
-                                {statusLabelMapping?.[newStatus]}
-                            </Label>
-                        </ListView>
-                        {newStatus === EAP_STATUS_NS_ADDRESSING_COMMENTS && (
+                        <Text variant="strong">
+                            {statusLabelMapping?.[status]}
+                        </Text>
+                        <ArrowRightFillIcon />
+                        <Text variant="strong">
+                            {statusLabelMapping?.[newStatus]}
+                        </Text>
+                    </ListView>
+                    {newStatus === EAP_STATUS_NS_ADDRESSING_COMMENTS && (
+                        <ListView
+                            layout="block"
+                            spacing="sm"
+                        >
+                            <Description variant="light">
+                                {strings.reviewChecklistDescription}
+                            </Description>
                             <ListView
-                                layout="block"
                                 spacing="sm"
+                                layoutOptions={{ wrap: true }}
                             >
-                                <Description withLightText>
-                                    {strings.reviewChecklistDescription}
-                                </Description>
-                                <RawFileInput
+                                <FileInputButton
                                     name="review_checklist_file"
                                     onChange={setChecklistFile}
                                     before={<UploadLineIcon />}
                                     accept=".pdf, .docx, .pptx, .xlsx, .xlsm"
                                 >
                                     {strings.reviewChecklistInputLabel}
-                                </RawFileInput>
-                                <Label>
-                                    {isDefined(checklistFile) && checklistFile.name}
-                                </Label>
+                                </FileInputButton>
+                                {isDefined(checklistFile) && (
+                                    <Text>
+                                        {checklistFile.name}
+                                    </Text>
+                                )}
                             </ListView>
-                        )}
-                        {newStatus === EAP_STATUS_TECHNICALLY_VALIDATED && (
+                        </ListView>
+                    )}
+                    {newStatus === EAP_STATUS_TECHNICALLY_VALIDATED && (
+                        <ListView
+                            layout="block"
+                            spacing="sm"
+                        >
+                            <Description variant="light">
+                                {strings.finalReviewChecklistDescription}
+                            </Description>
                             <ListView
-                                layout="block"
                                 spacing="sm"
+                                layoutOptions={{ wrap: true }}
                             >
-                                <Description withLightText>
-                                    {strings.finalReviewChecklistDescription}
-                                </Description>
-                                <RawFileInput
+                                <FileInputButton
                                     name="final_review_checklist_file"
                                     onChange={setFinalChecklistFile}
                                     before={<UploadLineIcon />}
                                     accept=".pdf, .docx, .pptx, .xlsx, .xlsm"
                                 >
                                     {strings.finalReviewChecklistInputLabel}
-                                </RawFileInput>
-                                <Label>
-                                    {isDefined(finalChecklistFile) && finalChecklistFile.name}
-                                </Label>
+                                </FileInputButton>
+                                {isDefined(finalChecklistFile) && (
+                                    <Text>
+                                        {finalChecklistFile.name}
+                                    </Text>
+                                )}
                             </ListView>
-                        )}
-                        {(isSimplifiedEapLocked || isFullEapLocked) && (
+                        </ListView>
+                    )}
+                    {(isSimplifiedEapLocked || isFullEapLocked) && (
+                        <Alert
+                            name={undefined}
+                            status="warning"
+                            heading={strings.reviseFormErrorMessage}
+                            withoutCloseButton
+                        />
+                    )}
+                    {!(isSimplifiedEapLocked || isFullEapLocked)
+                        && isDefined(responseFormErrors)
+                        && (
                             <Alert
-                                name="revise-error-warning"
-                                type="warning"
-                                title={strings.reviseFormErrorMessage}
-                                withLightBackground
-                                withoutShadow
+                                name={undefined}
+                                status="warning"
+                                heading={strings.submitFormErrorMessage}
+                                withoutCloseButton
                             />
                         )}
-                        {!(isSimplifiedEapLocked || isFullEapLocked)
-                            && isDefined(responseFormErrors)
-                            && (
-                                <Alert
-                                    name="form-error-warning"
-                                    type="warning"
-                                    title={strings.submitFormErrorMessage}
-                                    withLightBackground
-                                    withoutShadow
-                                />
-                            )}
-                        {newStatus === EAP_STATUS_APPROVED && !hasValidatedBudgetFile && (
-                            <Alert
-                                name="no-budget-file-warning"
-                                type="danger"
-                                title={strings.noBudgetAlertTitle}
-                                withLightBackground
-                                withoutShadow
-                            />
-                        )}
-                    </ListView>
-                </Modal>
+                    {newStatus === EAP_STATUS_APPROVED && !hasValidatedBudgetFile && (
+                        <Alert
+                            name={undefined}
+                            status="negative"
+                            heading={strings.noBudgetAlertTitle}
+                            withoutCloseButton
+                        />
+                    )}
+                </Dialog>
             )}
         </>
     );

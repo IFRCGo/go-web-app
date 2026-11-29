@@ -1,8 +1,8 @@
 import { Outlet } from 'react-router-dom';
-import { NavigationTabList } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { NavigationTabList } from '@ifrc-go/ui/next';
 
-import NavigationTab from '#components/NavigationTab';
+import NavigationTab from '#components/next/NavigationTab';
 import TabPage from '#components/TabPage';
 
 import i18n from './i18n.json';
@@ -13,30 +13,23 @@ export function Component() {
 
     return (
         <TabPage>
-            <NavigationTabList styleVariant="pill">
-                <NavigationTab
-                    to="accountMyFormsFieldReport"
-                >
+            <NavigationTabList
+                ariaLabel={strings.tabListLabel}
+                variant="pill"
+            >
+                <NavigationTab to="accountMyFormsFieldReport">
                     {strings.fieldReportTabTitle}
                 </NavigationTab>
-                <NavigationTab
-                    to="accountMyFormsPer"
-                >
+                <NavigationTab to="accountMyFormsPer">
                     {strings.perTabTitle}
                 </NavigationTab>
-                <NavigationTab
-                    to="accountMyFormsDref"
-                >
+                <NavigationTab to="accountMyFormsDref">
                     {strings.drefTabTitle}
                 </NavigationTab>
-                <NavigationTab
-                    to="accountMyFormsThreeW"
-                >
+                <NavigationTab to="accountMyFormsThreeW">
                     {strings.threeWTabTitle}
                 </NavigationTab>
-                <NavigationTab
-                    to="accountMyFormsEap"
-                >
+                <NavigationTab to="accountMyFormsEap">
                     {strings.eapApplications}
                 </NavigationTab>
             </NavigationTabList>

@@ -1,18 +1,14 @@
-import {
-    useCallback,
-    useMemo,
-} from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Checklist,
-    ConfirmModal,
-    Container,
+    ConfirmDialog,
     Description,
+    FieldGroup,
+    FormSection,
     Heading,
-    InputSection,
-    Label,
     ListView,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Text,
+} from '@ifrc-go/ui/next';
 import { stringValueSelector } from '@ifrc-go/ui/utils';
 import {
     isDefined,
@@ -22,11 +18,10 @@ import {
     type EntriesAsList,
     type Error,
     getErrorObject,
+    getErrorString,
     useFormArray,
 } from '@togglecorp/toggle-form';
 
-import ExplanatoryNote from '#components/ExplanatoryNote';
-import NonFieldError from '#components/NonFieldError';
 import TabPage from '#components/TabPage';
 import { type components } from '#generated/types';
 import useChecklistFormArray from '#hooks/domain/useChecklistFormArray';
@@ -45,6 +40,10 @@ type EapApproachOption = components['schemas']['EapApproachEnum'];
 type EnablingApproachesFormFields = NonNullable<PartialSimplifiedEapType['enabling_approaches']>[number];
 type EapApproachApCodeOption = NonNullable<GoApiResponse<'/api/v2/eap/options/'>['approach_ap_codes']>;
 
+function approachesKeySelector(option: EapApproachOption) {
+    return option.key;
+}
+
 function approachSelector(approach: EnablingApproachesFormFields) {
     return approach.approach;
 }
@@ -62,10 +61,6 @@ interface Props {
     approachApCodeOption?: EapApproachApCodeOption;
 }
 
-function approachesKeySelector(option: EapApproachOption) {
-    return option.key;
-}
-
 function EnablingApproaches(props: Props) {
     const {
         value,
@@ -81,41 +76,35 @@ function EnablingApproaches(props: Props) {
 
     const { eap_approach: eapApproachOptions } = useGlobalEnums();
 
-    const eapApproachLabelMapping = useMemo(() => (
-        listToMap(
-            eapApproachOptions,
-            ({ key }) => key,
-            ({ value: label }) => label,
-        )
-    ), [eapApproachOptions]);
+    const eapApproachLabelMapping = listToMap(
+        eapApproachOptions,
+        ({ key }) => key,
+        ({ value: label }) => label,
+    );
 
+    // NOTE: approach rows follow their checklist, so they are matched by
+    // index and keyed by approach instead of a client_id
     const {
-        setValue: onApproachChange,
-        removeValue: onApproachRemove,
+        setValue: setEnablingApproach,
+        removeValue: removeEnablingApproach,
     } = useFormArray<'enabling_approaches', EnablingApproachesFormFields>(
         'enabling_approaches',
         setFieldValue,
     );
-
-    const setEnablingApproaches = useCallback((getNewValue: (
-        previousValue: EnablingApproachesFormFields[] | undefined,
-    ) => EnablingApproachesFormFields[] | undefined) => {
-        setFieldValue(getNewValue, 'enabling_approaches');
-    }, [setFieldValue]);
+    const enablingApproachesError = getErrorObject(error?.enabling_approaches);
 
     const {
         selectedKeys: selectedApproaches,
         pendingRemoval: pendingApproachRemoval,
         handleChecklistChange: handleApproachChecklistChange,
-        handleRemoveClick: handleApproachRemoveClick,
         handleRemovalCancel: handleApproachRemovalCancel,
         handleRemovalConfirm: handleApproachRemovalConfirm,
     } = useChecklistFormArray({
-        value: value?.enabling_approaches,
+        value: value.enabling_approaches,
         keySelector: approachSelector,
         createItem: createApproach,
-        setValue: setEnablingApproaches,
-        removeValue: onApproachRemove,
+        setValue: (getNewValue) => setFieldValue(getNewValue, 'enabling_approaches'),
+        removeValue: removeEnablingApproach,
     });
 
     return (
@@ -124,14 +113,12 @@ function EnablingApproaches(props: Props) {
                 <GuidanceSeap
                     heading={strings.enablingSectionHeading}
                     content={(
-                        <ListView layout="block" withSpacingOpticalCorrection>
-                            <Heading level={5}>
-                                {strings.eapEnablingSectionHeading}
-                            </Heading>
-                            <Label strong>
-                                {strings.enablingSectionCriteriaIntroduction1}
-                            </Label>
-                            <ListView spacing="xs" layout="block" withSpacingOpticalCorrection>
+                        <ListView layout="block">
+                            <Heading>{strings.eapEnablingSectionHeading}</Heading>
+                            <ListView layout="block" spacing="xs">
+                                <Text variant="strong">
+                                    {strings.enablingSectionCriteriaIntroduction1}
+                                </Text>
                                 <Description>
                                     {strings.enablingSectionCriteriaComment11}
                                 </Description>
@@ -142,10 +129,10 @@ function EnablingApproaches(props: Props) {
                                     {strings.enablingSectionCriteriaComment13}
                                 </Description>
                             </ListView>
-                            <Label strong>
-                                {strings.enablingSectionCriteriaIntroduction2}
-                            </Label>
-                            <ListView spacing="xs" layout="block" withSpacingOpticalCorrection>
+                            <ListView layout="block" spacing="xs">
+                                <Text variant="strong">
+                                    {strings.enablingSectionCriteriaIntroduction2}
+                                </Text>
                                 <Description>
                                     {strings.enablingSectionCriteriaComment21}
                                 </Description>
@@ -159,13 +146,11 @@ function EnablingApproaches(props: Props) {
                                     {strings.enablingSectionCriteriaComment24}
                                 </Description>
                             </ListView>
-                            <Heading level={5}>
-                                {strings.enablingMonitoringSectionCriteriaHeading}
-                            </Heading>
-                            <Label strong>
-                                {strings.enablingSectionCriteriaIntroduction3}
-                            </Label>
-                            <ListView spacing="xs" layout="block" withSpacingOpticalCorrection>
+                            <Heading>{strings.enablingMonitoringSectionCriteriaHeading}</Heading>
+                            <ListView layout="block" spacing="xs">
+                                <Text variant="strong">
+                                    {strings.enablingSectionCriteriaIntroduction3}
+                                </Text>
                                 <Description>
                                     {strings.enablingSectionCriteriaComment31}
                                 </Description>
@@ -178,68 +163,48 @@ function EnablingApproaches(props: Props) {
                 />
             )}
         >
-            <Container
+            <FormSection
                 heading={strings.enablingApproachesTitle}
-                variant="form"
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <ListView
-                    layout="block"
-                    spacing="sm"
+                <FieldGroup
+                    heading={strings.enablingApproachesTitle}
+                    description={strings.enablingApproachesDescription}
+                    info={<Description>{strings.enablingApproachesTooltip}</Description>}
+                    required
+                    error={getErrorString(error?.enabling_approaches)}
                 >
-                    <InputSection
-                        title={strings.enablingApproachesTitle}
-                        description={strings.enablingApproachesDescription}
-                        headerActions={(
-                            <ExplanatoryNote
-                                heading={strings.enablingApproachesTitle}
-                                ariaLabel={strings.enablingApproachesTitle}
-                                title={strings.enablingApproachesTitle}
-                                content={(
-                                    <Description>
-                                        {strings.enablingApproachesTooltip}
-                                    </Description>
-                                )}
-                            />
-                        )}
-                        withAsteriskOnTitle
-                    >
-                        <NonFieldError error={getErrorObject(error?.enabling_approaches)} />
-                        <Checklist
-                            name={undefined}
-                            options={eapApproachOptions}
-                            onChange={handleApproachChecklistChange}
-                            value={selectedApproaches}
-                            disabled={disabled}
-                            keySelector={approachesKeySelector}
-                            labelSelector={stringValueSelector}
-                            checkListLayout="grid"
-                            checkListLayoutPreferredGridColumns={3}
-                            readOnly={readOnly}
-                        />
-                    </InputSection>
-                    {value?.enabling_approaches?.map((approach, index) => (
-                        <ApproachesInput
-                            approachTitle={eapApproachLabelMapping?.[approach.approach]}
-                            key={approach.approach}
-                            index={index}
-                            value={approach}
-                            onChange={onApproachChange}
-                            onRemove={handleApproachRemoveClick}
-                            error={getErrorObject(error?.enabling_approaches)}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                            approachApCodeOption={approachApCodeOption}
-                            leadTimeframeUnit={value?.seap_lead_timeframe_unit}
-                        />
-                    ))}
-                </ListView>
-            </Container>
+                    <Checklist
+                        name={undefined}
+                        ariaLabel={strings.enablingApproachesTitle}
+                        options={eapApproachOptions}
+                        keySelector={approachesKeySelector}
+                        labelSelector={stringValueSelector}
+                        value={selectedApproaches}
+                        onChange={handleApproachChecklistChange}
+                        layout="grid"
+                        layoutOptions={{ numPreferredColumns: 3 }}
+                    />
+                </FieldGroup>
+                {value.enabling_approaches?.map((approach, index) => (
+                    <ApproachesInput
+                        key={approach.approach}
+                        index={index}
+                        value={approach}
+                        onChange={setEnablingApproach}
+                        onRemove={removeEnablingApproach}
+                        error={getErrorObject(enablingApproachesError?.[approach.approach])}
+                        approachTitle={eapApproachLabelMapping?.[approach.approach]}
+                        approachApCodeOption={approachApCodeOption}
+                        leadTimeframeUnit={value.seap_lead_timeframe_unit}
+                    />
+                ))}
+            </FormSection>
             {isDefined(pendingApproachRemoval) && (
-                <ConfirmModal
+                <ConfirmDialog
                     name={undefined}
-                    message={pendingApproachRemoval.type === 'checklist'
-                        ? strings.enablingApproachUnselectConfirmation
-                        : strings.enablingApproachRemoveConfirmation}
+                    message={strings.enablingApproachUnselectConfirmation}
                     onCancel={handleApproachRemovalCancel}
                     onConfirm={handleApproachRemovalConfirm}
                 />

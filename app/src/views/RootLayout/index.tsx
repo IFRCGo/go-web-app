@@ -13,7 +13,6 @@ import {
 } from 'react-router-dom';
 import { AlertInformationLineIcon } from '@ifrc-go/icons';
 import {
-    AlertContainer,
     Button,
     Container,
     ListView,
@@ -24,6 +23,7 @@ import {
     useBooleanState,
     useTranslation,
 } from '@ifrc-go/ui/hooks';
+import { AlertContainer } from '@ifrc-go/ui/next';
 import {
     _cs,
     isNotDefined,

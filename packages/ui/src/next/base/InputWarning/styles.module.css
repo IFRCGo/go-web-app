@@ -1,0 +1,8 @@
+.input-warning {
+    color: var(--go-ui-color-warning);
+
+    /* NOTE: one line tall, so the icon sits on the first line of a long message */
+    .icon {
+        height: 1lh;
+    }
+}

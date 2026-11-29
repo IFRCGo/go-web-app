@@ -9,8 +9,6 @@
         "drefFormListOfActivities": "List of Activities",
         "drefAddIndicatorButtonLabel": "Add Indicator",
         "drefFormIndicatorsLabel": "Indicators",
-        "drefFormRemoveIntervention": "Remove Intervention",
-        "drefFormNoIndicatorMessage": "No indicators",
         "drefOperationalUpdateFormRemoveIntervention": "Remove Intervention"
     }
 }

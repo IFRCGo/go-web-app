@@ -26,7 +26,6 @@
 .expand-button {
     display: inline-flex;
     position: static;
-    font-size: var(--go-ui-height-icon-multiplier);
 }
 
 .indicator {

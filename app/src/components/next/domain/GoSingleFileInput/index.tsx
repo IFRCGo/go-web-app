@@ -1,16 +1,17 @@
 import {
     type Dispatch,
     type SetStateAction,
+    useCallback,
     useContext,
 } from 'react';
 import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
 import { FormStateContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    Button,
     type ButtonVariant,
     Description,
     FileInputButton,
-    IconButton,
     ListView,
 } from '@ifrc-go/ui/next';
 import { InputError } from '@ifrc-go/ui/next/base';
@@ -130,35 +131,48 @@ function GoSingleFileInput<const NAME>(props: Props<NAME>) {
         },
     });
 
-    const handleFileChange = (file: File | undefined) => {
-        if (isNotDefined(file)) {
-            return;
-        }
-        triggerFileUpload({ file, ...requestBody });
-    };
+    const handleFileChange = useCallback(
+        (file: File | undefined) => {
+            if (isNotDefined(file)) {
+                return;
+            }
+            triggerFileUpload({ file, ...requestBody });
+        },
+        [triggerFileUpload, requestBody],
+    );
 
-    const handleClear = () => {
-        onChange(undefined, name);
-    };
+    const handleClear = useCallback(
+        () => {
+            onChange(undefined, name);
+        },
+        [onChange, name],
+    );
 
     // NOTE: an undefined state falls back to the surrounding form section
     const inputDisabled = pending ? true : disabled;
     const selectedFileUrl = isDefined(value) ? fileIdToUrlMap[value] : undefined;
 
     return (
-        <ListView layout="block" spacing="sm">
-            <ListView spacing="sm" layoutOptions={{ wrap: true }}>
-                <FileInputButton
-                    name={name}
-                    accept={accept}
-                    variant={variant}
-                    before={before}
-                    onChange={handleFileChange}
-                    disabled={inputDisabled}
-                    readOnly={readOnlyFromProps}
-                >
-                    {children}
-                </FileInputButton>
+        <ListView
+            layout="block"
+            spacing="sm"
+        >
+            <ListView
+                spacing="sm"
+                layoutOptions={{ wrap: true }}
+            >
+                {!readOnly && (
+                    <FileInputButton
+                        name={name}
+                        accept={accept}
+                        variant={variant}
+                        before={before}
+                        onChange={handleFileChange}
+                        disabled={inputDisabled}
+                    >
+                        {children}
+                    </FileInputButton>
+                )}
                 {isNotDefined(selectedFileUrl) && !withoutStatus && (
                     <Description variant="light">
                         {strings.goSingleFileInputNoFileMessage}
@@ -170,14 +184,15 @@ function GoSingleFileInput<const NAME>(props: Props<NAME>) {
                     </Link>
                 )}
                 {clearable && isDefined(value) && !readOnly && (
-                    <IconButton
+                    <Button
+                        variant="icon"
                         name={undefined}
                         onClick={handleClear}
-                        label={strings.goSingleFileInputRemoveLabel}
+                        ariaLabel={strings.goSingleFileInputRemoveLabel}
                         disabled={inputDisabled}
                     >
                         <DeleteBinTwoLineIcon />
-                    </IconButton>
+                    </Button>
                 )}
             </ListView>
             {description}

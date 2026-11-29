@@ -1,6 +1,7 @@
 {
     "namespace": "eapSimplifiedForm",
     "strings": {
+        "earlyActionInputLabel": "Prioritised early action",
         "earlyActionRemoveButtonTitle": "Remove prioritised early action"
     }
 }

@@ -39,6 +39,7 @@ function SelectInput<const NAME, OPTION extends object, KEY extends OptionKey>(
         label,
         ariaLabel,
         hint,
+        warning,
         error,
         disabled: disabledFromProps,
         readOnly: readOnlyFromProps,
@@ -83,6 +84,7 @@ function SelectInput<const NAME, OPTION extends object, KEY extends OptionKey>(
             label={label}
             ariaLabel={ariaLabel}
             hint={hint}
+            warning={warning}
             error={error}
             disabled={disabled}
             readOnly={readOnly}

@@ -1,32 +1,25 @@
-import { useCallback } from 'react';
-import { AddLineIcon } from '@ifrc-go/icons';
-import {
-    Button,
-    Container,
-    Description,
-    Heading,
-    InputSection,
-    Label,
-    ListView,
-    TextArea,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { resolveToComponent } from '@ifrc-go/ui/utils';
 import {
-    isNotDefined,
-    randomString,
-} from '@togglecorp/fujs';
+    Description,
+    FieldGroup,
+    FormSection,
+    Heading,
+    ListView,
+    RepeatableList,
+    Text,
+    TextArea,
+    useRepeatableList,
+} from '@ifrc-go/ui/next';
+import { resolveToComponent } from '@ifrc-go/ui/utils';
 import {
     type EntriesAsList,
     type Error,
     getErrorObject,
-    useFormArray,
+    getErrorString,
 } from '@togglecorp/toggle-form';
 
-import MultiFileObjectInput from '#components/domain/MultiFileObjectInput';
-import ExplanatoryNote from '#components/ExplanatoryNote';
-import Link from '#components/Link';
-import NonFieldError from '#components/NonFieldError';
+import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
+import Link from '#components/next/Link';
 import TabPage from '#components/TabPage';
 import { EAP_ACCEPTED_FILE_FORMATS } from '#utils/constants';
 
@@ -37,13 +30,6 @@ import EarlyActionInput from './EarlyActionInput';
 import PotentialRiskInput from './PotentialRiskInput';
 
 import i18n from './i18n.json';
-
-type PotentialRiskFormFields = NonNullable<
-    PartialSimplifiedEapType['potential_risks']
->[number];
-type EarlyActionFormFields = NonNullable<
-    PartialSimplifiedEapType['early_actions']
->[number];
 
 interface Props {
     value: PartialSimplifiedEapType;
@@ -69,49 +55,19 @@ function RiskAnalysis(props: Props) {
     const error = getErrorObject(formError);
     const strings = useTranslation(i18n);
 
-    const {
-        setValue: onPotentialRiskChange,
-        removeValue: onPotentialRiskRemove,
-    } = useFormArray<'potential_risks', PotentialRiskFormFields>(
+    const potentialRisks = useRepeatableList(
         'potential_risks',
+        value.potential_risks,
         setFieldValue,
     );
+    const potentialRisksError = getErrorObject(error?.potential_risks);
 
-    const {
-        setValue: onEarlyActionChange,
-        removeValue: onEarlyActionRemove,
-    } = useFormArray<'early_actions', EarlyActionFormFields>(
+    const earlyActions = useRepeatableList(
         'early_actions',
+        value.early_actions,
         setFieldValue,
     );
-
-    const handlePotentialRiskAdd = useCallback(() => {
-        const newPotentialRiskItem: PotentialRiskFormFields = {
-            client_id: randomString(),
-        };
-
-        setFieldValue(
-            (oldValue: PotentialRiskFormFields[] | undefined) => [
-                ...(oldValue ?? []),
-                newPotentialRiskItem,
-            ],
-            'potential_risks' as const,
-        );
-    }, [setFieldValue]);
-
-    const handleEarlyActionAdd = useCallback(() => {
-        const newEarlyActionItem: EarlyActionFormFields = {
-            client_id: randomString(),
-        };
-
-        setFieldValue(
-            (oldValue: EarlyActionFormFields[] | undefined) => [
-                ...(oldValue ?? []),
-                newEarlyActionItem,
-            ],
-            'early_actions' as const,
-        );
-    }, [setFieldValue]);
+    const earlyActionsError = getErrorObject(error?.early_actions);
 
     return (
         <TabPage
@@ -120,62 +76,38 @@ function RiskAnalysis(props: Props) {
                 <GuidanceSeap
                     heading={strings.riskSectionHeading}
                     content={(
-                        <ListView layout="block" withSpacingOpticalCorrection>
-                            <Heading level={5}>
-                                {strings.riskHeading}
-                            </Heading>
-                            <Label strong>
-                                {strings.riskSectionCriteriaIntroduction1}
-                            </Label>
-                            <ListView spacing="xs" layout="block" withSpacingOpticalCorrection>
-                                <Description>
-                                    {strings.riskSectionCriteriaComment11}
-                                </Description>
-                                <Description>
-                                    {strings.riskSectionCriteriaComment12}
-                                </Description>
-                                <Description>
-                                    {strings.riskSectionCriteriaComment13}
-                                </Description>
-                                <Description>
-                                    {strings.riskSectionCriteriaComment14}
-                                </Description>
-                                <Description>
-                                    {strings.riskSectionCriteriaComment15}
-                                </Description>
+                        <ListView layout="block">
+                            <Heading>{strings.riskHeading}</Heading>
+                            <ListView layout="block" spacing="xs">
+                                <Text variant="strong">
+                                    {strings.riskSectionCriteriaIntroduction1}
+                                </Text>
+                                <Description>{strings.riskSectionCriteriaComment11}</Description>
+                                <Description>{strings.riskSectionCriteriaComment12}</Description>
+                                <Description>{strings.riskSectionCriteriaComment13}</Description>
+                                <Description>{strings.riskSectionCriteriaComment14}</Description>
+                                <Description>{strings.riskSectionCriteriaComment15}</Description>
                             </ListView>
-                            <Label strong>
-                                {strings.riskSectionCriteriaIntroduction2}
-                            </Label>
-                            <Description>
-                                {strings.riskSectionCriteriaComment2}
-                            </Description>
-                            <Heading level={5}>
-                                {strings.earlyActionSectionCriteriaHeading}
-                            </Heading>
-                            <Label strong>
-                                {strings.riskSectionCriteriaIntroduction3}
-                            </Label>
-                            <ListView spacing="xs" layout="block" withSpacingOpticalCorrection>
-                                <Description>
-                                    {strings.riskSectionCriteriaComment31}
-                                </Description>
-                                <Description>
-                                    {strings.riskSectionCriteriaComment32}
-                                </Description>
-                                <Description>
-                                    {strings.riskSectionCriteriaComment33}
-                                </Description>
+                            <ListView layout="block" spacing="xs">
+                                <Text variant="strong">
+                                    {strings.riskSectionCriteriaIntroduction2}
+                                </Text>
+                                <Description>{strings.riskSectionCriteriaComment2}</Description>
+                            </ListView>
+                            <Heading>{strings.earlyActionSectionCriteriaHeading}</Heading>
+                            <ListView layout="block" spacing="xs">
+                                <Text variant="strong">
+                                    {strings.riskSectionCriteriaIntroduction3}
+                                </Text>
+                                <Description>{strings.riskSectionCriteriaComment31}</Description>
+                                <Description>{strings.riskSectionCriteriaComment32}</Description>
+                                <Description>{strings.riskSectionCriteriaComment33}</Description>
                                 <Description>
                                     {resolveToComponent(
                                         strings.riskSectionCriteriaComment34,
                                         {
                                             guidanceAnnexLink: (
-                                                <Link
-                                                    external
-                                                    href="https://ifrcorg.sharepoint.com/:f:/s/IFRCSharing/IgB7J6fjDPlsQ6iwh7ej1SpUAa0DvvOAimzrIlOx2DqpprA?e=w4OELM"
-                                                    withLinkIcon
-                                                >
+                                                <Link href="https://ifrcorg.sharepoint.com/:f:/s/IFRCSharing/IgB7J6fjDPlsQ6iwh7ej1SpUAa0DvvOAimzrIlOx2DqpprA?e=w4OELM">
                                                     {strings.guidanceAnnexLinkLabel}
                                                 </Link>
                                             ),
@@ -183,353 +115,222 @@ function RiskAnalysis(props: Props) {
                                     )}
                                 </Description>
                             </ListView>
-                            <Label strong>
-                                {strings.riskSectionCriteriaIntroduction4}
-                            </Label>
-                            <Description>
-                                {strings.riskSectionCriteriaComment4}
-                            </Description>
-                            <Description>
-                                {resolveToComponent(
-                                    strings.riskSectionCriteriaComment5,
-                                    {
-                                        migrationStrategyLink: (
-                                            <Link
-                                                external
-                                                href="https://www.ifrc.org/document/migration-strategy-international-red-cross-and-red-crescent-movement-2024-2030"
-                                                withLinkIcon
-                                            >
-                                                {strings.migrationStrategyLinkLabel}
-                                            </Link>
-                                        ),
-                                    },
-                                )}
-                            </Description>
+                            <ListView layout="block" spacing="xs">
+                                <Text variant="strong">
+                                    {strings.riskSectionCriteriaIntroduction4}
+                                </Text>
+                                <Description>{strings.riskSectionCriteriaComment4}</Description>
+                                <Description>
+                                    {resolveToComponent(
+                                        strings.riskSectionCriteriaComment5,
+                                        {
+                                            migrationStrategyLink: (
+                                                <Link href="https://www.ifrc.org/document/migration-strategy-international-red-cross-and-red-crescent-movement-2024-2030">
+                                                    {strings.migrationStrategyLinkLabel}
+                                                </Link>
+                                            ),
+                                        },
+                                    )}
+                                </Description>
+                            </ListView>
                         </ListView>
                     )}
                 />
             )}
         >
-            <Container
+            <FormSection
                 heading={strings.riskHeading}
-                variant="form"
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <ListView
-                    layout="block"
-                    spacing="sm"
+                <FieldGroup
+                    heading={strings.historicalImpact}
+                    description={strings.riskDescription}
+                    info={(
+                        <Description>
+                            {resolveToComponent(
+                                strings.riskTooltipDescription,
+                                {
+                                    drefOperationsLink: (
+                                        <Link href="https://www.ifrc.org/appeals">
+                                            {strings.drefOperationsLink}
+                                        </Link>
+                                    ),
+                                    goPlatformLink: (
+                                        <Link href="https://go.ifrc.org/">
+                                            {strings.goPlatformLink}
+                                        </Link>
+                                    ),
+                                    reliefwebLink: (
+                                        <Link href="https://reliefweb.int/countries">
+                                            {strings.reliefwebLink}
+                                        </Link>
+                                    ),
+                                    desinventarLink: (
+                                        <Link href="https://www.desinventar.net/DesInventar/index.jsp">
+                                            {strings.desinventarLink}
+                                        </Link>
+                                    ),
+                                    eMdATLink: (
+                                        <Link href="https://public.emdat.be/">
+                                            {strings.eMdATLink}
+                                        </Link>
+                                    ),
+                                    idmcLink: (
+                                        <Link href="https://www.internal-displacement.org/">
+                                            {strings.idmcLink}
+                                        </Link>
+                                    ),
+                                },
+                            )}
+                        </Description>
+                    )}
+                    required
                 >
-                    <InputSection
-                        title={strings.historicalImpact}
-                        description={strings.riskDescription}
-                        headerActions={(
-                            <ExplanatoryNote
-                                heading={strings.historicalImpact}
-                                ariaLabel={strings.historicalImpact}
-                                title={strings.historicalImpact}
-                                content={(
-                                    <ListView spacing="xs" layout="block" withSpacingOpticalCorrection>
-                                        <Description>
-                                            {resolveToComponent(
-                                                strings.riskTooltipDescription,
-                                                {
-                                                    drefOperationsLink: (
-                                                        <Link
-                                                            href="https://www.ifrc.org/appeals"
-                                                            styleVariant="action"
-                                                            external
-                                                            withLinkIcon
-                                                        >
-                                                            {strings.drefOperationsLink}
-                                                        </Link>
-                                                    ),
-                                                    goPlatformLink: (
-                                                        <Link
-                                                            href="https://go.ifrc.org/"
-                                                            styleVariant="action"
-                                                            external
-                                                            withLinkIcon
-                                                        >
-                                                            {strings.goPlatformLink}
-                                                        </Link>
-                                                    ),
-                                                    reliefwebLink: (
-                                                        <Link
-                                                            href="https://reliefweb.int/countries"
-                                                            styleVariant="action"
-                                                            external
-                                                            withLinkIcon
-                                                        >
-                                                            {strings.reliefwebLink}
-                                                        </Link>
-                                                    ),
-                                                    desinventarLink: (
-                                                        <Link
-                                                            href="https://www.desinventar.net/DesInventar/index.jsp"
-                                                            styleVariant="action"
-                                                            external
-                                                            withLinkIcon
-                                                        >
-                                                            {strings.desinventarLink}
-                                                        </Link>
-                                                    ),
-                                                    eMdATLink: (
-                                                        <Link
-                                                            href="https://public.emdat.be/"
-                                                            styleVariant="action"
-                                                            external
-                                                            withLinkIcon
-                                                        >
-                                                            {strings.eMdATLink}
-                                                        </Link>
-                                                    ),
-                                                    idmcLink: (
-                                                        <Link
-                                                            href="https://www.internal-displacement.org/"
-                                                            styleVariant="action"
-                                                            external
-                                                            withLinkIcon
-                                                        >
-                                                            {strings.idmcLink}
-                                                        </Link>
-                                                    ),
-                                                },
-                                            )}
-                                        </Description>
-                                    </ListView>
+                    <TextArea
+                        name="prioritized_hazard_and_impact"
+                        label={strings.riskDescriptionLabel}
+                        value={value?.prioritized_hazard_and_impact}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.prioritized_hazard_and_impact)}
+                        maxWords={wordLimits.prioritized_hazard_and_impact}
+                    />
+                    <MultiFileObjectInput
+                        name="hazard_impact_files"
+                        url="/api/v2/eap-file/multiple/"
+                        accept={EAP_ACCEPTED_FILE_FORMATS}
+                        value={value?.hazard_impact_files}
+                        onChange={setFieldValue}
+                        error={getErrorObject(error?.hazard_impact_files)}
+                        fileIdToUrlMap={fileIdToUrlMap}
+                        setFileIdToUrlMap={setFileIdToUrlMap}
+                        description={strings.uploadFileLabel}
+                    >
+                        {strings.selectFilesLabel}
+                    </MultiFileObjectInput>
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.riskProtocol}
+                    description={strings.riskProtocolDescription}
+                    required
+                >
+                    <RepeatableList
+                        addLabel={strings.addButtonLabel}
+                        onAdd={potentialRisks.add}
+                        error={getErrorString(error?.potential_risks)}
+                    >
+                        {value.potential_risks?.map((potentialRisk) => (
+                            <PotentialRiskInput
+                                key={potentialRisk.client_id}
+                                value={potentialRisk}
+                                onChange={potentialRisks.update}
+                                onRemove={potentialRisks.remove}
+                                error={getErrorObject(
+                                    potentialRisksError?.[potentialRisk.client_id],
                                 )}
                             />
-                        )}
-                        withAsteriskOnTitle
+                        ))}
+                    </RepeatableList>
+                    <TextArea
+                        name="risks_selected_protocols"
+                        label={strings.riskDescriptionLabel}
+                        value={value?.risks_selected_protocols}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.risks_selected_protocols)}
+                        maxWords={wordLimits.risks_selected_protocols}
+                    />
+                    <MultiFileObjectInput
+                        name="risk_selected_protocols_files"
+                        url="/api/v2/eap-file/multiple/"
+                        accept={EAP_ACCEPTED_FILE_FORMATS}
+                        value={value?.risk_selected_protocols_files}
+                        onChange={setFieldValue}
+                        error={getErrorObject(error?.risk_selected_protocols_files)}
+                        fileIdToUrlMap={fileIdToUrlMap}
+                        setFileIdToUrlMap={setFileIdToUrlMap}
+                        description={strings.uploadFileLabel}
                     >
-                        <TextArea
-                            label={strings.riskDescriptionLabel}
-                            name="prioritized_hazard_and_impact"
-                            value={value?.prioritized_hazard_and_impact}
-                            onChange={setFieldValue}
-                            error={error?.prioritized_hazard_and_impact}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                            maxWords={wordLimits.prioritized_hazard_and_impact}
-                        />
-                        <MultiFileObjectInput
-                            name="hazard_impact_files"
-                            url="/api/v2/eap-file/multiple/"
-                            accept={EAP_ACCEPTED_FILE_FORMATS}
-                            value={value?.hazard_impact_files}
-                            onChange={setFieldValue}
-                            error={getErrorObject(error?.hazard_impact_files)}
-                            fileIdToUrlMap={fileIdToUrlMap}
-                            setFileIdToUrlMap={setFileIdToUrlMap}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                            description={strings.uploadFileLabel}
-                        >
-                            {strings.selectFilesLabel}
-                        </MultiFileObjectInput>
-                    </InputSection>
-                    <InputSection
-                        title={strings.riskProtocol}
-                        description={strings.riskProtocolDescription}
-                        withAsteriskOnTitle
-                    >
-                        <Container
-                            heading={strings.prioritisedRisksLabel}
-                            headingLevel={6}
-                            headerDescription={(
-                                <NonFieldError
-                                    error={getErrorObject(error?.potential_risks)}
-                                />
-                            )}
-                            empty={isNotDefined(value?.potential_risks)
-                                || value.potential_risks.length === 0}
-                            emptyMessage={strings.prioritisedRisksEmptyMessage}
-                            withPadding
-                            withBorder
-                            withCompactMessage
-                        >
-                            <ListView layout="block">
-                                {value?.potential_risks?.map((potentialRisk, index) => (
-                                    <PotentialRiskInput
-                                        key={potentialRisk.client_id}
-                                        index={index}
-                                        value={potentialRisk}
-                                        onChange={onPotentialRiskChange}
-                                        onRemove={onPotentialRiskRemove}
-                                        error={getErrorObject(error?.potential_risks)}
-                                        disabled={disabled}
-                                        readOnly={readOnly}
-                                    />
-                                ))}
-                            </ListView>
-                        </Container>
-                        <Button
-                            name={undefined}
-                            onClick={handlePotentialRiskAdd}
-                            disabled={disabled || readOnly}
-                            before={<AddLineIcon />}
-                        >
-                            {strings.addButtonLabel}
-                        </Button>
-                        <TextArea
-                            label={strings.riskDescriptionLabel}
-                            name="risks_selected_protocols"
-                            value={value?.risks_selected_protocols}
-                            onChange={setFieldValue}
-                            error={error?.risks_selected_protocols}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                            maxWords={wordLimits.risks_selected_protocols}
-                        />
-                        <MultiFileObjectInput
-                            name="risk_selected_protocols_files"
-                            url="/api/v2/eap-file/multiple/"
-                            accept={EAP_ACCEPTED_FILE_FORMATS}
-                            value={value?.risk_selected_protocols_files}
-                            onChange={setFieldValue}
-                            error={getErrorObject(error?.risk_selected_protocols_files)}
-                            fileIdToUrlMap={fileIdToUrlMap}
-                            setFileIdToUrlMap={setFileIdToUrlMap}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                            description={strings.uploadFileLabel}
-                        >
-                            {strings.selectFilesLabel}
-                        </MultiFileObjectInput>
-                    </InputSection>
-                </ListView>
-            </Container>
-            <Container
+                        {strings.selectFilesLabel}
+                    </MultiFileObjectInput>
+                </FieldGroup>
+            </FormSection>
+            <FormSection
                 heading={strings.earlyActionSelection}
-                variant="form"
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <ListView
-                    layout="block"
-                    spacing="sm"
+                <FieldGroup
+                    heading={strings.selectedEarlyAction}
+                    description={strings.selectedEarlyActionDescription}
+                    info={(
+                        <ListView layout="block" spacing="xs">
+                            <Description>
+                                {resolveToComponent(
+                                    strings.selectedEarlyActionDescription1,
+                                    {
+                                        earlyActionsLink: (
+                                            <Link href="https://manual.forecast-based-financing.org/en/chapter/select-early-actions/">
+                                                {strings.earlyActionsLink}
+                                            </Link>
+                                        ),
+                                    },
+                                )}
+                            </Description>
+                            <Description>{strings.selectedEarlyActionDescription2}</Description>
+                            <Description>
+                                <ul>
+                                    <li>{strings.selectedEarlyActionDescription21}</li>
+                                    <li>{strings.selectedEarlyActionDescription22}</li>
+                                    <li>{strings.selectedEarlyActionDescription23}</li>
+                                    <li>{strings.selectedEarlyActionDescription24}</li>
+                                    <li>{strings.selectedEarlyActionDescription25}</li>
+                                </ul>
+                            </Description>
+                            <Description>{strings.selectedEarlyActionDescription3}</Description>
+                        </ListView>
+                    )}
+                    required
                 >
-                    <InputSection
-                        title={strings.selectedEarlyAction}
-                        description={strings.selectedEarlyActionDescription}
-                        headerActions={(
-                            <ExplanatoryNote
-                                heading={strings.selectedEarlyAction}
-                                ariaLabel={strings.selectedEarlyAction}
-                                title={strings.selectedEarlyAction}
-                                content={(
-                                    <ListView spacing="xs" layout="block" withSpacingOpticalCorrection>
-                                        <Description>
-                                            {resolveToComponent(
-                                                strings.selectedEarlyActionDescription1,
-                                                {
-                                                    earlyActionsLink: (
-                                                        <Link
-                                                            href="https://manual.forecast-based-financing.org/en/chapter/select-early-actions/"
-                                                            styleVariant="action"
-                                                            external
-                                                            withLinkIcon
-                                                        >
-                                                            {strings.earlyActionsLink}
-                                                        </Link>
-                                                    ),
-                                                },
-                                            )}
-                                        </Description>
-                                        <Description>
-                                            {strings.selectedEarlyActionDescription2}
-                                        </Description>
-                                        <Description>
-                                            <ul>
-                                                <li>
-                                                    {strings.selectedEarlyActionDescription21}
-                                                </li>
-                                                <li>
-                                                    {strings.selectedEarlyActionDescription22}
-                                                </li>
-                                                <li>
-                                                    {strings.selectedEarlyActionDescription23}
-                                                </li>
-                                                <li>
-                                                    {strings.selectedEarlyActionDescription24}
-                                                </li>
-                                                <li>
-                                                    {strings.selectedEarlyActionDescription25}
-                                                </li>
-                                            </ul>
-                                        </Description>
-                                        <Description>
-                                            {strings.selectedEarlyActionDescription3}
-                                        </Description>
-                                    </ListView>
+                    <RepeatableList
+                        addLabel={strings.addButtonLabel}
+                        onAdd={earlyActions.add}
+                        error={getErrorString(error?.early_actions)}
+                    >
+                        {value.early_actions?.map((earlyAction) => (
+                            <EarlyActionInput
+                                key={earlyAction.client_id}
+                                value={earlyAction}
+                                onChange={earlyActions.update}
+                                onRemove={earlyActions.remove}
+                                error={getErrorObject(
+                                    earlyActionsError?.[earlyAction.client_id],
                                 )}
                             />
-                        )}
-                        withAsteriskOnTitle
+                        ))}
+                    </RepeatableList>
+                    <TextArea
+                        name="selected_early_actions"
+                        label={strings.riskDescriptionLabel}
+                        value={value?.selected_early_actions}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.selected_early_actions)}
+                        maxWords={wordLimits.selected_early_actions}
+                    />
+                    <MultiFileObjectInput
+                        name="selected_early_actions_files"
+                        url="/api/v2/eap-file/multiple/"
+                        accept={EAP_ACCEPTED_FILE_FORMATS}
+                        value={value?.selected_early_actions_files}
+                        onChange={setFieldValue}
+                        error={getErrorObject(error?.selected_early_actions_files)}
+                        fileIdToUrlMap={fileIdToUrlMap}
+                        setFileIdToUrlMap={setFileIdToUrlMap}
+                        description={strings.uploadFileLabel}
                     >
-                        <Container
-                            heading={strings.prioritisedEarlyActionsLabel}
-                            headingLevel={6}
-                            headerDescription={(
-                                <NonFieldError
-                                    error={getErrorObject(error?.early_actions)}
-                                />
-                            )}
-                            empty={isNotDefined(value?.early_actions)
-                                || value.early_actions.length === 0}
-                            emptyMessage={strings.prioritisedEarlyActionsEmptyMessage}
-                            withPadding
-                            withBorder
-                            withCompactMessage
-                        >
-                            <ListView layout="block">
-                                {value?.early_actions?.map((earlyAction, index) => (
-                                    <EarlyActionInput
-                                        key={earlyAction.client_id}
-                                        index={index}
-                                        value={earlyAction}
-                                        onChange={onEarlyActionChange}
-                                        onRemove={onEarlyActionRemove}
-                                        error={getErrorObject(error?.early_actions)}
-                                        disabled={disabled}
-                                        readOnly={readOnly}
-                                    />
-                                ))}
-                            </ListView>
-                        </Container>
-                        <Button
-                            name={undefined}
-                            onClick={handleEarlyActionAdd}
-                            disabled={disabled || readOnly}
-                            before={<AddLineIcon />}
-                        >
-                            {strings.addButtonLabel}
-                        </Button>
-                        <TextArea
-                            label={strings.riskDescriptionLabel}
-                            name="selected_early_actions"
-                            value={value?.selected_early_actions}
-                            onChange={setFieldValue}
-                            error={error?.selected_early_actions}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                            maxWords={wordLimits.selected_early_actions}
-                        />
-                        <MultiFileObjectInput
-                            name="selected_early_actions_files"
-                            url="/api/v2/eap-file/multiple/"
-                            accept={EAP_ACCEPTED_FILE_FORMATS}
-                            value={value?.selected_early_actions_files}
-                            onChange={setFieldValue}
-                            error={getErrorObject(error?.selected_early_actions_files)}
-                            fileIdToUrlMap={fileIdToUrlMap}
-                            setFileIdToUrlMap={setFileIdToUrlMap}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                            description={strings.uploadFileLabel}
-                        >
-                            {strings.selectFilesLabel}
-                        </MultiFileObjectInput>
-                    </InputSection>
-                </ListView>
-            </Container>
+                        {strings.selectFilesLabel}
+                    </MultiFileObjectInput>
+                </FieldGroup>
+            </FormSection>
         </TabPage>
     );
 }

@@ -40,6 +40,7 @@ function forbiddenCombinations() {
     const common = {
         name: 'country', label: 'Country', options: countries, keySelector, labelSelector,
     } as const;
+    const remote = { ...common, searchOptions: countries, onSearchValueChange: noop } as const;
     return (
         <>
             <SelectInput {...common} value="np" onChange={noop} />
@@ -59,6 +60,13 @@ function forbiddenCombinations() {
             <SelectInput {...common} value="np" onChange={noop} nonClearable />
             {/* @ts-expect-error a remote select needs its search handler */}
             <SearchSelectInput {...common} searchOptions={countries} value="np" onChange={noop} />
+            <SearchSelectInput {...remote} multiple value={['np']} onChange={setMany} withSelectAllButton onSelectAll={noop} />
+            {/* @ts-expect-error a select-all of its own needs the select-all button */}
+            <SearchSelectInput {...remote} multiple value={['np']} onChange={setMany} onSelectAll={noop} />
+            {/* @ts-expect-error a select-all of its own needs the select-all button */}
+            <SearchSelectInput {...remote} multiple value={['np']} onChange={setMany} withSelectAllButton={false} onSelectAll={noop} />
+            {/* @ts-expect-error a select-all of its own needs multiple */}
+            <SearchSelectInput {...remote} value="np" onChange={noop} onSelectAll={noop} />
         </>
     );
 }

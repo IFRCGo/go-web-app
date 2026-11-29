@@ -20,6 +20,8 @@
         "formLoadErrorTitle": "Failed to load DREF Final Report",
         "formLoadErrorHelpText": "Please make sure that the final report with given id exists and you have the permission to view it",
         "formBackButtonLabel": "Back",
-        "drefFeedbackForm": "Provide feedback on IFRC DREF"
+        "drefFeedbackForm": "Provide feedback on IFRC DREF",
+        "formReadOnlyBannerMessage": "This form is currently in view-only mode!",
+        "formErrorFallbackMessage": "Please correct all the errors before submission!"
     }
 }

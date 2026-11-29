@@ -3,7 +3,6 @@ import {
     useMemo,
     useState,
 } from 'react';
-import { _cs } from '@togglecorp/fujs';
 
 import MenuContext, {
     type ConfirmationRequest,
@@ -97,7 +96,8 @@ function Menu(props: Props) {
             <DropdownLayout
                 // eslint-disable-next-line react/jsx-props-no-spreading
                 {...buttonVariantToLook[variant]}
-                className={_cs(icon && styles.iconTrigger, className)}
+                shape={icon ? 'icon' : buttonVariantToLook[variant].shape}
+                className={className}
                 label={label ?? icon}
                 before={before}
                 ariaLabel={ariaLabel}

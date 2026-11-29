@@ -16,4 +16,11 @@
         justify-content: space-between;
         gap: var(--go-ui-spacing-xs);
     }
+
+    /* NOTE: the grid stacks below 40rem, where an empty heading column would only add a gap */
+    @container (max-width: 40rem) {
+        .empty-header {
+            display: none;
+        }
+    }
 }

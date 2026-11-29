@@ -1,0 +1,19 @@
+{
+    "namespace": "common",
+    "strings": {
+        "drefKeyResourcesHeading": "Key DREF resources",
+        "drefKeyResourcesOpenDocument": "Open document",
+        "drefKeyResourcesProceduresName": "DREF Procedures",
+        "drefKeyResourcesProceduresDescription": "Comprehensive operational procedures for all DREF modalities including application, approval, and reporting requirements.",
+        "drefKeyResourcesGuidelinesName": "DREF Guidelines",
+        "drefKeyResourcesGuidelinesDescription": "Detailed technical guidance covering eligibility criteria, activity design, budget planning, and implementation standards.",
+        "drefKeyResourcesAnticipationHubName": "Anticipation Hub Website",
+        "drefKeyResourcesAnticipationHubDescription": "A wealth of resources available on anticipatory action for a range of stakeholders.",
+        "drefKeyResourcesAaManualName": "AA Manual",
+        "drefKeyResourcesAaManualDescription": "A detailed overview on how to develop an Early Action Protocol.",
+        "drefKeyResourcesErfName": "Emergency Response Framework (ERF)",
+        "drefKeyResourcesErfDescription": "Official Framework which determines the mechanisms, roles and responsibilities, as well as operational pathways for IFRC supported operations.",
+        "drefKeyResourcesRbmName": "Results-Based Management (RBM)",
+        "drefKeyResourcesRbmDescription": "Guidance on results-based planning, monitoring, reporting, and operational learning for DREF operations, helping teams deliver measurable, accountable, and effective humanitarian responses."
+    }
+}

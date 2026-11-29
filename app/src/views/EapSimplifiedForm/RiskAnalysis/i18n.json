@@ -48,10 +48,6 @@
         "riskSectionCriteriaComment4": "If relevant for the type of intervention, actions should be in line with accepted international and/or national standards, regulations, laws for the relevant sector. E.g. SPHERE, LEGS, Minimum standards for protection, gender and inclusion in emergencies and the principles of Do No Harm.",
         "riskSectionCriteriaComment5": "For population movement, National Societies should be guided by the {migrationStrategyLink}.",
         "migrationStrategyLinkLabel": "IFRC Movement Migration Strategy",
-        "prioritisedRisksLabel": "Prioritised risks",
-        "prioritisedRisksEmptyMessage": "No risks yet!",
-        "prioritisedEarlyActionsLabel": "Prioritised early actions",
-        "prioritisedEarlyActionsEmptyMessage": "No early actions yet!",
         "addButtonLabel": "Add"
     }
 }

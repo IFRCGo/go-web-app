@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     ListView,
@@ -11,7 +12,7 @@ import {
     getErrorString,
 } from '@togglecorp/toggle-form';
 
-import { type IndicatorFormFields } from '#components/domain/EapIndicatorInput/schema';
+import { type IndicatorFormFields } from '#components/next/domain/EapIndicatorInput/schema';
 
 import i18n from './i18n.json';
 
@@ -35,12 +36,18 @@ function EapIndicatorInput(props: Props) {
     const strings = useTranslation(i18n);
     const error = getErrorObject(errorFromProps);
 
-    const handleTitleChange = (title: string | undefined) => {
-        onChange(value.client_id, { ...value, title });
-    };
-    const handleTargetChange = (target: number | undefined) => {
-        onChange(value.client_id, { ...value, target });
-    };
+    const handleTitleChange = useCallback(
+        (title: string | undefined) => {
+            onChange(value.client_id, { ...value, title });
+        },
+        [onChange, value],
+    );
+    const handleTargetChange = useCallback(
+        (target: number | undefined) => {
+            onChange(value.client_id, { ...value, target });
+        },
+        [onChange, value],
+    );
 
     return (
         <RemovableItem
@@ -49,7 +56,10 @@ function EapIndicatorInput(props: Props) {
             removeLabel={strings.eapIndicatorInputRemoveLabel}
             error={getErrorString(errorFromProps)}
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            >
                 <TextInput
                     name="title"
                     label={strings.eapIndicatorInputTitleLabel}

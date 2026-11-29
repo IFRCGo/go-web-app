@@ -1,3 +1,7 @@
+import {
+    useCallback,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Description,
@@ -86,7 +90,10 @@ function MultiFileObjectInput<const NAME extends string | number>(props: Props<N
     const error = getErrorObject(errorFromProps);
     const { setValue: setFileValue, removeValue } = useFormArray(name, onChange);
 
-    const fileIds = value?.map((file) => file.id).filter(isDefined);
+    const fileIds = useMemo(
+        () => value?.map((file) => file.id).filter(isDefined),
+        [value],
+    );
 
     const acceptedFormats = accept
         ?.split(',')
@@ -96,26 +103,32 @@ function MultiFileObjectInput<const NAME extends string | number>(props: Props<N
             ? strings.multiFileObjectInputImagesLabel
             : format.replace(/^\./, '').toUpperCase()));
 
-    const handleFileIdsChange = (newFileIds: number[] | undefined, inputName: NAME) => {
-        if (isNotDefined(newFileIds)) {
-            onChange(undefined, inputName);
-            return;
-        }
-        newFileIds.forEach((fileId, index) => {
-            if (isNotDefined(value?.[index])) {
-                setFileValue({ client_id: String(fileId), id: fileId }, index);
+    const handleFileIdsChange = useCallback(
+        (newFileIds: number[] | undefined, inputName: NAME) => {
+            if (isNotDefined(newFileIds)) {
+                onChange(undefined, inputName);
+                return;
             }
-        });
-    };
+            newFileIds.forEach((fileId, index) => {
+                if (isNotDefined(value?.[index])) {
+                    setFileValue({ client_id: String(fileId), id: fileId }, index);
+                }
+            });
+        },
+        [onChange, value, setFileValue],
+    );
 
-    const handleCaptionChange = (caption: string | undefined, index: number) => {
-        setFileValue(
-            (prevValue) => (prevValue
-                ? { ...prevValue, caption }
-                : { client_id: randomString(), caption }),
-            index,
-        );
-    };
+    const handleCaptionChange = useCallback(
+        (caption: string | undefined, index: number) => {
+            setFileValue(
+                (prevValue) => (prevValue
+                    ? { ...prevValue, caption }
+                    : { client_id: randomString(), caption }),
+                index,
+            );
+        },
+        [setFileValue],
+    );
 
     return (
         <ListView layout="block">
@@ -134,7 +147,10 @@ function MultiFileObjectInput<const NAME extends string | number>(props: Props<N
                 readOnly={readOnly}
                 withoutPreview
                 description={(acceptedFormats?.length ?? 0) > 0 || description ? (
-                    <ListView layout="block" spacing="xs">
+                    <ListView
+                        layout="block"
+                        spacing="xs"
+                    >
                         {description}
                         {acceptedFormats && acceptedFormats.length > 0 && (
                             <Description>
@@ -192,9 +208,15 @@ function MultiFileObjectInput<const NAME extends string | number>(props: Props<N
                                         />
                                     </>
                                 ) : (
-                                    <ListView spacing="xs" layoutOptions={{ wrap: true }}>
+                                    <ListView
+                                        spacing="xs"
+                                        layoutOptions={{ wrap: true }}
+                                    >
                                         {fileExtension && <Tag label={fileExtension} />}
-                                        <Link href={fileUrl} variant="underline">
+                                        <Link
+                                            href={fileUrl}
+                                            variant="underline"
+                                        >
                                             {fileName}
                                         </Link>
                                     </ListView>

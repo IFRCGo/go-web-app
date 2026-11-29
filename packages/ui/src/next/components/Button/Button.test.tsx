@@ -1,10 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import { DeleteBinLineIcon } from '@ifrc-go/icons';
 import {
     expect,
     test,
 } from 'vitest';
 
 import FormStateContext from '#contexts/form-state';
+import buttonLayoutStyles from '#next/base/ButtonLayout/styles.module.css';
 
 import ConfirmDialog from '../ConfirmDialog';
 import Button from '.';
@@ -24,12 +26,36 @@ function forbiddenCombinations() {
             <Button name="a" confirmMessage="?">Delete</Button>
             {/* @ts-expect-error looks are curated variants */}
             <Button name="a" variant="subtle">Save</Button>
+            <Button name="a" variant="icon" ariaLabel="Remove" onClick={noop}><DeleteBinLineIcon /></Button>
+            {/* @ts-expect-error an icon button needs a name */}
+            <Button name="a" variant="icon" onClick={noop}><DeleteBinLineIcon /></Button>
+            {/* @ts-expect-error a button with a label is named by it */}
+            <Button name="a" variant="primary" ariaLabel="Save">Save</Button>
+            {/* @ts-expect-error a button with a label is named by it */}
+            <Button name="a" ariaLabel="Save">Save</Button>
+            {/* @ts-expect-error an icon button shows only its icon */}
+            <Button name="a" variant="icon" ariaLabel="Add" before={<DeleteBinLineIcon />}><DeleteBinLineIcon /></Button>
+            {/* @ts-expect-error an icon button shows only its icon */}
+            <Button name="a" variant="icon" ariaLabel="Add" after={<DeleteBinLineIcon />}><DeleteBinLineIcon /></Button>
+            {/* @ts-expect-error an icon button has one name, ariaLabel */}
+            <Button name="a" variant="icon" label="Remove" ariaLabel="Remove"><DeleteBinLineIcon /></Button>
         </>
     );
 }
 
 test('the forbidden combinations are compile errors', () => {
     expect(forbiddenCombinations).toBeTypeOf('function');
+});
+
+test('an icon button is named by ariaLabel and has the icon shape', () => {
+    const html = renderToStaticMarkup(
+        <Button name="a" variant="icon" ariaLabel="Remove source 2" onClick={noop}>
+            <DeleteBinLineIcon />
+        </Button>,
+    );
+    expect(html).toContain('aria-label="Remove source 2"');
+    expect(html).toContain(buttonLayoutStyles.shapeIcon);
+    expect(renderToStaticMarkup(<Button name="a">Save</Button>)).not.toContain('aria-label');
 });
 
 test('a submit button follows the form state; other buttons do not', () => {

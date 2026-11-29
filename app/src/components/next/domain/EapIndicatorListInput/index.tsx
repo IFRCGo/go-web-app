@@ -10,7 +10,7 @@ import {
     getErrorString,
 } from '@togglecorp/toggle-form';
 
-import { type IndicatorFormFields } from '#components/domain/EapIndicatorInput/schema';
+import { type IndicatorFormFields } from '#components/next/domain/EapIndicatorInput/schema';
 
 import EapIndicatorInput from '../EapIndicatorInput';
 

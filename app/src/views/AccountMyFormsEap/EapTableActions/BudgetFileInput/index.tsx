@@ -1,18 +1,15 @@
-import {
-    useCallback,
-    useMemo,
-    useState,
-} from 'react';
+import { useState } from 'react';
 import { UploadLineIcon } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
     Description,
-    Label,
+    Dialog,
+    FileInputButton,
     ListView,
-    Modal,
-    RawFileInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Text,
+    useDialogState,
+} from '@ifrc-go/ui/next';
 import { isDefined } from '@togglecorp/fujs';
 
 import useAlert from '#hooks/useAlert';
@@ -43,7 +40,12 @@ function BudgetFileInput(props: Props) {
     const alert = useAlert();
 
     const [budgetFile, setBudgetFile] = useState<File | undefined>();
-    const [showUploadModal, setShowUploadModal] = useState(false);
+    const uploadDialog = useDialogState();
+
+    const handleUploadDialogClose = () => {
+        uploadDialog.close();
+        setBudgetFile(undefined);
+    };
 
     const { trigger: triggerUploadBudget } = useLazyRequest({
         method: 'POST',
@@ -62,8 +64,7 @@ function BudgetFileInput(props: Props) {
                 { variant: 'success' },
             );
 
-            setBudgetFile(undefined);
-            setShowUploadModal(false);
+            handleUploadDialogClose();
         },
         formData: true,
         onFailure: (error) => {
@@ -78,59 +79,54 @@ function BudgetFileInput(props: Props) {
     });
 
     // FIXME: fix typings in the server
-    const requestBody = useMemo<UploadBudgetFileBody>(
-        () => ({
-            validated_budget_file: budgetFile,
-        } as unknown as UploadBudgetFileBody),
-        [budgetFile],
-    );
-
-    const handleUploadModalClose = useCallback(() => {
-        setShowUploadModal(false);
-        setBudgetFile(undefined);
-    }, []);
+    const requestBody = {
+        validated_budget_file: budgetFile,
+    } as unknown as UploadBudgetFileBody;
 
     return (
         <>
             <Button
-                name
-                onClick={setShowUploadModal}
+                name={undefined}
+                onClick={uploadDialog.open}
                 before={<UploadLineIcon />}
             >
                 {hasBudgetFile ? strings.updateBudgetFileLabel : strings.newBudgetFileUploadLabel}
             </Button>
-            {showUploadModal && (
-                <Modal
+            {uploadDialog.isOpen && (
+                <Dialog
                     heading={strings.newBudgetFileUploadLabel}
-                    onClose={handleUploadModalClose}
+                    onClose={handleUploadDialogClose}
                     footerActions={(
                         <Button
                             name={requestBody}
                             onClick={triggerUploadBudget}
+                            variant="primary"
                         >
                             {strings.confirmButtonLabel}
                         </Button>
                     )}
                 >
+                    <Description>
+                        {strings.uploadFileDescription}
+                    </Description>
                     <ListView
-                        layout="block"
                         spacing="sm"
+                        layoutOptions={{ wrap: true }}
                     >
-                        <Description>
-                            {strings.uploadFileDescription}
-                        </Description>
-                        <RawFileInput
+                        <FileInputButton
                             name={undefined}
                             onChange={setBudgetFile}
                             before={<UploadLineIcon />}
                         >
                             {strings.fileInputLabel}
-                        </RawFileInput>
-                        <Label>
-                            {isDefined(budgetFile) && budgetFile.name}
-                        </Label>
+                        </FileInputButton>
+                        {isDefined(budgetFile) && (
+                            <Text>
+                                {budgetFile.name}
+                            </Text>
+                        )}
                     </ListView>
-                </Modal>
+                </Dialog>
             )}
         </>
     );

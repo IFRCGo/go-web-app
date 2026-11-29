@@ -4,17 +4,34 @@ import {
     createNumberColumn,
     createStringColumn,
 } from '@ifrc-go/ui/next';
-import { isDefined } from '@togglecorp/fujs';
+import {
+    isDefined,
+    isNotDefined,
+} from '@togglecorp/fujs';
 
 import { type RouteHrefResolver } from '#hooks/domain/useRouteHref';
+import { type WrappedRoutes } from '#routes';
+import { type UrlParams } from '#utils/domain/link';
 
 // NOTE: these columns hold GO records whose width is known, so they set it
-// themselves; only sorting and the header explanation can be changed
+// themselves; views can change sorting and the header explanation, never the width
 type DomainColumnOptions = Pick<ColumnOptions, 'sortable' | 'defaultSortDirection' | 'info'>;
 
 interface CountryLike {
     id: number;
     name?: string | null;
+}
+
+/** The pages of a country other than its main page */
+type CountryPageRoute = Extract<keyof WrappedRoutes, `country${string}`>;
+
+interface CountryColumnOptions<DATUM> extends DomainColumnOptions {
+    /** Links to another page of the country in place of its main page */
+    countryPage?: {
+        to: CountryPageRoute;
+        /** The route params besides the country id */
+        urlParamsSelector?: (datum: DATUM) => UrlParams;
+    };
 }
 
 /** A record's title or name; takes up the free width */
@@ -25,6 +42,23 @@ export function createTitleColumn<DATUM, KEY>(
     options?: DomainColumnOptions,
 ) {
     return createStringColumn<DATUM, KEY>(id, title, accessor, { ...options, stretch: true });
+}
+
+/** A record's title or name, linked to its page; takes up the free width */
+export function createTitleLinkColumn<DATUM, KEY>(
+    id: string,
+    title: string,
+    accessor: (datum: DATUM) => string | null | undefined,
+    hrefSelector: (datum: DATUM) => string | null | undefined,
+    options?: DomainColumnOptions,
+) {
+    return createLinkColumn<DATUM, KEY>(
+        id,
+        title,
+        accessor,
+        hrefSelector,
+        { ...options, stretch: true },
+    );
 }
 
 /** An emergency's name, linked to its page; takes up the free width */
@@ -50,25 +84,37 @@ export function createEventColumn<DATUM, KEY>(
     );
 }
 
-/** A country, linked to its page */
+/** A country, linked to its page (or with `countryPage`, to another of its pages) */
 export function createCountryColumn<DATUM, KEY>(
     id: string,
     title: string,
     countrySelector: (datum: DATUM) => CountryLike | null | undefined,
     getRouteHref: RouteHrefResolver,
-    options?: DomainColumnOptions,
+    options?: CountryColumnOptions<DATUM>,
 ) {
+    const { countryPage, ...columnOptions } = options ?? {};
+
     return createLinkColumn<DATUM, KEY>(
         id,
         title,
         (datum) => countrySelector(datum)?.name,
         (datum) => {
             const country = countrySelector(datum);
-            return isDefined(country)
-                ? getRouteHref({ to: 'countriesLayout', urlParams: { countryId: country.id } })
-                : undefined;
+            if (isNotDefined(country)) {
+                return undefined;
+            }
+            if (isNotDefined(countryPage)) {
+                return getRouteHref({ to: 'countriesLayout', urlParams: { countryId: country.id } });
+            }
+            return getRouteHref({
+                to: countryPage.to,
+                urlParams: {
+                    ...countryPage.urlParamsSelector?.(datum),
+                    countryId: country.id,
+                },
+            });
         },
-        { ...options, width: 'sm' },
+        { ...columnOptions, width: 'sm' },
     );
 }
 

@@ -4,13 +4,12 @@ import {
     useState,
 } from 'react';
 import { DrefTwoIcon } from '@ifrc-go/icons';
-import {
-    ListView,
-    Message,
-    Modal,
-    RawFileInput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Dialog,
+    FileInputButton,
+    Message,
+} from '@ifrc-go/ui/next';
 import {
     addNumDaysToDate,
     ceilToEndOfMonth,
@@ -52,7 +51,6 @@ import {
 import { type PartialDref } from '#views/DrefApplicationForm/schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 function getValueFromCellValue(cellValue: CellValue) {
     if (isNotDefined(cellValue)) {
@@ -290,40 +288,36 @@ function DrefImportModal(props: Props) {
     ]);
 
     return (
-        <Modal
+        <Dialog
             heading={strings.drefImportApplication}
+            description={strings.drefImportTemplate}
             onClose={onClose}
-            headerDescription={strings.drefImportTemplate}
         >
-            <ListView layout="block">
-                <RawFileInput
-                    name={undefined}
-                    accept=".xlsx"
-                    onChange={handleChange}
-                    styleVariant="outline"
-                    colorVariant="primary"
-                    disabled={importPending || !canImport}
-                    before={<DrefTwoIcon className={styles.icon} />}
-                >
-                    {strings.drefImportSelectFile}
-                </RawFileInput>
-                {referenceDataPending && (
-                    <Message
-                        compact
-                        pending
-                        title={strings.drefImportDataPending}
-                    />
-                )}
-                {isReferenceDataMissing && (
-                    <Message
-                        compact
-                        variant="error"
-                        title={strings.drefImportDataMissingTitle}
-                        description={strings.drefImportDataMissingDescription}
-                    />
-                )}
-            </ListView>
-        </Modal>
+            <FileInputButton
+                name={undefined}
+                accept=".xlsx"
+                onChange={handleChange}
+                before={<DrefTwoIcon />}
+                disabled={importPending || !canImport}
+            >
+                {strings.drefImportSelectFile}
+            </FileInputButton>
+            {referenceDataPending && (
+                <Message
+                    heading={strings.drefImportDataPending}
+                    pending
+                    compact
+                />
+            )}
+            {isReferenceDataMissing && (
+                <Message
+                    status="negative"
+                    heading={strings.drefImportDataMissingTitle}
+                    description={strings.drefImportDataMissingDescription}
+                    compact
+                />
+            )}
+        </Dialog>
     );
 }
 

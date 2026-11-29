@@ -15,7 +15,7 @@ import { APPEAL_TYPE_DREF } from '#components/domain/ActiveOperationMap/utils';
 import CountryPointsMap, {
     type CountryPoint,
     type MapLegendOption,
-} from '#components/domain/CountryPointsMap';
+} from '#components/next/domain/CountryPointsMap';
 import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
 import useFilterState from '#hooks/useFilterState';
 import { COLOR_BLUE } from '#utils/constants';

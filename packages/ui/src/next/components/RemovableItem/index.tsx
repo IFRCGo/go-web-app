@@ -7,7 +7,7 @@ import InputError from '#next/base/InputError';
 import ListLayout from '#next/base/ListLayout';
 import { useInputState } from '#next/utils/input';
 
-import IconButton from '../IconButton';
+import Button from '../Button';
 
 import styles from './styles.module.css';
 
@@ -16,10 +16,11 @@ export interface Props<NAME> {
     /** Passed to onRemove, usually the row's client_id */
     name: NAME;
     onRemove: (name: NAME) => void;
-    /** Tooltip of the remove button, such as "Remove source" */
+    /**
+     * The remove button's tooltip and accessible name, such as "Remove
+     * source", or one naming the row, such as "Remove source 2"
+     */
     removeLabel: string;
-    /** A more specific accessible name, such as "Remove source 2" */
-    removeAriaLabel?: string;
     /** The row's inputs */
     children: React.ReactNode;
     /** An error for the row as a whole, shown above its inputs */
@@ -40,7 +41,6 @@ function RemovableItem<const NAME>(props: Props<NAME>) {
         name,
         onRemove,
         removeLabel,
-        removeAriaLabel,
         children,
         error,
         disabled: disabledFromProps,
@@ -73,16 +73,16 @@ function RemovableItem<const NAME>(props: Props<NAME>) {
                 wrapBreakpoint="sm"
                 contentAlignment="start"
                 after={!readOnly && (
-                    <IconButton
+                    <Button
                         className={styles.removeButton}
                         name={name}
                         onClick={handleRemove}
-                        label={removeLabel}
-                        ariaLabel={removeAriaLabel}
+                        variant="icon"
+                        ariaLabel={removeLabel}
                         disabled={disabled}
                     >
                         <DeleteBinTwoLineIcon />
-                    </IconButton>
+                    </Button>
                 )}
             >
                 <ListLayout layout="block">
