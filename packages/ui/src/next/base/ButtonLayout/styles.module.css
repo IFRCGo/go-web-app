@@ -20,7 +20,7 @@
     .after {
         line-height: 0;
 
-        /* NOTE: icons in the slots scale with the text, as in IconButton */
+        /* NOTE: icons in the slots scale with the text, as icon buttons do */
         svg {
             font-size: var(--go-ui-height-icon-multiplier);
         }
@@ -79,8 +79,49 @@
         padding: 0;
     }
 
+    &.shape-icon {
+        font-size: var(--go-ui-height-icon-multiplier);
+
+        /* NOTE: a filled or bordered icon is a circle around it */
+        &.fill-solid,
+        &.fill-soft,
+        &.with-border {
+            padding: var(--go-ui-spacing-4xs);
+        }
+    }
+
     &.with-underline {
         text-decoration: underline;
+    }
+
+    /* NOTE: flows as running text, so a link inside a paragraph wraps with it */
+    &.with-text-flow {
+        display: inline;
+        border-width: 0;
+        line-height: inherit;
+        user-select: text;
+
+        .flow-before,
+        .flow-after {
+            white-space: nowrap;
+        }
+
+        .flow-icon {
+            display: inline-flex;
+            vertical-align: middle;
+
+            svg {
+                font-size: var(--go-ui-height-icon-multiplier);
+            }
+        }
+
+        .flow-before .flow-icon {
+            margin-inline-end: var(--go-ui-spacing-4xs);
+        }
+
+        .flow-after .flow-icon {
+            margin-inline-start: var(--go-ui-spacing-4xs);
+        }
     }
 
     /* On a dark surface every tone uses the on-dark colour */

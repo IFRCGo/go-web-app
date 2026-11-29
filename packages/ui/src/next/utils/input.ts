@@ -23,6 +23,11 @@ export interface CommonInputProps<NAME> {
     className?: string;
     name: NAME;
     hint?: React.ReactNode;
+    /**
+     * A caution about the value, usually in light of other fields, shown
+     * under the input; an error hides it, and it hides the hint
+     */
+    warning?: React.ReactNode;
     error?: React.ReactNode;
     /** Defaults to the surrounding form section or page */
     disabled?: boolean;
@@ -34,38 +39,56 @@ export interface CommonInputProps<NAME> {
     variant?: InputVariant;
 }
 
-interface InputStateOptions {
-    disabled?: boolean;
-    readOnly?: boolean;
-    variant?: InputVariant;
+interface InputMessages {
     hint?: React.ReactNode;
+    warning?: React.ReactNode;
     error?: React.ReactNode;
 }
 
 /**
- * Resolves an input's state against the surrounding form state and wires
- * its ids: the control id for the label, and the hint and error ids for
- * aria-describedby (the hint is hidden while there is an error)
+ * The ids of the message shown under an input, for aria-describedby. Only
+ * one message shows: the error, else the warning, else the hint
  */
+export function getInputMessageIds(id: string, messages: InputMessages) {
+    const { hint, warning, error } = messages;
 
+    const errorId = error ? `${id}-error` : undefined;
+    const warningId = warning && !error ? `${id}-warning` : undefined;
+    const hintId = hint && !error && !warning ? `${id}-hint` : undefined;
+    const describedBy = [hintId, warningId, errorId].filter(isDefined).join(' ') || undefined;
+
+    return {
+        hintId,
+        warningId,
+        errorId,
+        describedBy,
+    };
+}
+
+interface InputStateOptions extends InputMessages {
+    disabled?: boolean;
+    readOnly?: boolean;
+    variant?: InputVariant;
+}
+
+/**
+ * Resolves an input's state against the surrounding form state and wires
+ * its ids: the control id for the label, and the id of the message shown
+ * under it (error, warning or hint) for aria-describedby
+ */
 export function useInputState(options: InputStateOptions) {
     const formState = useContext(FormStateContext);
     const { disabled, readOnly, variant } = resolveFormState(formState, options);
 
     const inputId = useId();
-    const hasError = isDefined(options.error);
-    const errorId = hasError ? `${inputId}-error` : undefined;
-    const hintId = isDefined(options.hint) && !hasError ? `${inputId}-hint` : undefined;
-    const describedBy = [hintId, errorId].filter(isDefined).join(' ') || undefined;
+    const messageIds = getInputMessageIds(inputId, options);
 
     return {
         disabled,
         readOnly,
         variant,
         inputId,
-        hintId,
-        errorId,
-        describedBy,
-        invalid: hasError,
+        ...messageIds,
+        invalid: !!options.error,
     };
 }

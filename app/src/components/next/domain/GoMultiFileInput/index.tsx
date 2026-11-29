@@ -7,10 +7,10 @@ import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
 import { FormStateContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    Button,
     type ButtonVariant,
     Description,
     FileInputButton,
-    IconButton,
     InlineView,
     ListView,
 } from '@ifrc-go/ui/next';
@@ -195,14 +195,15 @@ function GoMultiFileInput<const NAME>(props: Props<NAME>) {
                     {children}
                 </FileInputButton>
                 {clearable && hasFiles && !readOnly && (
-                    <IconButton
+                    <Button
+                        variant="icon"
                         name={undefined}
                         onClick={handleClear}
-                        label={strings.goMultiFileInputClearLabel}
+                        ariaLabel={strings.goMultiFileInputClearLabel}
                         disabled={inputDisabled}
                     >
                         <DeleteBinTwoLineIcon />
-                    </IconButton>
+                    </Button>
                 )}
                 {!hasFiles && (
                     <Description variant="light">
@@ -223,14 +224,15 @@ function GoMultiFileInput<const NAME>(props: Props<NAME>) {
                                 key={fileId}
                                 wrapBreakpoint="none"
                                 after={!readOnly && (
-                                    <IconButton
+                                    <Button
+                                        variant="icon"
                                         name={fileId}
                                         onClick={handleFileRemove}
-                                        label={strings.goMultiFileInputRemoveLabel}
+                                        ariaLabel={strings.goMultiFileInputRemoveLabel}
                                         disabled={inputDisabled}
                                     >
                                         <DeleteBinTwoLineIcon />
-                                    </IconButton>
+                                    </Button>
                                 )}
                             >
                                 <Link href={fileUrl}>

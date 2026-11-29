@@ -84,6 +84,11 @@ function forbiddenCombinations() {
             <Table data={reports} keySelector={keySelector} columns={columns} sorting={{ name: 'title', direction: 'asc' }} />
             {/* @ts-expect-error sub-rows need the expanded keys and their handler */}
             <Table data={reports} keySelector={keySelector} columns={columns} getSubRows={getSubRows} />
+            <Table data={reports} keySelector={keySelector} columns={columns} getSubRows={getSubRows} hasSubRows={() => true} expandedKeys={[]} onExpandedKeysChange={noop} />
+            {/* @ts-expect-error which rows expand only matters with sub-rows */}
+            <Table data={reports} keySelector={keySelector} columns={columns} hasSubRows={() => true} />
+            {/* @ts-expect-error the empty value of a column is text, not a function */}
+            {createStringColumn<Report, number>('t', 'T', (report) => report.title, { invalidText: () => '' })}
             {/* @ts-expect-error row modifiers stay in the building block */}
             <Table data={reports} keySelector={keySelector} columns={columns} rowModifier={noop} />
             {/* @ts-expect-error an action column takes MenuItems or a cell component, not both */}
@@ -165,6 +170,52 @@ test('expanded rows show their sub-rows; rows without them cannot expand', () =>
         />,
     );
     expect(collapsed).not.toContain('Update 1');
+});
+
+test('sub-rows loaded on expand show a loading row until they arrive', () => {
+    const loading = renderToStaticMarkup(
+        <Table
+            data={reports}
+            keySelector={keySelector}
+            columns={columns}
+            getSubRows={() => undefined}
+            hasSubRows={(report) => report.id === 2}
+            expandedKeys={[2]}
+            onExpandedKeysChange={noop}
+        />,
+    );
+    expect(loading).toContain('aria-busy="true"');
+    expect(loading).toContain('colSpan="6"');
+    expect(loading).not.toMatch(/aria-expanded="true"[^>]*disabled=""|disabled=""[^>]*aria-expanded="true"/);
+    expect(loading).toMatch(/aria-expanded="false"[^>]*disabled=""|disabled=""[^>]*aria-expanded="false"/);
+
+    const loaded = renderToStaticMarkup(
+        <Table
+            data={reports}
+            keySelector={keySelector}
+            columns={columns}
+            getSubRows={(report) => (report.id === 2 ? [{ ...report, id: 21, title: 'Update 2' }] : undefined)}
+            hasSubRows={(report) => report.id === 2}
+            expandedKeys={[2]}
+            onExpandedKeysChange={noop}
+        />,
+    );
+    expect(loaded).toContain('Update 2');
+    expect(loaded).not.toContain('aria-busy="true"');
+});
+
+test('a column can leave its empty cells blank', () => {
+    const html = renderToStaticMarkup(
+        <Table
+            data={reports}
+            keySelector={keySelector}
+            columns={[
+                createNumberColumn<Report, number>('people', 'People', (report) => report.people, { invalidText: '' }),
+            ]}
+        />,
+    );
+    expect(html).not.toContain('--');
+    expect(html).toContain('<data class="');
 });
 
 test('an empty table inside a filtered section says nothing matches', () => {

@@ -16,7 +16,6 @@ import TextLayout from '#next/base/TextLayout';
 import type { StatusType } from '#utils/style';
 
 import Button from '../Button';
-import IconButton from '../IconButton';
 
 import styles from './styles.module.css';
 
@@ -96,13 +95,14 @@ function Alert<const NAME>(props: Props<NAME>) {
             )}
             headerWrapBreakpoint="none"
             actions={!withoutCloseButton && (
-                <IconButton
+                <Button
                     name={name}
                     onClick={onClose}
-                    label={strings.closeButtonTitle}
+                    variant="icon"
+                    ariaLabel={strings.closeButtonTitle}
                 >
                     <CloseLineIcon />
-                </IconButton>
+                </Button>
             )}
             footerActions={debugMessage && (
                 <Button

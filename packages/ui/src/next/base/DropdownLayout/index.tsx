@@ -20,7 +20,10 @@ import RawButton from '../RawButton';
 
 import styles from './styles.module.css';
 
-export interface Props extends Pick<ButtonLayoutProps, 'tone' | 'fill' | 'withBorder' | 'shape'> {
+export interface Props extends Pick<
+    ButtonLayoutProps,
+    'tone' | 'fill' | 'withBorder' | 'shape' | 'withUnderline' | 'withTextFlow'
+> {
     className?: string;
     popupClassName?: string;
     /** Popup width in rem; defaults to the trigger width, at least 16rem */
@@ -65,6 +68,8 @@ function DropdownLayout(props: Props) {
         fill,
         withBorder,
         shape,
+        withUnderline,
+        withTextFlow,
     } = props;
 
     const popupId = useId();
@@ -122,6 +127,8 @@ function DropdownLayout(props: Props) {
                     fill={fill}
                     withBorder={withBorder}
                     shape={shape}
+                    withUnderline={withUnderline}
+                    withTextFlow={withTextFlow}
                     before={before}
                     after={(after || dropdownIcon) && (
                         <>

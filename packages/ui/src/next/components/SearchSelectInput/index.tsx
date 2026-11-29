@@ -41,9 +41,23 @@ interface BaseProps<NAME, OPTION, KEY extends OptionKey> extends CommonInputProp
     before?: React.ReactNode;
 }
 
+/** A select-all of its own, which needs the select-all button of a multiple select */
+type SelectAllProps =
+    | { onSelectAll?: never }
+    | {
+        multiple: true;
+        withSelectAllButton: true;
+        /**
+         * Called by the select-all button in place of selecting the loaded
+         * results, which are only the first page of a paged search
+         */
+        onSelectAll?: () => void;
+    };
+
 export type Props<NAME, OPTION, KEY extends OptionKey> = BaseProps<NAME, OPTION, KEY>
     & AccessibleNameProps
-    & SelectValueProps<NAME, KEY, OPTION>;
+    & SelectValueProps<NAME, KEY, OPTION>
+    & SelectAllProps;
 
 /**
  * A select whose options come from a search on the server. Chosen options
@@ -59,6 +73,7 @@ function SearchSelectInput<const NAME, OPTION extends object, KEY extends Option
         label,
         ariaLabel,
         hint,
+        warning,
         error,
         disabled: disabledFromProps,
         readOnly: readOnlyFromProps,
@@ -83,6 +98,7 @@ function SearchSelectInput<const NAME, OPTION extends object, KEY extends Option
         onChange,
         withoutClearButton,
         withSelectAllButton,
+        onSelectAll,
         withDiffView,
         prevValue,
     } = props;
@@ -111,6 +127,7 @@ function SearchSelectInput<const NAME, OPTION extends object, KEY extends Option
             label={label}
             ariaLabel={ariaLabel}
             hint={hint}
+            warning={warning}
             error={error}
             disabled={disabled}
             readOnly={readOnly}
@@ -132,7 +149,7 @@ function SearchSelectInput<const NAME, OPTION extends object, KEY extends Option
             autoFocus={autoFocus}
             selectedOnTop
             withoutClearButton={withoutClearButton}
-            onSelectAll={withSelectAllButton ? handleSelectAll : undefined}
+            onSelectAll={withSelectAllButton ? (onSelectAll ?? handleSelectAll) : undefined}
             highlightMode={getSelectHighlightMode(value, prevValue, withDiffView)}
             withPrevValue={withDiffView}
             prevValue={withDiffView && getSelectPrevValueDisplay(

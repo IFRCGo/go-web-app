@@ -74,6 +74,7 @@ function InputError(props: Props) {
             before={(
                 <AlertLineIcon className={styles.icon} />
             )}
+            contentAlignment="start"
             spacing="xs"
         >
             {children}

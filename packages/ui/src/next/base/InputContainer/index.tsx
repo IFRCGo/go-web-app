@@ -14,6 +14,7 @@ import {
 import InlineLayout from '../InlineLayout';
 import InputError from '../InputError';
 import InputLabel from '../InputLabel';
+import InputWarning from '../InputWarning';
 import ListLayout from '../ListLayout';
 import TextLayout from '../TextLayout';
 
@@ -33,6 +34,8 @@ export interface Props {
     actions?: React.ReactNode;
 
     hint?: React.ReactNode;
+    /** A caution with the warning status; an error hides it, and it hides the hint */
+    warning?: React.ReactNode;
     error?: React.ReactNode;
     errorOnTooltip?: boolean;
 
@@ -43,6 +46,8 @@ export interface Props {
     inputId?: string;
     /** Id applied to the hint node so the control can `aria-describedby` it */
     hintId?: string;
+    /** Id applied to the warning node so the control can `aria-describedby` it */
+    warningId?: string;
     /** Id applied to the error node so the control can `aria-describedby` it */
     errorId?: string;
     /**
@@ -74,7 +79,8 @@ export interface Props {
 
 /**
  * Layout shell shared by the input components: label, input section
- * (icons + input + actions), hint, error and diff highlight (generic layer).
+ * (icons + input + actions), one message (error, else warning, else hint)
+ * and diff highlight (generic layer).
  */
 function InputContainer(props: Props) {
     const {
@@ -86,10 +92,12 @@ function InputContainer(props: Props) {
         error,
         errorOnTooltip = false,
         hint,
+        warning,
         icons,
         input,
         inputId,
         hintId,
+        warningId,
         errorId,
         role,
         ariaLabel,
@@ -120,7 +128,7 @@ function InputContainer(props: Props) {
     // Group-level description for radiogroup/group containers; individual
     // text-style fields wire aria-describedby on the control itself instead.
     const groupDescribedBy = isDefined(role)
-        ? ([hintId, errorId].filter(isDefined).join(' ') || undefined)
+        ? ([hintId, warningId, errorId].filter(isDefined).join(' ') || undefined)
         : undefined;
 
     // A grouped container (radiogroup/group) has no single control for the
@@ -189,7 +197,7 @@ function InputContainer(props: Props) {
                     {prevValue}
                 </TextLayout>
             )}
-            {!error && !errorOnTooltip && hint && (
+            {!error && !warning && !errorOnTooltip && hint && (
                 <TextLayout
                     as="div"
                     id={hintId}
@@ -198,6 +206,11 @@ function InputContainer(props: Props) {
                 >
                     {hint}
                 </TextLayout>
+            )}
+            {!error && warning && (
+                <InputWarning id={warningId}>
+                    {warning}
+                </InputWarning>
             )}
             {error && (
                 <InputError

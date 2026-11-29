@@ -9,7 +9,6 @@ import {
     Button,
     Description,
     Dialog,
-    IconButton,
     ListView,
     useDialogState,
 } from '@ifrc-go/ui/next';
@@ -268,10 +267,10 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
                             key={admin2Id}
                             label={getAdmin2Label(admin2Id)}
                             trailing={readOnly ? undefined : (
-                                <IconButton
+                                <Button
+                                    variant="icon"
                                     name={admin2Id}
                                     onClick={handleRemove}
-                                    label={strings.admin2InputRemoveLabel}
                                     ariaLabel={resolveToString(
                                         strings.admin2InputRemoveAriaLabel,
                                         { areaName: getAdmin2Label(admin2Id) },
@@ -279,7 +278,7 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
                                     disabled={disabled}
                                 >
                                     <CloseLineIcon />
-                                </IconButton>
+                                </Button>
                             )}
                         />
                     ))}

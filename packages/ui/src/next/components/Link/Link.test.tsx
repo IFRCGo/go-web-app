@@ -1,5 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
+    AddLineIcon,
+    QuestionLineIcon,
+} from '@ifrc-go/icons';
+import {
     expect,
     test,
 } from 'vitest';
@@ -8,6 +12,30 @@ import LinkContext, { type InternalLinkRendererProps } from '#contexts/link';
 import buttonLayoutStyles from '#next/base/ButtonLayout/styles.module.css';
 
 import Link from '.';
+
+import styles from './styles.module.css';
+
+function forbiddenCombinations() {
+    return (
+        <>
+            <Link href="/a" variant="icon" ariaLabel="Wiki"><QuestionLineIcon /></Link>
+            {/* @ts-expect-error an icon link needs a name */}
+            <Link href="/a" variant="icon"><QuestionLineIcon /></Link>
+            {/* @ts-expect-error a text link is named by its text */}
+            <Link href="/a" ariaLabel="Wiki">Wiki</Link>
+            {/* @ts-expect-error a text link is named by its text */}
+            <Link href="/a" variant="secondary" ariaLabel="Wiki">Wiki</Link>
+            {/* @ts-expect-error an icon link shows only its icon */}
+            <Link href="/a" variant="icon" ariaLabel="Wiki" before={<AddLineIcon />}><QuestionLineIcon /></Link>
+            {/* @ts-expect-error an icon link shows only its icon */}
+            <Link href="/a" variant="icon" ariaLabel="Wiki" withLinkIcon><QuestionLineIcon /></Link>
+        </>
+    );
+}
+
+test('the forbidden combinations are compile errors', () => {
+    expect(forbiddenCombinations).toBeTypeOf('function');
+});
 
 function RouterLink(props: InternalLinkRendererProps) {
     const { href, className, children } = props;
@@ -46,4 +74,30 @@ test('without an href the content renders as text', () => {
 test('the underline variant underlines', () => {
     const html = renderToStaticMarkup(<Link href="/a" variant="underline">A</Link>);
     expect(html).toContain(buttonLayoutStyles.withUnderline);
+});
+
+test('an icon link is named by ariaLabel, has the icon shape and no arrow', () => {
+    const html = renderToStaticMarkup(
+        <Link href="https://go-wiki.ifrc.org" variant="icon" ariaLabel="Wiki">
+            <QuestionLineIcon />
+        </Link>,
+    );
+    expect(html).toContain('aria-label="Wiki"');
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain(buttonLayoutStyles.shapeIcon);
+    expect(html.match(/<svg/g)).toHaveLength(1);
+});
+
+test('text links flow as running text, with the arrow kept on the last word', () => {
+    const html = renderToStaticMarkup(<Link href="https://ifrc.org">IFRC website</Link>);
+    expect(html).toContain(styles.withTextFlow);
+    expect(html).toContain(buttonLayoutStyles.withTextFlow);
+    expect(html).not.toContain('<div');
+    expect(html).toContain(`<span class="${buttonLayoutStyles.flowAfter}">\u2060<span`);
+});
+
+test('button-like links keep their pill layout', () => {
+    const html = renderToStaticMarkup(<Link href="/a" variant="primary">Open</Link>);
+    expect(html).not.toContain(buttonLayoutStyles.withTextFlow);
+    expect(html).not.toContain(styles.withTextFlow);
 });

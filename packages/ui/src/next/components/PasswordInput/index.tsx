@@ -16,7 +16,7 @@ import {
     useInputState,
 } from '#next/utils/input';
 
-import IconButton from '../IconButton';
+import Button from '../Button';
 
 interface BaseProps<NAME> extends CommonInputProps<NAME> {
     value: string | null | undefined;
@@ -38,6 +38,7 @@ function PasswordInput<const NAME>(props: Props<NAME>) {
         label,
         ariaLabel,
         hint,
+        warning,
         error,
         disabled: disabledFromProps,
         readOnly: readOnlyFromProps,
@@ -60,6 +61,7 @@ function PasswordInput<const NAME>(props: Props<NAME>) {
         variant,
         inputId,
         hintId,
+        warningId,
         errorId,
         describedBy,
         invalid,
@@ -68,6 +70,7 @@ function PasswordInput<const NAME>(props: Props<NAME>) {
         readOnly: readOnlyFromProps,
         variant: variantFromProps,
         hint,
+        warning,
         error,
     });
 
@@ -76,23 +79,26 @@ function PasswordInput<const NAME>(props: Props<NAME>) {
             className={className}
             label={label}
             hint={hint}
+            warning={warning}
             error={error}
             inputId={inputId}
             hintId={hintId}
+            warningId={warningId}
             errorId={errorId}
             disabled={disabled}
             readOnly={readOnly}
             required={required}
             variant={variant}
             actions={(
-                <IconButton
+                <Button
                     name={undefined}
                     onClick={() => setVisible((prevVisible) => !prevVisible)}
-                    label={visible ? strings.hidePassword : strings.showPassword}
+                    variant="icon"
+                    ariaLabel={visible ? strings.hidePassword : strings.showPassword}
                     disabled={disabled}
                 >
                     {visible ? <EyeOffLineIcon /> : <EyeFillIcon />}
-                </IconButton>
+                </Button>
             )}
             input={(
                 <RawInput

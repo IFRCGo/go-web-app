@@ -10,6 +10,7 @@ import {
     KeyFigure,
     ListView,
     NumberDisplay,
+    ReducedListDisplay,
     Text,
 } from '@ifrc-go/ui/next';
 import type {
@@ -63,6 +64,12 @@ export const Values: Story = {
             <DateRangeDisplay startDate="2026-01-01" endDate="2026-03-31" />
             <BooleanDisplay value />
             <HtmlDisplay value="<p>Rich <strong>text</strong> with a <a href='mailto:a@b.org'>link</a>.</p>" />
+            <ReducedListDisplay
+                data={['Nepal', 'India', 'Bangladesh', 'Bhutan', 'Sri Lanka']}
+                keySelector={(country) => country}
+                labelSelector={(country) => country}
+                heading="Countries"
+            />
         </ListView>
     ),
 };

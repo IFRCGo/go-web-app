@@ -3,4 +3,14 @@
     max-width: 100%;
     text-decoration: none;
     color: inherit;
+
+    /* NOTE: the radius matches ButtonLayout's, so the focus ring follows the shape */
+    &:not(.with-text-flow) {
+        border-radius: var(--go-ui-border-radius-full);
+    }
+
+    /* NOTE: text-like links wrap with the sentence around them */
+    &.with-text-flow {
+        display: inline;
+    }
 }
