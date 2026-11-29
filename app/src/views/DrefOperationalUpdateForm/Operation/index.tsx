@@ -1,41 +1,40 @@
-import {
-    useCallback,
-    useMemo,
-    useState,
-} from 'react';
-import { ErrorWarningFillIcon } from '@ifrc-go/icons';
+import { useState } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
     Button,
-    Container,
-    InputLabel,
-    InputSection,
+    Description,
+    FieldGroup,
+    FormSection,
+    InlineView,
+    ListView,
     NumberInput,
+    RepeatableList,
     SelectInput,
     TextArea,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    useRepeatableList,
+} from '@ifrc-go/ui/next';
 import {
     resolveToComponent,
     stringValueSelector,
     sumSafe,
 } from '@ifrc-go/ui/utils';
 import {
+    isDefined,
     isNotDefined,
     listToMap,
-    randomString,
 } from '@togglecorp/fujs';
 import {
     type EntriesAsList,
     type Error,
     getErrorObject,
+    getErrorString,
     type SetBaseValueArg,
-    useFormArray,
 } from '@togglecorp/toggle-form';
 
-import GoSingleFileInput from '#components/domain/GoSingleFileInput';
-import Link from '#components/Link';
-import NonFieldError from '#components/NonFieldError';
+import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
+import Link from '#components/next/Link';
+import TabPage from '#components/TabPage';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import { IFRC_INDICATOR_BANK_URL } from '#utils/domain/dref';
 import {
@@ -53,14 +52,11 @@ import InterventionInput from './InterventionInput';
 import RiskSecurityInput from './RiskSecurityInput';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type GlobalEnumsResponse = GoApiResponse<'/api/v2/global-enums/'>;
 type PlannedInterventionOption = NonNullable<GlobalEnumsResponse['dref_planned_intervention_title']>[number];
 
 type Value = PartialOpsUpdate;
-type PlannedInterventionFormFields = NonNullable<PartialOpsUpdate['planned_interventions']>[number];
-type RiskSecurityFormFields = NonNullable<PartialOpsUpdate['risk_security']>[number];
 
 function plannedInterventionKeySelector(option: PlannedInterventionOption) {
     return option.key;
@@ -111,92 +107,24 @@ function Operation(props: Props) {
         setSelectedIntervention,
     ] = useState<PlannedInterventionOption['key'] | undefined>();
 
-    const {
-        setValue: onInterventionChange,
-        removeValue: onInterventionRemove,
-    } = useFormArray<'planned_interventions', PlannedInterventionFormFields>(
+    const interventions = useRepeatableList(
         'planned_interventions',
+        value.planned_interventions,
         setFieldValue,
     );
+    const interventionsError = getErrorObject(error?.planned_interventions);
 
-    const {
-        setValue: onRiskSecurityChange,
-        removeValue: onRiskSecurityRemove,
-    } = useFormArray<'risk_security', RiskSecurityFormFields>(
-        'risk_security',
-        setFieldValue,
-    );
+    const riskSecurity = useRepeatableList('risk_security', value.risk_security, setFieldValue);
+    const riskSecurityError = getErrorObject(error?.risk_security);
 
-    const handleInterventionAddButtonClick = useCallback((title: PlannedInterventionOption['key'] | undefined) => {
-        const newInterventionItem: PlannedInterventionFormFields = {
-            client_id: randomString(),
-            title,
-        };
-
-        setFieldValue(
-            (oldValue: PlannedInterventionFormFields[] | undefined) => (
-                [...(oldValue ?? []), newInterventionItem]
-            ),
-            'planned_interventions' as const,
-        );
+    const handleInterventionAddButtonClick = (
+        title: PlannedInterventionOption['key'] | undefined,
+    ) => {
+        interventions.add({ title });
         setSelectedIntervention(undefined);
-    }, [setFieldValue, setSelectedIntervention]);
+    };
 
-    // FIXME(frozenhelium): useMemo removed for React Compiler compatibility
-    const warnings = (() => {
-        if (isNotDefined(value?.total_targeted_population)) {
-            return [];
-        }
-
-        const w = [];
-
-        if (sumSafe([
-            value?.women,
-            value?.men,
-            value?.girls,
-            value?.boys,
-        ]) !== value?.total_targeted_population) {
-            w.push(strings.drefOperationalUpdateFormTotalTargetedPopulation);
-        }
-
-        return w;
-    })();
-
-    // FIXME: we might need to use this in DREF form as well
-    // FIXME(frozenhelium): useMemo removed for React Compiler compatibility
-    const warningsBudget = (() => {
-        if (isNotDefined(value?.total_dref_allocation)) {
-            return [];
-        }
-
-        const w = [];
-
-        const totalBudget = sumSafe(value?.planned_interventions?.map((item) => item.budget));
-
-        if (totalBudget !== value?.total_dref_allocation) {
-            w.push(strings.drefOperationalUpdateFormTotalDrefAllocation);
-        }
-        return w;
-    })();
-
-    const interventionMap = useMemo(() => (
-        listToMap(
-            value.planned_interventions,
-            (plannedIntervention) => plannedIntervention.title ?? '<no-key>',
-            () => true,
-        )
-    ), [value.planned_interventions]);
-
-    const filteredInterventionOptions = useMemo(
-        () => (
-            plannedInterventionOptions?.filter(
-                (pi) => !interventionMap?.[pi.key],
-            )
-        ),
-        [interventionMap, plannedInterventionOptions],
-    );
-
-    const handleAdditionalAllocationChange = useCallback((
+    const handleAdditionalAllocationChange = (
         additionalAllocation: number | undefined,
         name: 'additional_allocation',
     ) => {
@@ -208,22 +136,9 @@ function Operation(props: Props) {
             ]),
             'total_dref_allocation',
         );
-    }, [setFieldValue, value.dref_allocated_so_far]);
+    };
 
-    const handleRiskSecurityAdd = useCallback(() => {
-        const newRiskSecurityItem: RiskSecurityFormFields = {
-            client_id: randomString(),
-        };
-
-        setFieldValue(
-            (oldValue: RiskSecurityFormFields[] | undefined) => (
-                [...(oldValue ?? []), newRiskSecurityItem]
-            ),
-            'risk_security' as const,
-        );
-    }, [setFieldValue]);
-
-    const onPopulationChange = useCallback((
+    const onPopulationChange = (
         val: number | undefined,
         name: 'men' | 'women' | 'girls' | 'boys',
     ) => {
@@ -239,65 +154,69 @@ function Operation(props: Props) {
                 };
             },
         );
-    }, [
-        setValue,
-    ]);
+    };
 
-    const interventionTitleMap = useMemo(
-        () => (
-            listToMap(
-                plannedInterventionOptions,
-                (plannedIntervention) => plannedIntervention.key,
-                (plannedIntervention) => plannedIntervention.value,
-            )
+    const isImminent = value?.type_of_dref === TYPE_IMMINENT;
+    const isAssessment = value?.type_of_dref === TYPE_ASSESSMENT;
+
+    const totalTargetedPopulationMismatch = isDefined(value?.total_targeted_population)
+        && sumSafe([
+            value?.women,
+            value?.men,
+            value?.girls,
+            value?.boys,
+        ]) !== value?.total_targeted_population;
+
+    // FIXME: we might need to use this in DREF form as well
+    const totalDrefAllocationMismatch = isDefined(value?.total_dref_allocation)
+        && sumSafe(
+            value?.planned_interventions?.map((item) => item.budget),
+        ) !== value?.total_dref_allocation;
+
+    const filteredInterventionOptions = plannedInterventionOptions?.filter(
+        (option) => !value.planned_interventions?.some(
+            (intervention) => intervention.title === option.key,
         ),
-        [plannedInterventionOptions],
+    );
+
+    const interventionTitleMap = listToMap(
+        plannedInterventionOptions,
+        (plannedIntervention) => plannedIntervention.key,
+        (plannedIntervention) => plannedIntervention.value,
     );
 
     return (
-        <div className={styles.operation}>
-            <Container
+        <TabPage>
+            <FormSection
                 heading={strings.drefFormObjectiveAndStrategy}
-                className={styles.objectiveRationale}
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <InputSection
-                    title={strings.drefFormObjectiveOperation}
+                <FieldGroup
+                    heading={strings.drefFormObjectiveOperation}
                     description={strings.drefFormObjectiveOperationDescription}
                 >
                     <TextArea
                         name="operation_objective"
-                        onChange={setFieldValue}
-                        value={value.operation_objective}
-                        error={error?.operation_objective}
+                        ariaLabel={strings.drefFormObjectiveOperation}
                         hint={strings.drefFormObjectiveOperationPlaceholder}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        value={value.operation_objective}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.operation_objective)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormResponseRationale}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormResponseRationale}
                     description={(
                         <>
-                            <p>
-                                {strings.drefFormResponseRationaleDescription}
-                            </p>
+                            {strings.drefFormResponseRationaleDescription}
                             <ul>
-                                <li>
-                                    {strings.drefFormResponseRationaleDescriptionPoint1}
-                                </li>
-                                <li>
-                                    {strings.drefFormResponseRationaleDescriptionPoint2}
-                                </li>
-                                <li>
-                                    {strings.drefFormResponseRationaleDescriptionPoint3}
-                                </li>
-                                <li>
-                                    {strings.drefFormResponseRationaleDescriptionPoint4}
-                                </li>
-                                {value?.type_of_dref === TYPE_ASSESSMENT && (
-                                    <li>
-                                        {strings.drefFormResponseRationaleForAssessment}
-                                    </li>
+                                <li>{strings.drefFormResponseRationaleDescriptionPoint1}</li>
+                                <li>{strings.drefFormResponseRationaleDescriptionPoint2}</li>
+                                <li>{strings.drefFormResponseRationaleDescriptionPoint3}</li>
+                                <li>{strings.drefFormResponseRationaleDescriptionPoint4}</li>
+                                {isAssessment && (
+                                    <li>{strings.drefFormResponseRationaleForAssessment}</li>
                                 )}
                             </ul>
                         </>
@@ -305,320 +224,256 @@ function Operation(props: Props) {
                 >
                     <TextArea
                         name="response_strategy"
-                        onChange={setFieldValue}
-                        value={value.response_strategy}
-                        error={error?.response_strategy}
+                        ariaLabel={strings.drefFormResponseRationale}
                         hint={strings.drefFormResponseRationalePlaceholder}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        value={value.response_strategy}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.response_strategy)}
                     />
-                </InputSection>
-            </Container>
-            <Container
+                </FieldGroup>
+            </FormSection>
+            <FormSection
                 heading={strings.drefFormTargetingStrategy}
-                className={styles.targetingStrategy}
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <InputSection
-                    title={strings.drefFormPeopleAssistedThroughOperation}
+                <FieldGroup
+                    heading={strings.drefFormPeopleAssistedThroughOperation}
                     description={strings.drefFormPeopleAssistedThroughOperationDescription}
                 >
                     <TextArea
-                        label={strings.drefFormOperationDescription}
                         name="people_assisted"
-                        onChange={setFieldValue}
+                        label={strings.drefFormOperationDescription}
                         value={value.people_assisted}
-                        error={error?.people_assisted}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.people_assisted)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormSelectionCriteria}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormSelectionCriteria}
                     description={strings.drefFormSelectionCriteriaDescription}
                 >
                     <TextArea
-                        label={strings.drefFormOperationDescription}
                         name="selection_criteria"
-                        onChange={setFieldValue}
+                        label={strings.drefFormOperationDescription}
                         value={value.selection_criteria}
-                        error={error?.selection_criteria}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.selection_criteria)}
                     />
-                </InputSection>
-            </Container>
-            <Container
+                </FieldGroup>
+            </FormSection>
+            <FormSection
                 heading={strings.drefFormAssistedPopulation}
-                headerDescription={(
-                    value?.type_of_dref !== TYPE_ASSESSMENT
-                    && warnings?.map((w) => (
-                        <div
-                            className={styles.warning}
-                            key={w}
-                        >
-                            <ErrorWarningFillIcon className={styles.icon} />
-                            {w}
-                        </div>
-                    ))
+                description={!isAssessment && totalTargetedPopulationMismatch && (
+                    <Description status="warning">
+                        {strings.drefOperationalUpdateFormTotalTargetedPopulation}
+                    </Description>
                 )}
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <InputSection
-                    title={strings.drefFormTargetedPopulation}
-                    numPreferredColumns={2}
+                <FieldGroup
+                    heading={strings.drefFormTargetedPopulation}
+                    layoutOptions={{ numPreferredColumns: 2 }}
                 >
-                    {value?.type_of_dref !== TYPE_ASSESSMENT && (
+                    {!isAssessment && (
                         <>
                             <NumberInput
-                                label={strings.drefFormWomen}
                                 name="women"
+                                label={strings.drefFormWomen}
                                 value={value.women}
                                 onChange={onPopulationChange}
-                                error={error?.women}
-                                readOnly={readOnly}
-                                disabled={disabled}
+                                error={getErrorString(error?.women)}
                             />
                             <NumberInput
-                                label={strings.drefFormMen}
                                 name="men"
+                                label={strings.drefFormMen}
                                 value={value.men}
                                 onChange={onPopulationChange}
-                                error={error?.men}
-                                readOnly={readOnly}
-                                disabled={disabled}
+                                error={getErrorString(error?.men)}
                             />
                             <NumberInput
-                                label={strings.drefFormGirls}
                                 name="girls"
+                                label={strings.drefFormGirls}
                                 value={value.girls}
                                 onChange={onPopulationChange}
-                                error={error?.girls}
-                                readOnly={readOnly}
-                                disabled={disabled}
+                                error={getErrorString(error?.girls)}
                             />
                             <NumberInput
-                                label={strings.drefFormBoys}
                                 name="boys"
+                                label={strings.drefFormBoys}
                                 value={value.boys}
                                 onChange={onPopulationChange}
-                                error={error?.boys}
-                                readOnly={readOnly}
-                                disabled={disabled}
+                                error={getErrorString(error?.boys)}
                             />
                         </>
                     )}
-                    <div>
+                    <ListView layout="block" spacing="xs">
                         <NumberInput
-                            label={strings.drefFormTotal}
                             name="total_targeted_population"
+                            label={strings.drefFormTotal}
                             value={value.total_targeted_population}
                             onChange={setFieldValue}
-                            error={error?.total_targeted_population}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            error={getErrorString(error?.total_targeted_population)}
                         />
-                        {peopleTargetedWarning && (
-                            <div className={styles.warning}>
-                                <ErrorWarningFillIcon className={styles.icon} />
+                        {isDefined(peopleTargetedWarning) && (
+                            <Description status="warning">
                                 {peopleTargetedWarning}
-                            </div>
+                            </Description>
                         )}
-                    </div>
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormEstimateResponse}
-                    numPreferredColumns={2}
+                    </ListView>
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormEstimateResponse}
+                    layoutOptions={{ numPreferredColumns: 2 }}
                 >
                     <NumberInput
-                        label={strings.drefFormEstimatePeopleDisability}
                         name="disability_people_per"
+                        label={strings.drefFormEstimatePeopleDisability}
                         value={value.disability_people_per}
                         onChange={setFieldValue}
-                        error={error?.disability_people_per}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.disability_people_per)}
                     />
-                    <div className={styles.urbanToRural}>
-                        <InputLabel>
-                            {strings.drefFormEstimatedPercentage}
-                        </InputLabel>
-                        <div className={styles.inputs}>
-                            <NumberInput
-                                placeholder={strings.drefFormEstimatedUrban}
-                                name="people_per_urban"
-                                value={value.people_per_urban}
-                                onChange={setFieldValue}
-                                error={error?.people_per_urban}
-                                readOnly={readOnly}
-                                disabled={disabled}
-                            />
-                            <NumberInput
-                                placeholder={strings.drefFormEstimatedLocal}
-                                name="people_per_local"
-                                value={value.people_per_local}
-                                onChange={setFieldValue}
-                                error={error?.people_per_local}
-                                readOnly={readOnly}
-                                disabled={disabled}
-                            />
-                        </div>
-                    </div>
                     <NumberInput
-                        label={strings.drefFormEstimatedDisplacedPeople}
                         name="displaced_people"
+                        label={strings.drefFormEstimatedDisplacedPeople}
                         value={value.displaced_people}
                         onChange={setFieldValue}
-                        error={error?.displaced_people}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.displaced_people)}
                     />
-                    {value?.type_of_dref === TYPE_IMMINENT && (
+                    {isImminent && (
                         <NumberInput
-                            label={strings.drefFormPeopleTargetedWithEarlyActions}
                             name="people_targeted_with_early_actions"
+                            label={strings.drefFormPeopleTargetedWithEarlyActions}
                             value={value.people_targeted_with_early_actions}
                             onChange={setFieldValue}
-                            error={error?.people_targeted_with_early_actions}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            error={getErrorString(error?.people_targeted_with_early_actions)}
                         />
                     )}
-                </InputSection>
-            </Container>
-            <Container
-                heading={strings.drefFormRiskSecurity}
-            >
-                <InputSection
-                    title={strings.drefFormRiskDoesNSHaveAntiFraudPolicy}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormEstimatedPercentage}
+                    layoutOptions={{ numPreferredColumns: 2 }}
                 >
+                    <NumberInput
+                        name="people_per_urban"
+                        label={strings.drefFormEstimatedUrban}
+                        value={value.people_per_urban}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.people_per_urban)}
+                    />
+                    <NumberInput
+                        name="people_per_local"
+                        label={strings.drefFormEstimatedLocal}
+                        value={value.people_per_local}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.people_per_local)}
+                    />
+                </FieldGroup>
+            </FormSection>
+            <FormSection
+                heading={strings.drefFormRiskSecurity}
+                disabled={disabled}
+                readOnly={readOnly}
+            >
+                <FieldGroup heading={strings.drefFormRiskDoesNSHaveAntiFraudPolicy}>
                     <BooleanInput
                         name="has_anti_fraud_corruption_policy"
+                        ariaLabel={strings.drefFormRiskDoesNSHaveAntiFraudPolicy}
                         value={value.has_anti_fraud_corruption_policy}
                         onChange={setFieldValue}
-                        error={error?.has_anti_fraud_corruption_policy}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.has_anti_fraud_corruption_policy)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormRiskDoesNSHaveSexualAbusePolicy}
-                >
+                </FieldGroup>
+                <FieldGroup heading={strings.drefFormRiskDoesNSHaveSexualAbusePolicy}>
                     <BooleanInput
                         name="has_sexual_abuse_policy"
+                        ariaLabel={strings.drefFormRiskDoesNSHaveSexualAbusePolicy}
                         value={value.has_sexual_abuse_policy}
                         onChange={setFieldValue}
-                        error={error?.has_sexual_abuse_policy}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.has_sexual_abuse_policy)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormRiskDoesNSHaveChildProtectionPolicy}
-                >
+                </FieldGroup>
+                <FieldGroup heading={strings.drefFormRiskDoesNSHaveChildProtectionPolicy}>
                     <BooleanInput
                         name="has_child_protection_policy"
+                        ariaLabel={strings.drefFormRiskDoesNSHaveChildProtectionPolicy}
                         value={value.has_child_protection_policy}
                         onChange={setFieldValue}
-                        error={error?.has_child_protection_policy}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.has_child_protection_policy)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormRiskDoesNSHaveWhistleblowerPolicy}
-                >
+                </FieldGroup>
+                <FieldGroup heading={strings.drefFormRiskDoesNSHaveWhistleblowerPolicy}>
                     <BooleanInput
                         name="has_whistleblower_protection_policy"
+                        ariaLabel={strings.drefFormRiskDoesNSHaveWhistleblowerPolicy}
                         value={value.has_whistleblower_protection_policy}
                         onChange={setFieldValue}
-                        error={error?.has_whistleblower_protection_policy}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.has_whistleblower_protection_policy)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormRiskDoesNSHaveAntiSexualHarassmentPolicy}
-                >
+                </FieldGroup>
+                <FieldGroup heading={strings.drefFormRiskDoesNSHaveAntiSexualHarassmentPolicy}>
                     <BooleanInput
                         name="has_anti_sexual_harassment_policy"
+                        ariaLabel={strings.drefFormRiskDoesNSHaveAntiSexualHarassmentPolicy}
                         value={value.has_anti_sexual_harassment_policy}
                         onChange={setFieldValue}
-                        error={error?.has_anti_sexual_harassment_policy}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.has_anti_sexual_harassment_policy)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormRiskSecurityPotentialRisk}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormRiskSecurityPotentialRisk}
                     description={(
                         <>
-                            {value?.type_of_dref === TYPE_ASSESSMENT
-                                && strings.drefFormRiskSecurityPotentialRiskAssessmentDescription}
-                            {strings.drefFormRiskSecurityPotentialRiskDescription}
+                            {isAssessment && (
+                                <p>
+                                    {strings.drefFormRiskSecurityPotentialRiskAssessmentDescription}
+                                </p>
+                            )}
+                            <p>{strings.drefFormRiskSecurityPotentialRiskDescription}</p>
                             <Link
                                 href="https://github.com/user-attachments/files/18903662/Annex.III.Risk.Categories.1.pdf"
-                                withLinkIcon
+                                variant="underline"
                                 external
                             >
                                 {strings.drefFormRiskSecurityRiskCategoriesLinkLabel}
                             </Link>
                             {(value.risk_security?.length ?? 0) > 0 && (
                                 <>
-                                    <p>
-                                        {strings.drefFormRiskSecurityRiskSelectedDescription}
-                                    </p>
+                                    <p>{strings.drefFormRiskSecurityRiskSelectedDescription}</p>
                                     <ul>
-                                        <li>
-                                            {strings.drefFormRiskSecurityRiskSelectedPoint1}
-                                        </li>
-                                        <li>
-                                            {strings.drefFormRiskSecurityRiskSelectedPoint2}
-                                        </li>
-                                        <li>
-                                            {strings.drefFormRiskSecurityRiskSelectedPoint3}
-                                        </li>
-                                        <li>
-                                            {strings.drefFormRiskSecurityRiskSelectedPoint4}
-                                        </li>
-                                        <li>
-                                            {strings.drefFormRiskSecurityRiskSelectedPoint5}
-                                        </li>
+                                        <li>{strings.drefFormRiskSecurityRiskSelectedPoint1}</li>
+                                        <li>{strings.drefFormRiskSecurityRiskSelectedPoint2}</li>
+                                        <li>{strings.drefFormRiskSecurityRiskSelectedPoint3}</li>
+                                        <li>{strings.drefFormRiskSecurityRiskSelectedPoint4}</li>
+                                        <li>{strings.drefFormRiskSecurityRiskSelectedPoint5}</li>
                                     </ul>
                                 </>
                             )}
                         </>
                     )}
                 >
-                    <NonFieldError error={getErrorObject(error?.risk_security)} />
-                    {value.risk_security?.map((rs, i) => (
-                        <RiskSecurityInput
-                            key={rs.client_id}
-                            index={i}
-                            value={rs}
-                            onChange={onRiskSecurityChange}
-                            onRemove={onRiskSecurityRemove}
-                            error={getErrorObject(error?.risk_security)}
-                            readOnly={readOnly}
-                            disabled={disabled}
-                        />
-                    ))}
-                    <div className={styles.actions}>
-                        <Button
-                            name={undefined}
-                            onClick={handleRiskSecurityAdd}
-                            styleVariant="outline"
-                            disabled={disabled || readOnly}
-                        >
-                            {strings.drefFormRiskSecurityAddButton}
-                        </Button>
-                    </div>
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormRiskSecuritySafetyConcern}
+                    <RepeatableList
+                        addLabel={strings.drefFormRiskSecurityAddButton}
+                        onAdd={riskSecurity.add}
+                        error={getErrorString(error?.risk_security)}
+                    >
+                        {value.risk_security?.map((risk) => (
+                            <RiskSecurityInput
+                                key={risk.client_id}
+                                value={risk}
+                                onChange={riskSecurity.update}
+                                onRemove={riskSecurity.remove}
+                                error={getErrorObject(riskSecurityError?.[risk.client_id])}
+                            />
+                        ))}
+                    </RepeatableList>
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormRiskSecuritySafetyConcern}
                     description={(
                         <>
-                            <p>
-                                {strings.drefFormRiskSecuritySafetyConcernDescription}
-                            </p>
+                            {strings.drefFormRiskSecuritySafetyConcernDescription}
                             <ul>
                                 <li>
                                     {strings.drefFormRiskSecuritySafetyConcernDescriptionPoint1}
@@ -635,97 +490,91 @@ function Operation(props: Props) {
                 >
                     <TextArea
                         name="risk_security_concern"
+                        ariaLabel={strings.drefFormRiskSecuritySafetyConcern}
                         value={value.risk_security_concern}
-                        error={error?.risk_security_concern}
                         onChange={setFieldValue}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.risk_security_concern)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormRiskSecurityHasChildRiskCompleted}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormRiskSecurityHasChildRiskCompleted}
                     description={(
                         <>
-                            {strings.drefFormRiskSecurityHasChildRiskCompletedDescription}
-                            <Link
-                                href="https://www.ifrc.org/document/child-safeguarding-policy"
-                                withLinkIcon
-                                external
-                            >
-                                {strings.drefChildSafeguardingPolicyDescription}
-                            </Link>
-                            <Link
-                                href="https://pgi.ifrc.org/resources/qa-child-safeguarding-risk-analysis-ifrc-programmes"
-                                withLinkIcon
-                                external
-                            >
-                                {strings.drefChildSafeguardingRiskAnalysisDescription}
-                            </Link>
+                            <p>{strings.drefFormRiskSecurityHasChildRiskCompletedDescription}</p>
+                            <ListView layout="block" spacing="xs">
+                                <Link
+                                    href="https://www.ifrc.org/document/child-safeguarding-policy"
+                                    variant="underline"
+                                    external
+                                >
+                                    {strings.drefChildSafeguardingPolicyDescription}
+                                </Link>
+                                <Link
+                                    href="https://pgi.ifrc.org/resources/qa-child-safeguarding-risk-analysis-ifrc-programmes"
+                                    variant="underline"
+                                    external
+                                >
+                                    {strings.drefChildSafeguardingRiskAnalysisDescription}
+                                </Link>
+                            </ListView>
                         </>
                     )}
                 >
                     <BooleanInput
                         name="has_child_safeguarding_risk_analysis_assessment"
+                        ariaLabel={strings.drefFormRiskSecurityHasChildRiskCompleted}
                         value={value.has_child_safeguarding_risk_analysis_assessment}
                         onChange={setFieldValue}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                        error={error?.has_child_safeguarding_risk_analysis_assessment}
+                        error={getErrorString(
+                            error?.has_child_safeguarding_risk_analysis_assessment,
+                        )}
                     />
-                </InputSection>
-            </Container>
-            <Container
+                </FieldGroup>
+            </FormSection>
+            <FormSection
                 heading={strings.drefFormPlannedIntervention}
-                className={styles.plannedIntervention}
-                headerDescription={(
-                    warningsBudget?.map((w) => (
-                        <div
-                            className={styles.warning}
-                            key={w}
-                        >
-                            <ErrorWarningFillIcon className={styles.icon} />
-                            {w}
-                        </div>
-                    ))
+                description={totalDrefAllocationMismatch && (
+                    <Description status="warning">
+                        {strings.drefOperationalUpdateFormTotalDrefAllocation}
+                    </Description>
                 )}
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <InputSection
-                    title={strings.drefOperationalUpdateAllocationSoFar}
-                    numPreferredColumns={2}
+                <FieldGroup
+                    heading={strings.drefOperationalUpdateAllocationSoFar}
+                    layoutOptions={{ numPreferredColumns: 2 }}
                 >
                     <NumberInput
                         name="dref_allocated_so_far"
+                        ariaLabel={strings.drefOperationalUpdateAllocationSoFar}
                         value={value.dref_allocated_so_far}
-                        onChange={undefined}
-                        error={error?.dref_allocated_so_far}
-                        disabled={disabled}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.dref_allocated_so_far)}
                         readOnly
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefOperationalUpdateAdditionalAllocationRequested}
-                    numPreferredColumns={2}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefOperationalUpdateAdditionalAllocationRequested}
+                    layoutOptions={{ numPreferredColumns: 2 }}
                 >
-                    <div>
+                    <ListView layout="block" spacing="xs">
                         <NumberInput
                             name="additional_allocation"
+                            ariaLabel={strings.drefOperationalUpdateAdditionalAllocationRequested}
                             value={value.additional_allocation}
                             onChange={handleAdditionalAllocationChange}
-                            error={error?.additional_allocation}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            error={getErrorString(error?.additional_allocation)}
                         />
-                        {budgetWarning && (
-                            <div className={styles.warning}>
-                                <ErrorWarningFillIcon className={styles.icon} />
+                        {isDefined(budgetWarning) && (
+                            <Description status="warning">
                                 {budgetWarning}
-                            </div>
+                            </Description>
                         )}
-                    </div>
-                </InputSection>
-                <InputSection
-                    title={strings.drefOperationalUpdateTotalAllocation}
-                    numPreferredColumns={2}
+                    </ListView>
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefOperationalUpdateTotalAllocation}
                     description={(
                         <>
                             {strings.drefOperationalUpdateRequestAmountDescription}
@@ -737,7 +586,7 @@ function Operation(props: Props) {
                                             indicatorDatabankLink: (
                                                 <Link
                                                     href={IFRC_INDICATOR_BANK_URL}
-                                                    withLinkIcon
+                                                    variant="underline"
                                                     external
                                                 >
                                                     {strings.drefIndicatorDataLinkLabel}
@@ -761,117 +610,109 @@ function Operation(props: Props) {
                             </ul>
                         </>
                     )}
+                    layoutOptions={{ numPreferredColumns: 2 }}
                 >
                     <NumberInput
                         name="total_dref_allocation"
+                        ariaLabel={strings.drefOperationalUpdateTotalAllocation}
                         value={value.total_dref_allocation}
-                        onChange={undefined}
-                        error={error?.total_dref_allocation}
-                        disabled={disabled}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.total_dref_allocation)}
                         readOnly
                     />
-                </InputSection>
-                <InputSection>
+                </FieldGroup>
+                <FieldGroup>
                     <GoSingleFileInput
-                        accept=".pdf"
                         name="budget_file"
-                        onChange={setFieldValue}
+                        accept=".pdf"
                         url="/api/v2/dref-files/"
                         value={value?.budget_file}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.budget_file)}
                         fileIdToUrlMap={fileIdToUrlMap}
                         setFileIdToUrlMap={setFileIdToUrlMap}
-                        error={error?.budget_file}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                        clearable
-                        useCurrentLanguageForMutation
                         description={(
                             <Link
                                 href={globalFilesResponse?.budget_template_url}
-                                withLinkIcon
+                                variant="underline"
                                 external
                             >
                                 {strings.drefFormDownloadBudgetTemplate}
                             </Link>
                         )}
+                        clearable
+                        useCurrentLanguageForMutation
                     >
                         {strings.drefFormBudgetTemplateUploadButtonLabel}
                     </GoSingleFileInput>
-                </InputSection>
-                <InputSection>
-                    <div className={styles.interventionSelectionContainer}>
-                        <SelectInput
-                            className={styles.input}
-                            name={undefined}
-                            label={strings.drefFormInterventionsLabel}
-                            options={filteredInterventionOptions}
-                            keySelector={plannedInterventionKeySelector}
-                            labelSelector={stringValueSelector}
-                            onChange={setSelectedIntervention}
-                            value={selectedIntervention}
-                            readOnly={readOnly}
-                            disabled={disabled}
-                        />
-                        <Button
-                            className={styles.action}
-                            styleVariant="outline"
-                            name={selectedIntervention}
-                            onClick={handleInterventionAddButtonClick}
-                            disabled={isNotDefined(selectedIntervention) || disabled || readOnly}
+                </FieldGroup>
+                {!readOnly && (
+                    <FieldGroup
+                        heading={strings.drefFormInterventionsLabel}
+                        error={getErrorString(error?.planned_interventions)}
+                    >
+                        <InlineView
+                            after={(
+                                <Button
+                                    name={selectedIntervention}
+                                    onClick={handleInterventionAddButtonClick}
+                                    disabled={isNotDefined(selectedIntervention) || disabled}
+                                >
+                                    {strings.drefFormResponseAddButton}
+                                </Button>
+                            )}
                         >
-                            {strings.drefFormResponseAddButton}
-                        </Button>
-                    </div>
-                </InputSection>
-                <NonFieldError error={getErrorObject(error?.planned_interventions)} />
-                {value?.planned_interventions?.map((intervention, i) => (
+                            <SelectInput
+                                name={undefined}
+                                ariaLabel={strings.drefFormInterventionsLabel}
+                                options={filteredInterventionOptions}
+                                keySelector={plannedInterventionKeySelector}
+                                labelSelector={stringValueSelector}
+                                value={selectedIntervention}
+                                onChange={setSelectedIntervention}
+                            />
+                        </InlineView>
+                    </FieldGroup>
+                )}
+                {value?.planned_interventions?.map((intervention) => (
                     <InterventionInput
                         key={intervention.client_id}
-                        index={i}
                         value={intervention}
-                        onChange={onInterventionChange}
-                        onRemove={onInterventionRemove}
-                        error={getErrorObject(error?.planned_interventions)}
+                        onChange={interventions.update}
+                        onRemove={interventions.remove}
+                        error={getErrorObject(interventionsError?.[intervention.client_id])}
                         titleMap={interventionTitleMap}
-                        readOnly={readOnly}
-                        disabled={disabled}
                     />
                 ))}
-            </Container>
-            <Container
+            </FormSection>
+            <FormSection
                 heading={strings.drefFormSupportServices}
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <InputSection
-                    title={strings.drefFormHumanResourceTitle}
+                <FieldGroup
+                    heading={strings.drefFormHumanResourceTitle}
                     description={(
                         <>
                             {strings.drefFormHumanResourceDescription}
                             <ul>
-                                <li>
-                                    {strings.drefFormHumanResourceDescriptionPoint1}
-                                </li>
-                                <li>
-                                    {strings.drefFormHumanResourceDescriptionPoint2}
-                                </li>
-                                <li>
-                                    {strings.drefFormHumanResourceDescriptionPoint3}
-                                </li>
+                                <li>{strings.drefFormHumanResourceDescriptionPoint1}</li>
+                                <li>{strings.drefFormHumanResourceDescriptionPoint2}</li>
+                                <li>{strings.drefFormHumanResourceDescriptionPoint3}</li>
                             </ul>
                         </>
                     )}
                 >
                     <TextArea
-                        label={strings.drefFormOperationDescription}
                         name="human_resource"
-                        onChange={setFieldValue}
+                        label={strings.drefFormOperationDescription}
                         value={value.human_resource}
-                        error={error?.human_resource}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.human_resource)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormIsVolunteerTeamDiverseTitle}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormIsVolunteerTeamDiverseTitle}
                     description={strings.drefFormIsVolunteerTeamDiverseDescription}
                 >
                     <TextArea
@@ -879,54 +720,41 @@ function Operation(props: Props) {
                         label={strings.drefFormIsVolunteerTeamDiverseLabel}
                         value={value.is_volunteer_team_diverse}
                         onChange={setFieldValue}
-                        error={error?.is_volunteer_team_diverse}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.is_volunteer_team_diverse)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormSurgePersonnelDeployed}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormSurgePersonnelDeployed}
                     description={value?.is_surge_personnel_deployed && (
                         <ul>
-                            <li>
-                                {strings.drefFormSurgePersonnelDeployedDescriptionPoint1}
-                            </li>
-                            <li>
-                                {strings.drefFormSurgePersonnelDeployedDescriptionPoint2}
-                            </li>
-                            <li>
-                                {strings.drefFormSurgePersonnelDeployedDescriptionPoint3}
-                            </li>
-                            <li>
-                                {strings.drefFormSurgePersonnelDeployedDescriptionPoint4}
-                            </li>
+                            <li>{strings.drefFormSurgePersonnelDeployedDescriptionPoint1}</li>
+                            <li>{strings.drefFormSurgePersonnelDeployedDescriptionPoint2}</li>
+                            <li>{strings.drefFormSurgePersonnelDeployedDescriptionPoint3}</li>
+                            <li>{strings.drefFormSurgePersonnelDeployedDescriptionPoint4}</li>
                         </ul>
                     )}
                 >
                     <BooleanInput
                         name="is_surge_personnel_deployed"
+                        ariaLabel={strings.drefFormSurgePersonnelDeployed}
                         value={value.is_surge_personnel_deployed}
                         onChange={setFieldValue}
-                        error={error?.is_surge_personnel_deployed}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.is_surge_personnel_deployed)}
                     />
                     {value?.is_surge_personnel_deployed && (
                         <TextArea
-                            label={strings.drefFormOperationDescription}
                             name="surge_personnel_deployed"
-                            onChange={setFieldValue}
+                            label={strings.drefFormOperationDescription}
                             value={value.surge_personnel_deployed}
-                            error={error?.surge_personnel_deployed}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.surge_personnel_deployed)}
                         />
                     )}
-                </InputSection>
-                {value?.type_of_dref !== TYPE_ASSESSMENT && (
+                </FieldGroup>
+                {!isAssessment && (
                     <>
-                        <InputSection
-                            title={strings.drefFormLogisticCapacityOfNs}
+                        <FieldGroup
+                            heading={strings.drefFormLogisticCapacityOfNs}
                             description={(
                                 <>
                                     {strings.drefFormLogisticCapacityOfNsDescription}
@@ -951,83 +779,61 @@ function Operation(props: Props) {
                             )}
                         >
                             <TextArea
-                                label={strings.drefFormOperationDescription}
                                 name="logistic_capacity_of_ns"
-                                onChange={setFieldValue}
+                                label={strings.drefFormOperationDescription}
                                 value={value.logistic_capacity_of_ns}
-                                error={error?.logistic_capacity_of_ns}
-                                readOnly={readOnly}
-                                disabled={disabled}
+                                onChange={setFieldValue}
+                                error={getErrorString(error?.logistic_capacity_of_ns)}
                             />
-                        </InputSection>
-                        <InputSection
-                            title={strings.drefFormPmer}
+                        </FieldGroup>
+                        <FieldGroup
+                            heading={strings.drefFormPmer}
                             description={(
                                 <>
                                     {strings.drefFormPmerDescription}
                                     <ul>
-                                        <li>
-                                            {strings.drefFormPmerDescriptionPoint1}
-                                        </li>
-                                        <li>
-                                            {strings.drefFormPmerDescriptionPoint2}
-                                        </li>
-                                        <li>
-                                            {strings.drefFormPmerDescriptionPoint3}
-                                        </li>
-                                        <li>
-                                            {strings.drefFormPmerDescriptionPoint4}
-                                        </li>
+                                        <li>{strings.drefFormPmerDescriptionPoint1}</li>
+                                        <li>{strings.drefFormPmerDescriptionPoint2}</li>
+                                        <li>{strings.drefFormPmerDescriptionPoint3}</li>
+                                        <li>{strings.drefFormPmerDescriptionPoint4}</li>
                                     </ul>
                                 </>
                             )}
                         >
                             <TextArea
-                                label={strings.drefFormOperationDescription}
                                 name="pmer"
-                                onChange={setFieldValue}
+                                label={strings.drefFormOperationDescription}
                                 value={value.pmer}
-                                error={error?.pmer}
-                                readOnly={readOnly}
-                                disabled={disabled}
+                                onChange={setFieldValue}
+                                error={getErrorString(error?.pmer)}
                             />
-                        </InputSection>
-                        <InputSection
-                            title={strings.drefFormCommunication}
+                        </FieldGroup>
+                        <FieldGroup
+                            heading={strings.drefFormCommunication}
                             description={(
                                 <>
                                     {strings.drefFormCommunicationDescription}
                                     <ul>
-                                        <li>
-                                            {strings.drefFormCommunicationDescriptionPoint1}
-                                        </li>
-                                        <li>
-                                            {strings.drefFormCommunicationDescriptionPoint2}
-                                        </li>
-                                        <li>
-                                            {strings.drefFormCommunicationDescriptionPoint3}
-                                        </li>
-                                        <li>
-                                            {strings.drefFormCommunicationDescriptionPoint4}
-                                        </li>
+                                        <li>{strings.drefFormCommunicationDescriptionPoint1}</li>
+                                        <li>{strings.drefFormCommunicationDescriptionPoint2}</li>
+                                        <li>{strings.drefFormCommunicationDescriptionPoint3}</li>
+                                        <li>{strings.drefFormCommunicationDescriptionPoint4}</li>
                                     </ul>
                                 </>
                             )}
                         >
                             <TextArea
-                                label={strings.drefFormOperationDescription}
                                 name="communication"
-                                onChange={setFieldValue}
+                                label={strings.drefFormOperationDescription}
                                 value={value.communication}
-                                error={error?.communication}
-                                readOnly={readOnly}
-                                disabled={disabled}
+                                onChange={setFieldValue}
+                                error={getErrorString(error?.communication)}
                             />
-                        </InputSection>
+                        </FieldGroup>
                     </>
                 )}
-            </Container>
-        </div>
+            </FormSection>
+        </TabPage>
     );
 }
 

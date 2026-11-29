@@ -1,32 +1,29 @@
-import {
-    useCallback,
-    useMemo,
-    useState,
-} from 'react';
+import { useState } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
     Button,
-    Container,
-    InputSection,
+    FieldGroup,
+    FormSection,
+    InlineView,
     SelectInput,
     TextArea,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    useRepeatableList,
+} from '@ifrc-go/ui/next';
 import { stringValueSelector } from '@ifrc-go/ui/utils';
 import {
     isNotDefined,
     listToMap,
-    randomString,
 } from '@togglecorp/fujs';
 import {
     type EntriesAsList,
     type Error,
     getErrorObject,
-    useFormArray,
+    getErrorString,
 } from '@togglecorp/toggle-form';
 
-import GoSingleFileInput from '#components/domain/GoSingleFileInput';
-import NonFieldError from '#components/NonFieldError';
+import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
+import TabPage from '#components/TabPage';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import { type GoApiResponse } from '#utils/restRequest';
 
@@ -34,18 +31,15 @@ import {
     TYPE_ASSESSMENT,
     TYPE_IMMINENT,
 } from '../common';
-// FIXME: move common components together
 import { type PartialOpsUpdate } from '../schema';
 import NeedInput from './NeedInput';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type GlobalEnumsResponse = GoApiResponse<'/api/v2/global-enums/'>;
 type NeedOption = NonNullable<GlobalEnumsResponse['dref_identified_need_title']>[number];
 
 type Value = PartialOpsUpdate;
-type NeedFormFields = NonNullable<PartialOpsUpdate['needs_identified']>[number];
 
 function needOptionKeySelector(option: NeedOption) {
     return option.key;
@@ -82,293 +76,227 @@ function Actions(props: Props) {
 
     const error = getErrorObject(formError);
 
-    const {
-        setValue: onNeedChange,
-        removeValue: onNeedRemove,
-    } = useFormArray<'needs_identified', NeedFormFields>(
-        'needs_identified',
-        setFieldValue,
-    );
+    const needs = useRepeatableList('needs_identified', value.needs_identified, setFieldValue);
+    const needsError = getErrorObject(error?.needs_identified);
 
-    const handleNeedAddButtonClick = useCallback((title: NeedOption['key'] | undefined) => {
-        const newNeedItem: NeedFormFields = {
-            client_id: randomString(),
-            title,
-        };
-
-        setFieldValue(
-            (oldValue: NeedFormFields[] | undefined) => (
-                [...(oldValue ?? []), newNeedItem]
-            ),
-            'needs_identified' as const,
-        );
-
+    const handleNeedAddButtonClick = (title: NeedOption['key'] | undefined) => {
+        needs.add({ title });
         setSelectedNeed(undefined);
-    }, [setFieldValue, setSelectedNeed]);
+    };
 
-    const needsIdentifiedMap = useMemo(() => (
-        listToMap(
-            value.needs_identified,
-            (d) => d.title ?? '<no-key>',
-            () => true,
-        )
-    ), [value.needs_identified]);
-
-    const filteredNeedOptions = useMemo(
-        () => (
-            needOptions?.filter(
-                (n) => !needsIdentifiedMap?.[n.key],
-            )
-        ),
-        [needsIdentifiedMap, needOptions],
+    const filteredNeedOptions = needOptions?.filter(
+        (need) => !value.needs_identified?.some(({ title }) => title === need.key),
     );
 
-    const needsIdentifiedTitleDisplayMap = useMemo(
-        () => (
-            listToMap(
-                needOptions,
-                (need) => need.key,
-                (need) => need.value,
-            )
-        ),
-        [needOptions],
+    const needsIdentifiedTitleDisplayMap = listToMap(
+        needOptions,
+        (need) => need.key,
+        (need) => need.value,
     );
+
+    const isImminent = value?.type_of_dref === TYPE_IMMINENT;
 
     return (
-        <div className={styles.actions}>
-            <Container
+        <TabPage>
+            <FormSection
                 heading={strings.ifrcNetworkActionsHeading}
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <InputSection
-                    title={strings.drefFormIfrc}
+                <FieldGroup
+                    heading={strings.drefFormIfrc}
                     description={strings.drefFormIfrcDescription}
                 >
                     <TextArea
-                        label={strings.drefFormActionDescription}
                         name="ifrc"
-                        onChange={setFieldValue}
+                        label={strings.drefFormActionDescription}
                         value={value.ifrc}
-                        error={error?.ifrc}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.ifrc)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormPartnerNationalSociety}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormPartnerNationalSociety}
                     description={strings.drefFormPartnerNationalSocietyDescription}
                 >
                     <TextArea
                         name="partner_national_society"
-                        onChange={setFieldValue}
+                        ariaLabel={strings.drefFormPartnerNationalSociety}
                         value={value.partner_national_society}
-                        error={error?.partner_national_society}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.partner_national_society)}
                     />
-                </InputSection>
-            </Container>
-            <Container
+                </FieldGroup>
+            </FormSection>
+            <FormSection
                 heading={strings.icrcActionsHeading}
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <InputSection
-                    title={strings.drefFormIcrc}
+                <FieldGroup
+                    heading={strings.drefFormIcrc}
                     description={strings.drefFormIcrcDescription}
                 >
                     <TextArea
-                        label={strings.drefFormActionDescription}
                         name="icrc"
-                        onChange={setFieldValue}
+                        label={strings.drefFormActionDescription}
                         value={value.icrc}
-                        error={error?.icrc}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.icrc)}
                     />
-                </InputSection>
-            </Container>
-            <Container
+                </FieldGroup>
+            </FormSection>
+            <FormSection
                 heading={strings.drefFormNationalOtherActors}
-                className={styles.otherActors}
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <InputSection
-                    title={strings.drefFormInternationalAssistance}
-                >
+                <FieldGroup heading={strings.drefFormInternationalAssistance}>
                     <BooleanInput
                         name="government_requested_assistance"
+                        ariaLabel={strings.drefFormInternationalAssistance}
                         value={value.government_requested_assistance}
                         onChange={setFieldValue}
-                        error={error?.government_requested_assistance}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.government_requested_assistance)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormNationalAuthorities}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormNationalAuthorities}
                     description={strings.drefFormNationalAuthoritiesDescription}
                 >
                     <TextArea
-                        label={strings.drefFormActionDescription}
                         name="national_authorities"
-                        onChange={setFieldValue}
+                        label={strings.drefFormActionDescription}
                         value={value.national_authorities}
-                        error={error?.national_authorities}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.national_authorities)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormUNorOtherActors}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormUNorOtherActors}
                     description={strings.drefFormUNorOtherActorsDescription}
                 >
                     <TextArea
-                        label={strings.drefFormActionDescription}
                         name="un_or_other_actor"
-                        onChange={setFieldValue}
+                        label={strings.drefFormActionDescription}
                         value={value.un_or_other_actor}
-                        error={error?.un_or_other_actor}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.un_or_other_actor)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormCoordinationMechanism}
-                >
+                </FieldGroup>
+                <FieldGroup heading={strings.drefFormCoordinationMechanism}>
                     <BooleanInput
                         name="is_there_major_coordination_mechanism"
+                        ariaLabel={strings.drefFormCoordinationMechanism}
                         value={value.is_there_major_coordination_mechanism}
                         onChange={setFieldValue}
-                        error={error?.is_there_major_coordination_mechanism}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.is_there_major_coordination_mechanism)}
                     />
-                </InputSection>
-                {value.is_there_major_coordination_mechanism && (
-                    <InputSection
-                        description={strings.drefFormCoordinationMechanismDescription}
-                    >
+                    {value.is_there_major_coordination_mechanism && (
                         <TextArea
-                            label={strings.drefFormActionDescription}
                             name="major_coordination_mechanism"
-                            onChange={setFieldValue}
+                            label={strings.drefFormActionDescription}
+                            hint={strings.drefFormCoordinationMechanismDescription}
                             value={value.major_coordination_mechanism}
-                            error={error?.major_coordination_mechanism}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.major_coordination_mechanism)}
                         />
-                    </InputSection>
-                )}
-            </Container>
+                    )}
+                </FieldGroup>
+            </FormSection>
             {value?.type_of_dref !== TYPE_ASSESSMENT && (
-                <Container
-                    className={styles.needsIdentified}
-                    heading={
-                        value?.type_of_dref === TYPE_IMMINENT
-                            ? strings.drefFormImminentNeedsIdentified
-                            : strings.drefFormNeedsIdentified
-                    }
+                <FormSection
+                    heading={isImminent
+                        ? strings.drefFormImminentNeedsIdentified
+                        : strings.drefFormNeedsIdentified}
+                    disabled={disabled}
+                    readOnly={readOnly}
                 >
-                    {/* NOTE: Only when RESPONSE */}
-                    {value?.type_of_dref !== TYPE_IMMINENT && (
-                        <InputSection title=" ">
+                    {!isImminent && (
+                        <FieldGroup>
                             <GoSingleFileInput
                                 name="assessment_report"
                                 accept=".pdf, .docx, .pptx"
-                                onChange={setFieldValue}
                                 url="/api/v2/dref-files/"
                                 value={value?.assessment_report}
-                                error={error?.assessment_report}
+                                onChange={setFieldValue}
+                                error={getErrorString(error?.assessment_report)}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
-                                readOnly={readOnly}
-                                disabled={disabled}
+                                description={strings.drefFormAssessmentReportUploadDescription}
                                 clearable
                                 useCurrentLanguageForMutation
                             >
                                 {strings.drefFormAssessmentReportUploadButtonLabel}
                             </GoSingleFileInput>
-                            {strings.drefFormAssessmentReportUploadDescription}
-                        </InputSection>
+                        </FieldGroup>
                     )}
-                    <InputSection
-                        title=" "
-                        numPreferredColumns={2}
-                    >
-                        <SelectInput
-                            label={strings.drefFormActionFieldsLabel}
-                            name={undefined}
-                            onChange={setSelectedNeed}
-                            keySelector={needOptionKeySelector}
-                            labelSelector={stringValueSelector}
-                            options={filteredNeedOptions}
-                            value={selectedNeed}
-                            readOnly={readOnly}
-                            disabled={disabled}
-                        />
-                        <div className={styles.addButtonContainer}>
-                            <Button
-                                name={selectedNeed}
-                                onClick={handleNeedAddButtonClick}
-                                disabled={isNotDefined(selectedNeed) || disabled || readOnly}
+                    {!readOnly && (
+                        <FieldGroup
+                            heading={strings.drefFormActionFieldsLabel}
+                            error={getErrorString(error?.needs_identified)}
+                        >
+                            <InlineView
+                                after={(
+                                    <Button
+                                        name={selectedNeed}
+                                        onClick={handleNeedAddButtonClick}
+                                        disabled={isNotDefined(selectedNeed) || disabled}
+                                    >
+                                        {strings.drefFormAddButton}
+                                    </Button>
+                                )}
                             >
-                                {strings.drefFormAddButton}
-                            </Button>
-                        </div>
-                    </InputSection>
-                    <NonFieldError error={getErrorObject(error?.needs_identified)} />
-                    {value?.needs_identified?.map((need, i) => (
+                                <SelectInput
+                                    name={undefined}
+                                    ariaLabel={strings.drefFormActionFieldsLabel}
+                                    options={filteredNeedOptions}
+                                    keySelector={needOptionKeySelector}
+                                    labelSelector={stringValueSelector}
+                                    value={selectedNeed}
+                                    onChange={setSelectedNeed}
+                                />
+                            </InlineView>
+                        </FieldGroup>
+                    )}
+                    {value?.needs_identified?.map((need) => (
                         <NeedInput
                             key={need.client_id}
-                            index={i}
                             value={need}
-                            onChange={onNeedChange}
-                            onRemove={onNeedRemove}
-                            error={getErrorObject(error?.needs_identified)}
+                            onChange={needs.update}
+                            onRemove={needs.remove}
+                            error={getErrorObject(needsError?.[need.client_id])}
                             titleDisplayMap={needsIdentifiedTitleDisplayMap}
-                            readOnly={readOnly}
-                            disabled={disabled}
                         />
                     ))}
-                    {value?.type_of_dref !== TYPE_IMMINENT && (
-                        <InputSection
-                            title={strings.drefFormGapsInAssessment}
+                    {!isImminent && (
+                        <FieldGroup
+                            heading={strings.drefFormGapsInAssessment}
                             description={(
                                 <>
-                                    <p>
-                                        {strings.drefFormGapsInAssessmentDescriptionHeading}
-                                    </p>
+                                    {strings.drefFormGapsInAssessmentDescriptionHeading}
                                     <ul>
-                                        <li>
-                                            {strings.drefFormGapsInAssessmentDescriptionPoint1}
-                                        </li>
-                                        <li>
-                                            {strings.drefFormGapsInAssessmentDescriptionPoint2}
-                                        </li>
-                                        <li>
-                                            {strings.drefFormGapsInAssessmentDescriptionPoint3}
-                                        </li>
-                                        <li>
-                                            {strings.drefFormGapsInAssessmentDescriptionPoint4}
-                                        </li>
-                                        <li>
-                                            {strings.drefFormGapsInAssessmentDescriptionPoint5}
-                                        </li>
+                                        <li>{strings.drefFormGapsInAssessmentDescriptionPoint1}</li>
+                                        <li>{strings.drefFormGapsInAssessmentDescriptionPoint2}</li>
+                                        <li>{strings.drefFormGapsInAssessmentDescriptionPoint3}</li>
+                                        <li>{strings.drefFormGapsInAssessmentDescriptionPoint4}</li>
+                                        <li>{strings.drefFormGapsInAssessmentDescriptionPoint5}</li>
                                     </ul>
                                 </>
                             )}
                         >
                             <TextArea
-                                label={strings.drefFormActionDescription}
                                 name="identified_gaps"
-                                onChange={setFieldValue}
+                                label={strings.drefFormActionDescription}
                                 value={value.identified_gaps}
-                                error={error?.identified_gaps}
-                                readOnly={readOnly}
-                                disabled={disabled}
+                                onChange={setFieldValue}
+                                error={getErrorString(error?.identified_gaps)}
                             />
-                        </InputSection>
+                        </FieldGroup>
                     )}
-                </Container>
+                </FormSection>
             )}
-        </div>
+        </TabPage>
     );
 }
 

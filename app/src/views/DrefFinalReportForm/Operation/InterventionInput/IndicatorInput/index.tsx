@@ -1,91 +1,83 @@
-import {
-    NumberInput,
-    TextInput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    type ArrayError,
+    Description,
+    ListView,
+    NumberInput,
+    TextInput,
+} from '@ifrc-go/ui/next';
+import { isDefined } from '@togglecorp/fujs';
+import {
+    type Error,
     getErrorObject,
-    type SetValueArg,
-    useFormObject,
+    getErrorString,
 } from '@togglecorp/toggle-form';
-
-import NonFieldError from '#components/NonFieldError';
 
 import { type PartialFinalReport } from '../../../schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type PlannedInterventionFormFields = NonNullable<PartialFinalReport['planned_interventions']>[number];
 type IndicatorFormFields = NonNullable<PlannedInterventionFormFields['indicators']>[number];
 
-const defaultIndicatorValue: IndicatorFormFields = {
-    client_id: '-1',
-};
-
 interface Props {
     value: IndicatorFormFields;
-    error: ArrayError<IndicatorFormFields> | undefined;
-    onChange: (value: SetValueArg<IndicatorFormFields>, index: number) => void;
-    index: number;
-    readOnly: boolean;
-    disabled?: boolean;
+    /** The row's own error (the list error keyed by its client_id) */
+    error: Error<IndicatorFormFields> | undefined;
+    onChange: (clientId: string, value: IndicatorFormFields) => void;
 }
 
+/** An indicator planned in the DREF: only its actual value is reported */
 function IndicatorInput(props: Props) {
-    const strings = useTranslation(i18n);
-
     const {
+        value,
         error: errorFromProps,
         onChange,
-        value,
-        index,
-        readOnly,
-        disabled,
     } = props;
 
-    const onFieldChange = useFormObject(index, onChange, defaultIndicatorValue);
+    const strings = useTranslation(i18n);
+    const error = getErrorObject(errorFromProps);
+    const rowError = getErrorString(errorFromProps);
 
-    const error = (value && value.client_id && errorFromProps)
-        ? getErrorObject(errorFromProps?.[value.client_id])
-        : undefined;
+    const handleFieldChange = <K extends keyof IndicatorFormFields>(
+        fieldValue: IndicatorFormFields[K],
+        fieldName: K,
+    ) => {
+        onChange(value.client_id, { ...value, [fieldName]: fieldValue });
+    };
 
     return (
-        <div className={styles.indicator}>
-            <NonFieldError error={error} />
-            <TextInput
-                className={styles.titleInput}
-                label={strings.drefFormIndicatorTitleLabel}
-                name="title"
-                value={value.title}
-                onChange={onFieldChange}
-                error={error?.title}
-                disabled={disabled}
-                withAsterisk
-                readOnly
-            />
-            <NumberInput
-                className={styles.numberInput}
-                label={strings.drefFormIndicatorTargetLabel}
-                name="target"
-                value={value.target}
-                onChange={onFieldChange}
-                error={error?.target}
-                disabled={disabled}
-                readOnly
-            />
-            <NumberInput
-                label={strings.drefOperationalUpdateIndicatorActualLabel}
-                name="actual"
-                value={value.actual}
-                onChange={onFieldChange}
-                error={error?.actual}
-                disabled={disabled}
-                readOnly={readOnly}
-                withAsterisk
-            />
-        </div>
+        <ListView layout="block" spacing="sm">
+            {isDefined(rowError) && (
+                <Description status="negative">{rowError}</Description>
+            )}
+            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
+                <TextInput
+                    name="title"
+                    label={strings.drefFormIndicatorTitleLabel}
+                    value={value.title}
+                    onChange={handleFieldChange}
+                    error={getErrorString(error?.title)}
+                    required
+                    readOnly
+                />
+                <NumberInput
+                    name="target"
+                    label={strings.drefFormIndicatorTargetLabel}
+                    value={value.target}
+                    onChange={handleFieldChange}
+                    error={getErrorString(error?.target)}
+                    readOnly
+                />
+                <NumberInput
+                    name="actual"
+                    label={strings.drefOperationalUpdateIndicatorActualLabel}
+                    value={value.actual}
+                    onChange={handleFieldChange}
+                    error={getErrorString(error?.actual)}
+                    required
+                />
+            </ListView>
+        </ListView>
     );
 }
 

@@ -96,6 +96,7 @@
         "drefFinalReportLessonsLearnt": "Lessons learnt and challenges",
         "drefFinalReportTotalExpenditure": "Total Expenditure",
         "drefFinalReportIndirectCostExpenditure": "Indirect Cost Expenditure",
+        "drefFinalReportSurgeDeploymentExpenditure": "Surge Deployment Expenditure",
         "drefFinalReportSubTotalExpenditure": "Sub-total Expenditure"
     }
 }

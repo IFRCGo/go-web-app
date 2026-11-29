@@ -5,6 +5,7 @@
         "imminentMapDisasterTypePlaceholder": "All Hazards",
         "imminentMapLegend": "Imminent DREF",
         "imminentMapLoginRequired": "Log in to view the map of imminent DREF operations.",
-        "imminentMapStatus": "Status"
+        "imminentMapStatus": "Status",
+        "imminentMapDisasterTypeLabel": "Hazard type"
     }
 }

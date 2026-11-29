@@ -1,17 +1,14 @@
 import {
     type Dispatch,
     type SetStateAction,
-    useCallback,
-    useMemo,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
     Description,
-    InlineLayout,
-    InputSection,
-    ListView,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    FieldGroup,
+    InlineView,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isFalsyString,
@@ -25,8 +22,8 @@ import {
 } from '@togglecorp/toggle-form';
 import sanitizeHtml from 'sanitize-html';
 
-import { type DistrictItem } from '#components/domain/DistrictSearchMultiSelectInput';
-import EventSearchSelectInput, { type EventItem as EventSearchItem } from '#components/domain/EventSearchSelectInput';
+import { type DistrictItem } from '#components/next/domain/DistrictSearchSelectInput';
+import EventSearchSelectInput, { type EventItem as EventSearchItem } from '#components/next/domain/EventSearchSelectInput';
 import useAlert from '#hooks/useAlert';
 import {
     useLazyRequest,
@@ -64,21 +61,13 @@ function CopyEventSection(props: Props) {
 
     const eventValue = value.event;
 
-    const latestFieldReportId = useMemo(() => {
-        if (isNotDefined(eventValue) || isNotDefined(eventOptions)) {
-            return undefined;
-        }
-        const eventIdMap = listToMap(
-            eventOptions,
-            (item) => item.id,
-        );
+    const latestFieldReportId = isDefined(eventValue)
+        ? listToMap(eventOptions ?? [], (item) => item.id)[eventValue]?.latest_field_report_id
+        : undefined;
 
-        return eventIdMap[eventValue]?.latest_field_report_id;
-    }, [eventOptions, eventValue]);
-
-    const onEventChange = useCallback((val: number | undefined) => {
+    const onEventChange = (val: number | undefined) => {
         setFieldValue(val, 'event');
-    }, [setFieldValue]);
+    };
 
     useRequest({
         skip: isNotDefined(eventValue),
@@ -247,56 +236,49 @@ function CopyEventSection(props: Props) {
         },
     });
 
-    const handleCopyButtonClick = useCallback((fieldReportId: number | undefined | null) => {
+    const handleCopyButtonClick = (fieldReportId: number | undefined | null) => {
         if (isNotDefined(fieldReportId)) {
             return;
         }
         triggerDetailRequest(null);
-    }, [triggerDetailRequest]);
+    };
 
     return (
-        <InputSection
-            title={strings.drefFormEventDetailsTitle}
+        <FieldGroup
+            heading={strings.drefFormEventDetailsTitle}
             description={strings.drefFormEventDescription}
         >
-            <ListView layout="block">
-                <InlineLayout
-                    after={(
-                        <Button
-                            disabled={isNotDefined(latestFieldReportId)
-                                || frDetailPending
-                                || disabled
-                                || readOnly}
-                            onClick={handleCopyButtonClick}
-                            name={eventValue}
-                        >
-                            {strings.drefFormCopyButtonLabel}
-                        </Button>
-                    )}
-                >
-                    <EventSearchSelectInput
-                        name={undefined}
-                        value={eventValue}
-                        onChange={onEventChange}
-                        countryId={value?.national_society}
-                        options={eventOptions}
-                        onOptionsChange={setEventOptions}
-                        placeholder={strings.drefFormSelectFieldReportPlaceholder}
-                        // nonClearable
-                        disabled={disabled}
-                        readOnly={readOnly}
-                    />
-                </InlineLayout>
-                {isDefined(eventValue) && isNotDefined(latestFieldReportId) && (
-                    <Description
-                        withLightText
-                        textSize="sm"
+            <InlineView
+                after={(
+                    <Button
+                        name={eventValue}
+                        onClick={handleCopyButtonClick}
+                        disabled={isNotDefined(latestFieldReportId)
+                            || frDetailPending
+                            || disabled
+                            || readOnly}
                     >
-                        {strings.noEventDetailsWarningMessage}
-                    </Description>
+                        {strings.drefFormCopyButtonLabel}
+                    </Button>
                 )}
-            </ListView>
-        </InputSection>
+            >
+                <EventSearchSelectInput
+                    name={undefined}
+                    ariaLabel={strings.drefFormEventDetailsTitle}
+                    value={eventValue}
+                    onChange={onEventChange}
+                    countryId={value?.national_society}
+                    options={eventOptions}
+                    onOptionsChange={setEventOptions}
+                    placeholder={strings.drefFormSelectFieldReportPlaceholder}
+                />
+            </InlineView>
+            {isDefined(eventValue) && isNotDefined(latestFieldReportId) && (
+                <Description variant="light" textSize="sm">
+                    {strings.noEventDetailsWarningMessage}
+                </Description>
+            )}
+        </FieldGroup>
     );
 }
 

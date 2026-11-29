@@ -7,18 +7,17 @@ import {
     useLocation,
     useNavigate,
 } from 'react-router-dom';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Breadcrumbs,
-    ListView,
     NavigationTabList,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { isDefined } from '@togglecorp/fujs';
 
-import DrefDecisionTreeButton from '#components/domain/DrefDecisionTreeButton';
-import Link from '#components/Link';
-import NavigationTab from '#components/NavigationTab';
-import Page from '#components/Page';
+import DrefDecisionTreeButton from '#components/next/domain/DrefDecisionTreeButton';
+import Link from '#components/next/Link';
+import NavigationTab from '#components/next/NavigationTab';
+import Page from '#components/next/Page';
 
 import i18n from './i18n.json';
 
@@ -59,7 +58,7 @@ export function Component() {
     return (
         <Page
             heading={strings.drefHeading}
-            breadCrumbs={(
+            breadcrumbs={(
                 <Breadcrumbs>
                     <Link to="home">
                         {strings.home}
@@ -70,29 +69,26 @@ export function Component() {
                     {strings.drefHeading}
                 </Breadcrumbs>
             )}
-            description={(
-                <ListView
-                    layout="block"
-                    withCenteredContents
-                >
-                    {strings.drefDescription}
-                    <DrefDecisionTreeButton
-                        // Remount on each navbar request so the modal reopens.
-                        key={treeRequestKey}
-                        buttonStyleVariant="outline"
-                        initiallyOpen={isDefined(treeRequestKey)}
-                    />
-                </ListView>
+            description={strings.drefDescription}
+            actions={(
+                <DrefDecisionTreeButton
+                    // Remount on each navbar request so the modal reopens.
+                    key={treeRequestKey}
+                    variant="secondary"
+                    initiallyOpen={isDefined(treeRequestKey)}
+                />
+            )}
+            navigation={(
+                <NavigationTabList ariaLabel={strings.drefNavigationLabel}>
+                    <NavigationTab to="drefAnticipatoryPillar">
+                        {strings.drefAnticipatoryPillarTab}
+                    </NavigationTab>
+                    <NavigationTab to="drefResponsePillar">
+                        {strings.drefResponsePillarTab}
+                    </NavigationTab>
+                </NavigationTabList>
             )}
         >
-            <NavigationTabList>
-                <NavigationTab to="drefAnticipatoryPillar">
-                    {strings.drefAnticipatoryPillarTab}
-                </NavigationTab>
-                <NavigationTab to="drefResponsePillar">
-                    {strings.drefResponsePillarTab}
-                </NavigationTab>
-            </NavigationTabList>
             <Outlet />
         </Page>
     );

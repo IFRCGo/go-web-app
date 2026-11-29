@@ -1,26 +1,23 @@
-import { useCallback } from 'react';
-import { WikiHelpSectionLineIcon } from '@ifrc-go/icons';
-import {
-    Button,
-    Container,
-    DateInput,
-    InputSection,
-    NumberInput,
-    TextArea,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { randomString } from '@togglecorp/fujs';
+import {
+    DateInput,
+    FieldGroup,
+    FormSection,
+    NumberInput,
+    RepeatableList,
+    TextArea,
+    useRepeatableList,
+} from '@ifrc-go/ui/next';
 import {
     type EntriesAsList,
     type Error,
     getErrorObject,
-    useFormArray,
+    getErrorString,
 } from '@togglecorp/toggle-form';
 
-import MultiImageWithCaptionInput from '#components/domain/MultiImageWithCaptionInput';
-import SourceInformationInput from '#components/domain/SourceInformationInput';
-import Link from '#components/Link';
-import NonFieldError from '#components/NonFieldError';
+import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
+import SourceInformationInput from '#components/next/domain/SourceInformationInput';
+import Link from '#components/next/Link';
 import TabPage from '#components/TabPage';
 import { DREF_ERF_URL } from '#utils/domain/dref';
 
@@ -34,7 +31,7 @@ import { type PartialFinalReport } from '../schema';
 import i18n from './i18n.json';
 
 type Value = PartialFinalReport;
-type SourceInformationFormFields = NonNullable<PartialFinalReport['source_information']>[number];
+
 interface Props {
     value: Value;
     setFieldValue: (...entries: EntriesAsList<Value>) => void;
@@ -60,110 +57,75 @@ function EventDetail(props: Props) {
 
     const error = getErrorObject(formError);
 
-    const {
-        setValue: onSourceInformationChange,
-        removeValue: onSourceInformationRemove,
-    } = useFormArray<'source_information', SourceInformationFormFields>(
+    const sourceInformation = useRepeatableList(
         'source_information',
+        value.source_information,
         setFieldValue,
     );
+    const sourceInformationError = getErrorObject(error?.source_information);
 
-    const handleSourceInformationAdd = useCallback(() => {
-        const newSourceInformationItem: SourceInformationFormFields = {
-            client_id: randomString(),
-        };
-
-        setFieldValue(
-            (oldValue: SourceInformationFormFields[] | undefined) => (
-                [...(oldValue ?? []), newSourceInformationItem]
-            ),
-            'source_information' as const,
-        );
-    }, [setFieldValue]);
+    const isImminent = value.type_of_dref === TYPE_IMMINENT;
+    const eventDateLabel = value.type_of_onset === ONSET_SUDDEN
+        ? strings.drefFormEventDate
+        : strings.drefFormSlowEventDate;
+    const eventDescriptionLabel = isImminent
+        ? strings.drefFormImminentDisaster
+        : strings.drefFormWhatWhereWhen;
+    const eventScopeLabel = isImminent
+        ? strings.drefFormEventsImpact
+        : strings.drefFormScopeAndScaleEvent;
 
     return (
         <TabPage>
-            <Container heading={strings.drefFormDescriptionEvent}>
-                {value.type_of_dref !== TYPE_IMMINENT && (
-                    <InputSection
-                        title={(
-                            value.type_of_onset === ONSET_SUDDEN
-                                ? strings.drefFormEventDate
-                                : strings.drefFormSlowEventDate
-                        )}
-                    >
+            <FormSection
+                heading={strings.drefFormDescriptionEvent}
+                disabled={disabled}
+                readOnly={readOnly}
+            >
+                {!isImminent && (
+                    <FieldGroup heading={eventDateLabel}>
                         <DateInput
                             name="event_date"
+                            ariaLabel={eventDateLabel}
                             value={value.event_date}
                             onChange={setFieldValue}
-                            error={error?.event_date}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            error={getErrorString(error?.event_date)}
                         />
-                    </InputSection>
+                    </FieldGroup>
                 )}
-
-                <InputSection
-                    title={strings.numericDetails}
-                    numPreferredColumns={2}
+                <FieldGroup
+                    heading={strings.numericDetails}
+                    description={(
+                        <Link
+                            href={DREF_ERF_URL}
+                            variant="underline"
+                            external
+                        >
+                            {strings.drefFormClickEmergencyResponseFramework}
+                        </Link>
+                    )}
+                    layoutOptions={{ numPreferredColumns: 2 }}
                 >
                     <NumberInput
                         name="number_of_people_affected"
-                        label={value?.type_of_dref === TYPE_IMMINENT ? (
-                            <>
-                                {strings.drefFormRiskPeopleLabel}
-                                <Link
-                                    title={strings.drefFormClickEmergencyResponseFramework}
-                                    href={DREF_ERF_URL}
-                                    external
-                                >
-                                    <WikiHelpSectionLineIcon />
-                                </Link>
-                            </>
-                        ) : (
-                            <>
-                                {strings.drefFormPeopleAffected}
-                                <Link
-                                    title={strings.drefFormClickEmergencyResponseFramework}
-                                    href={DREF_ERF_URL}
-                                    external
-                                >
-                                    <WikiHelpSectionLineIcon />
-                                </Link>
-                            </>
-                        )}
+                        label={isImminent
+                            ? strings.drefFormRiskPeopleLabel
+                            : strings.drefFormPeopleAffected}
+                        hint={isImminent
+                            ? strings.drefFormPeopleAffectedDescriptionImminent
+                            : strings.drefFormPeopleAffectedDescriptionSlowSudden}
                         value={value?.number_of_people_affected}
                         onChange={setFieldValue}
-                        error={error?.number_of_people_affected}
-                        hint={(
-                            value?.type_of_dref === TYPE_IMMINENT
-                                ? strings.drefFormPeopleAffectedDescriptionImminent
-                                : strings.drefFormPeopleAffectedDescriptionSlowSudden
-                        )}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.number_of_people_affected)}
                     />
-                    {value?.type_of_dref !== TYPE_IMMINENT && (
+                    {!isImminent && (
                         <NumberInput
-                            label={(
-                                <>
-                                    {strings.drefFormPeopleInNeed}
-                                    <Link
-                                        title={strings.drefFormClickEmergencyResponseFramework}
-                                        href={DREF_ERF_URL}
-                                        external
-                                    >
-                                        <WikiHelpSectionLineIcon />
-                                    </Link>
-                                </>
-                            )}
                             name="people_in_need"
+                            label={strings.drefFormPeopleInNeed}
+                            hint={strings.drefFormPeopleInNeedDescriptionSlowSudden}
                             value={value?.people_in_need}
                             onChange={setFieldValue}
-                            error={error?.people_in_need}
-                            hint={strings.drefFormPeopleInNeedDescriptionSlowSudden}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            error={getErrorString(error?.people_in_need)}
                         />
                     )}
                     <NumberInput
@@ -171,142 +133,109 @@ function EventDetail(props: Props) {
                         label={strings.drefFormAffectedMaleLabel}
                         value={value?.estimated_number_of_affected_male}
                         onChange={setFieldValue}
-                        error={error?.estimated_number_of_affected_male}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.estimated_number_of_affected_male)}
                     />
                     <NumberInput
                         name="estimated_number_of_affected_female"
                         label={strings.drefFormAffectedFemaleLabel}
                         value={value?.estimated_number_of_affected_female}
                         onChange={setFieldValue}
-                        error={error?.estimated_number_of_affected_female}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.estimated_number_of_affected_female)}
                     />
                     <NumberInput
                         name="estimated_number_of_affected_girls_under_18"
                         label={strings.drefFormAffectedMinorGirlsLabel}
                         value={value?.estimated_number_of_affected_girls_under_18}
                         onChange={setFieldValue}
-                        error={error?.estimated_number_of_affected_girls_under_18}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.estimated_number_of_affected_girls_under_18)}
                     />
                     <NumberInput
                         name="estimated_number_of_affected_boys_under_18"
                         label={strings.drefFormAffectedMinorBoysLabel}
                         value={value?.estimated_number_of_affected_boys_under_18}
                         onChange={setFieldValue}
-                        error={error?.estimated_number_of_affected_boys_under_18}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.estimated_number_of_affected_boys_under_18)}
                     />
-                </InputSection>
-                <InputSection
-                    title={
-                        value.type_of_dref !== TYPE_IMMINENT
-                            ? strings.drefFormWhatWhereWhen
-                            : strings.drefFormImminentDisaster
-                    }
-                    description={value.type_of_dref !== TYPE_IMMINENT ? (
+                </FieldGroup>
+                <FieldGroup
+                    heading={eventDescriptionLabel}
+                    description={isImminent ? strings.drefFormImminentDisasterGuidance : (
                         <>
-                            <p>
-                                {strings.drefFormWhatWhereWhenDescriptionHeading}
-                            </p>
+                            {strings.drefFormWhatWhereWhenDescriptionHeading}
                             <ol>
-                                <li>
-                                    {strings.drefFormWhatWhereWhenDescriptionPoint1}
-                                </li>
-                                <li>
-                                    {strings.drefFormWhatWhereWhenDescriptionPoint2}
-                                </li>
-                                <li>
-                                    {strings.drefFormWhatWhereWhenDescriptionPoint3}
-                                </li>
+                                <li>{strings.drefFormWhatWhereWhenDescriptionPoint1}</li>
+                                <li>{strings.drefFormWhatWhereWhenDescriptionPoint2}</li>
+                                <li>{strings.drefFormWhatWhereWhenDescriptionPoint3}</li>
                             </ol>
                         </>
-                    ) : (
-                        strings.drefFormImminentDisasterGuidance
                     )}
                 >
                     <TextArea
                         name="event_description"
-                        onChange={setFieldValue}
+                        ariaLabel={eventDescriptionLabel}
                         value={value.event_description}
-                        error={error?.event_description}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.event_description)}
                     />
-                </InputSection>
-                {value?.type_of_dref !== TYPE_IMMINENT && (
-                    <InputSection
-                        title={strings.drefFormUploadPhotos}
+                </FieldGroup>
+                {!isImminent && (
+                    <FieldGroup
+                        heading={strings.drefFormUploadPhotos}
                         description={strings.drefFormUploadPhotosLimitation}
                     >
-                        <MultiImageWithCaptionInput
-                            label={strings.drefFinalReportFormSelectImages}
-                            url="/api/v2/dref-files/multiple/"
+                        <MultiFileObjectInput
                             name="images_file"
+                            url="/api/v2/dref-files/multiple/"
+                            accept="image/*"
                             value={value.images_file}
                             onChange={setFieldValue}
+                            error={getErrorObject(error?.images_file)}
                             fileIdToUrlMap={fileIdToUrlMap}
                             setFileIdToUrlMap={setFileIdToUrlMap}
-                            error={getErrorObject(error?.images_file)}
-                            readOnly={readOnly}
-                            disabled={disabled}
                             useCurrentLanguageForMutation
-                        />
-                    </InputSection>
+                        >
+                            {strings.drefFinalReportFormSelectImages}
+                        </MultiFileObjectInput>
+                    </FieldGroup>
                 )}
                 {/* FIXME: The logic is not present in Final Form */}
                 {value.type_of_dref !== TYPE_ASSESSMENT && (
-                    <InputSection
-                        title={value.type_of_dref !== TYPE_IMMINENT
-                            ? strings.drefFormScopeAndScaleEvent
-                            : strings.drefFormEventsImpact}
-                        description={
-                            value.type_of_dref !== TYPE_IMMINENT
-                                ? strings.drefFormScopeAndScaleDescription
-                                : strings.drefFormEventsImpactDescription
-                        }
+                    <FieldGroup
+                        heading={eventScopeLabel}
+                        description={isImminent
+                            ? strings.drefFormEventsImpactDescription
+                            : strings.drefFormScopeAndScaleDescription}
                     >
                         <TextArea
                             name="event_scope"
-                            onChange={setFieldValue}
+                            ariaLabel={eventScopeLabel}
                             value={value.event_scope}
-                            error={error?.event_scope}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.event_scope)}
                         />
-                    </InputSection>
+                    </FieldGroup>
                 )}
-                <InputSection
-                    title={strings.drefFormSourceInformationTitle}
+                <FieldGroup
+                    heading={strings.drefFormSourceInformationTitle}
                     description={strings.drefFormSourceInformationDescription}
                 >
-                    <NonFieldError error={getErrorObject(error?.source_information)} />
-                    {value.source_information?.map((source, index) => (
-                        <SourceInformationInput
-                            key={source.client_id}
-                            index={index}
-                            value={source}
-                            onChange={onSourceInformationChange}
-                            onRemove={onSourceInformationRemove}
-                            error={getErrorObject(error?.source_information)}
-                            readOnly={readOnly}
-                            disabled={disabled}
-                        />
-                    ))}
-                    <Button
-                        name={undefined}
-                        onClick={handleSourceInformationAdd}
-                        disabled={disabled || readOnly}
+                    <RepeatableList
+                        addLabel={strings.drefFormSourceInformationAddButton}
+                        onAdd={sourceInformation.add}
+                        error={getErrorString(error?.source_information)}
                     >
-                        {strings.drefFormSourceInformationAddButton}
-                    </Button>
-                </InputSection>
-            </Container>
+                        {value.source_information?.map((source) => (
+                            <SourceInformationInput
+                                key={source.client_id}
+                                value={source}
+                                onChange={sourceInformation.update}
+                                onRemove={sourceInformation.remove}
+                                error={getErrorObject(sourceInformationError?.[source.client_id])}
+                            />
+                        ))}
+                    </RepeatableList>
+                </FieldGroup>
+            </FormSection>
         </TabPage>
     );
 }

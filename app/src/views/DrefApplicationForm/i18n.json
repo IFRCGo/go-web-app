@@ -19,6 +19,8 @@
         "formBackButtonLabel": "Back",
         "formLoadingMessage": "Loading DREF Application...",
         "formEditNotAvailableInSelectedLanguageMessage": "DREF Application is not available for edit in the selected language!",
-        "drefFeedbackForm": "Provide feedback on IFRC DREF"
+        "drefFeedbackForm": "Provide feedback on IFRC DREF",
+        "formReadOnlyBannerMessage": "This form is currently in view-only mode!",
+        "formErrorFallbackMessage": "Please correct all the errors before submission!"
     }
 }

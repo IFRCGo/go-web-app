@@ -8,13 +8,13 @@ import {
 } from '@ifrc-go/ui/next';
 import { isDefined } from '@togglecorp/fujs';
 
-import DrefDecisionTreeCallout from '#components/domain/DrefDecisionTreeCallout';
-import DrefDocumentLink from '#components/domain/DrefDocumentLink';
-import DrefKeyResources from '#components/domain/DrefKeyResources';
-import Faq from '#components/domain/Faq';
-import FaqHeading from '#components/domain/Faq/FaqHeading';
-import TermText from '#components/domain/Faq/TermText';
-import FaqList from '#components/domain/FaqList';
+import DrefDecisionTreeCallout from '#components/next/domain/DrefDecisionTreeCallout';
+import DrefDocumentLink from '#components/next/domain/DrefDocumentLink';
+import DrefKeyResources from '#components/next/domain/DrefKeyResources';
+import Faq from '#components/next/domain/Faq';
+import FaqHeading from '#components/next/domain/Faq/FaqHeading';
+import TermText from '#components/next/domain/Faq/TermText';
+import FaqList from '#components/next/domain/FaqList';
 import Link from '#components/next/Link';
 import TabPage from '#components/TabPage';
 import { DREF_TYPE_RESPONSE } from '#utils/constants';
@@ -53,7 +53,6 @@ export function Component() {
                         {strings.drefApplicationFormLink}
                     </Link>
                     <DrefDocumentLink
-                        name="fullResponseGuidance"
                         url={DREF_RESPONSE_GUIDANCE_URL}
                         label={strings.fullResponseGuidanceLink}
                     />
@@ -306,7 +305,6 @@ export function Component() {
                     {isDefined(DREF_ADVANCE_PAYMENT_FORM_URL) && (
                         <ListView layoutOptions={{ wrap: true, alignItems: 'start' }}>
                             <DrefDocumentLink
-                                name="advancePaymentForm"
                                 url={DREF_ADVANCE_PAYMENT_FORM_URL}
                                 label={strings.faqAdvancePaymentFormLink}
                             />
@@ -317,7 +315,7 @@ export function Component() {
             <DrefDecisionTreeCallout />
             <DrefOperationsMap />
             <DrefOperationsTable />
-            <DrefKeyResources variant="response" />
+            <DrefKeyResources pillar="response" />
         </TabPage>
     );
 }

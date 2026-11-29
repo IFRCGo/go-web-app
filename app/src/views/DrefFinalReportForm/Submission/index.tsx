@@ -1,12 +1,11 @@
-import { useCallback } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Container,
     DateInput,
-    InputSection,
+    FieldGroup,
+    FormSection,
     NumberInput,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     addNumDaysToDate,
     addNumMonthsToDate,
@@ -18,15 +17,17 @@ import {
     type EntriesAsList,
     type Error,
     getErrorObject,
+    getErrorString,
 } from '@togglecorp/toggle-form';
 
-import GlideCodesInput from '#components/domain/GlideCodesInput';
+import ContactFieldGroup from '#components/next/domain/ContactFieldGroup';
+import GlideCodesInput from '#components/next/domain/GlideCodesInput';
+import TabPage from '#components/TabPage';
 
 import { TYPE_IMMINENT } from '../common';
 import { type PartialFinalReport } from '../schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type Value = PartialFinalReport;
 
@@ -51,451 +52,189 @@ function Submission(props: Props) {
 
     const error = getErrorObject(formError);
 
-    const handleTotalOperationTimeframeChange = useCallback(
-        (val: number | undefined, name: 'total_operation_timeframe') => {
-            setFieldValue(val, name);
-            const endDate = addNumMonthsToDate(
-                value.operation_start_date,
-                val,
-            );
-            if (isDefined(endDate)) {
-                setFieldValue(encodeDate(endDate), 'operation_end_date');
-            }
-        },
-        [setFieldValue, value.operation_start_date],
-    );
+    const handleTotalOperationTimeframeChange = (
+        val: number | undefined,
+        name: 'total_operation_timeframe',
+    ) => {
+        setFieldValue(val, name);
+        const endDate = addNumMonthsToDate(
+            value.operation_start_date,
+            val,
+        );
+        if (isDefined(endDate)) {
+            setFieldValue(encodeDate(endDate), 'operation_end_date');
+        }
+    };
 
-    const handleOperationStartDateChange = useCallback(
-        (val: string | undefined, name: 'operation_start_date') => {
-            setFieldValue(val, name);
-            let endDate;
-            if (value.type_of_dref === TYPE_IMMINENT) {
-                endDate = ceilToEndOfMonth(
-                    addNumDaysToDate(
-                        val,
-                        value.total_operation_timeframe_imminent,
-                    ),
-                );
-            } else {
-                endDate = addNumMonthsToDate(
+    const handleOperationStartDateChange = (
+        val: string | undefined,
+        name: 'operation_start_date',
+    ) => {
+        setFieldValue(val, name);
+        let endDate;
+        if (value.type_of_dref === TYPE_IMMINENT) {
+            endDate = ceilToEndOfMonth(
+                addNumDaysToDate(
                     val,
-                    value.total_operation_timeframe,
-                );
-            }
-            if (isDefined(endDate)) {
-                setFieldValue(encodeDate(endDate), 'operation_end_date');
-            }
-        },
-        [
-            setFieldValue,
-            value.total_operation_timeframe,
-            value.total_operation_timeframe_imminent,
-            value.type_of_dref,
-        ],
-    );
+                    value.total_operation_timeframe_imminent,
+                ),
+            );
+        } else {
+            endDate = addNumMonthsToDate(
+                val,
+                value.total_operation_timeframe,
+            );
+        }
+        if (isDefined(endDate)) {
+            setFieldValue(encodeDate(endDate), 'operation_end_date');
+        }
+    };
 
     return (
-        <div className={styles.submission}>
-            <Container
+        <TabPage>
+            <FormSection
                 heading={strings.drefFormOperationalTimeframes}
-                className={styles.operationalTimeframes}
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <InputSection
-                    withoutTitleSection
-                    numPreferredColumns={2}
-                >
+                <FieldGroup layoutOptions={{ numPreferredColumns: 2 }}>
                     <DateInput
-                        label={strings.finalReportStartOfOperation}
                         name="operation_start_date"
+                        label={strings.finalReportStartOfOperation}
                         value={value.operation_start_date}
                         onChange={handleOperationStartDateChange}
-                        error={error?.operation_start_date}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.operation_start_date)}
                     />
                     {value.type_of_dref === TYPE_IMMINENT ? (
                         <NumberInput
-                            label={strings.finalReportTotalOperatingTimeFrame}
                             name="total_operation_timeframe_imminent"
+                            label={strings.finalReportTotalOperatingTimeFrame}
                             value={value.total_operation_timeframe_imminent}
                             onChange={setFieldValue}
-                            error={error?.total_operation_timeframe_imminent}
-                            disabled={disabled}
+                            error={getErrorString(error?.total_operation_timeframe_imminent)}
                             readOnly
                         />
                     ) : (
                         <NumberInput
-                            label={strings.finalReportTotalOperatingTimeFrame}
                             name="total_operation_timeframe"
+                            label={strings.finalReportTotalOperatingTimeFrame}
                             value={value.total_operation_timeframe}
                             onChange={handleTotalOperationTimeframeChange}
-                            error={error?.total_operation_timeframe}
-                            readOnly={readOnly}
-                            disabled={disabled}
+                            error={getErrorString(error?.total_operation_timeframe)}
                         />
                     )}
-                </InputSection>
-                <InputSection
-                    withoutTitleSection
-                    numPreferredColumns={2}
-                >
                     <DateInput
-                        label={strings.finalReportEndOfOperation}
                         name="operation_end_date"
+                        label={strings.finalReportEndOfOperation}
                         value={value.operation_end_date}
                         onChange={setFieldValue}
-                        error={error?.operation_end_date}
-                        disabled={disabled}
+                        error={getErrorString(error?.operation_end_date)}
                         readOnly
                     />
                     <DateInput
-                        label={strings.finalReportDateOfPublication}
                         name="date_of_publication"
+                        label={strings.finalReportDateOfPublication}
                         value={value.date_of_publication}
                         onChange={setFieldValue}
-                        error={error?.date_of_publication}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.date_of_publication)}
                     />
-                </InputSection>
-            </Container>
-
-            <Container
+                </FieldGroup>
+            </FormSection>
+            <FormSection
                 heading={strings.drefFormTrackingData}
-                className={styles.trackingData}
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <InputSection
-                    title={strings.drefFormAppealCode}
+                <FieldGroup
+                    heading={strings.drefFormAppealCode}
                     description={strings.drefFormAppealCodeDescription}
-                    numPreferredColumns={2}
+                    layoutOptions={{ numPreferredColumns: 2 }}
                 >
                     <TextInput
                         name="appeal_code"
+                        ariaLabel={strings.drefFormAppealCode}
                         value={value.appeal_code}
                         onChange={setFieldValue}
-                        error={error?.appeal_code}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.appeal_code)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormGlideNum}
-                    numPreferredColumns={2}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.drefFormGlideNum}
+                    layoutOptions={{ numPreferredColumns: 2 }}
                 >
                     <GlideCodesInput
                         name="glide_codes"
                         value={value.glide_codes}
                         onChange={setFieldValue}
                         error={error?.glide_codes}
-                        readOnly={readOnly}
-                        disabled={disabled}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormAppealManager}
+                </FieldGroup>
+                <ContactFieldGroup
+                    heading={strings.drefFormAppealManager}
                     description={strings.drefFormAppealManagerDescription}
-                    numPreferredColumns={2}
-                >
-                    <TextInput
-                        label={strings.drefFormSubmissionNameLabel}
-                        name="ifrc_appeal_manager_name"
-                        value={value.ifrc_appeal_manager_name}
-                        onChange={setFieldValue}
-                        error={error?.ifrc_appeal_manager_name}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFormSubmissionTitleLabel}
-                        name="ifrc_appeal_manager_title"
-                        value={value.ifrc_appeal_manager_title}
-                        onChange={setFieldValue}
-                        error={error?.ifrc_appeal_manager_title}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFromSubmissionEmailLabel}
-                        name="ifrc_appeal_manager_email"
-                        value={value.ifrc_appeal_manager_email}
-                        onChange={setFieldValue}
-                        error={error?.ifrc_appeal_manager_email}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFromSubmissionPhoneNumberLabel}
-                        name="ifrc_appeal_manager_phone_number"
-                        value={value.ifrc_appeal_manager_phone_number}
-                        onChange={setFieldValue}
-                        error={error?.ifrc_appeal_manager_phone_number}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormProjectManager}
+                    namePrefix="ifrc_appeal_manager"
+                    value={value}
+                    setFieldValue={setFieldValue}
+                    error={formError}
+                />
+                <ContactFieldGroup
+                    heading={strings.drefFormProjectManager}
                     description={strings.drefFormProjectManagerDescription}
-                    numPreferredColumns={2}
+                    namePrefix="ifrc_project_manager"
+                    value={value}
+                    setFieldValue={setFieldValue}
+                    error={formError}
+                />
+                <ContactFieldGroup
+                    heading={strings.drefFormNationalSocietyContact}
+                    namePrefix="national_society_contact"
+                    value={value}
+                    setFieldValue={setFieldValue}
+                    error={formError}
+                />
+                <ContactFieldGroup
+                    heading={strings.drefFormIfrcEmergency}
+                    namePrefix="ifrc_emergency"
+                    value={value}
+                    setFieldValue={setFieldValue}
+                    error={formError}
+                />
+                <ContactFieldGroup
+                    heading={strings.drefFormDrefRegionalPoint}
+                    namePrefix="regional_focal_point"
+                    value={value}
+                    setFieldValue={setFieldValue}
+                    error={formError}
+                />
+                <ContactFieldGroup
+                    heading={strings.drefFormMediaContact}
+                    namePrefix="media_contact"
+                    value={value}
+                    setFieldValue={setFieldValue}
+                    error={formError}
+                />
+                <ContactFieldGroup
+                    heading={strings.drefFormNationalSocietyIntegrityTitle}
+                    namePrefix="national_society_integrity_contact"
+                    value={value}
+                    setFieldValue={setFieldValue}
+                    error={formError}
+                />
+                <FieldGroup
+                    heading={strings.drefFormNationalSocietyHotlineNumberTitle}
+                    layoutOptions={{ numPreferredColumns: 2 }}
                 >
                     <TextInput
-                        label={strings.drefFormSubmissionNameLabel}
-                        name="ifrc_project_manager_name"
-                        value={value.ifrc_project_manager_name}
-                        onChange={setFieldValue}
-                        error={error?.ifrc_project_manager_name}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFormSubmissionTitleLabel}
-                        name="ifrc_project_manager_title"
-                        value={value.ifrc_project_manager_title}
-                        onChange={setFieldValue}
-                        error={error?.ifrc_project_manager_title}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFromSubmissionEmailLabel}
-                        name="ifrc_project_manager_email"
-                        value={value.ifrc_project_manager_email}
-                        onChange={setFieldValue}
-                        error={error?.ifrc_project_manager_email}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFromSubmissionPhoneNumberLabel}
-                        name="ifrc_project_manager_phone_number"
-                        value={value.ifrc_project_manager_phone_number}
-                        onChange={setFieldValue}
-                        error={error?.ifrc_project_manager_phone_number}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormNationalSocietyContact}
-                    numPreferredColumns={2}
-                >
-                    <TextInput
-                        label={strings.drefFormSubmissionNameLabel}
-                        name="national_society_contact_name"
-                        value={value.national_society_contact_name}
-                        onChange={setFieldValue}
-                        error={error?.national_society_contact_name}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFormSubmissionTitleLabel}
-                        name="national_society_contact_title"
-                        value={value.national_society_contact_title}
-                        onChange={setFieldValue}
-                        error={error?.national_society_contact_title}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFromSubmissionEmailLabel}
-                        name="national_society_contact_email"
-                        value={value.national_society_contact_email}
-                        onChange={setFieldValue}
-                        error={error?.national_society_contact_email}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFromSubmissionPhoneNumberLabel}
-                        name="national_society_contact_phone_number"
-                        value={value.national_society_contact_phone_number}
-                        onChange={setFieldValue}
-                        error={error?.national_society_contact_phone_number}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormIfrcEmergency}
-                    numPreferredColumns={2}
-                >
-                    <TextInput
-                        label={strings.drefFormSubmissionNameLabel}
-                        name="ifrc_emergency_name"
-                        value={value.ifrc_emergency_name}
-                        onChange={setFieldValue}
-                        error={error?.ifrc_emergency_name}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFormSubmissionTitleLabel}
-                        name="ifrc_emergency_title"
-                        value={value.ifrc_emergency_title}
-                        onChange={setFieldValue}
-                        error={error?.ifrc_emergency_title}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFromSubmissionEmailLabel}
-                        name="ifrc_emergency_email"
-                        value={value.ifrc_emergency_email}
-                        onChange={setFieldValue}
-                        error={error?.ifrc_emergency_email}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFromSubmissionPhoneNumberLabel}
-                        name="ifrc_emergency_phone_number"
-                        value={value.ifrc_emergency_phone_number}
-                        onChange={setFieldValue}
-                        error={error?.ifrc_emergency_phone_number}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormDrefRegionalPoint}
-                    numPreferredColumns={2}
-                >
-                    <TextInput
-                        label={strings.drefFormFocalPointNameLabel}
-                        name="regional_focal_point_name"
-                        value={value.regional_focal_point_name}
-                        onChange={setFieldValue}
-                        error={error?.regional_focal_point_name}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFormFocalPointTitleLabel}
-                        name="regional_focal_point_title"
-                        value={value.regional_focal_point_title}
-                        onChange={setFieldValue}
-                        error={error?.regional_focal_point_title}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFromFocalPointEmailLabel}
-                        name="regional_focal_point_email"
-                        value={value.regional_focal_point_email}
-                        onChange={setFieldValue}
-                        error={error?.regional_focal_point_email}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFromFocalPointPhoneNumberLabel}
-                        name="regional_focal_point_phone_number"
-                        value={value.regional_focal_point_phone_number}
-                        onChange={setFieldValue}
-                        error={error?.regional_focal_point_phone_number}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormMediaContact}
-                    numPreferredColumns={2}
-                >
-                    <TextInput
-                        label={strings.drefFormSubmissionNameLabel}
-                        name="media_contact_name"
-                        value={value.media_contact_name}
-                        onChange={setFieldValue}
-                        error={error?.media_contact_name}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFormSubmissionTitleLabel}
-                        name="media_contact_title"
-                        value={value.media_contact_title}
-                        onChange={setFieldValue}
-                        error={error?.media_contact_title}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFromSubmissionEmailLabel}
-                        name="media_contact_email"
-                        value={value.media_contact_email}
-                        onChange={setFieldValue}
-                        error={error?.media_contact_email}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFromSubmissionPhoneNumberLabel}
-                        name="media_contact_phone_number"
-                        value={value.media_contact_phone_number}
-                        onChange={setFieldValue}
-                        error={error?.media_contact_phone_number}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormNationalSocietyIntegrityTitle}
-                    numPreferredColumns={2}
-                >
-                    <TextInput
-                        label={strings.drefFormIntegrityContactNameLabel}
-                        name="national_society_integrity_contact_name"
-                        value={value.national_society_integrity_contact_name}
-                        onChange={setFieldValue}
-                        error={error?.national_society_integrity_contact_name}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFormIntegrityContactTitleLabel}
-                        name="national_society_integrity_contact_title"
-                        value={value.national_society_integrity_contact_title}
-                        onChange={setFieldValue}
-                        error={error?.national_society_integrity_contact_title}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFormIntegrityContactEmailLabel}
-                        name="national_society_integrity_contact_email"
-                        value={value.national_society_integrity_contact_email}
-                        onChange={setFieldValue}
-                        error={error?.national_society_integrity_contact_email}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                    <TextInput
-                        label={strings.drefFormIntegrityContactPhoneNumberLabel}
-                        name="national_society_integrity_contact_phone_number"
-                        value={value.national_society_integrity_contact_phone_number}
-                        onChange={setFieldValue}
-                        error={error?.national_society_integrity_contact_phone_number}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                </InputSection>
-                <InputSection
-                    title={strings.drefFormNationalSocietyHotlineNumberTitle}
-                    numPreferredColumns={2}
-                >
-                    <TextInput
-                        label={strings.drefFormNationalSocietyHotlineNumberLabel}
                         name="national_society_hotline_phone_number"
+                        type="tel"
+                        label={strings.drefFormNationalSocietyHotlineNumberLabel}
                         value={value.national_society_hotline_phone_number}
                         onChange={setFieldValue}
-                        error={error?.national_society_hotline_phone_number}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                        error={getErrorString(error?.national_society_hotline_phone_number)}
                     />
-                </InputSection>
-            </Container>
-        </div>
+                </FieldGroup>
+            </FormSection>
+        </TabPage>
     );
 }
 

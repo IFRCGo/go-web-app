@@ -1,0 +1,8 @@
+{
+    "namespace": "common",
+    "strings": {
+        "sourceInformationInputNameLabel": "Name",
+        "sourceInformationInputLinkLabel": "Link",
+        "sourceInformationInputRemoveLabel": "Delete Source Information"
+    }
+}

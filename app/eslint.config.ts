@@ -182,7 +182,7 @@ const viewsConfig: Linter.Config = {
                 },
                 {
                     name: '@ifrc-go/ui/next',
-                    importNames: ['Link', 'MenuItem', 'Page'],
+                    importNames: ['Link', 'MenuItem', 'NavigationTab', 'Page'],
                     message: 'Use the app wrapper from #components, which maps route keys and app concerns.',
                 },
             ],
