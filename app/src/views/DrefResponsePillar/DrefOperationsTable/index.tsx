@@ -1,30 +1,29 @@
 import { useMemo } from 'react';
 import { SearchLineIcon } from '@ifrc-go/icons';
-import {
-    Button,
-    Container,
-    Pager,
-    SelectInput,
-    Table,
-    TextInput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
+    Section,
+    SelectInput,
+    Table,
+    TextInput,
+} from '@ifrc-go/ui/next';
+import {
     numericKeySelector,
     stringValueSelector,
 } from '@ifrc-go/ui/utils';
 import { isDefined } from '@togglecorp/fujs';
 
 import { APPEAL_TYPE_DREF } from '#components/domain/ActiveOperationMap/utils';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
 import {
     createAppealCodeColumn,
     createBudgetColumn,
     createCountryColumn,
     createDisasterTypeColumn,
-    createLinkColumn,
-} from '#utils/domain/tableHelpers';
+    createEventColumn,
+} from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     type GoApiUrlQuery,
@@ -51,32 +50,23 @@ const yearOptions = Array.from(
 );
 const appealKeySelector = (item: AppealListItem) => item.id;
 
-interface Props {
-    className?: string;
-}
-
-function DrefOperationsTable(props: Props) {
-    const { className } = props;
+function DrefOperationsTable() {
     const strings = useTranslation(i18n);
 
-    const {
-        page,
-        setPage,
-        limit,
-        offset,
-        rawFilter,
-        filter,
-        setFilterField,
-        resetFilter,
-        rawFiltered,
-        filtered,
-    } = useFilterState<{
+    const filterState = useFilterState<{
         search?: string,
         year?: number,
     }>({
         filter: {},
         pageSize: PAGE_SIZE,
     });
+    const {
+        limit,
+        offset,
+        rawFilter,
+        filter,
+        setFilterField,
+    } = filterState;
 
     const query = useMemo<AppealQueryParams>(
         () => ({
@@ -103,6 +93,8 @@ function DrefOperationsTable(props: Props) {
         query,
     });
 
+    const getRouteHref = useRouteHref();
+
     const columns = useMemo(
         () => ([
             createDateColumn<AppealListItem, Key>(
@@ -115,21 +107,14 @@ function DrefOperationsTable(props: Props) {
                 strings.drefOpsCode,
                 (item) => item.code,
             ),
-            createLinkColumn<AppealListItem, Key>(
+            // NOTE: about half of DREF appeals have no linked emergency;
+            // those show the name without a link
+            createEventColumn<AppealListItem, Key>(
                 'operation',
                 strings.drefOpsOperation,
                 (item) => item.name,
-                // NOTE: about half of DREF appeals have no linked emergency;
-                // without the guard the cell renders as a link that cannot resolve.
-                (item) => (isDefined(item.event)
-                    ? {
-                        to: 'emergenciesLayout',
-                        urlParams: { emergencyId: item.event },
-                    }
-                    : {
-                        to: undefined,
-                        withUnderline: false,
-                    }),
+                (item) => item.event,
+                getRouteHref,
             ),
             createDisasterTypeColumn<AppealListItem, Key>(
                 'dtype',
@@ -144,14 +129,12 @@ function DrefOperationsTable(props: Props) {
             createCountryColumn<AppealListItem, Key>(
                 'country',
                 strings.drefOpsCountry,
-                (item) => item.country?.name,
-                (item) => ({
-                    to: 'countriesLayout',
-                    urlParams: { countryId: item.country.id },
-                }),
+                (item) => item.country,
+                getRouteHref,
             ),
         ]),
         [
+            getRouteHref,
             strings.drefOpsStartDate,
             strings.drefOpsCode,
             strings.drefOpsOperation,
@@ -162,55 +145,44 @@ function DrefOperationsTable(props: Props) {
     );
 
     return (
-        <Container
-            className={className}
+        <Section
             heading={strings.drefOpsHeading}
-            withHeaderBorder
             filters={(
                 <>
                     <TextInput
                         name="search"
+                        ariaLabel={strings.drefOpsFilterSearchPlaceholder}
                         placeholder={strings.drefOpsFilterSearchPlaceholder}
+                        type="search"
                         value={rawFilter.search}
                         onChange={setFilterField}
-                        icons={<SearchLineIcon />}
+                        before={<SearchLineIcon />}
                     />
                     <SelectInput
-                        placeholder={strings.drefOpsFilterAllYears}
                         name="year"
+                        ariaLabel={strings.drefOpsFilterYearLabel}
+                        placeholder={strings.drefOpsFilterAllYears}
                         value={rawFilter.year}
                         onChange={setFilterField}
                         keySelector={numericKeySelector}
                         labelSelector={stringValueSelector}
                         options={yearOptions}
                     />
-                    {rawFiltered && (
-                        <Button
-                            name={undefined}
-                            onClick={resetFilter}
-                        >
-                            {strings.drefOpsClearFilters}
-                        </Button>
-                    )}
                 </>
             )}
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={response?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
+            list={{
+                state: filterState,
+                response,
+                pending,
+            }}
         >
             <Table
+                caption={strings.drefOpsHeading}
                 columns={columns}
                 keySelector={appealKeySelector}
                 data={response?.results}
-                pending={pending}
-                filtered={filtered}
             />
-        </Container>
+        </Section>
     );
 }
 
