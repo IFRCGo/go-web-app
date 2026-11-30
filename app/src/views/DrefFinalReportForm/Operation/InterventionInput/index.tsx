@@ -46,6 +46,7 @@ interface Props {
     titleMap: Record<string, string> | undefined;
     readOnly: boolean;
     disabled?: boolean;
+    sourcePlannedInterventionIds: number[] | undefined;
 }
 
 function InterventionInput(props: Props) {
@@ -58,12 +59,16 @@ function InterventionInput(props: Props) {
         titleMap,
         readOnly,
         disabled,
+        sourcePlannedInterventionIds,
     } = props;
 
     const strings = useTranslation(i18n);
 
     const onFieldChange = useFormObject(index, onChange, defaultInterventionValue);
-    const isSavedIntervention = isDefined(value.id);
+    const isSourceIntervention = isDefined(value.id) && (
+        isNotDefined(sourcePlannedInterventionIds)
+        || sourcePlannedInterventionIds.includes(value.id)
+    );
 
     const interventionLabel = isDefined(value.title)
         ? titleMap?.[value.title]
@@ -142,10 +147,10 @@ function InterventionInput(props: Props) {
                     name={index}
                     onClick={onRemove}
                     styleVariant="action"
-                    title={isSavedIntervention
+                    title={isSourceIntervention
                         ? strings.drefFinalReportInterventionCannotBeRemoved
                         : strings.drefFormRemoveIntervention}
-                    disabled={disabled || readOnly || isSavedIntervention}
+                    disabled={disabled || readOnly || isSourceIntervention}
                     before={<DeleteBinTwoLineIcon />}
                 >
                     {strings.drefFinalReportRemoveIntervention}

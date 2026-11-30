@@ -41,6 +41,7 @@ import ViewOnlyModeBanner from '#components/ViewOnlyModeBanner';
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
 import useAlert from '#hooks/useAlert';
 import {
+    DREF_STATUS_APPROVED,
     DREF_STATUS_DRAFT,
     DREF_STATUS_FAILED,
     DREF_STATUS_FINALIZED,
@@ -293,6 +294,32 @@ export function Component() {
     });
 
     const drefId = finalReportResponse?.dref;
+
+    const { response: drefResponse } = useRequest({
+        skip: isNotDefined(drefId),
+        url: '/api/v2/dref/{id}/',
+        pathVariables: isDefined(drefId) ? {
+            id: String(drefId),
+        } : undefined,
+    });
+
+    const sourceOpsUpdateId = drefResponse?.operational_update_details
+        ?.filter((opsUpdate) => opsUpdate.status === DREF_STATUS_APPROVED)
+        .sort((a, b) => (
+            (b.operational_update_number ?? 0) - (a.operational_update_number ?? 0)
+        ))[0]?.id;
+
+    const { response: sourceOpsUpdateResponse } = useRequest({
+        skip: isNotDefined(sourceOpsUpdateId),
+        url: '/api/v2/dref-op-update/{id}/',
+        pathVariables: isDefined(sourceOpsUpdateId) ? {
+            id: String(sourceOpsUpdateId),
+        } : undefined,
+    });
+
+    const sourcePlannedInterventionIds = (
+        isDefined(sourceOpsUpdateId) ? sourceOpsUpdateResponse : drefResponse
+    )?.planned_interventions?.map((intervention) => intervention.id).filter(isDefined);
 
     const {
         pending: updateFinalReportPending,
@@ -584,6 +611,9 @@ export function Component() {
                         <TabPanel name="operation">
                             <Operation
                                 value={value}
+                                sourcePlannedInterventionIds={
+                                    sourcePlannedInterventionIds
+                                }
                                 setFieldValue={setFieldValue}
                                 setValue={setValue}
                                 fileIdToUrlMap={fileIdToUrlMap}
