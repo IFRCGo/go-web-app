@@ -95,6 +95,32 @@ test('a read-only checkbox stays focusable and says it is read-only', () => {
     expect(html).not.toContain('disabled=""');
 });
 
+test('a label mixing text and a link stays one element, so it flows as one line', () => {
+    const label = (
+        <>
+            I agree with the
+            {' '}
+            <a href="/principles/">principles</a>
+        </>
+    );
+    const labelInOneSpan = /<span>I agree with the <a href="\/principles\/">principles<\/a><\/span>/;
+    expect(renderToStaticMarkup(<Checkbox name="c" label={label} value onChange={noop} />))
+        .toMatch(labelInOneSpan);
+    expect(renderToStaticMarkup(<Switch name="s" label={label} value onChange={noop} />))
+        .toMatch(labelInOneSpan);
+    expect(renderToStaticMarkup(
+        <RadioInput
+            name="r"
+            label="Consent"
+            options={[{ key: 'a', label }]}
+            keySelector={(option) => option.key}
+            labelSelector={(option) => option.label}
+            value="a"
+            onChange={noop}
+        />,
+    )).toMatch(labelInOneSpan);
+});
+
 test('a switch is announced as a switch', () => {
     expect(renderToStaticMarkup(<Switch name="s" label="Notify" value onChange={noop} />))
         .toContain('role="switch"');

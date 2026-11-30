@@ -50,6 +50,16 @@ export const Default: Story = {
     },
 };
 
+export const DataOrderAndColours: Story = {
+    args: {
+        ...Default.args,
+        colorSelector: (datum) => ((datum as Country).key === 'np'
+            ? 'var(--go-ui-color-primary-blue)'
+            : 'var(--go-ui-color-primary-red)'),
+        withoutSorting: true,
+    },
+};
+
 export const Pie: Story = {
     args: Default.args,
     render: () => (

@@ -153,6 +153,31 @@ test('an expandable section is a details element', () => {
     const html = renderToStaticMarkup(
         <ExpandableSection heading="What is a DREF?" name="faq" initiallyExpanded>a</ExpandableSection>,
     );
-    expect(html).toMatch(/^<details [^>]*name="faq"[^>]*open=""/);
+    expect(html).toMatch(/<details [^>]*name="faq"[^>]*open=""/);
     expect(html).toContain('<summary');
+});
+
+test('an expandable section shows its description in the summary and its actions beside it', () => {
+    const html = renderToStaticMarkup(
+        <ExpandableSection
+            heading="Summary"
+            description="12 / 40 benchmarks assessed"
+            actions={<button type="button">Rate</button>}
+        >
+            content
+        </ExpandableSection>,
+    );
+    const summary = html.match(/<summary[^>]*>.*<\/summary>/)?.[0] ?? '';
+    expect(summary).toContain('12 / 40 benchmarks assessed');
+    expect(summary).not.toContain('Rate');
+    // NOTE: outside <details>, so the actions stay visible while it is closed
+    expect(html.indexOf('</details>')).toBeLessThan(html.indexOf('Rate'));
+
+    const labelId = summary.match(/aria-labelledby="([^"]+)"/)?.[1];
+    const descriptionId = summary.match(/aria-describedby="([^"]+)"/)?.[1];
+    expect(summary).toMatch(new RegExp(`<h\\d id="${labelId}"[^>]*>Summary</h\\d>`));
+    expect(summary).toContain(`id="${descriptionId}"`);
+
+    expect(renderToStaticMarkup(<ExpandableSection heading="Summary">c</ExpandableSection>))
+        .not.toContain('aria-labelledby');
 });

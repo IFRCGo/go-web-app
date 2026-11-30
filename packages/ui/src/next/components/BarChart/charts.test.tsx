@@ -69,6 +69,24 @@ test('bars are sorted, capped and named', () => {
     expect(html).not.toContain('>a<');
 });
 
+test('bars can keep the data order and take a colour each', () => {
+    const html = renderToStaticMarkup(
+        <BarChart
+            ariaLabel="By area"
+            data={rows}
+            keySelector={idSelector}
+            valueSelector={valueSelector}
+            labelSelector={idSelector}
+            colorSelector={(row) => (row.id === 'a' ? 'red' : 'blue')}
+            withoutSorting
+        />,
+    );
+    expect(html.indexOf('>a<')).toBeLessThan(html.indexOf('>b<'));
+    expect(html.indexOf('>b<')).toBeLessThan(html.indexOf('>c<'));
+    expect(html).toContain('background-color:red');
+    expect(html.match(/background-color:blue/g)).toHaveLength(2);
+});
+
 test('the pie is a named image with a text legend', () => {
     const html = renderToStaticMarkup(
         <PieChart

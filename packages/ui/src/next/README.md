@@ -23,6 +23,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 - Exposed components take only a curated `variant`, a `status`, or both. `status` is always `positive | information | warning | negative`, matching the colour tokens. Brand colours (`primary`, `secondary`) are a separate concept.
 - Building blocks offer independent props, each controlling one thing (for example `tone`, `fill`, `withBorder` and `shape` on `ButtonLayout`).
 - Variant sets are closed per component. Token scales are never narrowed: every component that takes spacing or text size accepts the full scale.
+- An icon-only control is a `Button` or `Link` with `variant="icon"`. With it, `ariaLabel` is required and is both the tooltip and the accessible name. There is no separate IconButton.
 
 ### Few props: flavours, context and options objects
 
@@ -38,11 +39,19 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 
 ### Strict types
 
-- Props that exclude each other are a union whose other branches are `?: never`: an input takes exactly one of `label` and `ariaLabel`; `Button` takes `onClick` or `onConfirm`; `MenuItem` takes `href`, `onClick` or `onConfirm`.
+- Props that exclude each other are a union whose other branches are `?: never`: an input takes exactly one of `label` and `ariaLabel`; `Button` takes `onClick` or `onConfirm`; `MenuItem` takes `href`, `onClick` or `onConfirm`; `variant="icon"` requires `ariaLabel` and other variants reject it; a `FieldGroup` with `withFullWidth` takes no heading-column props.
+- A wrapper that omits props from a union type uses a distributive omit (`DistributiveOmit` in the app), since a plain `Omit` merges the branches and loses these rules.
 - Props that only work together are required together (sorting with its change handler, sub-rows with the expanded keys).
 - One concept has one prop: no `withX` next to `withoutX`, and no two props that can contradict each other.
 - The value type follows configuration (`multiple` decides whether a select holds one key or an array).
 - No `any` in public types. Forbidden combinations have type tests (`@ts-expect-error` cases run with the component tests).
+
+### Forms and tables
+
+- An input shows one message under it: the error, else the `warning` (a cross-field caution about that input), else the `hint`.
+- A `FieldGroup` has a heading column and an input column. Without a heading, the heading column stays empty, so its inputs line up with the rest of the form; `withFullWidth` spans the whole width for content that should.
+- A select-then-add picker sits in a `FieldGroup` whose heading also names the select (`ariaLabel`), so the select stays in the input column.
+- Tables load sub-rows lazily: `hasSubRows` decides which rows can expand, and `getSubRows` returns `undefined` while a row's sub-rows load. Column helpers take `invalidText`; `''` leaves a cell blank.
 
 ### Names
 
@@ -70,7 +79,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 
 - Components are built on the native element for what they do: `<dialog>`, `<details>`, the Popover API with anchor positioning, `<meter>`, `<search>`, `<time>`, `<fieldset disabled>`.
 - Browser support follows Baseline: widely available features are used freely, newly available ones only with a fallback, the rest only as an enhancement. The `browserslist` setting, `eslint-plugin-compat` and `stylelint-no-unsupported-browser-features` enforce it.
-- Every control has an accessible name, and the types require it: input `label` or `ariaLabel`, `IconButton` `label`, chart `ariaLabel`, `Image` `alt`, `Iframe` `title`.
+- Every control has an accessible name, and the types require it: input `label` or `ariaLabel`, `ariaLabel` on `variant="icon"` buttons and links, chart `ariaLabel`, `Image` `alt`, `Iframe` `title`.
 - Focus is never lost: dialogs and menus return it, and removing a row moves it to the next row or the add button.
 
 ### Every component ships with
@@ -82,7 +91,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 
 ## Using next in the app
 
-- Views import from `@ifrc-go/ui/next`. `Link`, `MenuItem` and `Page` come from the app wrappers in `#components/next/*`, which map route keys and add app concerns (document title, machine translation warning). Lint enforces both, and keeps `@ifrc-go/ui/next/base` out of views.
+- Views import from `@ifrc-go/ui/next`. `Link`, `MenuItem`, `NavigationTab` and `Page` come from the app wrappers in `#components/next/*`, which map route keys, mark the current route and add app concerns (document title, machine translation warning). Lint enforces both, and keeps `@ifrc-go/ui/next/base` out of views.
 - Passing `className` or `style` to a next component in a view is a lint warning. A needed variation is added to the library (variant, token, `layoutOptions` field); an app wrapper built from `/base`, marked `FIXME`, is the fallback.
 - Shared domain components get next versions in `app/src/components/next/domain/<Name>/`, beside the v2 ones. Their strings use the `common` namespace with keys prefixed by the component name. A next version is added together with its first caller, and the v2 version is removed with its last caller.
 - Table columns for GO records with a known width (country, appeal code, emergency, title, disaster type, budget) come from `#utils/domain/tableColumns`; views do not set their width.

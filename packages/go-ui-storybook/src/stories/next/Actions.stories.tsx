@@ -100,6 +100,10 @@ export const MenusAndPopups: Story = {
             <Menu icon={<MoreFillIcon />} ariaLabel="More actions">
                 <MenuItem name="export" onClick={fn()}>Export</MenuItem>
             </Menu>
+            <Menu label="Sort by: Rating" variant="tertiary">
+                <MenuItem name="component" onClick={fn()} checked={false}>Component</MenuItem>
+                <MenuItem name="rating" onClick={fn()} checked>Rating</MenuItem>
+            </Menu>
             <Dropdown label="Share">Share options go here.</Dropdown>
             <MoreInfo heading="About the data">Figures come from the latest field report.</MoreInfo>
         </ListView>

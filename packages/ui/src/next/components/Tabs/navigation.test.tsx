@@ -4,6 +4,8 @@ import {
     test,
 } from 'vitest';
 
+import tabStyles from '#next/base/TabLayout/styles.module.css';
+
 import Breadcrumbs from '../Breadcrumbs';
 import Link from '../Link';
 import NavigationTab from '../NavigationTab';
@@ -63,6 +65,24 @@ test('navigation tabs are links; the current page is marked', () => {
     expect(html).toContain('<nav aria-label="Emergency sections">');
     expect(html).toMatch(/<a[^>]*aria-current="page"[^>]*href="\/e\/1\/details\/"/);
     expect(html.match(/aria-current/g)).toHaveLength(1);
+});
+
+test('a completed navigation step is marked as done, only in a step list', () => {
+    const html = renderToStaticMarkup(
+        <NavigationTabList ariaLabel="Steps" variant="step">
+            <NavigationTab href="/1/" completed>Overview</NavigationTab>
+            <NavigationTab href="/2/" active>Assessment</NavigationTab>
+        </NavigationTabList>,
+    );
+    expect(html.match(new RegExp(tabStyles.completed, 'g'))).toHaveLength(2);
+    expect(html.indexOf(tabStyles.completed)).toBeLessThan(html.indexOf('Overview'));
+    expect(html.lastIndexOf(tabStyles.completed)).toBeLessThan(html.indexOf('Overview'));
+
+    expect(renderToStaticMarkup(
+        <NavigationTabList ariaLabel="Sections">
+            <NavigationTab href="/1/" completed>Overview</NavigationTab>
+        </NavigationTabList>,
+    )).not.toContain(tabStyles.completed);
 });
 
 test('breadcrumbs are a labelled list ending at the current page', () => {

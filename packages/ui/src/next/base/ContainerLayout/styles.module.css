@@ -38,7 +38,7 @@
             display: none;
         }
 
-        .inert-content {
+        .overlay-content {
             display: contents;
         }
 
@@ -55,7 +55,7 @@
                 inset: 0;
             }
 
-            .inert-content > * {
+            .overlay-content > * {
                 opacity: var(--go-ui-opacity-disabled-element);
             }
         }

@@ -6,13 +6,13 @@ import { isNotDefined } from '@togglecorp/fujs';
 
 const TYPE_AHEAD_RESET_MS = 500;
 
-/** The enabled menu items in DOM order */
+/** The enabled menu items in DOM order, choices included */
 function getMenuItems(container: HTMLElement | null): HTMLElement[] {
     if (isNotDefined(container)) {
         return [];
     }
     return Array.from(
-        container.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+        container.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]'),
     ).filter((item) => (
         !item.hasAttribute('disabled')
         && item.getAttribute('aria-disabled') !== 'true'

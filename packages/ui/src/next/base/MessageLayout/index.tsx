@@ -16,6 +16,8 @@ export interface Props {
     actions?: React.ReactNode;
     /** Smaller sizing for cards and other constrained surfaces */
     compact?: boolean;
+    /** block: icon above the text; inline: one row with no minimum height, as in a table row */
+    layout?: 'block' | 'inline';
     /** A spinner in place of the icon */
     pending?: boolean;
 }
@@ -33,6 +35,7 @@ function MessageLayout(props: Props) {
         description,
         actions,
         compact = false,
+        layout = 'block',
         pending = false,
     } = props;
 
@@ -44,6 +47,7 @@ function MessageLayout(props: Props) {
                 styles.message,
                 status === 'negative' && styles.errored,
                 compact && styles.compact,
+                layout === 'inline' && styles.inlineLayout,
                 className,
             )}
         >

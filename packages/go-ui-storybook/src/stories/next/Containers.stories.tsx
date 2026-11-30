@@ -8,6 +8,7 @@ import {
     KeyFigureCard,
     Page,
     Section,
+    Switch,
     Text,
     TextInput,
     useDialogState,
@@ -98,6 +99,20 @@ export const Disclosure: Story = {
         <Section heading="FAQ">
             <ExpandableSection heading="What is a DREF?" name="faq" initiallyExpanded>The Disaster Response Emergency Fund.</ExpandableSection>
             <ExpandableSection heading="Who can apply?" name="faq">National Societies.</ExpandableSection>
+        </Section>
+    ),
+};
+
+export const DisclosureWithActions: Story = {
+    render: () => (
+        <Section heading="Regions">
+            <ExpandableSection
+                heading="Asia Pacific"
+                description="2 countries selected"
+                actions={<Switch name="asia" ariaLabel="Asia Pacific" value onChange={fn()} />}
+            >
+                <Text>Countries of the region</Text>
+            </ExpandableSection>
         </Section>
     ),
 };

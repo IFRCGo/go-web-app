@@ -69,7 +69,8 @@ function RadioOption<KEY extends RadioKey>(props: RadioOptionProps<KEY>) {
                 ? <RadioButtonLineIcon className={_cs(styles.icon, styles.checked)} />
                 : <CheckboxBlankCircleLineIcon className={styles.icon} />}
             <span className={styles.content}>
-                {label}
+                {/* NOTE: one element, so text and links in the label flow as one line */}
+                <span>{label}</span>
                 {description && (
                     <TextLayout as="span" textColor="light" textSize="sm">
                         {description}

@@ -1,7 +1,9 @@
 import {
     type RefObject,
     useContext,
+    useLayoutEffect,
     useMemo,
+    useRef,
 } from 'react';
 import {
     _cs,
@@ -83,7 +85,11 @@ export interface Props extends Omit<React.HTMLProps<HTMLDivElement>, 'ref' | 'wr
     withContentWell?: boolean;
 
     pending?: boolean;
-    /** Keep showing the children under a spinner while pending */
+    /**
+     * Keep showing the children under a spinner while pending. Keep it set
+     * while the content can reload, so the content is not remounted when
+     * `pending` changes.
+     */
     overlayPending?: boolean;
     errored?: boolean;
     empty?: boolean;
@@ -170,6 +176,8 @@ function ContainerLayout(props: Props) {
         ...divProps
     } = props;
 
+    const overlayContentRef = useRef<HTMLDivElement>(null);
+    const focusBeforeOverlayRef = useRef<HTMLElement>(undefined);
     const defaults = useContext(LayoutDefaultsContext);
     const spacing = spacingFromProps ?? defaults.spacing;
     const spacingOffset = spacingOffsetFromProps + defaults.spacingOffset;
@@ -242,6 +250,34 @@ function ContainerLayout(props: Props) {
 
     const showChildren = !empty && !errored && (!pending || overlayPending);
     const childrenUnderOverlay = pending && overlayPending;
+
+    useLayoutEffect(() => {
+        const element = overlayContentRef.current;
+        if (isNotDefined(element)) {
+            return;
+        }
+        // NOTE: content under the spinner cannot be reached while it reloads;
+        // inert blurs what is focused in it (such as the button that started
+        // the reload), so that gets the focus back when the reload ends
+        if (childrenUnderOverlay) {
+            const { activeElement } = document;
+            if (activeElement instanceof HTMLElement && element.contains(activeElement)) {
+                focusBeforeOverlayRef.current = activeElement;
+            }
+            element.inert = true;
+            return;
+        }
+
+        element.inert = false;
+        const focusedElement = focusBeforeOverlayRef.current;
+        focusBeforeOverlayRef.current = undefined;
+        const focusLost = isNotDefined(document.activeElement)
+            || document.activeElement === document.body;
+        if (focusLost && isDefined(focusedElement) && element.contains(focusedElement)) {
+            focusedElement.focus({ preventScroll: true });
+        }
+    }, [childrenUnderOverlay, showChildren]);
+
     const mainContent = (isDefined(children) || empty || pending || errored || filtered) && (
         <ContainerStateContext.Provider value={containerState}>
             <StateMessage
@@ -254,13 +290,14 @@ function ContainerLayout(props: Props) {
                 compact={withCompactMessage}
                 withoutIcon={withoutMessageIcon}
             />
-            {showChildren && childrenUnderOverlay && (
-                // NOTE: content under the spinner cannot be reached while it reloads
-                <div className={styles.inertContent} inert>
+            {showChildren && overlayPending && (
+                // NOTE: the content keeps one tree while pending toggles, so
+                // nothing in it remounts when it reloads
+                <div ref={overlayContentRef} className={styles.overlayContent}>
                     {overflowChildren}
                 </div>
             )}
-            {showChildren && !childrenUnderOverlay && overflowChildren}
+            {showChildren && !overlayPending && overflowChildren}
         </ContainerStateContext.Provider>
     );
 

@@ -22,17 +22,22 @@ export interface Props<DATUM> {
     labelSelector: (datum: DATUM) => React.ReactNode;
     /** Extra detail shown on hover */
     tooltipSelector?: (datum: DATUM) => React.ReactNode;
+    /** The colour of each bar; defaults to the primary red */
+    colorSelector?: (datum: DATUM) => string;
     /** The value of a full bar; defaults to the largest value */
     maxValue?: number;
-    /** Shows the largest values only; defaults to 5 */
+    /** The number of bars shown; defaults to 5 */
     maxRows?: number;
+    /** Keeps the order of the data instead of putting the largest values first */
+    withoutSorting?: boolean;
     format?: NumberFormatPreset;
     formatOptions?: NumberFormatOptions;
 }
 
 /**
- * Horizontal bars for the largest values, each with its label and value as
- * text, so the chart reads without seeing the bars.
+ * Horizontal bars for the largest values (or the data in its order, with
+ * `withoutSorting`), each with its label and value as text, so the chart
+ * reads without seeing the bars.
  */
 function BarChart<DATUM>(props: Props<DATUM>) {
     const {
@@ -43,13 +48,15 @@ function BarChart<DATUM>(props: Props<DATUM>) {
         valueSelector,
         labelSelector,
         tooltipSelector,
+        colorSelector,
         maxValue: maxValueFromProps,
         maxRows = 5,
+        withoutSorting,
         format,
         formatOptions,
     } = props;
 
-    const rows = (data ?? [])
+    const definedRows = (data ?? [])
         .map((datum) => {
             const value = valueSelector(datum);
             return isDefined(value)
@@ -58,9 +65,11 @@ function BarChart<DATUM>(props: Props<DATUM>) {
                 }
                 : undefined;
         })
-        .filter(isDefined)
-        .sort((a, b) => b.value - a.value)
-        .slice(0, maxRows);
+        .filter(isDefined);
+    const orderedRows = withoutSorting
+        ? definedRows
+        : definedRows.sort((a, b) => b.value - a.value);
+    const rows = orderedRows.slice(0, maxRows);
 
     const maxValue = maxValueFromProps ?? Math.max(0, ...rows.map((row) => row.value));
     const fullValue = maxValue === 0 ? 1 : maxValue;
@@ -76,7 +85,10 @@ function BarChart<DATUM>(props: Props<DATUM>) {
                         <div className={styles.track} aria-hidden>
                             <div
                                 className={styles.bar}
-                                style={{ width: `${(Math.max(row.value, 0) / fullValue) * 100}%` }}
+                                style={{
+                                    width: `${(Math.max(row.value, 0) / fullValue) * 100}%`,
+                                    backgroundColor: colorSelector?.(row.datum),
+                                }}
                             />
                         </div>
                         <RawDisplay

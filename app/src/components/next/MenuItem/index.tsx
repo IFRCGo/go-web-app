@@ -27,6 +27,7 @@ interface RouteProps extends CommonProps {
     onConfirm?: never;
     confirmMessage?: never;
     confirmHeading?: never;
+    checked?: never;
 }
 
 type LibraryProps<NAME> = MenuItemBaseProps<NAME> & {

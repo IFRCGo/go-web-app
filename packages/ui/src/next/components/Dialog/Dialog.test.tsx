@@ -46,9 +46,9 @@ test('without onClose there is no close button', () => {
         .not.toContain('aria-label="Close"');
 });
 
-test('pending over content keeps it, inert', () => {
+test('pending over content keeps it, busy', () => {
     const html = renderToStaticMarkup(<Dialog heading="List" pending>items</Dialog>);
-    expect(html).toContain('inert');
+    expect(html).toContain('aria-busy="true"');
     expect(html).toContain('items');
     expect(renderToStaticMarkup(<Dialog heading="List" pending empty>items</Dialog>))
         .not.toContain('items');

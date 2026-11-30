@@ -64,6 +64,16 @@ function StepsExample() {
 
 export const Steps: Story = { render: () => <StepsExample /> };
 
+export const NavigationSteps: Story = {
+    render: () => (
+        <NavigationTabList ariaLabel="Process steps" variant="step">
+            <NavigationTab href="/overview/" completed>Overview</NavigationTab>
+            <NavigationTab href="/assessment/" active>Assessment</NavigationTab>
+            <NavigationTab href={undefined}>Prioritization</NavigationTab>
+        </NavigationTabList>
+    ),
+};
+
 export const PageNavigation: Story = {
     render: () => (
         <ListView layout="block">

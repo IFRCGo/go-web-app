@@ -304,30 +304,11 @@
         }
     }
 
-    &.first-step {
-        .before-line {
-            border-color: transparent;
-        }
-
-        &.completed,
-        &.active {
-            .before-line {
-                border-color: transparent;
-            }
-        }
-    }
-
-    &.last-step {
-        .after-line {
-            border-color: transparent;
-        }
-
-        &.completed,
-        &.active {
-            .after-line {
-                border-color: transparent;
-            }
-        }
+    /* NOTE: the line runs from the first dot to the last; each step is the
+    single child of its list item (a link or a button) */
+    :first-child > & .dot-wrapper .before-line,
+    :last-child > & .dot-wrapper .after-line {
+        border-color: transparent;
     }
 }
 

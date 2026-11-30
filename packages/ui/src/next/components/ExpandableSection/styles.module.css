@@ -4,13 +4,19 @@
     background-color: var(--go-ui-color-foreground);
 
     .summary {
-        display: flex;
+        display: grid;
         align-items: center;
-        gap: var(--go-ui-spacing-sm);
+        column-gap: var(--go-ui-spacing-sm);
         border-radius: var(--go-ui-border-radius-md);
         cursor: pointer;
         padding: var(--go-ui-spacing-md);
         list-style: none;
+        grid-template-columns: [main-start] minmax(0, 1fr) [main-end indicator-start] auto [indicator-end];
+        row-gap: var(--go-ui-spacing-4xs);
+
+        &.with-icon {
+            grid-template-columns: [icon-start] auto [icon-end main-start] minmax(0, 1fr) [main-end indicator-start] auto [indicator-end];
+        }
 
         &::-webkit-details-marker {
             display: none;
@@ -20,32 +26,69 @@
             outline: var(--go-ui-width-separator-md) solid var(--go-ui-color-primary-blue);
         }
 
-        > :global(h1),
-        > :global(h2),
-        > :global(h3),
-        > :global(h4),
-        > :global(h5),
-        > :global(h6) {
-            flex-grow: 1;
-        }
-
         .icon {
             display: inline-flex;
+            grid-row: 1;
+            grid-column: icon;
             font-size: var(--go-ui-height-icon-multiplier);
         }
 
+        .heading {
+            grid-row: 1;
+            grid-column: main;
+        }
+
+        .description {
+            grid-row: 2;
+            grid-column: main;
+        }
+
         .indicator {
-            flex-shrink: 0;
+            grid-row: 1;
+            grid-column: indicator;
             transition: transform var(--go-ui-duration-transition-medium) ease-in-out;
             font-size: var(--go-ui-height-icon-multiplier);
         }
     }
 
-    &[open] .summary .indicator {
+    .details[open] .summary .indicator {
         transform: rotate(180deg);
     }
 
     .content {
         padding: 0 var(--go-ui-spacing-md) var(--go-ui-spacing-md);
+    }
+
+    /* NOTE: a closed <details> hides all but its summary, so the actions sit
+    beside it; the content then spans under them through the container width */
+    &.with-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        container-type: inline-size;
+
+        .details {
+            min-width: 0;
+        }
+
+        .content {
+            width: 100cqi;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            /* NOTE: the height of a one-line summary, so the actions stay
+            centred on the heading; on narrow sections they shrink to leave
+            the heading half the width */
+            max-width: 50cqi;
+            height: calc(2 * var(--go-ui-spacing-md) + var(--go-ui-height-icon-multiplier));
+            gap: var(--go-ui-spacing-sm);
+            padding-inline-end: var(--go-ui-spacing-md);
+
+            > * {
+                min-width: 0;
+            }
+        }
     }
 }

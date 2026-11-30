@@ -50,4 +50,12 @@
             }
         }
     }
+
+    /* NOTE: after compact, so a compact inline message keeps the row shape */
+    &.inline-layout {
+        flex-direction: row;
+        padding-block: var(--go-ui-spacing-xs);
+        min-height: auto;
+        text-align: start;
+    }
 }

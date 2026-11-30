@@ -51,8 +51,6 @@ export interface Props extends Omit<InlineLayoutProps, 'withPadding'> {
 
     // FIXME: only for step variant
     stepCompleted?: boolean;
-    isFirstStep?: boolean;
-    isLastStep?: boolean;
 }
 
 function TabLayout(props: Props) {
@@ -68,8 +66,6 @@ function TabLayout(props: Props) {
         spacing,
         tabWrapperClassName,
         stepCompleted,
-        isFirstStep,
-        isLastStep,
         errored,
         after,
         ...inlineLayoutProps
@@ -138,8 +134,6 @@ function TabLayout(props: Props) {
                     styles.stepWrapper,
                     active && styles.active,
                     stepCompleted && styles.completed,
-                    isFirstStep && styles.firstStep,
-                    isLastStep && styles.lastStep,
                 )}
             >
                 <div className={styles.dotWrapper}>
