@@ -115,6 +115,10 @@
         border-inline-start: var(--go-ui-width-separator-sm) solid var(--go-ui-color-separator);
         text-align: start;
 
+        .before {
+            font-size: var(--go-ui-font-size-2xl);
+        }
+
         &.active {
             --text-color: var(--variant-color);
             --background-color: color-mix(in srgb, var(--variant-color) 10%, transparent);

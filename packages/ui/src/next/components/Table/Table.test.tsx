@@ -130,6 +130,18 @@ test('stretch columns keep a minimum width', () => {
     expect(html).toContain(styles.stretchCell);
 });
 
+test('a column width is also its minimum', () => {
+    const html = renderToStaticMarkup(
+        <Table
+            data={reports}
+            keySelector={keySelector}
+            columns={[createStringColumn<Report, number>('title', 'Title', (report) => report.title, { width: 'xs' })]}
+        />,
+    );
+    expect(html).toContain('var(--go-ui-width-column-xs)');
+    expect(html).toContain(styles.minWidthXs);
+});
+
 test('a sorted column says so', () => {
     const html = renderToStaticMarkup(
         <Table

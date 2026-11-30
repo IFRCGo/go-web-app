@@ -51,7 +51,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 - An input shows one message under it: the error, else the `warning` (a cross-field caution about that input), else the `hint`.
 - A `FieldGroup` has a heading column and an input column. Without a heading, the heading column stays empty, so its inputs line up with the rest of the form; `withFullWidth` spans the whole width for content that should.
 - A select-then-add picker sits in a `FieldGroup` whose heading also names the select (`ariaLabel`), so the select stays in the input column.
-- Tables load sub-rows lazily: `hasSubRows` decides which rows can expand, and `getSubRows` returns `undefined` while a row's sub-rows load. Column helpers take `invalidText`; `''` leaves a cell blank.
+- Tables load sub-rows lazily: `hasSubRows` decides which rows can expand, and `getSubRows` returns `undefined` while a row's sub-rows load. Column helpers take `invalidText`; `''` leaves a cell blank. A column's `width` is also its minimum, so a narrow screen scrolls the table instead of squeezing its columns.
 
 ### Names
 

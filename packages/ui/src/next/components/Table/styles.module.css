@@ -14,9 +14,27 @@
     min-width: 3rem;
 }
 
-/* NOTE: a cell's minimum width is the column's; a col element cannot set one */
-.stretch-cell {
+/* NOTE: a cell's minimum width is the column's; a col element cannot set one,
+ * and in the auto layout its width is only a suggestion */
+.stretch-cell,
+.min-width-md {
     min-width: var(--go-ui-width-column-md);
+}
+
+.min-width-xs {
+    min-width: var(--go-ui-width-column-xs);
+}
+
+.min-width-sm {
+    min-width: var(--go-ui-width-column-sm);
+}
+
+.min-width-lg {
+    min-width: var(--go-ui-width-column-lg);
+}
+
+.min-width-xl {
+    min-width: var(--go-ui-width-column-xl);
 }
 
 .indicator-cell {

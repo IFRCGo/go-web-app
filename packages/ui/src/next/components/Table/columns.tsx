@@ -32,6 +32,14 @@ import {
 
 import styles from './styles.module.css';
 
+const widthToMinWidthClassName: Record<ColumnSizeType, string> = {
+    xs: styles.minWidthXs,
+    sm: styles.minWidthSm,
+    md: styles.minWidthMd,
+    lg: styles.minWidthLg,
+    xl: styles.minWidthXl,
+};
+
 type CellProps = Record<string, unknown>;
 
 /** A table column, made by one of the create*Column helpers */
@@ -44,7 +52,7 @@ export interface ColumnOptions {
     sortable?: boolean;
     /** Direction of the first sort; defaults to ascending */
     defaultSortDirection?: SortDirection;
-    /** A width from the column scale */
+    /** A width from the column scale; the column never gets narrower than it */
     width?: ColumnSizeType;
     /** Takes up the free width, and keeps at least the md width */
     stretch?: boolean;
@@ -98,7 +106,11 @@ function createColumn<DATUM, KEY, PROPS>(parts: ColumnParts<DATUM, KEY, PROPS>) 
         },
         cellRenderer,
         cellRendererParams,
-        cellContainerClassName: _cs(cellClassName, options?.stretch && styles.stretchCell),
+        cellContainerClassName: _cs(
+            cellClassName,
+            options?.width && widthToMinWidthClassName[options.width],
+            options?.stretch && styles.stretchCell,
+        ),
         columnClassName,
         columnStyle: options?.width
             ? { width: `var(--go-ui-width-column-${options.width})` }

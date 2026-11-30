@@ -68,6 +68,7 @@ function TabLayout(props: Props) {
         stepCompleted,
         errored,
         after,
+        beforeContainerClassName,
         ...inlineLayoutProps
     } = props;
 
@@ -95,6 +96,7 @@ function TabLayout(props: Props) {
                 errored && styles.errored,
                 className,
             )}
+            beforeContainerClassName={_cs(styles.before, beforeContainerClassName)}
             spacingOffset={spacingOffset}
             withAdditionalInlinePadding={variant === 'pill'}
             after={(
