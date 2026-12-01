@@ -673,9 +673,6 @@ export function Component() {
                     <div className={styles.actionTitleLabel}>
                         {strings.priorityActionsBudget}
                     </div>
-                    <div className={styles.actionTitleLabel}>
-                        {strings.expenditure}
-                    </div>
                     {/* NOTE: cells don't span rows as Chrome doesn't grow spanning */}
                     {/* items when a row is pushed to the next page while printing */}
                     {groupedProposedActions.map((proposedAction) => (
@@ -729,21 +726,6 @@ export function Component() {
                                                     )}
                                                 />
                                             )}
-                                            {index === 0 ? (
-                                                <div className={styles.budget}>
-                                                    <NumberOutput
-                                                        value={action.total_expenditure}
-                                                        prefix={strings.chfPrefix}
-                                                    />
-                                                </div>
-                                            ) : (
-                                                <div
-                                                    className={_cs(
-                                                        styles.budget,
-                                                        styles.continued,
-                                                    )}
-                                                />
-                                            )}
                                         </Fragment>
                                     ))}
                                 </Fragment>
@@ -758,11 +740,6 @@ export function Component() {
                         value={drefResponse?.sub_total_cost}
                         prefix={strings.chfPrefix}
                     />
-                    <NumberOutput
-                        className={styles.costValue}
-                        value={drefResponse?.sub_total_expenditure_cost}
-                        prefix={strings.chfPrefix}
-                    />
                     {isDefined(drefResponse?.surge_deployment_cost) && (
                         <>
                             <div className={styles.costLabel}>
@@ -771,11 +748,6 @@ export function Component() {
                             <NumberOutput
                                 className={styles.costValue}
                                 value={drefResponse.surge_deployment_cost}
-                                prefix={strings.chfPrefix}
-                            />
-                            <NumberOutput
-                                className={styles.costValue}
-                                value={drefResponse.surge_deployment_expenditure_cost}
                                 prefix={strings.chfPrefix}
                             />
                         </>
@@ -788,22 +760,12 @@ export function Component() {
                         value={drefResponse?.indirect_cost}
                         prefix={strings.chfPrefix}
                     />
-                    <NumberOutput
-                        className={styles.costValue}
-                        value={drefResponse?.indirect_expenditure_cost}
-                        prefix={strings.chfPrefix}
-                    />
                     <div className={styles.costLabel}>
                         {strings.priorityActionsTotal}
                     </div>
                     <NumberOutput
                         className={styles.costValue}
                         value={drefResponse?.total_cost}
-                        prefix={strings.chfPrefix}
-                    />
-                    <NumberOutput
-                        className={styles.costValue}
-                        value={drefResponse?.total_expenditure_cost}
                         prefix={strings.chfPrefix}
                     />
                 </Container>
