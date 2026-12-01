@@ -28,6 +28,7 @@ export interface SourceMetric {
     valueByPcode: Record<string, number>;
     // Across every forecast day so classes stay stable when the day changes
     allValues: number[];
+    loadedAt?: string;
 }
 
 // Cloud Optimized GeoTIFF the active source exposes; no url when the day has none
@@ -35,6 +36,7 @@ export interface SourceRaster {
     key: string;
     label: string;
     url: string | undefined;
+    loadedAt?: string;
 }
 
 const EMPTY_VALUES: Record<string, number> = {};
@@ -102,7 +104,7 @@ function useLayerMetric(
         format: selection?.format ?? 'number',
         valueByPcode,
         binValues,
-        loadedAt: dataset?.loadedAt,
+        loadedAt: isForecast ? sourceMetric?.loadedAt : dataset?.loadedAt,
         pending: isDefined(hdxMetric) && (datasetsPending || rowsPending),
         errored: datasetsErrored || rowsErrored || datasetMissing,
     };
@@ -159,6 +161,7 @@ function useThematicLayers(
     return {
         raster: {
             option: rasterOption,
+            loadedAt: rasterOption?.loadedAt,
             colors: LAYER_COLOR_RAMPS[rasterColor],
             opacity: rasterOpacity,
         },
