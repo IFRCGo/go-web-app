@@ -17,6 +17,7 @@ export const ARC_OBSERVATIONS_QUERY = graphql(/* GraphQL */ `
                 impact
                 eventRp
                 cellTrigger
+                ingestedAt
             }
         }
     }
