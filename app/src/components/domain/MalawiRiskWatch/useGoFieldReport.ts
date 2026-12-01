@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 import { encodeDate } from '@ifrc-go/ui/utils';
-import { isNotDefined } from '@togglecorp/fujs';
+import {
+    isDefined,
+    isNotDefined,
+} from '@togglecorp/fujs';
 
 import useCountry from '#hooks/domain/useCountry';
 import { MAX_PAGE_LIMIT } from '#utils/constants';
@@ -37,6 +40,7 @@ function useGoFieldReport(source: ExternalSource, sourceId: string, recordDate: 
     const {
         response,
         pending,
+        error,
     } = useRequest({
         skip: isNotDefined(malawi),
         url: '/api/v2/field-report/',
@@ -57,7 +61,10 @@ function useGoFieldReport(source: ExternalSource, sourceId: string, recordDate: 
     return {
         fieldReport,
         pending: pending || isNotDefined(malawi),
+        errored: isDefined(error),
     };
 }
+
+export type FieldReportLookup = ReturnType<typeof useGoFieldReport>;
 
 export default useGoFieldReport;

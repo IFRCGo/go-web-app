@@ -18,6 +18,7 @@ import { FIELD_REPORT_STATUS_EARLY_WARNING } from '#utils/constants';
 import ActivationChecklist from '../../ActivationChecklist';
 import { JBA_IMPACT_THRESHOLD } from '../../constants';
 import CreateReportLink from '../../CreateReportLink';
+import useGoFieldReport, { getExternalSourceId } from '../../useGoFieldReport';
 import {
     impactSelector,
     type JbaDistrictEvent,
@@ -39,6 +40,11 @@ function EventDetails(props: Props) {
 
     const { activeRow, adminArea } = data;
     const impact = impactSelector(activeRow);
+    const fieldReportLookup = useGoFieldReport(
+        'JBA',
+        getExternalSourceId(data.id, activeRow.forecastIssueDate),
+        activeRow.forecastIssueDate,
+    );
 
     return (
         <Container>
@@ -82,9 +88,7 @@ function EventDetails(props: Props) {
                 )}
                 <BaselineExposure pcode={data.id} />
                 <ActivationChecklist
-                    source="JBA"
-                    pcode={data.id}
-                    recordDate={activeRow.forecastIssueDate}
+                    fieldReportLookup={fieldReportLookup}
                     steps={[
                         {
                             key: 'issued',
@@ -101,6 +105,7 @@ function EventDetails(props: Props) {
                     withDrefStep
                 />
                 <CreateReportLink
+                    fieldReportLookup={fieldReportLookup}
                     source="JBA"
                     status={FIELD_REPORT_STATUS_EARLY_WARNING}
                     label={strings.jbaEventDetailsCreateReport}

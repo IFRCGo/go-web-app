@@ -17,6 +17,7 @@ import { FIELD_REPORT_STATUS_EVENT } from '#utils/constants';
 import ActivationChecklist from '../../ActivationChecklist';
 import { ARC_CONFIRMED_STATUSES } from '../../constants';
 import CreateReportLink from '../../CreateReportLink';
+import useGoFieldReport, { getExternalSourceId } from '../../useGoFieldReport';
 import { type ArcDistrictEvent } from '../utils';
 
 import i18n from './i18n.json';
@@ -33,6 +34,11 @@ function EventDetails(props: Props) {
 
     const { observation, adminArea } = data;
     const { impact } = observation;
+    const fieldReportLookup = useGoFieldReport(
+        'ARC',
+        getExternalSourceId(data.id, observation.observationDate),
+        observation.observationDate,
+    );
 
     // The review belongs to the national event, shown here for the districts it covers
     let reviewLabel: string | undefined;
@@ -79,9 +85,7 @@ function EventDetails(props: Props) {
                     withLightBackground
                 />
                 <ActivationChecklist
-                    source="ARC"
-                    pcode={data.id}
-                    recordDate={observation.observationDate}
+                    fieldReportLookup={fieldReportLookup}
                     steps={[
                         {
                             key: 'observed',
@@ -105,6 +109,7 @@ function EventDetails(props: Props) {
                     withEmergencyStep
                 />
                 <CreateReportLink
+                    fieldReportLookup={fieldReportLookup}
                     source="ARC"
                     status={FIELD_REPORT_STATUS_EVENT}
                     label={strings.arcEventDetailsCreateReport}
