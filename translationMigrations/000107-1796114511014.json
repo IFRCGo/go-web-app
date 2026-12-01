@@ -1,0 +1,35 @@
+{
+    "parent": "000106-1795264409258.json",
+    "actions": [
+        {
+            "action": "remove",
+            "key": "expenditure",
+            "namespace": "drefFinalReportExport"
+        },
+        {
+            "action": "remove",
+            "key": "drefFinalReportIndirectCostExpenditure",
+            "namespace": "drefFinalReportForm"
+        },
+        {
+            "action": "remove",
+            "key": "drefFinalReportSubTotalExpenditure",
+            "namespace": "drefFinalReportForm"
+        },
+        {
+            "action": "remove",
+            "key": "drefFinalReportTotalExpenditure",
+            "namespace": "drefFinalReportForm"
+        },
+        {
+            "action": "remove",
+            "key": "drefFormExpenditureLabel",
+            "namespace": "drefFinalReportForm"
+        },
+        {
+            "action": "remove",
+            "key": "proposedActionExpenditureLabel",
+            "namespace": "emergencyOperationStrategy"
+        }
+    ]
+}
