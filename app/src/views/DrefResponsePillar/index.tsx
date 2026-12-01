@@ -1,6 +1,7 @@
 import {
     Chip,
     Description,
+    InlineView,
     ListView,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
@@ -39,29 +40,35 @@ export function Component() {
 
     return (
         <TabPage>
-            <ListView layout="grid">
+            <InlineView
+                contentAlignment="start"
+                after={(
+                    <ListView
+                        layout="block"
+                        spacing="sm"
+                    >
+                        <Link
+                            to="newDrefApplicationForm"
+                            state={responseDrefRouteState}
+                            styleVariant="filled"
+                            colorVariant="primary"
+                        >
+                            {strings.drefApplicationFormLink}
+                        </Link>
+                        <DrefDocumentLink
+                            name="fullResponseGuidance"
+                            url={DREF_RESPONSE_GUIDANCE_URL}
+                            label={strings.fullResponseGuidanceLink}
+                            styleVariant="action"
+                            colorVariant="text"
+                        />
+                    </ListView>
+                )}
+            >
                 <Description>
                     {strings.responseIntro}
                 </Description>
-                <ListView
-                    withStartAlignment
-                    withWrap
-                >
-                    <Link
-                        to="newDrefApplicationForm"
-                        state={responseDrefRouteState}
-                        styleVariant="filled"
-                        colorVariant="primary"
-                    >
-                        {strings.drefApplicationFormLink}
-                    </Link>
-                    <DrefDocumentLink
-                        name="fullResponseGuidance"
-                        url={DREF_RESPONSE_GUIDANCE_URL}
-                        label={strings.fullResponseGuidanceLink}
-                    />
-                </ListView>
-            </ListView>
+            </InlineView>
             <FaqList>
                 <Faq
                     name="responseDref"
