@@ -3,15 +3,27 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
     expect,
     test,
+    vi,
 } from 'vitest';
 
 import FormStateContext from '#contexts/form-state';
+import type { Props as PortalProps } from '#next/base/Portal';
 
 import Page from '../Page';
+import TabActionsContext from '../Page/tabActions';
 import Section from '../Section';
 import TabPage from '.';
 
 import headingStyles from '../Heading/styles.module.css';
+import pageStyles from '../Page/styles.module.css';
+
+// NOTE: the server renderer has no portals, so a stand-in renders the portal
+// in place and names its container
+vi.mock('#next/base/Portal', () => ({
+    default: function PortalStandIn({ container, children }: PortalProps) {
+        return <div data-portal-into={(container as Element).id}>{children}</div>;
+    },
+}));
 
 function FormStateProbe() {
     const { disabled, readOnly } = useContext(FormStateContext);
@@ -19,6 +31,9 @@ function FormStateProbe() {
 }
 
 const backLink = { href: '/surge/catalogue/health', label: 'Health' };
+
+const tabActionsElement = { id: 'tab-actions' } as unknown as HTMLElement;
+const exportButton = <button type="button">Export</button>;
 
 function forbiddenCombinations() {
     return (
@@ -89,6 +104,55 @@ test('actions show with or without a heading', () => {
     expect(renderToStaticMarkup(
         <TabPage actions={<button type="button">Export</button>}>c</TabPage>,
     )).toContain('Export');
+});
+
+test('without a heading and without a tab row, actions sit on a row above the content', () => {
+    const html = renderToStaticMarkup(
+        <TabPage actions={exportButton}><p>content</p></TabPage>,
+    );
+    expect(html).not.toContain('data-portal-into');
+    expect(html.indexOf('Export')).toBeGreaterThan(-1);
+    expect(html.indexOf('Export')).toBeLessThan(html.indexOf('<p>content</p>'));
+});
+
+test('a page with navigation keeps an empty area at the end of its tab row', () => {
+    const area = `<div class="${pageStyles.tabActions}"></div>`;
+    const html = renderToStaticMarkup(
+        <Page heading="Account" navigation={<nav>Tabs</nav>}>c</Page>,
+    );
+    expect(html).toContain(area);
+    expect(html.indexOf('Tabs</nav>')).toBeLessThan(html.indexOf(area));
+    expect(renderToStaticMarkup(<Page heading="Account">c</Page>))
+        .not.toContain(pageStyles.tabActions);
+});
+
+test('without a heading, actions go to the tab row instead of a row above the content', () => {
+    const html = renderToStaticMarkup(
+        <TabActionsContext.Provider value={tabActionsElement}>
+            <TabPage actions={exportButton}><p>content</p></TabPage>
+        </TabActionsContext.Provider>,
+    );
+    expect(html).toMatch(/^<div data-portal-into="tab-actions">.*Export.*<\/div><div /);
+    expect(html.match(/Export/g)).toHaveLength(1);
+});
+
+test('with a heading, actions stay on the heading row even with a tab row', () => {
+    const html = renderToStaticMarkup(
+        <TabActionsContext.Provider value={tabActionsElement}>
+            <TabPage heading="Infection Prevention" actions={exportButton}>c</TabPage>
+        </TabActionsContext.Provider>,
+    );
+    expect(html).not.toContain('data-portal-into');
+    expect(html.indexOf('</h2>')).toBeLessThan(html.indexOf('Export'));
+});
+
+test('a tab without actions puts nothing in the tab row', () => {
+    const html = renderToStaticMarkup(
+        <TabActionsContext.Provider value={tabActionsElement}>
+            <TabPage>c</TabPage>
+        </TabActionsContext.Provider>,
+    );
+    expect(html).not.toContain('data-portal-into');
 });
 
 test('async states replace the content and keep the heading', () => {

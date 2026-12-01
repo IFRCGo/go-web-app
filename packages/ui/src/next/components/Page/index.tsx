@@ -1,6 +1,7 @@
 import {
     useContext,
     useMemo,
+    useState,
 } from 'react';
 import { ArrowLeftLineIcon } from '@ifrc-go/icons';
 import { _cs } from '@togglecorp/fujs';
@@ -16,6 +17,7 @@ import {
 } from '#next/utils/container';
 
 import Link from '../Link';
+import TabActionsContext from './tabActions';
 
 import styles from './styles.module.css';
 
@@ -36,7 +38,7 @@ export interface Props extends AsyncStateProps {
     info?: React.ReactNode;
     /** Above the header: read-only and warning banners */
     banner?: React.ReactNode;
-    /** Under the header: the page's tab list */
+    /** Under the header: the page's tab list, in a row that ends with the current tab's actions */
     navigation?: React.ReactNode;
     /** A photo behind the header; its text switches to the on-dark colours */
     background?: React.ReactNode;
@@ -57,7 +59,8 @@ const surfaces = {
 /**
  * A page: banner, header (breadcrumbs or back link, title, description,
  * actions, info), navigation and the main area, whose children are stacked
- * with the page spacing. Sections inside get h2 headings.
+ * with the page spacing. Sections inside get h2 headings. The navigation row
+ * ends with an area for the actions of the TabPage shown in the main area.
  */
 function Page(props: Props) {
     const {
@@ -87,6 +90,8 @@ function Page(props: Props) {
         inputVariant: parentFormState.inputVariant,
     }), [disabled, readOnly, parentFormState]);
 
+    const [tabActionsElement, setTabActionsElement] = useState<HTMLDivElement | null>(null);
+
     return (
         <div ref={elementRef} className={_cs(styles.page, className)}>
             {banner}
@@ -106,8 +111,17 @@ function Page(props: Props) {
                 background={background}
             />
             {navigation && (
-                <PageContainer className={styles.navigation}>
-                    {navigation}
+                <PageContainer
+                    className={styles.navigation}
+                    contentClassName={styles.tabRow}
+                >
+                    <div className={styles.tabList}>
+                        {navigation}
+                    </div>
+                    <div
+                        ref={setTabActionsElement}
+                        className={styles.tabActions}
+                    />
                 </PageContainer>
             )}
             <PageContainer
@@ -117,14 +131,18 @@ function Page(props: Props) {
             >
                 <SurfaceContext.Provider value={surfaces[variant]}>
                     <FormStateContext.Provider value={formState}>
-                        <ContainerLayout
-                            layout="block"
-                            spacing="4xl"
-                            // eslint-disable-next-line react/jsx-props-no-spreading
-                            {...getAsyncStateLayoutProps(asyncStateProps)}
+                        <TabActionsContext.Provider
+                            value={navigation ? tabActionsElement : null}
                         >
-                            {children}
-                        </ContainerLayout>
+                            <ContainerLayout
+                                layout="block"
+                                spacing="4xl"
+                                // eslint-disable-next-line react/jsx-props-no-spreading
+                                {...getAsyncStateLayoutProps(asyncStateProps)}
+                            >
+                                {children}
+                            </ContainerLayout>
+                        </TabActionsContext.Provider>
                     </FormStateContext.Provider>
                 </SurfaceContext.Provider>
             </PageContainer>

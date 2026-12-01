@@ -28,7 +28,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 ### Few props: flavours, context and options objects
 
 - A different kind of container is a separate flavour (`Section`, `Card`, `FormSection`, ...), not a flag on one component.
-- `TabPage` is the root of routed tab content (a `Page`'s navigation outlet) and stacks it with the tab spacing. A page shown inside a tab that has its own title and back link sets its `heading` and `backLink`: the title keeps its own case and follows nesting, so Sections under it get the next level.
+- `TabPage` is the root of routed tab content (a `Page`'s navigation outlet) and stacks it with the tab spacing. A page shown inside a tab that has its own title and back link sets its `heading` and `backLink`: the title keeps its own case and follows nesting, so Sections under it get the next level. A tab's own `actions` (without a `heading`) go to the end of the Page's tab row, and to a row above the tab's content when there is no tab row.
 - Anything that depends on position comes from context, and a prop only overrides it:
   - heading level from nesting (a `Card` inside a `Section` gets the next level), with the look from the flavour
   - `disabled`, `readOnly` and the input look from the surrounding `Page`, `FormSection`, section filters or table

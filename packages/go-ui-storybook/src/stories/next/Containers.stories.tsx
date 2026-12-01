@@ -6,6 +6,9 @@ import {
     FieldGroup,
     FormSection,
     KeyFigureCard,
+    Link,
+    NavigationTab,
+    NavigationTabList,
     Page,
     Section,
     Switch,
@@ -81,6 +84,25 @@ export const TabPageWithTitle: Story = {
             <TabPage heading="ERU Basecamp: Large" description="Accommodation for up to 60 to 100 persons." backLink={{ href: '/surge/catalogue/basecamp/', label: 'Go back' }}>
                 <Section heading="Capacity"><Text>Content</Text></Section>
                 <Section heading="Emergency services"><Text>Content</Text></Section>
+            </TabPage>
+        </Page>
+    ),
+};
+
+export const TabPageWithActions: Story = {
+    render: () => (
+        <Page
+            heading="Nepal Floods 2026"
+            navigation={(
+                <NavigationTabList ariaLabel="Emergency sections">
+                    <NavigationTab href="/details/">Details</NavigationTab>
+                    <NavigationTab href="/background/" active>Background</NavigationTab>
+                    <NavigationTab href="/reports/">Reports</NavigationTab>
+                </NavigationTabList>
+            )}
+        >
+            <TabPage actions={<Link href="/previous-events/">Previous events</Link>}>
+                <Section heading="Situation"><Text>The tab&apos;s own action sits at the end of the tab row, and moves under the tabs when they do not fit beside it.</Text></Section>
             </TabPage>
         </Page>
     ),

@@ -8,6 +8,32 @@
         background-color: var(--go-ui-color-background);
     }
 
+    .tab-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--go-ui-spacing-sm) var(--go-ui-spacing-lg);
+
+        .tab-list {
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        /* NOTE: the area stays mounted as the portal target, and takes no space while empty */
+        .tab-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: var(--go-ui-spacing-sm);
+            margin-inline-start: auto;
+
+            &:empty {
+                display: none;
+            }
+        }
+    }
+
     .main {
         flex-grow: 1;
         background-color: var(--go-ui-color-foreground);

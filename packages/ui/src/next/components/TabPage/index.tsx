@@ -11,6 +11,7 @@ import BlockLayout from '#next/base/BlockLayout';
 import ContainerLayout from '#next/base/ContainerLayout';
 import InlineLayout from '#next/base/InlineLayout';
 import ListLayout from '#next/base/ListLayout';
+import Portal from '#next/base/Portal';
 import TextLayout from '#next/base/TextLayout';
 import {
     type AsyncStateProps,
@@ -21,12 +22,16 @@ import { useNestedHeadingLevel } from '#next/utils/heading';
 import Heading from '../Heading';
 import Link from '../Link';
 import type { Props as PageProps } from '../Page';
+import TabActionsContext from '../Page/tabActions';
 
 interface BaseProps extends AsyncStateProps {
     className?: string;
     /** Ref to the tab's root element, for scrolling it into view */
     elementRef?: React.RefObject<HTMLDivElement | null>;
-    /** Controls on the heading row; without a heading, on a row above the content */
+    /**
+     * Controls on the heading row. Without a heading they go to the end of the
+     * Page's tab row, or to a row above the content when there is no tab row
+     */
     actions?: React.ReactNode;
     /** Disables every input in the tab */
     disabled?: boolean;
@@ -56,7 +61,8 @@ export type Props = BaseProps & HeadingProps;
  * The content of a routed tab (a Page's navigation outlet): its children are
  * stacked with the tab spacing. With a heading, for a page shown inside a tab
  * with its own title and back link, it is a <section> named by its heading,
- * and Sections inside get the next heading level.
+ * and Sections inside get the next heading level. Without a heading, its
+ * actions go to the end of the Page's tab row.
  */
 function TabPage(props: Props) {
     const {
@@ -76,12 +82,21 @@ function TabPage(props: Props) {
     const { level, contextValue } = useNestedHeadingLevel();
     const parentHeadingLevel = useContext(HeadingLevelContext);
 
+    const tabActionsElement = useContext(TabActionsContext);
+
     const parentFormState = useContext(FormStateContext);
     const formState = useMemo<FormStateContextProps>(() => ({
         disabled: disabled ?? parentFormState.disabled,
         readOnly: readOnly ?? parentFormState.readOnly,
         inputVariant: parentFormState.inputVariant,
     }), [disabled, readOnly, parentFormState]);
+
+    const actionList = actions && (
+        <ListLayout wrap align="end" spacing="sm">
+            {actions}
+        </ListLayout>
+    );
+    const showActionsInTabRow = !heading && !!actionList && !!tabActionsElement;
 
     let header: React.ReactNode;
     if (heading) {
@@ -114,38 +129,41 @@ function TabPage(props: Props) {
                 )}
             </ListLayout>
         );
-    } else if (actions) {
-        header = (
-            <ListLayout wrap align="end" spacing="sm">
-                {actions}
-            </ListLayout>
-        );
+    } else if (!showActionsInTabRow) {
+        header = actionList;
     }
 
     return (
-        <BlockLayout
-            as={heading ? 'section' : 'div'}
-            aria-labelledby={heading ? headingId : undefined}
-            elementRef={elementRef}
-            className={className}
-            spacing="3xl"
-            before={header}
-        >
-            <FormStateContext.Provider value={formState}>
-                <ContainerLayout
-                    layout="block"
-                    spacing="3xl"
-                    // eslint-disable-next-line react/jsx-props-no-spreading
-                    {...getAsyncStateLayoutProps(asyncStateProps)}
-                >
-                    <HeadingLevelContext.Provider
-                        value={heading ? contextValue : parentHeadingLevel}
+        <>
+            {showActionsInTabRow && (
+                <Portal container={tabActionsElement}>
+                    {actionList}
+                </Portal>
+            )}
+            <BlockLayout
+                as={heading ? 'section' : 'div'}
+                aria-labelledby={heading ? headingId : undefined}
+                elementRef={elementRef}
+                className={className}
+                spacing="3xl"
+                before={header}
+            >
+                <FormStateContext.Provider value={formState}>
+                    <ContainerLayout
+                        layout="block"
+                        spacing="3xl"
+                        // eslint-disable-next-line react/jsx-props-no-spreading
+                        {...getAsyncStateLayoutProps(asyncStateProps)}
                     >
-                        {children}
-                    </HeadingLevelContext.Provider>
-                </ContainerLayout>
-            </FormStateContext.Provider>
-        </BlockLayout>
+                        <HeadingLevelContext.Provider
+                            value={heading ? contextValue : parentHeadingLevel}
+                        >
+                            {children}
+                        </HeadingLevelContext.Provider>
+                    </ContainerLayout>
+                </FormStateContext.Provider>
+            </BlockLayout>
+        </>
     );
 }
 
