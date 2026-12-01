@@ -150,6 +150,8 @@ export type { Props as TableActionsProps } from './components/TableActions';
 export { default as TableActions } from './components/TableActions';
 export type { Props as TabListProps } from './components/TabList';
 export { default as TabList } from './components/TabList';
+export type { Props as TabPageProps } from './components/TabPage';
+export { default as TabPage } from './components/TabPage';
 export type { Props as TabPanelProps } from './components/TabPanel';
 export { default as TabPanel } from './components/TabPanel';
 export type { Props as TabsProps, TabsVariant } from './components/Tabs';

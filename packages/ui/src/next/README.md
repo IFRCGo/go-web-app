@@ -8,7 +8,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 
 | Entry point | Holds | Used by |
 |---|---|---|
-| `@ifrc-go/ui/next` | Exposed components: layouts (`ListView`, `InlineView`), container flavours (`Page`, `Section`, `Card`, `FormSection`, `FieldGroup`, `ExpandableSection`, `Dialog`), text, values, actions, inputs, tables, charts, feedback, navigation, and helpers such as `useListState` and `useRepeatableList` | Views |
+| `@ifrc-go/ui/next` | Exposed components: layouts (`ListView`, `InlineView`), container flavours (`Page`, `TabPage`, `Section`, `Card`, `FormSection`, `FieldGroup`, `ExpandableSection`, `Dialog`), text, values, actions, inputs, tables, charts, feedback, navigation, and helpers such as `useListState` and `useRepeatableList` | Views |
 | `@ifrc-go/ui/next/base` | Building blocks: `Raw*` primitives and `*Layout` parts (`ButtonLayout`, `ContainerLayout`, `InputContainer`, `TableLayout`, ...) | The library itself, and app wrappers in `app/src/components/**` |
 
 - Building blocks never import exposed components.
@@ -28,6 +28,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 ### Few props: flavours, context and options objects
 
 - A different kind of container is a separate flavour (`Section`, `Card`, `FormSection`, ...), not a flag on one component.
+- `TabPage` is the root of routed tab content (a `Page`'s navigation outlet) and stacks it with the tab spacing. A page shown inside a tab that has its own title and back link sets its `heading` and `backLink`: the title keeps its own case and follows nesting, so Sections under it get the next level.
 - Anything that depends on position comes from context, and a prop only overrides it:
   - heading level from nesting (a `Card` inside a `Section` gets the next level), with the look from the flavour
   - `disabled`, `readOnly` and the input look from the surrounding `Page`, `FormSection`, section filters or table

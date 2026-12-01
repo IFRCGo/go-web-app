@@ -9,6 +9,7 @@ import {
     Page,
     Section,
     Switch,
+    TabPage,
     Text,
     TextInput,
     useDialogState,
@@ -70,6 +71,17 @@ export const PageLayout: Story = {
     render: () => (
         <Page overline="Emergency" heading="Nepal Floods 2026" description="Monsoon floods across the Terai region." backLink={{ href: '/emergencies/', label: 'All emergencies' }}>
             <Section heading="Overview"><Text>Content</Text></Section>
+        </Page>
+    ),
+};
+
+export const TabPageWithTitle: Story = {
+    render: () => (
+        <Page heading="Surge" navigation={<Text>Tabs</Text>}>
+            <TabPage heading="ERU Basecamp: Large" description="Accommodation for up to 60 to 100 persons." backLink={{ href: '/surge/catalogue/basecamp/', label: 'Go back' }}>
+                <Section heading="Capacity"><Text>Content</Text></Section>
+                <Section heading="Emergency services"><Text>Content</Text></Section>
+            </TabPage>
         </Page>
     ),
 };
