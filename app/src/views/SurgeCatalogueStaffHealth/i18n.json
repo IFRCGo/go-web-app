@@ -1,0 +1,11 @@
+{
+    "namespace": "surgeCatalogueStaffHealth",
+    "strings": {
+        "staffHealthHeading": "Staff Health",
+        "otherOverview": "Overview",
+        "otherOverviewDetail": "In emergencies, Staff Health helps ensure that personnel can respond safely and effectively. It supports the health, safety, and wellbeing of staff and volunteers through risk assessments, health advice, medical preparedness, disease prevention, psychosocial support, and case management, among others. Staff Health contributes to duty of care by providing technical guidance, coordinating medical assistance and evacuations when needed, and promoting healthy workplaces. It also strengthens preparedness and response capacities to protect personnel throughout emergency operations.",
+        "rapidResponse": "Rapid Response Personnel Role Profile",
+        "rapidResponseDetail": "Details about the expectations for this specialty can be found in the role profile: {link}",
+        "roleLink": "Staff Health Coordinator"
+    }
+}

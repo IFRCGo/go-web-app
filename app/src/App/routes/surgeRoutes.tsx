@@ -1316,6 +1316,20 @@ const surgeCatalogueRiskManagement = customWrapRoute({
     },
 });
 
+const surgeCatalogueStaffHealth = customWrapRoute({
+    parent: surgeCatalogueLayout,
+    path: 'staff-health',
+    component: {
+        render: () => import('#views/SurgeCatalogueStaffHealth'),
+        props: {},
+    },
+    wrapperComponent: Auth,
+    context: {
+        title: 'Staff Health',
+        visibility: 'anything',
+    },
+});
+
 const surgeCatalogueOtherRecovery = customWrapRoute({
     parent: surgeCatalogueLayout,
     path: 'other/recovery',
@@ -1735,6 +1749,7 @@ export default {
     surgeCatalogueOtherRecovery,
     surgeCatalogueOtherGreenResponse,
     surgeCatalogueRiskManagement,
+    surgeCatalogueStaffHealth,
     surgeCatalogueOtherUAV,
 
     allDeployedPersonnel,

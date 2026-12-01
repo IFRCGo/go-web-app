@@ -11,6 +11,7 @@ import {
     EmergencyTelecommunicationsIcon,
     GreenResponseIcon,
     GroupIcon,
+    HealthadviceIcon,
     HealthIcon,
     HumanResourcesIcon,
     LawIcon,
@@ -258,6 +259,13 @@ export function Component() {
                         before={<ShelterIcon className={styles.icon} />}
                     >
                         {strings.catalogueShelter}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="surgeCatalogueStaffHealth"
+                        parentRoute
+                        before={<HealthadviceIcon className={styles.icon} />}
+                    >
+                        {strings.catalogueStaffHealth}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOtherStrategicPartnershipsResourceMobilisation"

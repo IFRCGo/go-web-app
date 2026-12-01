@@ -1,0 +1,47 @@
+{
+    "parent": "000107-1796114511014.json",
+    "actions": [
+        {
+            "action": "add",
+            "key": "catalogueStaffHealth",
+            "namespace": "surgeCatalogue",
+            "value": "Staff Health"
+        },
+        {
+            "action": "add",
+            "key": "otherOverview",
+            "namespace": "surgeCatalogueStaffHealth",
+            "value": "Overview"
+        },
+        {
+            "action": "add",
+            "key": "otherOverviewDetail",
+            "namespace": "surgeCatalogueStaffHealth",
+            "value": "In emergencies, Staff Health helps ensure that personnel can respond safely and effectively. It supports the health, safety, and wellbeing of staff and volunteers through risk assessments, health advice, medical preparedness, disease prevention, psychosocial support, and case management, among others. Staff Health contributes to duty of care by providing technical guidance, coordinating medical assistance and evacuations when needed, and promoting healthy workplaces. It also strengthens preparedness and response capacities to protect personnel throughout emergency operations."
+        },
+        {
+            "action": "add",
+            "key": "rapidResponse",
+            "namespace": "surgeCatalogueStaffHealth",
+            "value": "Rapid Response Personnel Role Profile"
+        },
+        {
+            "action": "add",
+            "key": "rapidResponseDetail",
+            "namespace": "surgeCatalogueStaffHealth",
+            "value": "Details about the expectations for this specialty can be found in the role profile: {link}"
+        },
+        {
+            "action": "add",
+            "key": "roleLink",
+            "namespace": "surgeCatalogueStaffHealth",
+            "value": "Staff Health Coordinator"
+        },
+        {
+            "action": "add",
+            "key": "staffHealthHeading",
+            "namespace": "surgeCatalogueStaffHealth",
+            "value": "Staff Health"
+        }
+    ]
+}
