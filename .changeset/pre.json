@@ -8,6 +8,7 @@
   },
   "changesets": [
     "calm-maps-count",
-    "malawi-risk-watch"
+    "malawi-risk-watch",
+    "remove-dref-final-report-expenditure"
   ]
 }
