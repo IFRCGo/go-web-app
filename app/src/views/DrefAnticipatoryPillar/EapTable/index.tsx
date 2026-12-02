@@ -104,7 +104,10 @@ function EapTable(props: Props) {
                     .join(' – '),
                 (item) => {
                     if (item.eap_type !== EAP_TYPE_FULL) {
-                        return { to: undefined };
+                        return {
+                            to: undefined,
+                            withUnderline: false,
+                        };
                     }
                     return {
                         to: 'eapSummaryExport',
