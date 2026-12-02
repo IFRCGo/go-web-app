@@ -1,5 +1,40 @@
 # go-web-app
 
+## 7.30.0
+
+### Minor Changes
+
+- 0cb38d0: Add the PER Global Summary and Global Performance dashboards to the Preparedness page
+
+  - Show the PER phase of each National Society on a map, with KPIs, assessment types, High Priority Components and PER considerations
+  - Filter the Global Summary and export the filtered data to Excel
+  - Show the PER cycles and the ratings of the PER areas and components, filtered by region and cycle
+  - Replace the embedded Power BI reports with dashboards that load from the PER API, are translated and work with the keyboard
+
+- bd79e0d: Add Malawi Risk Watch to the country risk watch page (staging only)
+
+  - Add the Flood Foresight (JBA) and Parametric Trigger Model (ARC) sources for Malawi, backed by the Malawi Risk Watch GraphQL API
+  - Show forecast impact per district and lead time, with a national trigger status and MRCS review for the parametric model
+  - Add a Layers panel to shade districts and size bubbles by the forecast or HDX metrics, and to show local units
+  - Overlay the JBA forecast raster from Cloud Optimized GeoTIFFs, reading only the visible window
+  - Show local units by type with their icons, and their details on click
+  - Prefill an early warning field report from a district event
+  - Enable the sources with `APP_MALAWI_RISK_WATCH_DOMAIN`; they stay hidden when it is unset
+
+- 1b7a321: Remove expenditure from the Imminent DREF Final Report
+
+  - Remove the expenditure inputs and costs from the final report form
+  - Remove the Expenditure column from the final report export and the expenditure from the emergency operation strategy
+  - Recalculate the sub-total and total cost from the proposed action budgets in the final report
+  - Show proposed action and cost errors on the Operation tab of the DREF application and final report forms
+
+### Patch Changes
+
+- dd7e8a9: Fix the Anticipatory Pillar page after UAT feedback
+
+  - Show only Approved and Project Agreement Signed EAPs in the Recent EAPs table
+  - Widen the Anticipatory Pillar introduction text to use the available page width
+
 ## 7.30.0-beta.2
 
 ### Minor Changes
