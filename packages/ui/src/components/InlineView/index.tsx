@@ -27,7 +27,6 @@ function InlineView(props: Props) {
         spacingOffset,
         withPadding,
         withoutSpacingOpticalCorrection,
-        contentAlignment,
         wrapBreakpoint = 'md',
 
         ...divProps
@@ -58,7 +57,6 @@ function InlineView(props: Props) {
                 spacingOffset={spacingOffset}
                 withPadding={withPadding}
                 withoutSpacingOpticalCorrection={withoutSpacingOpticalCorrection}
-                contentAlignment={contentAlignment}
             >
                 {children}
             </InlineLayout>
