@@ -38,8 +38,18 @@
     }
 
     .value,
+    .previous-value,
     .description {
         margin: 0;
+    }
+
+    .highlighted {
+        border-radius: var(--go-ui-border-radius-sm);
+        padding-inline: var(--go-ui-spacing-3xs);
+    }
+
+    .previous-value {
+        flex-basis: 100%;
     }
 
     .text-value {

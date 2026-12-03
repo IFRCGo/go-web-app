@@ -3,7 +3,12 @@ import { _cs } from '@togglecorp/fujs';
 
 import DataDisplayListContext, { type DataDisplayVariant } from '#contexts/data-display-list';
 import SurfaceContext, { getContrastBackground } from '#contexts/surface';
-import RawDisplay, { type Props as RawDisplayProps } from '#next/base/RawDisplay';
+import RawDisplay from '#next/base/RawDisplay';
+import {
+    type DiffableDisplayProps,
+    previousValueClassName,
+    resolveDisplayDiff,
+} from '#next/base/RawDisplay/diff';
 import {
     getBackgroundColorClassName,
     getTextColorClassName,
@@ -43,7 +48,12 @@ interface BaseProps {
     withoutLabelColon?: boolean;
 }
 
-export type Props = BaseProps & RawDisplayProps;
+/**
+ * The value props, typed by `valueType`. With `withDiffView` and `prevValue`
+ * a change is highlighted the way inputs show it (added, updated or
+ * removed), with the previous value under the value
+ */
+export type Props = BaseProps & DiffableDisplayProps;
 
 /**
  * A label and its value, with an optional icon, description and info. The
@@ -64,8 +74,14 @@ function DataDisplay(props: Props) {
         layout = 'inline',
         surface,
         withoutLabelColon,
-        ...rawDisplayProps
+        ...valueProps
     } = props;
+
+    const {
+        rawDisplayProps,
+        highlightClassName,
+        prevDisplayProps,
+    } = resolveDisplayDiff(valueProps);
 
     const list = useContext(DataDisplayListContext);
     const { background } = useContext(SurfaceContext);
@@ -114,11 +130,19 @@ function DataDisplay(props: Props) {
                     rawDisplayProps.valueType === 'text' && styles.textValue,
                     variant === 'strong-value' && styles.strong,
                     getTextColorClassName(status),
+                    highlightClassName && styles.highlighted,
+                    highlightClassName,
                 )}
             >
                 {/* eslint-disable-next-line react/jsx-props-no-spreading */}
                 <RawDisplay {...rawDisplayProps} />
             </dd>
+            {prevDisplayProps && (
+                <dd className={_cs(styles.previousValue, previousValueClassName)}>
+                    {/* eslint-disable-next-line react/jsx-props-no-spreading */}
+                    <RawDisplay {...prevDisplayProps} />
+                </dd>
+            )}
             {description && (
                 <dd className={styles.description}>
                     {description}

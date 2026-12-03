@@ -83,6 +83,7 @@ export const Facts: Story = {
                 <DataDisplay label="End date" valueType="date" value={null} />
             </DataDisplayList>
             <DataDisplay label="Description" valueType="text" value="Floods in the Terai region." layout="block" />
+            <DataDisplay label="People targeted" valueType="number" value={12000} withDiffView prevValue={9000} />
             <KeyFigure value={1240000} format="compact" label="People affected" />
         </ListView>
     ),

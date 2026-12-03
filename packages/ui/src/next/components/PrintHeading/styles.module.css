@@ -1,0 +1,58 @@
+.print-heading {
+    margin-block: 0 var(--go-ui-spacing-md);
+    font-family: var(--go-ui-font-family-export-heading);
+    font-weight: var(--go-ui-font-weight-bold);
+    /* NOTE: without it, Chrome splits a heading nested in a section across
+       pages instead of moving the section to the next page */
+    break-inside: avoid;
+    break-after: avoid;
+
+    &.level-one {
+        margin-block-end: var(--go-ui-spacing-xl);
+        color: var(--go-ui-color-primary-red);
+        font-size: var(--go-ui-font-size-4xl);
+    }
+
+    &.level-two {
+        margin-block-end: var(--go-ui-spacing-lg);
+        color: var(--go-ui-color-primary-blue);
+        font-size: var(--go-ui-font-size-3xl);
+    }
+
+    &.level-three {
+        margin-block-end: var(--go-ui-spacing-md);
+        color: var(--go-ui-color-primary-red);
+        font-size: var(--go-ui-font-size-xl);
+    }
+
+    &.level-four {
+        margin-block-end: var(--go-ui-spacing-sm);
+        font-size: var(--go-ui-font-size-lg);
+    }
+
+    &.level-five {
+        margin-block-end: var(--go-ui-spacing-xs);
+        font-size: var(--go-ui-font-size-md);
+    }
+
+    &.level-six {
+        margin-block-end: var(--go-ui-spacing-2xs);
+        font-size: var(--go-ui-font-size-sm);
+    }
+
+    &.with-icon {
+        display: flex;
+        align-items: center;
+
+        .icon {
+            display: flex;
+            flex-shrink: 0;
+
+            > * {
+                width: var(--go-ui-height-icon-2xl);
+                height: var(--go-ui-height-icon-2xl);
+                object-fit: contain;
+            }
+        }
+    }
+}

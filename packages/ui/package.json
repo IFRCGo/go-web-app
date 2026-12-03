@@ -60,6 +60,10 @@
         "./next/base": {
             "import": "./dist/next/base.js",
             "types": "./dist/next/base.d.ts"
+        },
+        "./next/print": {
+            "import": "./dist/next/print.js",
+            "types": "./dist/next/print.d.ts"
         }
     },
     "dependencies": {
