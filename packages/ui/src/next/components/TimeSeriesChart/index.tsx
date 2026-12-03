@@ -35,6 +35,8 @@ import styles from './styles.module.css';
 const X_AXIS_HEIGHT = 20;
 const Y_AXIS_WIDTH = 24;
 const CHART_OFFSET = 10;
+// NOTE: a rough width of one x axis label character at the xs font size
+const APPROX_X_TICK_CHAR_WIDTH = 8;
 
 const chartMargin = {
     left: 2 * Y_AXIS_WIDTH + CHART_OFFSET,
@@ -210,6 +212,16 @@ function TimeSeriesChart<const KEY extends string>(props: Props<KEY>) {
         [chartBounds, dataKeys, timePoints, valueSelector],
     );
 
+    // NOTE: the labels rotate when the chart is too narrow to fit them side by side
+    const minTickSpacing = Math.min(
+        ...chartPoints.slice(1).map((point, i) => point.x - chartPoints[i].x),
+    );
+    const longestTickLabelLength = Math.max(
+        0,
+        ...chartPoints.map((point) => xAxisFormatter(point.date).length),
+    );
+    const rotateXAxisTicks = minTickSpacing < longestTickLabelLength * APPROX_X_TICK_CHAR_WIDTH;
+
     const handleRectMouseClick: React.MouseEventHandler<SVGRectElement> = useCallback((e) => {
         const key = (e.target as HTMLElement).getAttribute('data-key');
         if (key && onTimePointClick) {
@@ -288,7 +300,10 @@ function TimeSeriesChart<const KEY extends string>(props: Props<KEY>) {
                     return (
                         <Fragment key={point.key}>
                             <text
-                                className={styles.xAxisTickText}
+                                className={_cs(
+                                    styles.xAxisTickText,
+                                    rotateXAxisTicks && styles.rotated,
+                                )}
                                 x={point.x}
                                 y={chartBounds.height - X_AXIS_HEIGHT}
                                 style={{
