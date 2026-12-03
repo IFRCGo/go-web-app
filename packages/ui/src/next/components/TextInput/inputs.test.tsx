@@ -24,6 +24,7 @@ function forbiddenCombinations() {
             <TextInput name="a" label="Title" value="" onChange={noop} />
             <TextInput name="a" ariaLabel="Title" value="" onChange={noop} />
             <TextInput name="a" label="Title" value="" onChange={noop} withDiffView prevValue={undefined} />
+            <TextInput name="a" label="Title" value="" onChange={noop} withDiffView={false} prevValue="old" />
             {/* @ts-expect-error an input needs a name for assistive technology */}
             <TextInput name="a" value="" onChange={noop} />
             {/* @ts-expect-error a visible label already names the input */}

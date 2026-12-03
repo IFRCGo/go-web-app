@@ -14,10 +14,14 @@ export type AccessibleNameProps =
     | { label: React.ReactNode; ariaLabel?: never }
     | { label?: never; ariaLabel: string };
 
-/** The diff view highlights a change against the previous value and shows it below */
+/**
+ * The diff view highlights a change against the previous value and shows it
+ * below; `withDiffView` can be switched at runtime, but always comes with the
+ * previous value
+ */
 export type DiffProps<VALUE> =
     | { withDiffView?: never; prevValue?: never }
-    | { withDiffView: true; prevValue: VALUE | null | undefined };
+    | { withDiffView: boolean | undefined; prevValue: VALUE | null | undefined };
 
 export interface CommonInputProps<NAME> {
     className?: string;
