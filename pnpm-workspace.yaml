@@ -1,6 +1,7 @@
 packages:
   - app
   - packages/ui
+  - packages/nrw
   - packages/go-ui-storybook
 onlyBuiltDependencies:
   - '@swc/core'

@@ -1,5 +1,4 @@
 import getBbox from '@turf/bbox';
-import getPointOnFeature from '@turf/point-on-feature';
 
 /**
  * Returns the bounding box [west, south, east, north] for any GeoJSON object.
@@ -14,12 +13,4 @@ export function getGeoJsonBounds(
 ): [number, number, number, number] {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return getBbox(geojson as any) as [number, number, number, number];
-}
-
-// Returns a [longitude, latitude] point on the surface of any GeoJSON object
-export function getGeoJsonPointOnFeature(
-    geojson: GeoJSON.GeoJSON | Record<string, unknown>,
-): [number, number] {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return getPointOnFeature(geojson as any).geometry.coordinates as [number, number];
 }

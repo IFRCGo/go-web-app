@@ -34,10 +34,7 @@ import {
 import GlobalFooter from '#components/GlobalFooter';
 import Link from '#components/Link';
 import Navbar from '#components/Navbar';
-import {
-    environment,
-    nrwStandalone,
-} from '#config';
+import { environment } from '#config';
 import DomainContext, {
     type CacheKey,
     type Domain,
@@ -426,7 +423,7 @@ export function Component() {
 
     return (
         <DomainContext.Provider value={domainContextValue}>
-            <div className={_cs(styles.root, nrwStandalone && styles.nrwStandalone)}>
+            <div className={styles.root}>
                 {(isLoading || isLoadingDebounced) && (
                     <div
                         className={_cs(
@@ -435,11 +432,11 @@ export function Component() {
                         )}
                     />
                 )}
-                {!nrwStandalone && <Navbar className={styles.navbar} />}
+                <Navbar className={styles.navbar} />
                 <div className={styles.pageContent}>
                     <Outlet />
                 </div>
-                {!nrwStandalone && <GlobalFooter className={styles.footer} />}
+                <GlobalFooter className={styles.footer} />
                 <AlertContainer />
                 {(isCookiesBannerVisible || environment !== 'production') && (
                     <div className={styles.bannersContainer}>

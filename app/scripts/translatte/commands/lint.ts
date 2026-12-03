@@ -44,6 +44,7 @@ async function lint(
         { location: '.*/app/src/components/domain/(\\w+)/(?:.*/)?i18n.json$', namespace: (match) => lowercaseFirstChar(match[1]) },
         { location: '.*/app/src/components/.*/i18n.json$', namespace: 'common' },
         { location: '.*/packages/ui/src/.*/i18n.json$', namespace: 'common' },
+        { location: '.*/packages/nrw/src/components/(\\w+)/(?:.*/)?i18n.json$', namespace: (match) => lowercaseFirstChar(match[1]) },
     ];
 
     const namespaceErrors: {

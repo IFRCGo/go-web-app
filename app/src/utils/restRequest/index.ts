@@ -4,7 +4,6 @@ import {
     useRequest,
 } from '@togglecorp/toggle-request';
 
-import type { paths as nrwApiPaths } from '#generated/nrwTypes';
 import type { paths as riskApiPaths } from '#generated/riskTypes';
 import type { paths as translationApiPaths } from '#generated/translationTypes';
 import type { paths as goApiPaths } from '#generated/types';
@@ -26,11 +25,6 @@ import type {
 export type GoApiResponse<URL extends keyof goApiPaths, METHOD extends 'GET' | 'POST' | 'PUT' | 'PATCH' = 'GET'> = ApiResponse<goApiPaths, URL, METHOD>;
 export type GoApiUrlQuery<URL extends keyof goApiPaths, METHOD extends 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' = 'GET'> = ApiUrlQuery<goApiPaths, URL, METHOD>
 export type GoApiBody<URL extends keyof goApiPaths, METHOD extends 'POST' | 'PUT' | 'PATCH'> = ApiBody<goApiPaths, URL, METHOD>
-
-export type NrwApiResponse<URL extends keyof nrwApiPaths, METHOD extends 'GET' | 'POST' | 'PUT' = 'GET'> = ApiResponse<nrwApiPaths, URL, METHOD>;
-
-/** @knipignore This will be used in the future. */
-export type NrwApiUrlQuery<URL extends keyof nrwApiPaths, METHOD extends 'GET' | 'POST' | 'PUT' = 'GET'> = ApiUrlQuery<nrwApiPaths, URL, METHOD>;
 
 export type RiskApiResponse<URL extends keyof riskApiPaths, METHOD extends 'GET' | 'POST' | 'PUT' | 'PATCH' = 'GET'> = ApiResponse<riskApiPaths, URL, METHOD>;
 
@@ -74,24 +68,6 @@ const useGoLazyRequest = useLazyRequest as <
 >(
     requestOptions: CustomLazyRequestOptions<goApiPaths, PATH, METHOD, CONTEXT>
 ) => CustomLazyRequestReturn<goApiPaths, PATH, METHOD, CONTEXT>;
-
-// FIXME: identify a way to do this without a cast
-export const useNrwRequest = useRequest as <
-    PATH extends keyof nrwApiPaths,
-    METHOD extends VALID_METHOD | undefined = 'GET',
->(
-    requestOptions: CustomRequestOptions<nrwApiPaths, PATH, METHOD> & { apiType: 'nrw' }
-) => CustomRequestReturn<nrwApiPaths, PATH, METHOD>;
-
-// FIXME: identify a way to do this without a cast
-/** @knipignore This will be used in the future. */
-export const useNrwLazyRequest = useLazyRequest as <
-    PATH extends keyof nrwApiPaths,
-    CONTEXT = unknown,
-    METHOD extends VALID_METHOD | undefined = 'GET',
->(
-    requestOptions: CustomLazyRequestOptions<nrwApiPaths, PATH, METHOD, CONTEXT> & { apiType: 'nrw' }
-) => CustomLazyRequestReturn<nrwApiPaths, PATH, METHOD, CONTEXT>;
 
 // FIXME: identify a way to do this without a cast
 const useRiskRequest = useRequest as <
