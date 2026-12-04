@@ -4,14 +4,11 @@
 
     .header {
         display: flex;
-        align-items: center;
-        gap: var(--go-ui-spacing-2xs);
+        flex-direction: column;
 
         .title {
             /* Wrap long titles onto at most two lines instead of truncating */
             display: -webkit-box;
-            /* Zero basis so the title only takes what the icon leaves */
-            flex: 1 1 0;
             min-width: 0;
             overflow: hidden;
             -webkit-box-orient: vertical;
@@ -20,9 +17,9 @@
             overflow-wrap: anywhere;
         }
 
-        .info {
-            display: flex;
-            flex-shrink: 0;
+        .updated {
+            color: var(--go-ui-color-text-light);
+            font-size: var(--go-ui-font-size-xs);
         }
     }
 

@@ -4,7 +4,6 @@ import {
 } from 'react';
 import {
     Container,
-    InfoPopup,
     Legend,
     ListView,
 } from '@ifrc-go/ui';
@@ -126,13 +125,11 @@ function ThematicLegend(props: Props) {
                 {layer.label}
             </div>
             {isDefined(layer.loadedAt) && (
-                <div className={styles.info}>
-                    <InfoPopup
-                        description={resolveToString(
-                            strings.thematicLegendSource,
-                            { date: formatDate(layer.loadedAt) ?? '' },
-                        )}
-                    />
+                <div className={styles.updated}>
+                    {resolveToString(
+                        strings.thematicLegendUpdated,
+                        { date: formatDate(layer.loadedAt) ?? '' },
+                    )}
                 </div>
             )}
         </div>
@@ -220,7 +217,7 @@ function ThematicLegend(props: Props) {
                 )}
                 {rasterVisible && (
                     <>
-                        {renderHeader({ label: raster.option?.label, loadedAt: undefined })}
+                        {renderHeader({ label: raster.option?.label, loadedAt: raster.loadedAt })}
                         {renderRasterStatus()}
                         {isDefined(cog) && (
                             <div className={styles.gradient}>
