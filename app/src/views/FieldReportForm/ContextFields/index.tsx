@@ -144,6 +144,7 @@ function ContextFields(props: Props) {
         (val: number | undefined, name: 'country') => {
             onValueChange(val, name);
             onValueChange(undefined, 'districts');
+            onValueChange(undefined, 'visibility');
         },
         [onValueChange],
     );
