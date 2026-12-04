@@ -50,6 +50,18 @@ test('rows get a specific remove name; an empty list shows its message', () => {
     expect(empty).toContain('No sources yet');
 });
 
+test('an empty editable list shows only its add button; a read-only one says it is empty', () => {
+    const editable = renderToStaticMarkup(<RepeatableList addLabel="Add source" onAdd={noop} />);
+    expect(editable).toContain('Add source');
+    expect(editable).not.toContain('role="status"');
+
+    const readOnly = renderToStaticMarkup(
+        <RepeatableList addLabel="Add source" onAdd={noop} readOnly />,
+    );
+    expect(readOnly).not.toContain('Add source');
+    expect(readOnly).toContain('None added');
+});
+
 test('a read-only form hides the add and remove buttons', () => {
     const html = renderToStaticMarkup(
         <FormSection readOnly>
@@ -60,4 +72,11 @@ test('a read-only form hides the add and remove buttons', () => {
     );
     expect(html).not.toContain('Add source');
     expect(html).not.toContain('Remove source');
+});
+
+test('a read-only file button cannot open the file picker', () => {
+    const html = renderToStaticMarkup(
+        <FileInputButton name="f" onChange={setFile} readOnly>Upload</FileInputButton>,
+    );
+    expect(html).toMatch(/<input[^>]*type="file"[^>]*disabled/);
 });
