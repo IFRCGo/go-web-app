@@ -1,5 +1,14 @@
 # go-web-app
 
+## 7.31.0
+
+### Minor Changes
+
+- c53cf5e: Require an explicit visibility choice on field reports
+
+  - Stop defaulting new field reports to public visibility
+  - Clear the selected visibility when the country changes
+
 ## 7.30.0
 
 ### Minor Changes
