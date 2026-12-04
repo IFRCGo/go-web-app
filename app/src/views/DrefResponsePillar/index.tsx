@@ -39,7 +39,11 @@ export function Component() {
 
     return (
         <TabPage>
-            <ListView layout="grid">
+            <ListView
+                layout="grid"
+                withSidebar
+                sidebarSize="sm"
+            >
                 <Description>
                     {strings.responseIntro}
                 </Description>
@@ -59,6 +63,8 @@ export function Component() {
                         name="fullResponseGuidance"
                         url={DREF_RESPONSE_GUIDANCE_URL}
                         label={strings.fullResponseGuidanceLink}
+                        styleVariant="action"
+                        colorVariant="text"
                     />
                 </ListView>
             </ListView>

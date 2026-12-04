@@ -23,12 +23,15 @@ import {
 import useAuth from '#hooks/domain/useAuth';
 import useDisasterTypes from '#hooks/domain/useDisasterType';
 import useFilterState from '#hooks/useFilterState';
-import { DREF_TYPE_IMMINENT } from '#utils/constants';
+import {
+    DREF_STATUS_APPROVED,
+    DREF_TYPE_IMMINENT,
+} from '#utils/constants';
 import {
     createAppealCodeColumn,
     createCountryColumn,
     createDisasterTypeColumn,
-    createTitleColumn,
+    createLinkColumn,
 } from '#utils/domain/tableHelpers';
 import {
     type GoApiResponse,
@@ -85,6 +88,7 @@ function ImminentDrefTable() {
             limit,
             offset,
             type_of_dref: [DREF_TYPE_IMMINENT],
+            status: [DREF_STATUS_APPROVED],
             search: filter.search,
             // The backend filters accept dates only (%Y-%m-%d); Jan 1 of the
             // next year as the upper bound keeps Dec 31 records included.
@@ -129,12 +133,19 @@ function ImminentDrefTable() {
                 strings.imminentCode,
                 (item) => item.appeal_code,
             ),
-            // NOTE: /api/v2/active-dref/ does not expose the linked emergency, so
-            // the title cannot be a link yet (see MiniDrefSerializer in go-api).
-            createTitleColumn<ActiveDrefItem, Key>(
+            createLinkColumn<ActiveDrefItem, Key>(
                 'operation',
                 strings.imminentOperation,
                 (item) => item.title,
+                (item) => (isDefined(item.event)
+                    ? {
+                        to: 'emergenciesLayout',
+                        urlParams: { emergencyId: item.event },
+                    }
+                    : {
+                        to: undefined,
+                        withUnderline: false,
+                    }),
             ),
             createDisasterTypeColumn<ActiveDrefItem, Key>(
                 'disaster_type',
