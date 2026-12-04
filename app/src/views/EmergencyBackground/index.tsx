@@ -82,7 +82,7 @@ export function Component() {
                 />
             )}
             <CountryPastEventsChart
-                countryId={String(countryId)}
+                countryId={isDefined(countryId) ? String(countryId) : undefined}
                 disasterType={disasterTypeId}
             />
             <CountrySeasonalCalendar
