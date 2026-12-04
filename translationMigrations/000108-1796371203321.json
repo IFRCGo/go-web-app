@@ -1,0 +1,16 @@
+{
+    "parent": "000107-1796114511014.json",
+    "actions": [
+        {
+            "action": "add",
+            "key": "thematicLegendUpdated",
+            "namespace": "malawiRiskWatch",
+            "value": "Updated {date}"
+        },
+        {
+            "action": "remove",
+            "key": "thematicLegendSource",
+            "namespace": "malawiRiskWatch"
+        }
+    ]
+}
