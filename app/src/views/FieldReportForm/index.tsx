@@ -48,7 +48,6 @@ import {
     type FieldReportStatusEnum,
     type OrganizationType,
     type ReportType,
-    VISIBILITY_PUBLIC,
 } from '#utils/constants';
 import {
     useLazyRequest,
@@ -154,7 +153,6 @@ export function Component() {
             value: {
                 status: FIELD_REPORT_STATUS_EVENT,
                 is_covid_report: false,
-                visibility: VISIBILITY_PUBLIC,
                 bulletin: BULLETIN_PUBLISHED_NO,
                 ...initialValue,
                 ...(initialValue && {
