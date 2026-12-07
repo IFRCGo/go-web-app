@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+    Button,
     createActionColumn,
     createDateColumn,
     createLinkColumn,
@@ -9,6 +10,8 @@ import {
     Section,
     type Sorting,
     Table,
+    TextInput,
+    useListState,
 } from '@ifrc-go/ui/next';
 import type {
     Meta,
@@ -58,7 +61,10 @@ const columns = [
     createNumberColumn<Operation, number>('people', 'People affected', (row) => row.people, { sortable: true, info: 'Estimated by the National Society.' }),
     createDateColumn<Operation, number>('date', 'Start date', (row) => row.date),
     createTagColumn<Operation, number>('status', 'Status', (row) => row.status, (row) => (row.status === 'Active' ? 'positive' : undefined)),
-    createActionColumn<Operation, number>('actions', () => <MenuItem name="export" onClick={fn()}>Export</MenuItem>, { ariaLabel: 'Operation actions' }),
+    createActionColumn<Operation, number>('actions', {
+        itemsSelector: () => <MenuItem name="export" onClick={fn()}>Export</MenuItem>,
+        actionsSelector: (row) => (row.status === 'Active' ? <Button name={row.id} onClick={fn()}>Edit</Button> : undefined),
+    }),
 ];
 
 // NOTE: the generic table, fixed to this story's rows
@@ -100,6 +106,50 @@ export const Default: Story = {
         columns,
     },
     render: () => <TableExample />,
+};
+
+function PagedExample() {
+    const listState = useListState<{ title?: string }>({ filter: {}, pageSize: 2 });
+    const search = listState.filter.title?.toLowerCase();
+    const matches = operations.filter(
+        (operation) => !search || operation.title.toLowerCase().includes(search),
+    );
+    const response = {
+        count: matches.length,
+        results: matches.slice(listState.offset, listState.offset + listState.limit),
+    };
+
+    return (
+        <Section
+            heading="Operations"
+            filters={(
+                <TextInput
+                    name="title"
+                    ariaLabel="Title"
+                    placeholder="Search titles"
+                    value={listState.rawFilter.title}
+                    onChange={listState.setFilterField}
+                />
+            )}
+            list={{ state: listState, response, pending: false }}
+        >
+            <Table
+                caption="Operations"
+                data={response.results}
+                keySelector={keySelector}
+                columns={columns}
+            />
+        </Section>
+    );
+}
+
+export const PagedList: Story = {
+    args: {
+        data: operations,
+        keySelector,
+        columns,
+    },
+    render: () => <PagedExample />,
 };
 
 export const FilteredEmpty: Story = {
