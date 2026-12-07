@@ -78,6 +78,7 @@ interface Props {
     setFileIdToUrlMap?: React.Dispatch<React.SetStateAction<Record<number, string>>>;
     readOnly: boolean;
     disabled?: boolean;
+    sourcePlannedInterventionIds: number[] | undefined;
 }
 
 function Operation(props: Props) {
@@ -95,6 +96,7 @@ function Operation(props: Props) {
         setFileIdToUrlMap,
         readOnly,
         disabled,
+        sourcePlannedInterventionIds,
     } = props;
 
     const error = getErrorObject(formError);
@@ -767,6 +769,7 @@ function Operation(props: Props) {
                         titleMap={interventionTitleMap}
                         readOnly={readOnly}
                         disabled={disabled}
+                        sourcePlannedInterventionIds={sourcePlannedInterventionIds}
                     />
                 ))}
             </Container>
