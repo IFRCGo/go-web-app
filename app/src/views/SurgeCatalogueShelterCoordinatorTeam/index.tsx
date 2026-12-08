@@ -127,6 +127,7 @@ export function Component() {
                         <Link
                             href="https://sheltercluster.org/"
                             external
+                            withLinkIcon
                         >
                             {strings.additionalResourcesGlobal}
                         </Link>
@@ -139,6 +140,7 @@ export function Component() {
                                     <Link
                                         href="https://sheltercluster.org/about-us/pages/shelter-coordination-team"
                                         external
+                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesTeam}
                                     </Link>
@@ -154,6 +156,7 @@ export function Component() {
                                     <Link
                                         href="https://sheltercluster.org/global-shelter-cluster/pages/humanitarian-shelter-coordination-master-level-short-course"
                                         external
+                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesHumanitarian}
                                     </Link>
@@ -169,6 +172,7 @@ export function Component() {
                                     <Link
                                         href="https://sheltercluster.org/resources/pages/more-just-roof"
                                         external
+                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesProgramming}
                                     </Link>
@@ -184,6 +188,7 @@ export function Component() {
                                     <Link
                                         href="https://buildingabetterresponse.org/"
                                         external
+                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesCoordinationLink}
                                     </Link>

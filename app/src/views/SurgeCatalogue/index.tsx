@@ -29,6 +29,7 @@ import {
     SafetyAndSecurityIcon,
     ShelterIcon,
     ShieldCrossFillIcon,
+    StaffHealthIcon,
     WaterSanitationAndHygieneIcon,
 } from '@ifrc-go/icons';
 import { NavigationTabList } from '@ifrc-go/ui';
@@ -258,6 +259,13 @@ export function Component() {
                         before={<ShelterIcon className={styles.icon} />}
                     >
                         {strings.catalogueShelter}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="surgeCatalogueStaffHealth"
+                        parentRoute
+                        before={<StaffHealthIcon className={styles.icon} />}
+                    >
+                        {strings.catalogueStaffHealth}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOtherStrategicPartnershipsResourceMobilisation"
