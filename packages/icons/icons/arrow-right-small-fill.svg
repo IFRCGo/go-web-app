@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+    <g clip-path="url(#arrow-right-small-fill_svg__a)">
+        <path d="m16 12-6 6V6l6 6Z"/>
+    </g>
+    <defs>
+        <clipPath id="arrow-right-small-fill_svg__a">
+            <path d="M0 0h24v24H0z"/>
+        </clipPath>
+    </defs>
+</svg>

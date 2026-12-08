@@ -15,12 +15,12 @@
         "lint": "pnpm lint:js",
         "lint:fix": "pnpm lint:js --fix",
         "preview": "vite preview --outDir storybook-static --port 6006",
-        "storybook": "pnpm -F @ifrc-go/ui build && storybook dev -p 6006",
-        "build-storybook": "pnpm -F @ifrc-go/ui build && storybook build",
+        "storybook": "pnpm -F @ifrc-go/ui... build && storybook dev -p 6006",
+        "build-storybook": "pnpm -F @ifrc-go/ui... build && storybook build",
         "chromatic": "dotenv -- cross-var chromatic --project-token=%CHROMATIC_PROJECT_TOKEN%"
     },
     "dependencies": {
-        "@ifrc-go/icons": "^2.0.1",
+        "@ifrc-go/icons": "workspace:^",
         "@ifrc-go/ui": "workspace:^",
         "@storybook/addon-docs": "^8.6.18",
         "@storybook/preview-api": "^8.6.14",

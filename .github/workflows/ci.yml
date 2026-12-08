@@ -38,6 +38,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
+      - name: Build icons
+        run: pnpm -F @ifrc-go/icons build
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -52,8 +55,10 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ui-build
-          path: packages/ui/dist
+          name: packages-build
+          path: |
+            packages/icons/dist
+            packages/ui/dist
 
   test:
     name: Run tests
@@ -76,8 +81,8 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: ui-build
-          path: packages/ui/dist
+          name: packages-build
+          path: packages
 
       - name: Run test
         run: pnpm test
@@ -104,8 +109,8 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: ui-build
-          path: packages/ui/dist
+          name: packages-build
+          path: packages
 
       - name: Identify error with translation files
         run: pnpm lint:translation
@@ -135,8 +140,8 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: ui-build
-          path: packages/ui/dist
+          name: packages-build
+          path: packages
 
       - name: Identify if translation migrations need to be generated
         run: |
@@ -191,8 +196,8 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: ui-build
-          path: packages/ui/dist
+          name: packages-build
+          path: packages
 
       - name: Lint JS
         run: pnpm lint:js
@@ -218,8 +223,8 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: ui-build
-          path: packages/ui/dist
+          name: packages-build
+          path: packages
 
       - name: Lint CSS
         run: pnpm lint:css
@@ -247,8 +252,8 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: ui-build
-          path: packages/ui/dist
+          name: packages-build
+          path: packages
 
       - name: Generate types
         run: pnpm generate:type
@@ -289,8 +294,8 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: ui-build
-          path: packages/ui/dist
+          name: packages-build
+          path: packages
 
       - name: Build
         run: pnpm build
