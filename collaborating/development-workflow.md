@@ -93,7 +93,7 @@ git checkout -b project/eap
 git push origin project/eap
 ```
 
-Use a project branch when the scope involves multiple features, cross-cutting changes, or a distinct release milestone (e.g. a new module like EAP). For isolated fixes or small features, create a branch directly off `develop`.
+Use a project branch when the scope involves multiple features, cross-cutting changes, or a distinct release milestone (e.g. a new module like EAP). For isolated fixes or small features, create a branch directly off `develop`; its PR to `develop` includes its own changeset and translation migration.
 
 ---
 
@@ -126,16 +126,7 @@ git push --force-with-lease origin feature/eap-landing-page
 
 3. Merge using **rebase merge** to keep a linear history on the project branch.
 
-> The repo uses `@changesets/cli` for versioning. If your PR introduces user-facing
-> changes, add a changeset before merging:
->
-> ```bash
-> pnpm changeset add
-> ```
->
-> This creates a file in `.changeset/`. Commit it alongside your changes. PRs without a changeset are fine for internal refactors, type fixes, and chores.
->
-> Review the [Changesets documentation](./release.md#changesets) and the [versioning guidelines](./release.md#versioning-guidelines-for-ifrc-go-project) for more details.
+> PRs to the project branch do not add changesets or translation migrations. The project branch adds them once, just before it is merged to `develop` (see [step 4](#4-prepare-translation-migrations-and-changeset-in-the-project-branch)).
 
 > [!IMPORTANT]\
 > Ensure no lint errors before pushing. Use clear, concise commit messages that summarize the changes, avoiding vague or generic descriptions. Create a pull request only when the feature is ready to be merged.
@@ -144,31 +135,29 @@ git push --force-with-lease origin feature/eap-landing-page
 
 ### 4. Prepare translation migrations and changeset in the project branch
 
-Before merging to `develop`, complete the following steps in the project branch.
+Before merging to `develop`, complete the following steps in the project branch. This is the only place the project's changesets and translation migration are created.
 
-**Generate and update translation strings:**
+**Generate the translation migration:**
 
 ```bash
 pnpm translatte:generate
 ```
 
-This script (defined in `app/package.json`) scans the codebase for `i18n` key usage and generates or updates the string files. Commit the result - the output goes into `app/src/` alongside the relevant component `i18n.json` files.
-
-**Add or update translation migration files:**
-
-Any new or renamed string namespaces require a migration entry in the
-`translationMigrations/` directory so existing translations are carried forward correctly on deploy.
+This script (defined in `app/package.json`) compares the `i18n.json` files with the existing migrations and writes a new migration to `translationMigrations/`, so existing translations are carried forward correctly on deploy. Commit the result.
 
 > [!NOTE]\
-> Only one translation migration should exist per project branch. If multiple feature branches generated their own migrations, consolidate them into a single migration before merging to `develop`.
+> Only one translation migration should exist per project branch. If one was generated earlier, delete it and regenerate so the project branch is merged with a single migration.
 
-**Verify the changeset:**
+**Add the changesets:**
 
-Confirm that a changeset exists in `.changeset/` for every user-facing change introduced by the project branch. Run `pnpm changeset status` to see a summary:
+Add a changeset for every user-facing change introduced by the project branch, as a `minor` bump. Internal refactors, type fixes, and chores need none.
 
 ```bash
+pnpm changeset add
 pnpm changeset status
 ```
+
+Review the [Changesets documentation](./release.md#changesets) and the [versioning guidelines](./release.md#versioning-guidelines-for-ifrc-go-project) for more details.
 
 ---
 
@@ -238,9 +227,8 @@ Before merging the project branch to `develop`:
 - [ ] All feature/fix PRs are merged to the project branch
 - [ ] Project branch is rebased on top of the latest `develop`
 - [ ] QA has passed on the alpha instance
-- [ ] `pnpm translatte:generate` has been run and i18n files are committed
-- [ ] Translation migration files are added to `translationMigrations/` for any new or renamed namespaces
-- [ ] Changesets are present in `.changeset/` for all user-facing changes (`pnpm changeset status`)
+- [ ] A single translation migration is generated with `pnpm translatte:generate` and committed to `translationMigrations/`
+- [ ] `minor` changesets are present in `.changeset/` for all user-facing changes (`pnpm changeset status`)
 - [ ] No open blockers from QA
 
 ---

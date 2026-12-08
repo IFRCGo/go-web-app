@@ -104,4 +104,4 @@ Once these changes are pushed to `develop`, a fresh `release` branch from `devel
 
 ## Hotfixes
 
-Hotfixes that must reach production immediately bypass the project branch: branch off `release`, open the PR directly to `release`, and deploy from there. An equivalent PR must be included to `develop` branch as well to assure that the changes are reflected there too.
+Hotfixes that must reach production immediately bypass the project branch: branch off `release`, open the PR directly to `release`, and deploy from there. An equivalent PR must be included to `develop` branch as well to assure that the changes are reflected there too. The hotfix PR to `release` adds a `patch` changeset; hotfixes are the only changes that use `patch`.
