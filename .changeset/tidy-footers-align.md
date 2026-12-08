@@ -1,5 +1,5 @@
 ---
-"@ifrc-go/ui": patch
+"@ifrc-go/ui": minor
 ---
 
 Fix visible defects in tables, containers, progress bars and file inputs

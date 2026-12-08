@@ -1,5 +1,5 @@
 ---
-"go-web-app": patch
+"go-web-app": minor
 ---
 
 Correct wording and colours across the app
