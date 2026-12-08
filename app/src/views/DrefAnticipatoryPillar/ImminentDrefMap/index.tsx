@@ -18,7 +18,6 @@ import CountryPointsMap, {
     type MapLegendOption,
 } from '#components/domain/CountryPointsMap';
 import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
-import useAuth from '#hooks/domain/useAuth';
 import useFilterState from '#hooks/useFilterState';
 import {
     COLOR_BLUE,
@@ -32,9 +31,6 @@ const MAP_LIMIT = 1000;
 
 function ImminentDrefMap() {
     const strings = useTranslation(i18n);
-    // Public page, private endpoint: without the skip an empty map reads as
-    // "no imminent DREFs".
-    const { isAuthenticated } = useAuth();
 
     const {
         filter,
@@ -51,8 +47,7 @@ function ImminentDrefMap() {
         error,
         response,
     } = useRequest({
-        skip: !isAuthenticated,
-        url: '/api/v2/active-dref/',
+        url: '/api/v2/public-active-dref/',
         preserveResponse: true,
         query: {
             type_of_dref: [DREF_TYPE_IMMINENT],
@@ -113,16 +108,14 @@ function ImminentDrefMap() {
             pending={pending}
             overlayPending
             errored={isDefined(error)}
-            empty={!isAuthenticated}
-            emptyMessage={strings.imminentMapLoginRequired}
-            filters={isAuthenticated ? (
+            filters={(
                 <DisasterTypeSelectInput
                     placeholder={strings.imminentMapDisasterTypePlaceholder}
                     name="disasterType"
                     value={rawFilter.disasterType}
                     onChange={setFilterField}
                 />
-            ) : undefined}
+            )}
         >
             <CountryPointsMap
                 mapTitle={strings.imminentMapTitle}
