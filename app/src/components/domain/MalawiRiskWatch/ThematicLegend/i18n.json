@@ -6,6 +6,8 @@
         "thematicLegendPercent": "{value}%",
         "thematicLegendFailed": "Could not load this layer",
         "thematicLegendRasterUnavailable": "Not available for this day",
-        "thematicLegendLocalUnits": "Local units"
+        "thematicLegendLocalUnits": "Local units",
+        "thematicLegendGridHexagon": "{value} per {size} km hexagon",
+        "thematicLegendGridSquare": "{value} per {size} km square"
     }
 }

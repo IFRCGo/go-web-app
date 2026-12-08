@@ -1,16 +1,37 @@
 import { graphql } from '#generated/gql';
 
-const HDX_DATASETS_QUERY = graphql(/* GraphQL */ `
-    query HdxDatasets($limit: Int!) {
-        hdxDatasets(pagination: { limit: $limit }) {
+// Every map dataset with what it is and how its values read; the files are fetched once shown
+const MAP_DATASETS_QUERY = graphql(/* GraphQL */ `
+    query MapDatasets($limit: Int!) {
+        datasets(pagination: { limit: $limit }) {
             results {
                 id
-                datasetName
-                hdxUrl
-                loadedAt
+                key
+                title
+                kind
+                dataUpdatedAt
+                joinColumn
+                countLabel
+                file {
+                    url
+                }
+                metrics {
+                    id
+                    column
+                    label
+                    valueType
+                }
+                grids {
+                    id
+                    shape
+                    sizeKm
+                    file {
+                        url
+                    }
+                }
             }
         }
     }
 `);
 
-export default HDX_DATASETS_QUERY;
+export default MAP_DATASETS_QUERY;

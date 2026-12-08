@@ -21,7 +21,10 @@ import {
     useBooleanState,
     useTranslation,
 } from '@ifrc-go/ui/hooks';
-import { resolveToString } from '@ifrc-go/ui/utils';
+import {
+    formatNumber,
+    resolveToString,
+} from '@ifrc-go/ui/utils';
 import {
     isDefined,
     isNotDefined,
@@ -29,21 +32,21 @@ import {
 
 import {
     DEFAULT_BUBBLE_COLOR,
+    DEFAULT_GRID_COLOR,
     DEFAULT_RASTER_COLOR,
     DEFAULT_RASTER_OPACITY,
     DEFAULT_SHADE_COLOR,
     FORECAST_METRIC_KEY,
     LAYER_COLOR_RAMPS,
     type LayerColor,
+    type MetricFormat,
     RASTER_OPACITY_OPTIONS,
 } from '../constants';
 import MalawiLayersContext, { type LayerSelection } from '../context';
-import {
-    getHdxMetricKey,
-    HDX_METRICS,
-    type HdxMetricFormat,
-} from '../hdxMetrics';
-import useHdxDatasets from '../useHdxDatasets';
+import useMapDatasets, {
+    getMatchingGrid,
+    type GridDataset,
+} from '../useMapDatasets';
 import { type SourceRaster } from '../useThematicLayers';
 import ChipRadio from './ChipRadio';
 
@@ -53,7 +56,12 @@ import styles from './styles.module.css';
 interface LayerOption {
     key: string;
     label: string;
-    format: HdxMetricFormat;
+    format: MetricFormat;
+}
+
+interface GridOption {
+    key: string;
+    label: string;
 }
 
 interface ColorOption {
@@ -92,6 +100,18 @@ function opacityLabelSelector(option: OpacityOption) {
 function emptyRendererParams() {
     return {};
 }
+function gridDatasetKeySelector(dataset: GridDataset) {
+    return dataset.key;
+}
+function gridDatasetLabelSelector(dataset: GridDataset) {
+    return dataset.title;
+}
+function gridKeySelector(option: GridOption) {
+    return option.key;
+}
+function gridLabelSelector(option: GridOption) {
+    return option.label;
+}
 
 interface OpacityOption {
     key: number;
@@ -101,6 +121,7 @@ interface OpacityOption {
 // RadioInput cannot infer its renderer props from a generic component
 const ColorChipRadio = ChipRadio<LayerColor>;
 const OpacityChipRadio = ChipRadio<number>;
+const GridChipRadio = ChipRadio<string>;
 
 interface Props {
     sourceMetricLabel: string;
@@ -131,6 +152,14 @@ function LayersPanel(props: Props) {
         setBubbleLayer,
         bubbleColor,
         setBubbleColor,
+        gridEnabled,
+        setGridEnabled,
+        gridDatasetKey,
+        setGridDatasetKey,
+        gridId,
+        setGridId,
+        gridColor,
+        setGridColor,
         rasterEnabled,
         setRasterEnabled,
         rasterLayer,
@@ -142,81 +171,37 @@ function LayersPanel(props: Props) {
         showLocalUnits,
         setShowLocalUnits,
     } = useContext(MalawiLayersContext);
-    const { datasetByName } = useHdxDatasets();
+    const {
+        districtMetrics,
+        gridDatasets,
+    } = useMapDatasets();
 
+    // NOTE: labels come from the backend as they are; datasets are not translated
     const options = useMemo<LayerOption[]>(
-        () => {
-            const datasetLabels: Record<string, string> = {
-                MWI_ADM2_flood_exposure: strings.layersPanelFloodExposure,
-                MWI_ADM2_vulnerability: strings.layersPanelVulnerability,
-                MWI_ADM2_facilities: strings.layersPanelFacilities,
-                MWI_ADM2_access: strings.layersPanelAccess,
-                MWI_ADM2_demographics: strings.layersPanelDemographics,
-                MWI_ADM2_rural_population: strings.layersPanelRuralPopulation,
-            };
-            const metricLabels: Record<string, Record<string, string>> = {
-                MWI_ADM2_flood_exposure: {
-                    RP100_pop_u15_30cm: strings.layersPanelFloodExposureUnder15,
-                    RP100_female_pop_30cm: strings.layersPanelFloodExposureFemale,
-                    RP100_elderly_30cm: strings.layersPanelFloodExposureElderly,
-                    RP100_hospitals_30cm_pct: strings.layersPanelFloodExposureHospitals,
-                    RP100_education_30cm_pct: strings.layersPanelFloodExposureEducation,
-                },
-                MWI_ADM2_vulnerability: {
-                    pop_u15: strings.layersPanelVulnerabilityUnder15,
-                    female_pop: strings.layersPanelVulnerabilityFemale,
-                    elderly: strings.layersPanelVulnerabilityElderly,
-                    rural_pop_perc: strings.layersPanelVulnerabilityRural,
-                },
-                MWI_ADM2_facilities: {
-                    hospitals_count: strings.layersPanelFacilitiesHospitals,
-                },
-                MWI_ADM2_access: {
-                    access_pop_hospitals_30min: strings.layersPanelAccessHospitals,
-                    access_pop_primary_healthcare_30min: strings.layersPanelAccessPrimaryCare,
-                    access_pop_education_5km: strings.layersPanelAccessEducation,
-                },
-                MWI_ADM2_demographics: {
-                    pop_u15: strings.layersPanelDemographicsUnder15,
-                    elderly: strings.layersPanelDemographicsElderly,
-                    female_pop: strings.layersPanelDemographicsFemale,
-                },
-                MWI_ADM2_rural_population: {
-                    rural_pop_perc: strings.layersPanelRuralPercent,
-                    pop_u15_rural: strings.layersPanelRuralUnder15,
-                },
-            };
-
-            const hdxOptions = HDX_METRICS
-                .filter((metric) => isDefined(datasetByName[metric.datasetName]?.hdxUrl))
-                .map((metric) => ({
-                    key: getHdxMetricKey(metric),
-                    format: metric.format,
-                    label: resolveToString(
-                        strings.layersPanelOptionLabel,
-                        {
-                            dataset: datasetLabels[metric.datasetName] ?? metric.datasetName,
-                            metric: metricLabels[metric.datasetName]?.[metric.column]
-                                ?? metric.column,
-                        },
-                    ),
-                }));
-
-            return [
-                {
-                    key: FORECAST_METRIC_KEY,
-                    label: sourceMetricLabel,
-                    format: 'number',
-                },
-                ...hdxOptions,
-            ];
-        },
-        [datasetByName, strings, sourceMetricLabel],
+        () => [
+            {
+                key: FORECAST_METRIC_KEY,
+                label: sourceMetricLabel,
+                format: 'number',
+            },
+            ...districtMetrics.map((metric) => ({
+                key: metric.key,
+                format: metric.format,
+                label: resolveToString(
+                    strings.layersPanelOptionLabel,
+                    {
+                        dataset: metric.datasetTitle,
+                        metric: metric.label,
+                    },
+                ),
+            })),
+        ],
+        [districtMetrics, strings.layersPanelOptionLabel, sourceMetricLabel],
     );
 
-    // Bubble area reads as a magnitude, so percentages stay shade-only
+    // Bubble area reads as a magnitude, so only counts get bubbles
     const bubbleOptions = useMemo(
-        () => options.filter((option) => option.format !== 'percent'),
+        () => options.filter((option) => option.format === 'number'),
         [options],
     );
     const colorLabels = useMemo<Record<LayerColor, string>>(
@@ -224,6 +209,7 @@ function LayersPanel(props: Props) {
             blue: strings.layersPanelColorBlue,
             red: strings.layersPanelColorRed,
             grey: strings.layersPanelColorGrey,
+            purple: strings.layersPanelColorPurple,
         }),
         [strings],
     );
@@ -302,6 +288,32 @@ function LayersPanel(props: Props) {
         },
         [rasters, rasterLayer, setRasterEnabled, setRasterLayer],
     );
+    const selectedGridDataset = gridDatasets.find((dataset) => dataset.key === gridDatasetKey);
+    const gridOptions: GridOption[] = (selectedGridDataset?.grids ?? []).map((grid) => ({
+        key: grid.id,
+        label: resolveToString(
+            grid.shape === 'HEXAGON'
+                ? strings.layersPanelGridHexagons
+                : strings.layersPanelGridSquares,
+            { size: formatNumber(grid.sizeKm, { maximumFractionDigits: 1 }) },
+        ),
+    }));
+    const selectGridDataset = (dataset: GridDataset | undefined) => {
+        const previousGrid = selectedGridDataset?.grids.find((grid) => grid.id === gridId);
+        setGridDatasetKey(dataset?.key);
+        setGridId(isDefined(dataset) ? getMatchingGrid(dataset, previousGrid)?.id : undefined);
+    };
+    // Turning the section on should show something, so pick the first dataset
+    const handleGridEnabledChange = (value: boolean) => {
+        setGridEnabled(value);
+        if (value && isNotDefined(selectedGridDataset)) {
+            selectGridDataset(gridDatasets[0]);
+        }
+    };
+    const handleGridDatasetChange = (key: string | undefined) => {
+        selectGridDataset(gridDatasets.find((dataset) => dataset.key === key));
+    };
+
     const handleReset = useCallback(
         () => {
             setShadeEnabled(true);
@@ -310,6 +322,10 @@ function LayersPanel(props: Props) {
             setBubbleEnabled(false);
             setBubbleLayer(undefined);
             setBubbleColor(DEFAULT_BUBBLE_COLOR);
+            setGridEnabled(false);
+            setGridDatasetKey(undefined);
+            setGridId(undefined);
+            setGridColor(DEFAULT_GRID_COLOR);
             setRasterEnabled(false);
             setRasterLayer(undefined);
             setRasterColor(DEFAULT_RASTER_COLOR);
@@ -324,6 +340,10 @@ function LayersPanel(props: Props) {
             setBubbleEnabled,
             setBubbleLayer,
             setBubbleColor,
+            setGridEnabled,
+            setGridDatasetKey,
+            setGridId,
+            setGridColor,
             setRasterEnabled,
             setRasterLayer,
             setRasterColor,
@@ -457,6 +477,66 @@ function LayersPanel(props: Props) {
                                 />
                             </ListView>
                         </ListView>
+                        {gridDatasets.length > 0 && (
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
+                                <Switch
+                                    name="gridEnabled"
+                                    label={strings.layersPanelGridSection}
+                                    description={strings.layersPanelGridDescription}
+                                    value={gridEnabled}
+                                    onChange={handleGridEnabledChange}
+                                />
+                                <SelectInput
+                                    name="gridDataset"
+                                    placeholder={strings.layersPanelSelectLayer}
+                                    options={gridDatasets}
+                                    keySelector={gridDatasetKeySelector}
+                                    labelSelector={gridDatasetLabelSelector}
+                                    value={gridDatasetKey}
+                                    onChange={handleGridDatasetChange}
+                                    disabled={!gridEnabled}
+                                />
+                                {gridOptions.length > 1 && (
+                                    <ListView spacing="sm">
+                                        <InputLabel disabled={!gridEnabled}>
+                                            {strings.layersPanelCellsLabel}
+                                        </InputLabel>
+                                        <RadioInput
+                                            name="gridId"
+                                            options={gridOptions}
+                                            keySelector={gridKeySelector}
+                                            labelSelector={gridLabelSelector}
+                                            renderer={GridChipRadio}
+                                            rendererParams={emptyRendererParams}
+                                            value={gridId}
+                                            onChange={setGridId}
+                                            disabled={!gridEnabled}
+                                            spacing="xs"
+                                        />
+                                    </ListView>
+                                )}
+                                <ListView spacing="sm">
+                                    <InputLabel disabled={!gridEnabled}>
+                                        {strings.layersPanelColorLabel}
+                                    </InputLabel>
+                                    <RadioInput
+                                        name="gridColor"
+                                        options={shadeColorOptions}
+                                        keySelector={colorKeySelector}
+                                        labelSelector={colorLabelSelector}
+                                        renderer={ColorChipRadio}
+                                        rendererParams={colorRendererParams}
+                                        value={gridColor}
+                                        onChange={setGridColor}
+                                        disabled={!gridEnabled}
+                                        spacing="xs"
+                                    />
+                                </ListView>
+                            </ListView>
+                        )}
                         {isDefined(rasters) && rasters.length > 0 && (
                             <ListView
                                 layout="block"

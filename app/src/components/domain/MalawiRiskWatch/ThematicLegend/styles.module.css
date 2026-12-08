@@ -17,7 +17,7 @@
             overflow-wrap: anywhere;
         }
 
-        .updated {
+        .note {
             color: var(--go-ui-color-text-light);
             font-size: var(--go-ui-font-size-xs);
         }

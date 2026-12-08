@@ -9,13 +9,13 @@ import {
 
 import {
     FORECAST_METRIC_KEY,
-    HDX_ADM2_JOIN_COLUMN,
     LAYER_COLOR_RAMPS,
 } from './constants';
 import MalawiLayersContext, { type LayerSelection } from './context';
-import { HDX_METRIC_BY_KEY } from './hdxMetrics';
+import { type GridCellProperties } from './GridCellLayer';
 import useCsvRows from './useCsvRows';
-import useHdxDatasets from './useHdxDatasets';
+import useGridCells, { type GridCell } from './useGridCells';
+import useMapDatasets, { type GridDataset } from './useMapDatasets';
 import {
     getBinColor,
     getValueBins,
@@ -40,6 +40,10 @@ export interface SourceRaster {
 }
 
 const EMPTY_VALUES: Record<string, number> = {};
+
+function getCellValue(cell: GridCell, dataset: GridDataset | undefined) {
+    return isDefined(dataset) ? cell.properties[dataset.valueColumn] : undefined;
+}
 const EMPTY_LIST: number[] = [];
 
 function useLayerMetric(
@@ -47,56 +51,57 @@ function useLayerMetric(
     sourceMetric: SourceMetric | undefined,
 ) {
     const {
-        datasetByName,
+        districtMetricByKey,
         pending: datasetsPending,
         errored: datasetsErrored,
-    } = useHdxDatasets();
+    } = useMapDatasets();
 
     const isForecast = selection?.key === FORECAST_METRIC_KEY;
-    const hdxMetric = isDefined(selection) && !isForecast
-        ? HDX_METRIC_BY_KEY[selection.key]
+    const districtMetric = isDefined(selection) && !isForecast
+        ? districtMetricByKey[selection.key]
         : undefined;
-    const dataset = hdxMetric ? datasetByName[hdxMetric.datasetName] : undefined;
     const {
         rows,
         pending: rowsPending,
         errored: rowsErrored,
-    } = useCsvRows(dataset?.hdxUrl ?? undefined);
+    } = useCsvRows(districtMetric?.fileUrl);
 
-    const hdxValueByPcode = useMemo(
+    const districtValueByPcode = useMemo(
         () => {
-            if (isNotDefined(hdxMetric) || isNotDefined(rows)) {
+            if (isNotDefined(districtMetric) || isNotDefined(rows)) {
                 return undefined;
             }
             const values: Record<string, number> = {};
             rows.forEach((row) => {
-                const pcode = row[HDX_ADM2_JOIN_COLUMN];
-                const value = parseNumber(row[hdxMetric.column]);
+                const pcode = row[districtMetric.joinColumn];
+                const value = parseNumber(row[districtMetric.column]);
                 if (isDefined(pcode) && isDefined(value)) {
                     values[pcode] = value;
                 }
             });
             return values;
         },
-        [rows, hdxMetric],
+        [rows, districtMetric],
     );
 
-    const valueByPcode = (isForecast ? sourceMetric?.valueByPcode : hdxValueByPcode)
+    const valueByPcode = (isForecast ? sourceMetric?.valueByPcode : districtValueByPcode)
         ?? EMPTY_VALUES;
-    // Zero impact means nothing to show, while zero in an HDX column is a real value
+    // Zero impact means nothing to show, while zero in a district table is a real value
     const binValues = useMemo(
         () => {
             if (isForecast) {
                 return (sourceMetric?.allValues ?? EMPTY_LIST).filter((value) => value > 0);
             }
-            return Object.values(hdxValueByPcode ?? EMPTY_VALUES);
+            return Object.values(districtValueByPcode ?? EMPTY_VALUES);
         },
-        [isForecast, sourceMetric, hdxValueByPcode],
+        [isForecast, sourceMetric, districtValueByPcode],
     );
 
-    const datasetMissing = isDefined(hdxMetric)
+    // A saved selection whose dataset is gone from the list
+    const metricMissing = isDefined(selection)
+        && !isForecast
         && !datasetsPending
-        && isNotDefined(dataset?.hdxUrl);
+        && isNotDefined(districtMetric);
 
     return {
         selection,
@@ -104,9 +109,9 @@ function useLayerMetric(
         format: selection?.format ?? 'number',
         valueByPcode,
         binValues,
-        loadedAt: isForecast ? sourceMetric?.loadedAt : dataset?.loadedAt,
-        pending: isDefined(hdxMetric) && (datasetsPending || rowsPending),
-        errored: datasetsErrored || rowsErrored || datasetMissing,
+        loadedAt: isForecast ? sourceMetric?.loadedAt : districtMetric?.dataUpdatedAt,
+        pending: isDefined(selection) && !isForecast && (datasetsPending || rowsPending),
+        errored: datasetsErrored || rowsErrored || metricMissing,
     };
 }
 
@@ -121,6 +126,10 @@ function useThematicLayers(
         bubbleEnabled,
         bubbleLayer,
         bubbleColor,
+        gridEnabled,
+        gridDatasetKey,
+        gridId,
+        gridColor,
         rasterEnabled,
         rasterLayer,
         rasterColor,
@@ -147,6 +156,52 @@ function useThematicLayers(
             return colors;
         },
         [shadeMetric.valueByPcode, shadeBins],
+    );
+
+    const {
+        gridDatasets,
+        errored: datasetsErrored,
+    } = useMapDatasets();
+    const gridDataset = gridEnabled
+        ? gridDatasets.find((dataset) => dataset.key === gridDatasetKey)
+        : undefined;
+    const grid = gridDataset?.grids.find((item) => item.id === gridId);
+    const {
+        cells: gridCells,
+        pending: gridCellsPending,
+        errored: gridCellsErrored,
+    } = useGridCells(grid?.file.url);
+
+    const gridBins = useMemo(
+        () => {
+            const values = (gridCells?.features ?? [])
+                .map((cell) => getCellValue(cell, gridDataset))
+                .filter(isDefined);
+            return getValueBins(values, LAYER_COLOR_RAMPS[gridColor]);
+        },
+        [gridCells, gridDataset, gridColor],
+    );
+    // NOTE: memoized because the map source re-uploads its data whenever this changes
+    const gridFeatures = useMemo(
+        (): GeoJSON.FeatureCollection<GeoJSON.Polygon, GridCellProperties> => ({
+            type: 'FeatureCollection',
+            features: (gridCells?.features ?? []).flatMap((cell) => {
+                const value = getCellValue(cell, gridDataset);
+                const color = getBinColor(value, gridBins);
+                if (isNotDefined(value) || isNotDefined(color)) {
+                    return [];
+                }
+                return [{
+                    ...cell,
+                    properties: {
+                        color,
+                        value,
+                        count: cell.properties.count,
+                    },
+                }];
+            }),
+        }),
+        [gridCells, gridDataset, gridBins],
     );
 
     const bubbleMaxValue = useMemo(
@@ -185,6 +240,17 @@ function useThematicLayers(
             color: LAYER_COLOR_RAMPS[bubbleColor][3],
             valueByPcode: bubbleMetric.valueByPcode,
             maxValue: bubbleMaxValue,
+        },
+        grid: {
+            dataset: gridDataset,
+            grid,
+            label: gridDataset?.title,
+            format: gridDataset?.format ?? 'number',
+            loadedAt: gridDataset?.dataUpdatedAt,
+            pending: gridCellsPending,
+            errored: isDefined(gridDataset) && (datasetsErrored || gridCellsErrored),
+            bins: gridBins,
+            features: gridFeatures,
         },
         showLocalUnits,
     };
