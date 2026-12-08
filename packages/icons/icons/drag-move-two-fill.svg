@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+    <g clip-path="url(#drag-move-two-fill_svg__a)">
+        <path d="M18 11V8l4 4-4 4v-3h-5v5h3l-4 4-4-4h3v-5H6v3l-4-4 4-4v3h5V6H8l4-4 4 4h-3v5h5Z"/>
+    </g>
+    <defs>
+        <clipPath id="drag-move-two-fill_svg__a">
+            <path d="M0 0h24v24H0z"/>
+        </clipPath>
+    </defs>
+</svg>

@@ -32,6 +32,7 @@ jobs:
         uses: tj-actions/changed-files@v44
         with:
           files: |
+            packages/icons/**
             packages/ui/**
             packages/go-ui-storybook/**
   ui:
@@ -55,6 +56,8 @@ jobs:
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install
+      - name: Build icons
+        run: pnpm -F @ifrc-go/icons build
       - name: Typecheck
         run: pnpm typecheck
       - name: Lint CSS
@@ -65,8 +68,10 @@ jobs:
         run: pnpm build
       - uses: actions/upload-artifact@v4
         with:
-          name: ui-build
-          path: packages/ui/dist
+          name: packages-build
+          path: |
+            packages/icons/dist
+            packages/ui/dist
   chromatic:
     name: Chromatic Deploy
     runs-on: ubuntu-latest
@@ -86,8 +91,8 @@ jobs:
         run: pnpm install
       - uses: actions/download-artifact@v4
         with:
-          name: ui-build
-          path: packages/ui/dist
+          name: packages-build
+          path: packages
       - name: Run Chromatic
         uses: chromaui/action@v1
         with:
@@ -116,8 +121,8 @@ jobs:
           cache: 'pnpm'
       - uses: actions/download-artifact@v4
         with:
-          name: ui-build
-          path: packages/ui/dist
+          name: packages-build
+          path: packages
       - uses: bitovi/github-actions-storybook-to-github-pages@v1.0.3
         with:
           install_command: pnpm install

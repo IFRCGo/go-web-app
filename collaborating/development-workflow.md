@@ -2,7 +2,7 @@
 
 ## Overview
 
-[IFRC GO](https://go.ifrc.org) is a React + Vite + TypeScript application managed as a [pnpm monorepo](https://pnpm.io/workspaces). The main application lives in `app/`, shared UI components in `packages/ui/`, and four git submodules provide API schemas for TypeScript type generation (`pnpm generate:type`):
+[IFRC GO](https://go.ifrc.org) is a React + Vite + TypeScript application managed as a [pnpm monorepo](https://pnpm.io/workspaces). The main application lives in `app/`, shared UI components in `packages/ui/`, icons in `packages/icons/`, and four git submodules provide API schemas for TypeScript type generation (`pnpm generate:type`):
 
 - [go-api](../go-api/) — the main GO backend API. Its OpenAPI schema generates the core TypeScript types used throughout the app.
 - [go-risk-module-api](../go-risk-module-api/) — the GO risk module API. Its OpenAPI schema generates risk-specific TypeScript types.

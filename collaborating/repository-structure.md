@@ -6,6 +6,8 @@ The monorepo is organized as follows
 
 * [app/](../app/) contains the web application code for the IFRC GO project.
 
+* [packages/icons/](../packages/icons/) contains the IFRC GO icons library. It turns the SVGs in `icons/` into React components.
+
 * [packages/ui/](../packages/ui/) contains the IFRC GO UI library. This component library powers the IFRC GO project's user interface.
 
 * [packages/go-ui-storybook/](../packages/go-ui-storybook/) contains the Storybook configuration and stories for the IFRC GO UI library.
@@ -33,6 +35,13 @@ The [app](../app/) directory contains the main codebase for the web application 
       * `index.tsx` The main application code for the view.
       * `styles.css` Styles specific to the view or component.
       * `i18n.json` Defines the strings used in the view or component for internationalization.
+
+### `packages/icons` Directory
+
+The [packages/icons](../packages/icons/) directory contains the IFRC GO icons library, published as `@ifrc-go/icons`. It is structured as below:
+
+* [icons/](../packages/icons/icons/) contains the source SVG files, one per icon.
+* [scripts/build.ts](../packages/icons/scripts/build.ts) converts each SVG into a React component using [SVGR](https://react-svgr.com/) and writes the ESM and CommonJS builds to `dist/`.
 
 ### `packages/ui` Directory
 

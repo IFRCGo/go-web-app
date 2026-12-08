@@ -19,6 +19,7 @@ RUN corepack prepare --activate
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
+COPY ./packages/icons /code/packages/icons
 COPY ./packages/ui /code/packages/ui
 COPY ./packages/go-ui-storybook /code/packages/go-ui-storybook
 
