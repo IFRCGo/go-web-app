@@ -5,11 +5,13 @@ import {
     ListView,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { isNotDefined } from '@togglecorp/fujs';
+import {
+    isDefined,
+    isNotDefined,
+} from '@togglecorp/fujs';
 
-import { HDX_ADM2_JOIN_COLUMN } from '../../../constants';
 import useCsvRows from '../../../useCsvRows';
-import useHdxDatasets from '../../../useHdxDatasets';
+import useMapDatasets from '../../../useMapDatasets';
 import { parseNumber } from '../../../utils';
 
 import i18n from './i18n.json';
@@ -29,10 +31,13 @@ function BaselineExposure(props: Props) {
     const { pcode } = props;
 
     const strings = useTranslation(i18n);
-    const { datasetByName } = useHdxDatasets();
-    const { rows } = useCsvRows(datasetByName[FLOOD_EXPOSURE_DATASET]?.hdxUrl ?? undefined);
+    const { datasetByKey } = useMapDatasets();
+    const dataset = datasetByKey[FLOOD_EXPOSURE_DATASET];
+    const { rows } = useCsvRows(dataset?.file?.url);
 
-    const row = rows?.find((item) => item[HDX_ADM2_JOIN_COLUMN] === pcode);
+    const row = isDefined(dataset)
+        ? rows?.find((item) => item[dataset.joinColumn] === pcode)
+        : undefined;
     if (isNotDefined(row)) {
         return null;
     }

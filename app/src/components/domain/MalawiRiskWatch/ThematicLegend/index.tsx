@@ -21,10 +21,13 @@ import {
 
 import { COLOR_PRIMARY_RED } from '#utils/constants';
 
-import { BUBBLE_MAX_RADIUS } from '../constants';
-import { type HdxMetricFormat } from '../hdxMetrics';
+import {
+    BUBBLE_MAX_RADIUS,
+    type MetricFormat,
+} from '../constants';
 import useCogInfo from '../useCogInfo';
 import useLocalUnits, { type LocalUnitType } from '../useLocalUnits';
+import { GRID_SHAPE_HEXAGON } from '../useMapDatasets';
 import useThematicLayers, {
     type SourceMetric,
     type SourceRaster,
@@ -76,6 +79,7 @@ function ThematicLegend(props: Props) {
     const {
         shade,
         bubble,
+        grid,
         raster,
         showLocalUnits,
     } = useThematicLayers(sourceMetric, rasters);
@@ -86,37 +90,58 @@ function ThematicLegend(props: Props) {
     const { types: localUnitTypes } = useLocalUnits(!showLocalUnits);
 
     const formatValue = useCallback(
-        (value: number, format: HdxMetricFormat, maximumFractionDigits: number) => {
+        (value: number, format: MetricFormat, maximumFractionDigits: number) => {
             if (format === 'percent') {
                 return resolveToString(
                     strings.thematicLegendPercent,
                     { value: formatNumber(value, { maximumFractionDigits }) },
                 );
             }
-            return formatNumber(Math.round(value), { compact: true, maximumFractionDigits });
+            if (format === 'index') {
+                return formatNumber(value, { maximumFractionDigits: maximumFractionDigits + 2 });
+            }
+            return formatNumber(value, { compact: true, maximumFractionDigits });
         },
         [strings.thematicLegendPercent],
     );
 
     // Upper bounds only, so the classes fit on one line; more digits when rounding merges them
-    const binLabels = useMemo(
-        () => {
-            const toLabels = (digits: number) => shade.bins.map((bin) => resolveToString(
+    const getBinLabels = useCallback(
+        (bins: ValueBin[], format: MetricFormat) => {
+            const toLabels = (digits: number) => bins.map((bin) => resolveToString(
                 strings.thematicLegendUpTo,
-                { value: formatValue(bin.max, shade.format, digits) },
+                { value: formatValue(bin.max, format, digits) },
             ));
             const labels = toLabels(0);
             return new Set(labels).size === labels.length ? labels : toLabels(1);
         },
-        [shade.bins, shade.format, strings.thematicLegendUpTo, formatValue],
+        [strings.thematicLegendUpTo, formatValue],
+    );
+    const binLabels = useMemo(
+        () => getBinLabels(shade.bins, shade.format),
+        [getBinLabels, shade.bins, shade.format],
     );
     const binLabelSelector = useCallback(
         (bin: ValueBin) => binLabels[shade.bins.indexOf(bin)],
         [binLabels, shade.bins],
     );
+    const gridBinLabels = getBinLabels(grid.bins, grid.format);
+    const gridBinLabelSelector = (bin: ValueBin) => gridBinLabels[grid.bins.indexOf(bin)];
+    const gridCellDescription = isDefined(grid.dataset) && isDefined(grid.grid)
+        ? resolveToString(
+            grid.grid.shape === GRID_SHAPE_HEXAGON
+                ? strings.thematicLegendGridHexagon
+                : strings.thematicLegendGridSquare,
+            {
+                value: grid.dataset.valueLabel,
+                size: formatNumber(grid.grid.sizeKm, { maximumFractionDigits: 1 }),
+            },
+        )
+        : undefined;
 
     const renderHeader = (
         layer: { label: string | undefined, loadedAt: string | undefined },
+        note?: string,
     ) => (
         <div className={styles.header}>
             <div
@@ -125,6 +150,14 @@ function ThematicLegend(props: Props) {
             >
                 {layer.label}
             </div>
+            {isDefined(note) && (
+                <Description
+                    textSize="xs"
+                    withLightText
+                >
+                    {note}
+                </Description>
+            )}
             {isDefined(layer.loadedAt) && (
                 <Description
                     textSize="xs"
@@ -146,9 +179,10 @@ function ThematicLegend(props: Props) {
     // Nothing to legend while a layer is empty or still loading
     const shadeVisible = shade.errored || shade.bins.length > 0;
     const bubbleVisible = bubble.errored || bubble.maxValue > 0;
+    const gridVisible = grid.errored || grid.bins.length > 0;
     const rasterVisible = isDefined(raster.option);
 
-    if (!shadeVisible && !bubbleVisible && !rasterVisible && !showLocalUnits) {
+    if (!shadeVisible && !bubbleVisible && !gridVisible && !rasterVisible && !showLocalUnits) {
         return null;
     }
 
@@ -209,13 +243,29 @@ function ThematicLegend(props: Props) {
                                             }}
                                         />
                                         {formatValue(
-                                            bubble.maxValue * ratio * ratio,
+                                            Math.round(bubble.maxValue * ratio * ratio),
                                             bubble.format,
                                             1,
                                         )}
                                     </div>
                                 ))}
                             </ListView>
+                        )}
+                    </>
+                )}
+                {gridVisible && (
+                    <>
+                        {renderHeader(grid, gridCellDescription)}
+                        {renderStatus(grid)}
+                        {grid.bins.length > 0 && (
+                            <Legend
+                                items={grid.bins}
+                                itemListContainerClassName={styles.legendItems}
+                                itemClassName={styles.legendItem}
+                                keySelector={binKeySelector}
+                                colorSelector={binColorSelector}
+                                labelSelector={gridBinLabelSelector}
+                            />
                         )}
                     </>
                 )}
