@@ -36,6 +36,7 @@ export function Component() {
                         <Link
                             href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Edaaenk6m4NKs_umF3XKdIQBST4a5xaQxmmYqJk9cNrSiw"
                             external
+                            withLinkIcon
                         >
                             {strings.otherLinkOne}
                         </Link>
