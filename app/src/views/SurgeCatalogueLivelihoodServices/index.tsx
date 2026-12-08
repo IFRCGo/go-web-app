@@ -89,7 +89,7 @@ export function Component() {
                         {
                             link: (
                                 <Link
-                                    href="mailto: livelihoods@cruzroja.es"
+                                    href="mailto:livelihoods@cruzroja.es"
                                     external
                                     withLinkIcon
                                     withUnderline
