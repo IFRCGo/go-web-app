@@ -1,4 +1,8 @@
-import { useCallback } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useRef,
+} from 'react';
 import { ArrowLeftLineIcon } from '@ifrc-go/icons';
 import {
     Button,
@@ -7,7 +11,10 @@ import {
     ListView,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { isDefined } from '@togglecorp/fujs';
+import {
+    isDefined,
+    isNotDefined,
+} from '@togglecorp/fujs';
 
 import useRouting from '#hooks/useRouting';
 
@@ -38,6 +45,19 @@ function SurgeCatalogueContainer(props: Props) {
     } = props;
 
     const strings = useTranslation(i18n);
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    // NOTE: the sidebar is taller than most pages, so a page opened from low in it is off screen
+    useEffect(() => {
+        const element = containerRef.current;
+        if (isNotDefined(element)) {
+            return;
+        }
+        const { top } = element.getBoundingClientRect();
+        if (top < 0 || top > window.innerHeight) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }, []);
 
     const { goBack } = useRouting();
     const handleBackButtonClick = useCallback(() => {
@@ -48,6 +68,7 @@ function SurgeCatalogueContainer(props: Props) {
 
     return (
         <Container
+            elementRef={containerRef}
             headingLevel={2}
             heading={heading}
             headerDescription={(
