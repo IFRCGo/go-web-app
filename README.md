@@ -94,7 +94,8 @@ See the [feature notes](./app/src/components/domain/MalawiRiskWatch/README.md) f
 The repository hosts multiple packages under the `packages` directory.
 
 1. [IFRC GO UI](https://github.com/IFRCGo/go-web-app/tree/develop/packages/ui) is a React UI components library tailored to meet the specific requirements of the IFRC GO community and its associated projects.
-2. [IFRC GO UI Storybook](https://github.com/IFRCGo/go-web-app/tree/develop/packages/go-ui-storybook) serves as the comprehensive showcase for the IFRC GO UI components library. It is hosted on [Chromatic](https://66557be6b68dacbf0a96db23-zctxglhsnk.chromatic.com/).
+2. [IFRC GO Icons](https://github.com/IFRCGo/go-web-app/tree/develop/packages/icons) is the React icons library used by the IFRC GO UI library and web application.
+3. [IFRC GO UI Storybook](https://github.com/IFRCGo/go-web-app/tree/develop/packages/go-ui-storybook) serves as the comprehensive showcase for the IFRC GO UI components library. It is hosted on [Chromatic](https://66557be6b68dacbf0a96db23-zctxglhsnk.chromatic.com/).
 
 ## IFRC GO Backend
 

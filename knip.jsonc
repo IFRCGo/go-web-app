@@ -13,6 +13,15 @@
         "packages/go-ui-storybook"
     ],
     "workspaces": {
+        "packages/icons": {
+            // The build script runs as tsc output (build/build.js), so knip cannot trace it
+            "entry": ["scripts/build.ts"],
+            // Loaded by name as svgr and babel plugins in the build script
+            "ignoreDependencies": [
+                "@babel/plugin-transform-react-jsx",
+                "@svgr/plugin-jsx"
+            ]
+        },
         "app": {
             "ignoreDependencies": [
                 // TODO: We should be able to remove these once we

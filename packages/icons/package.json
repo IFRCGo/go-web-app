@@ -1,0 +1,53 @@
+{
+    "name": "@ifrc-go/icons",
+    "version": "2.0.2",
+    "description": "IFRC-GO icons library for React.",
+    "keywords": [
+        "ifrc-go",
+        "icons",
+        "react"
+    ],
+    "homepage": "https://github.com/IFRCGo/go-web-app/tree/develop/packages/icons#readme",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/IFRCGo/go-web-app.git",
+        "directory": "packages/icons"
+    },
+    "bugs": {
+        "url": "https://github.com/IFRCGo/go-web-app/issues"
+    },
+    "author": "samshara <sameerai2736@gmail.com",
+    "license": "MIT",
+    "files": [
+        "/dist"
+    ],
+    "main": "dist/index.js",
+    "module": "dist/esm/index.js",
+    "types": "dist/index.d.ts",
+    "sideEffects": false,
+    "exports": {
+        "import": "./dist/esm/index.js",
+        "require": "./dist/index.js",
+        "types": "./dist/*.d.ts"
+    },
+    "scripts": {
+        "prepack": "pnpm build",
+        "build": "rimraf ./dist ./build && tsc && node ./build/build.js",
+        "optimize": "svgo --config=svgo.config.js -f ./new -o ./icons-optimized --pretty --indent=4"
+    },
+    "peerDependencies": {
+        "react": ">= 16"
+    },
+    "devDependencies": {
+        "@babel/core": "^7.21.4",
+        "@babel/plugin-transform-react-jsx": "^7.21.0",
+        "@svgr/core": "^7.0.0",
+        "@svgr/plugin-jsx": "^7.0.0",
+        "@types/babel__core": "^7.20.0",
+        "@types/node": "^20.19.37",
+        "camelcase": "^6.3.0",
+        "rimraf": "^5.0.0",
+        "svgo": "^3.0.2",
+        "typescript": "^5.9.3"
+    }
+}
