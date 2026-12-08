@@ -15,7 +15,6 @@ import {
     listToMap,
 } from '@togglecorp/fujs';
 
-import useAuth from '#hooks/domain/useAuth';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useFilterState from '#hooks/useFilterState';
 import { EAP_TYPE_FULL } from '#utils/constants';
@@ -46,9 +45,6 @@ function EapTable(props: Props) {
     const { className } = props;
     const strings = useTranslation(i18n);
     const { eap_eap_status: eapStatusOptions } = useGlobalEnums();
-    // Public page, private endpoint: without the skip this reads as an empty
-    // table rather than a login prompt.
-    const { isAuthenticated } = useAuth();
 
     const {
         page,
@@ -73,7 +69,6 @@ function EapTable(props: Props) {
         pending,
         response,
     } = useRequest({
-        skip: !isAuthenticated,
         url: '/api/v2/active-eap/',
         preserveResponse: true,
         query,
@@ -153,16 +148,14 @@ function EapTable(props: Props) {
             className={className}
             heading={strings.eapTableHeading}
             withHeaderBorder
-            empty={!isAuthenticated}
-            emptyMessage={strings.eapTableLoginRequired}
-            footerActions={isAuthenticated ? (
+            footerActions={(
                 <Pager
                     activePage={page}
                     itemsCount={response?.count ?? 0}
                     maxItemsPerPage={limit}
                     onActivePageChange={setPage}
                 />
-            ) : undefined}
+            )}
         >
             <Table
                 columns={columns}

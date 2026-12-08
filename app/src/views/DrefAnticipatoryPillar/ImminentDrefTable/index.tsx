@@ -20,13 +20,9 @@ import {
     listToMap,
 } from '@togglecorp/fujs';
 
-import useAuth from '#hooks/domain/useAuth';
 import useDisasterTypes from '#hooks/domain/useDisasterType';
 import useFilterState from '#hooks/useFilterState';
-import {
-    DREF_STATUS_APPROVED,
-    DREF_TYPE_IMMINENT,
-} from '#utils/constants';
+import { DREF_TYPE_IMMINENT } from '#utils/constants';
 import {
     createAppealCodeColumn,
     createCountryColumn,
@@ -41,8 +37,8 @@ import {
 
 import i18n from './i18n.json';
 
-type ActiveDrefQueryParams = GoApiUrlQuery<'/api/v2/active-dref/'>;
-type ActiveDrefResponse = GoApiResponse<'/api/v2/active-dref/'>;
+type ActiveDrefQueryParams = GoApiUrlQuery<'/api/v2/public-active-dref/'>;
+type ActiveDrefResponse = GoApiResponse<'/api/v2/public-active-dref/'>;
 type ActiveDrefItem = NonNullable<ActiveDrefResponse['results']>[number];
 type Key = ActiveDrefItem['id'];
 
@@ -60,9 +56,6 @@ const yearOptions = Array.from(
 function ImminentDrefTable() {
     const strings = useTranslation(i18n);
     const disasterTypes = useDisasterTypes();
-    // Public page, private endpoint: without the skip this reads as an empty
-    // table rather than a login prompt.
-    const { isAuthenticated } = useAuth();
 
     const {
         page,
@@ -88,7 +81,6 @@ function ImminentDrefTable() {
             limit,
             offset,
             type_of_dref: [DREF_TYPE_IMMINENT],
-            status: [DREF_STATUS_APPROVED],
             search: filter.search,
             // The backend filters accept dates only (%Y-%m-%d); Jan 1 of the
             // next year as the upper bound keeps Dec 31 records included.
@@ -106,8 +98,7 @@ function ImminentDrefTable() {
         pending,
         response,
     } = useRequest({
-        skip: !isAuthenticated,
-        url: '/api/v2/active-dref/',
+        url: '/api/v2/public-active-dref/',
         preserveResponse: true,
         query,
     });
@@ -183,9 +174,7 @@ function ImminentDrefTable() {
         <Container
             heading={strings.imminentTableHeading}
             withHeaderBorder
-            empty={!isAuthenticated}
-            emptyMessage={strings.imminentLoginRequired}
-            filters={isAuthenticated ? (
+            filters={(
                 <>
                     <TextInput
                         name="search"
@@ -212,15 +201,15 @@ function ImminentDrefTable() {
                         </Button>
                     )}
                 </>
-            ) : undefined}
-            footerActions={isAuthenticated ? (
+            )}
+            footerActions={(
                 <Pager
                     activePage={page}
                     itemsCount={response?.count ?? 0}
                     maxItemsPerPage={limit}
                     onActivePageChange={setPage}
                 />
-            ) : undefined}
+            )}
         >
             <Table
                 columns={columns}

@@ -14,7 +14,6 @@ import {
 } from '@togglecorp/fujs';
 
 import CountryPointsMap, { type CountryPoint } from '#components/domain/CountryPointsMap';
-import useAuth from '#hooks/domain/useAuth';
 import {
     COLOR_BLUE,
     EAP_STATUS_APPROVED,
@@ -29,17 +28,13 @@ const MAP_LIMIT = 1000;
 // design annotation we show approved only (and render no legend).
 function EapMap() {
     const strings = useTranslation(i18n);
-    // Public page, private endpoint: without the skip an empty map reads as
-    // "no approved EAPs".
-    const { isAuthenticated } = useAuth();
 
     const {
         pending,
         error,
         response,
     } = useRequest({
-        skip: !isAuthenticated,
-        url: '/api/v2/eap-registration/',
+        url: '/api/v2/active-eap/',
         preserveResponse: true,
         query: {
             status: EAP_STATUS_APPROVED,
@@ -93,8 +88,6 @@ function EapMap() {
             pending={pending}
             overlayPending
             errored={isDefined(error)}
-            empty={!isAuthenticated}
-            emptyMessage={strings.eapMapLoginRequired}
         >
             <CountryPointsMap
                 mapTitle={strings.eapMapTitle}
