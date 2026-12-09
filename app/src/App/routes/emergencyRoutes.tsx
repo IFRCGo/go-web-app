@@ -3,7 +3,10 @@ import {
     Navigate,
     useParams,
 } from 'react-router-dom';
-import { isTruthyString } from '@togglecorp/fujs';
+import {
+    isDefined,
+    isTruthyString,
+} from '@togglecorp/fujs';
 
 import Auth from '../Auth';
 import {
@@ -115,10 +118,14 @@ function EmergencyNavigateToOverview() {
     const emergencyId = isTruthyString(params.emergencyId)
         ? parseInt(params.emergencyId, 10)
         : undefined;
+    const emergencyIdParam = isDefined(emergencyId) ? String(emergencyId) : undefined;
 
     return (
         <Navigate
-            to={generatePath(emergencyOverview.absoluteForwardPath, { emergencyId })}
+            to={generatePath(
+                emergencyOverview.absoluteForwardPath,
+                { emergencyId: emergencyIdParam },
+            )}
             replace
         />
     );
@@ -159,10 +166,14 @@ function EmergencyNavigateToDocuments() {
     const emergencyId = isTruthyString(params.emergencyId)
         ? parseInt(params.emergencyId, 10)
         : undefined;
+    const emergencyIdParam = isDefined(emergencyId) ? String(emergencyId) : undefined;
 
     return (
         <Navigate
-            to={generatePath(emergencyDocuments.absoluteForwardPath, { emergencyId })}
+            to={generatePath(
+                emergencyDocuments.absoluteForwardPath,
+                { emergencyId: emergencyIdParam },
+            )}
             replace
         />
     );
