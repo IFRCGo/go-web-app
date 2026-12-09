@@ -1,0 +1,25 @@
+{
+    "parent": "000107-1796114511014.json",
+    "actions": [
+        {
+            "action": "remove",
+            "key": "eapMapLoginRequired",
+            "namespace": "eapMap"
+        },
+        {
+            "action": "remove",
+            "key": "eapTableLoginRequired",
+            "namespace": "eapTable"
+        },
+        {
+            "action": "remove",
+            "key": "imminentMapLoginRequired",
+            "namespace": "imminentDrefMap"
+        },
+        {
+            "action": "remove",
+            "key": "imminentLoginRequired",
+            "namespace": "imminentDrefTable"
+        }
+    ]
+}
