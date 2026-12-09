@@ -396,6 +396,7 @@ function LayersPanel(props: Props) {
                     withHeaderBorder
                     withFooterBorder
                     withoutWrapInFooter
+                    withContentOverflow
                 >
                     <ListView
                         layout="block"
