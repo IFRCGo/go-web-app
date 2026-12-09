@@ -476,7 +476,7 @@ export function Component() {
         const redirectCountryId = countryResponse.sovereign_state_id;
         const countryPath = generatePath(
             countryOngoingActivitiesEmergencies.absoluteForwardPath,
-            { countryId: redirectCountryId },
+            { countryId: String(redirectCountryId) },
         );
 
         return (
