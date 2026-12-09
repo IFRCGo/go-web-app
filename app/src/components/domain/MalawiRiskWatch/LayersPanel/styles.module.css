@@ -1,5 +1,7 @@
 .layers-panel {
     width: 26rem;
+    /* FIXME: the library cannot fit a panel to the map height, so this subtracts its offset */
+    max-height: calc(var(--go-ui-height-map-md) - var(--go-ui-spacing-3xl) - var(--go-ui-spacing-lg));
 }
 
 /* Swatches touch so a ramp reads as one bar */
