@@ -1,5 +1,6 @@
 .layers-panel {
     width: 26rem;
+    max-height: calc(var(--go-ui-height-map-md) - var(--go-ui-spacing-3xl) - var(--go-ui-spacing-lg));
 }
 
 /* Swatches touch so a ramp reads as one bar */

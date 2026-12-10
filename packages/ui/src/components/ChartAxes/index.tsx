@@ -25,6 +25,34 @@ interface TickY {
     label: React.ReactNode;
 }
 
+interface ChartPoint {
+    key: Key;
+    x: number;
+}
+
+interface HoverZone {
+    key: Key;
+    x1: number;
+    x2: number;
+}
+
+// Each point owns the span halfway to its neighbours, so unevenly spaced points still tile the area
+function getPointHoverZones(chartPoints: ChartPoint[], fallbackWidth: number): HoverZone[] {
+    return chartPoints.map((point, i) => {
+        const previous = chartPoints[i - 1];
+        const next = chartPoints[i + 1];
+        const halfGapBefore = isDefined(previous) ? (point.x - previous.x) / 2 : undefined;
+        const halfGapAfter = isDefined(next) ? (next.x - point.x) / 2 : undefined;
+        const halfWidthBefore = halfGapBefore ?? halfGapAfter ?? fallbackWidth / 2;
+        const halfWidthAfter = halfGapAfter ?? halfGapBefore ?? fallbackWidth / 2;
+        return {
+            key: point.key,
+            x1: point.x - halfWidthBefore,
+            x2: point.x + halfWidthAfter,
+        };
+    });
+}
+
 interface Props {
     chartData: {
         xAxisTicks: TickX[];
@@ -34,7 +62,10 @@ interface Props {
         chartSize: Size;
         xAxisHeight: number;
         yAxisWidth: number;
+        chartPoints?: ChartPoint[];
     }
+    // A hover column per x-axis tick, or per data point when the ticks skip some
+    hoverTarget?: 'ticks' | 'points';
     tooltipSelector?: (key: Key, i: number) => React.ReactNode;
     onHover?: (key: Key | undefined, i: number | undefined) => void;
     onClick?: (key: Key, i: number) => void;
@@ -52,7 +83,9 @@ function ChartAxes(props: Props) {
             chartSize,
             xAxisHeight,
             yAxisWidth,
+            chartPoints,
         },
+        hoverTarget = 'ticks',
         tooltipSelector,
         onHover,
         onClick,
@@ -123,6 +156,8 @@ function ChartAxes(props: Props) {
 
     const chartAreaX2 = chartSize.width - chartMargin.right;
     const chartAreaY1 = chartMargin.top;
+
+    const withHover = isDefined(tooltipSelector) || isDefined(onHover);
 
     return (
         <g className={styles.chartAxes}>
@@ -213,7 +248,7 @@ function ChartAxes(props: Props) {
                                     {tick.label}
                                 </div>
                             </foreignObject>
-                            {(isDefined(tooltipSelector) || isDefined(onHover)) && (
+                            {withHover && hoverTarget === 'ticks' && (
                                 <rect
                                     x={startX - xTickWidth / 2}
                                     width={xTickWidth}
@@ -231,6 +266,25 @@ function ChartAxes(props: Props) {
                     );
                 })}
             </g>
+            {withHover && hoverTarget === 'points' && (
+                <g>
+                    {getPointHoverZones(chartPoints ?? [], dataAreaSize.width).map((zone, i) => (
+                        <rect
+                            key={zone.key}
+                            x={zone.x1}
+                            width={zone.x2 - zone.x1}
+                            y={chartAreaY1}
+                            height={xAxisAreaY1}
+                            className={styles.boundRect}
+                            onClick={getClickHandler(zone.key, i)}
+                            onMouseOver={getMouseOverHandler(zone.key, i)}
+                            onMouseOut={handleMouseOut}
+                        >
+                            {tooltipSelector?.(zone.key, i)}
+                        </rect>
+                    ))}
+                </g>
+            )}
         </g>
     );
 }

@@ -5,6 +5,7 @@ import CogRasterLayer from '../CogRasterLayer';
 import { MALAWI_ISO3 } from '../constants';
 import DistrictChoroplethLayer from '../DistrictChoroplethLayer';
 import DistrictTriggerOutlineLayer from '../DistrictTriggerOutlineLayer';
+import GridCellLayer from '../GridCellLayer';
 import LocalUnitsLayer from '../LocalUnitsLayer';
 import useCogInfo from '../useCogInfo';
 import useThematicLayers, {
@@ -32,6 +33,7 @@ function ThematicLayers(props: Props) {
     const {
         shade,
         bubble,
+        grid,
         raster,
         showLocalUnits,
     } = useThematicLayers(sourceMetric, rasters);
@@ -43,6 +45,15 @@ function ThematicLayers(props: Props) {
                 iso3={MALAWI_ISO3}
                 colorByPcode={shade.colorByPcode}
             />
+            {isDefined(grid.dataset) && grid.features.features.length > 0 && (
+                <GridCellLayer
+                    title={grid.dataset.title}
+                    valueLabel={grid.dataset.valueLabel}
+                    valueFormat={grid.format}
+                    countLabel={grid.dataset.countLabel}
+                    cells={grid.features}
+                />
+            )}
             {isDefined(cog) && (
                 <CogRasterLayer
                     sourceKey="malawi-raster"

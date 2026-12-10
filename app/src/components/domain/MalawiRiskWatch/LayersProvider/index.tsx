@@ -5,6 +5,7 @@ import {
 
 import {
     DEFAULT_BUBBLE_COLOR,
+    DEFAULT_GRID_COLOR,
     DEFAULT_RASTER_COLOR,
     DEFAULT_RASTER_OPACITY,
     DEFAULT_SHADE_COLOR,
@@ -28,6 +29,10 @@ function LayersProvider(props: Props) {
     const [bubbleEnabled, setBubbleEnabled] = useState(false);
     const [bubbleLayer, setBubbleLayer] = useState<LayerSelection | undefined>();
     const [bubbleColor, setBubbleColor] = useState<LayerColor>(DEFAULT_BUBBLE_COLOR);
+    const [gridEnabled, setGridEnabled] = useState(false);
+    const [gridDatasetKey, setGridDatasetKey] = useState<string | undefined>();
+    const [gridId, setGridId] = useState<string | undefined>();
+    const [gridColor, setGridColor] = useState<LayerColor>(DEFAULT_GRID_COLOR);
     const [rasterEnabled, setRasterEnabled] = useState(false);
     const [rasterLayer, setRasterLayer] = useState<string | undefined>();
     const [rasterColor, setRasterColor] = useState<LayerColor>(DEFAULT_RASTER_COLOR);
@@ -48,6 +53,14 @@ function LayersProvider(props: Props) {
             setBubbleLayer,
             bubbleColor,
             setBubbleColor,
+            gridEnabled,
+            setGridEnabled,
+            gridDatasetKey,
+            setGridDatasetKey,
+            gridId,
+            setGridId,
+            gridColor,
+            setGridColor,
             rasterEnabled,
             setRasterEnabled,
             rasterLayer,
@@ -66,6 +79,10 @@ function LayersProvider(props: Props) {
             bubbleEnabled,
             bubbleLayer,
             bubbleColor,
+            gridEnabled,
+            gridDatasetKey,
+            gridId,
+            gridColor,
             rasterEnabled,
             rasterLayer,
             rasterColor,

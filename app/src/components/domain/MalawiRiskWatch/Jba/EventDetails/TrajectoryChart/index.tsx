@@ -123,10 +123,12 @@ function TrajectoryChart(props: Props) {
                         />
                     ))}
                 </g>
+                {/* NOTE: the ticks skip lead days, so hovering follows the points */}
                 <ChartAxes
                     chartData={chartData}
                     yAxisLabel={strings.jbaTrajectoryChartYAxisLabel}
                     tooltipSelector={tooltipSelector}
+                    hoverTarget="points"
                 />
             </ChartContainer>
             <Description

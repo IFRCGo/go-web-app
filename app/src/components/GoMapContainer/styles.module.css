@@ -36,8 +36,9 @@
             position: absolute;
             top: var(--go-ui-spacing-sm);
             left: var(--go-ui-spacing-sm);
-            /* Layer panels must open over the legend */
-            z-index: 1;
+            /* Layer panels must open over the legend and the mapbox controls
+               (logo/attribution corners, which mapbox-gl sets to z-index 2) */
+            z-index: 3;
         }
 
         .content {

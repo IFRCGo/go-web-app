@@ -1,0 +1,190 @@
+{
+    "parent": "000110-1796739725948.json",
+    "actions": [
+        {
+            "action": "add",
+            "key": "layersPanelCellsLabel",
+            "namespace": "malawiRiskWatch",
+            "value": "Cells"
+        },
+        {
+            "action": "add",
+            "key": "layersPanelColorPurple",
+            "namespace": "malawiRiskWatch",
+            "value": "Purple"
+        },
+        {
+            "action": "add",
+            "key": "layersPanelGridDescription",
+            "namespace": "malawiRiskWatch",
+            "value": "Point data averaged into equal-area cells"
+        },
+        {
+            "action": "add",
+            "key": "layersPanelGridHexagons",
+            "namespace": "malawiRiskWatch",
+            "value": "{size} km hexagons"
+        },
+        {
+            "action": "add",
+            "key": "layersPanelGridSection",
+            "namespace": "malawiRiskWatch",
+            "value": "Gridded data"
+        },
+        {
+            "action": "add",
+            "key": "layersPanelGridSquares",
+            "namespace": "malawiRiskWatch",
+            "value": "{size} km squares"
+        },
+        {
+            "action": "add",
+            "key": "layersPanelSelectLayer",
+            "namespace": "malawiRiskWatch",
+            "value": "Select a layer"
+        },
+        {
+            "action": "add",
+            "key": "thematicLegendGridHexagon",
+            "namespace": "malawiRiskWatch",
+            "value": "{value} per {size} km hexagon"
+        },
+        {
+            "action": "add",
+            "key": "thematicLegendGridSquare",
+            "namespace": "malawiRiskWatch",
+            "value": "{value} per {size} km square"
+        },
+        {
+            "action": "add",
+            "key": "thematicLegendUpdated",
+            "namespace": "malawiRiskWatch",
+            "value": "Updated {date}"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelAccess",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelAccessEducation",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelAccessHospitals",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelAccessPrimaryCare",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelDemographics",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelDemographicsElderly",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelDemographicsFemale",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelDemographicsUnder15",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelFacilities",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelFacilitiesHospitals",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelFloodExposure",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelFloodExposureEducation",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelFloodExposureElderly",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelFloodExposureFemale",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelFloodExposureHospitals",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelFloodExposureUnder15",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelRuralPercent",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelRuralPopulation",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelRuralUnder15",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelVulnerability",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelVulnerabilityElderly",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelVulnerabilityFemale",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelVulnerabilityRural",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "layersPanelVulnerabilityUnder15",
+            "namespace": "malawiRiskWatch"
+        },
+        {
+            "action": "remove",
+            "key": "thematicLegendSource",
+            "namespace": "malawiRiskWatch"
+        }
+    ]
+}
