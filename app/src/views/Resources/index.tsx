@@ -11,14 +11,18 @@ import { useTranslation } from '@ifrc-go/ui/hooks';
 import arcLogo from '#assets/icons/arc_logo.png';
 import aurcLogo from '#assets/icons/aurc_logo.svg';
 import brcLogo from '#assets/icons/brc_logo.png';
+import crafdLogo from '#assets/icons/crafd_logo.png';
 import crcLogo from '#assets/icons/crc_logo.png';
 import dnkLogo from '#assets/icons/dnk_logo.png';
+import echoLogo from '#assets/icons/echo.png';
 import ericLogo from '#assets/icons/ericsson_logo.png';
 import esprcLogo from '#assets/icons/esp_logo.svg';
 import frcLogo from '#assets/icons/frc_logo.png';
 import jrcLogo from '#assets/icons/jrc_logo.png';
 import nlrcLogo from '#assets/icons/nlrc_logo.jpg';
 import pdcLogo from '#assets/icons/pdc_logo.svg';
+import sidaLogo from '#assets/icons/Sida.png';
+import swedishRedCrossLogo from '#assets/icons/swedish_red_cross.svg';
 import swissLogo from '#assets/icons/swiss.svg';
 import usAidLogo from '#assets/icons/us_aid.svg';
 import Link from '#components/Link';
@@ -39,6 +43,7 @@ export function Component() {
 
     return (
         <Page
+            className={styles.page}
             title={strings.aboutResourcesTitle}
             heading={strings.aboutResources}
             description={strings.resourcesDescription}
@@ -58,8 +63,8 @@ export function Component() {
                 withCenteredHeading
             >
                 <ListView
-                    layout="grid"
-                    minGridColumnSize="20rem"
+                    layout="block"
+                    withCenteredContents
                 >
                     <Container
                         heading={strings.goReferenceMaterial}
@@ -102,20 +107,6 @@ export function Component() {
                             >
                                 {strings.goWorkplan}
                             </Link>
-                            <Link
-                                href="https://ifrcgoproject.medium.com/information-saves-lives-scaling-data-analytics-in-the-ifrc-network-fd3686718f9c"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.ifrcStrategicDirection}
-                            </Link>
-                            <Link
-                                href="https://66557be6b68dacbf0a96db23-zctxglhsnk.chromatic.com/"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.goUIStorybook}
-                            </Link>
                         </ListView>
                     </Container>
                 </ListView>
@@ -139,7 +130,7 @@ export function Component() {
                     numPreferredGridColumns={3}
                 >
                     <Container
-                        heading={strings.aboutSurgeLinks}
+                        heading={strings.aboutLearnIm}
                         withHeaderBorder
                         withPadding
                         withBackground
@@ -152,46 +143,45 @@ export function Component() {
                             spacing="sm"
                         >
                             <Link
-                                href="https://docs.google.com/spreadsheets/d/1F-78qDc8vdh5hli5FLFeyTvlFQgw19OqZXMR50TQ1C0/edit?usp=sharing"
-                                external
+                                to="surgeCatalogueInformationManagement"
                                 withLinkIcon
                             >
-                                {strings.aboutSurgeEvents}
+                                {strings.aboutSurgeImSupport}
                             </Link>
                             <Link
-                                href="https://rcrcsims.org/"
+                                href="https://learn-sims.org/"
                                 external
                                 withLinkIcon
                             >
-                                {strings.aboutSIMS}
+                                {strings.aboutSimsNetwork}
                             </Link>
                             <Link
-                                href="https://www.cbsrc.org/"
+                                href="https://communities.ifrc.org/"
                                 external
                                 withLinkIcon
                             >
-                                {strings.aboutCommunitySurveillance}
+                                {strings.aboutImCommunity}
                             </Link>
                             <Link
-                                href="https://go.ifrc.org/surge/catalogue/overview"
+                                href="https://ifrc.csod.com/ui/lms-learner-playlist/PlaylistDetails?playlistId=c636fd73-0ade-4ba7-8b21-5432faa94fa6"
                                 external
                                 withLinkIcon
                             >
-                                {strings.aboutCoS}
+                                {strings.aboutImLearningPracticum}
                             </Link>
                             <Link
-                                href="https://surgelearning.ifrc.org/"
+                                href="https://app.fabric.microsoft.com/view?r=eyJrIjoiY2JkYjJmNTUtM2E0MC00YTU0LWJmOTAtNWM1Y2VmN2Q2OWUzIiwidCI6ImEyYjUzYmU1LTczNGUtNGU2Yy1hYjBkLWQxODRmNjBmZDkxNyIsImMiOjh9"
                                 external
                                 withLinkIcon
                             >
-                                {strings.aboutSurgeLearning}
+                                {strings.aboutImLearningMaterials}
                             </Link>
                             <Link
-                                href="https://surgelearning.ifrc.org/resources/core-competency-framework-surge-personnel"
+                                href="https://ifrcorg.sharepoint.com/sites/IFRCSharing/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FIFRCSharing%2FShared%20Documents%2FGLOBAL%20SURGE%2FCatalogue%20of%20Surge%20services%20%28final%29%2Fim"
                                 external
                                 withLinkIcon
                             >
-                                {strings.aboutCoreCompetencyFramework}
+                                {strings.aboutImCompetencyFramework}
                             </Link>
                         </ListView>
                     </Container>
@@ -235,6 +225,13 @@ export function Component() {
                                 withLinkIcon
                             >
                                 {strings.aboutDataPlaybook}
+                            </Link>
+                            <Link
+                                href="https://surgelearning.ifrc.org/resources/core-competency-framework-surge-personnel"
+                                external
+                                withLinkIcon
+                            >
+                                {strings.aboutCoreCompetencyFramework}
                             </Link>
                         </ListView>
                     </Container>
@@ -286,6 +283,20 @@ export function Component() {
                                 withLinkIcon
                             >
                                 {strings.aboutHealthMapping}
+                            </Link>
+                            <Link
+                                href="https://surgelearning.ifrc.org/"
+                                external
+                                withLinkIcon
+                            >
+                                {strings.aboutSurgeLearning}
+                            </Link>
+                            <Link
+                                href="https://docs.google.com/spreadsheets/d/1F-78qDc8vdh5hli5FLFeyTvlFQgw19OqZXMR50TQ1C0/edit?usp=sharing"
+                                external
+                                withLinkIcon
+                            >
+                                {strings.aboutSurgeEvents}
                             </Link>
                         </ListView>
                     </Container>
@@ -477,15 +488,15 @@ export function Component() {
                         />
                     </Link>
                     <Link
-                        href="https://www.ericsson.com/en"
+                        href="https://www.rodakorset.se/"
                         external
                         styleVariant="transparent"
                     >
                         <Image
                             withContainedFit
                             withoutBackground
-                            src={ericLogo}
-                            alt={strings.ericImageAlt}
+                            src={swedishRedCrossLogo}
+                            alt={strings.redCrossImageSwedishAlt}
                         />
                     </Link>
                     <Link
@@ -513,6 +524,18 @@ export function Component() {
                         />
                     </Link>
                     <Link
+                        href="https://www.ericsson.com/en"
+                        external
+                        styleVariant="transparent"
+                    >
+                        <Image
+                            withContainedFit
+                            withoutBackground
+                            src={ericLogo}
+                            alt={strings.ericImageAlt}
+                        />
+                    </Link>
+                    <Link
                         href="https://www.pdc.org/"
                         external
                         styleVariant="transparent"
@@ -522,6 +545,42 @@ export function Component() {
                             withoutBackground
                             src={pdcLogo}
                             alt={strings.visitPDCImageAlt}
+                        />
+                    </Link>
+                    <Link
+                        href="https://www.dgecho-partners-helpdesk.eu/visibility/visual-identity-official-logo"
+                        external
+                        styleVariant="transparent"
+                    >
+                        <Image
+                            withContainedFit
+                            withoutBackground
+                            src={echoLogo}
+                            alt={strings.visitEchoImageAlt}
+                        />
+                    </Link>
+                    <Link
+                        href="https://www.sida.se/en"
+                        external
+                        styleVariant="transparent"
+                    >
+                        <Image
+                            withContainedFit
+                            withoutBackground
+                            src={sidaLogo}
+                            alt={strings.visitSidaImageAlt}
+                        />
+                    </Link>
+                    <Link
+                        href="https://crafd.io/"
+                        external
+                        styleVariant="transparent"
+                    >
+                        <Image
+                            withContainedFit
+                            withoutBackground
+                            src={crafdLogo}
+                            alt={strings.visitCrafdImageAlt}
                         />
                     </Link>
                 </ListView>
