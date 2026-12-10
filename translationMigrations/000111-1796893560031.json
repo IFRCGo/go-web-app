@@ -1,0 +1,127 @@
+{
+    "parent": "000110-1796739725948.json",
+    "actions": [
+        {
+            "action": "update",
+            "key": "userMenuGoResourcesItem",
+            "namespace": "common",
+            "newValue": "Resources"
+        },
+        {
+            "action": "add",
+            "key": "aboutImCommunity",
+            "namespace": "resources",
+            "value": "Join the IFRC IM Community"
+        },
+        {
+            "action": "add",
+            "key": "aboutImCompetencyFramework",
+            "namespace": "resources",
+            "value": "IM Competency Framework"
+        },
+        {
+            "action": "add",
+            "key": "aboutImLearningMaterials",
+            "namespace": "resources",
+            "value": "IM Learning Materials"
+        },
+        {
+            "action": "add",
+            "key": "aboutImLearningPracticum",
+            "namespace": "resources",
+            "value": "IM Learning Practicum"
+        },
+        {
+            "action": "add",
+            "key": "aboutLearnIm",
+            "namespace": "resources",
+            "value": "Learn IFRC IM"
+        },
+        {
+            "action": "add",
+            "key": "aboutSimsNetwork",
+            "namespace": "resources",
+            "value": "Surge IM Support (SIMS) network (remote)"
+        },
+        {
+            "action": "add",
+            "key": "aboutSurgeImSupport",
+            "namespace": "resources",
+            "value": "Surge IM Support (deployments)"
+        },
+        {
+            "action": "add",
+            "key": "redCrossImageSwedishAlt",
+            "namespace": "resources",
+            "value": "Visit Swedish Red Cross Page"
+        },
+        {
+            "action": "add",
+            "key": "visitCrafdImageAlt",
+            "namespace": "resources",
+            "value": "Visit CRAF'd"
+        },
+        {
+            "action": "add",
+            "key": "visitEchoImageAlt",
+            "namespace": "resources",
+            "value": "Visit ECHO"
+        },
+        {
+            "action": "add",
+            "key": "visitSidaImageAlt",
+            "namespace": "resources",
+            "value": "Visit Sida"
+        },
+        {
+            "action": "remove",
+            "key": "aboutCommunitySurveillance",
+            "namespace": "resources"
+        },
+        {
+            "action": "remove",
+            "key": "aboutCoS",
+            "namespace": "resources"
+        },
+        {
+            "action": "remove",
+            "key": "aboutSIMS",
+            "namespace": "resources"
+        },
+        {
+            "action": "remove",
+            "key": "aboutSurgeLinks",
+            "namespace": "resources"
+        },
+        {
+            "action": "remove",
+            "key": "goUIStorybook",
+            "namespace": "resources"
+        },
+        {
+            "action": "remove",
+            "key": "ifrcStrategicDirection",
+            "namespace": "resources"
+        },
+        {
+            "action": "remove",
+            "key": "videoCarouselHeading3W",
+            "namespace": "resources"
+        },
+        {
+            "action": "remove",
+            "key": "videoCarouselHeadingSubscribe",
+            "namespace": "resources"
+        },
+        {
+            "action": "remove",
+            "key": "videoCarouselSubHeading3W",
+            "namespace": "resources"
+        },
+        {
+            "action": "remove",
+            "key": "videoCarouselSubHeadingSubscribe",
+            "namespace": "resources"
+        }
+    ]
+}
