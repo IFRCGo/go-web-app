@@ -488,15 +488,15 @@ export function Component() {
                         />
                     </Link>
                     <Link
-                        href="https://www.ericsson.com/en"
+                        href="https://www.rodakorset.se/"
                         external
                         styleVariant="transparent"
                     >
                         <Image
                             withContainedFit
                             withoutBackground
-                            src={ericLogo}
-                            alt={strings.ericImageAlt}
+                            src={swedishRedCrossLogo}
+                            alt={strings.redCrossImageSwedishAlt}
                         />
                     </Link>
                     <Link
@@ -524,6 +524,18 @@ export function Component() {
                         />
                     </Link>
                     <Link
+                        href="https://www.ericsson.com/en"
+                        external
+                        styleVariant="transparent"
+                    >
+                        <Image
+                            withContainedFit
+                            withoutBackground
+                            src={ericLogo}
+                            alt={strings.ericImageAlt}
+                        />
+                    </Link>
+                    <Link
                         href="https://www.pdc.org/"
                         external
                         styleVariant="transparent"
@@ -545,18 +557,6 @@ export function Component() {
                             withoutBackground
                             src={echoLogo}
                             alt={strings.visitEchoImageAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://www.rodakorset.se/"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={swedishRedCrossLogo}
-                            alt={strings.redCrossImageSwedishAlt}
                         />
                     </Link>
                     <Link
