@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+    <g clip-path="url(#filter-two-fill_svg__a)">
+        <path d="M10 14 4 5V3h16v2l-6 9v6l-4 2v-8Z"/>
+    </g>
+    <defs>
+        <clipPath id="filter-two-fill_svg__a">
+            <path d="M0 0h24v24H0z"/>
+        </clipPath>
+    </defs>
+</svg>

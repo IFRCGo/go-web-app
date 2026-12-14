@@ -31,7 +31,7 @@ At runtime the application fetches translations from the **cacheppuccino** servi
 
 4. Commit the new migration file alongside your code changes.
 
-> **Note:** Prefer only one translation migration file per PR to avoid unnecessary intermediate migrations. If you have multiple commits that change translation strings, regenerate the migration so that the PR contains a single migration file. Additionally, translation migrations should only be included in PRs that target `develop`.
+> **Note:** Prefer only one translation migration file per PR to avoid unnecessary intermediate migrations. If you have multiple commits that change translation strings, regenerate the migration so that the PR contains a single migration file. Additionally, translation migrations should only be included in PRs that target `develop`: PRs to a project branch skip steps 3 and 4, and the project branch generates a single migration just before it is merged to `develop`.
 
 ### Translatte CLI Reference
 

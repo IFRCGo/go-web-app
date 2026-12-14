@@ -43,10 +43,13 @@ import Link from '#components/Link';
 import NonFieldError from '#components/NonFieldError';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import { DREF_TYPE_IMMINENT } from '#utils/constants';
+import {
+    DREF_ERF_URL,
+    IFRC_INDICATOR_BANK_URL,
+} from '#utils/domain/dref';
 import { type GoApiResponse } from '#utils/restRequest';
 
 import {
-    calculateProposedActionsCost,
     calculateTotalAssistedPopulation,
     TYPE_ASSESSMENT,
     TYPE_IMMINENT,
@@ -71,8 +74,6 @@ function plannedInterventionKeySelector(option: PlannedInterventionOption) {
     return option.key;
 }
 
-const peopleTargetedLink = 'https://ifrcorg.sharepoint.com/sites/IFRCSharing/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FIFRCSharing%2FShared%20Documents%2FDREF%2FHum%20Pop%20Definitions%20for%20DREF%20Form%5F21072022%2Epdf&parent=%2Fsites%2FIFRCSharing%2FShared%20Documents%2FDREF&p=true&ga=1';
-
 interface Props {
     value: Value;
     setFieldValue: (...entries: EntriesAsList<Value>) => void;
@@ -82,6 +83,7 @@ interface Props {
     setFileIdToUrlMap?: React.Dispatch<React.SetStateAction<Record<number, string>>>;
     readOnly: boolean;
     disabled?: boolean;
+    sourcePlannedInterventionIds: number[] | undefined;
 }
 
 function Operation(props: Props) {
@@ -99,6 +101,7 @@ function Operation(props: Props) {
         setFileIdToUrlMap,
         readOnly,
         disabled,
+        sourcePlannedInterventionIds,
     } = props;
 
     const error = getErrorObject(formError);
@@ -173,14 +176,19 @@ function Operation(props: Props) {
                         : val;
                 }
 
-                const newValue = {
-                    ...oldVal,
-                    proposed_action: newProposedValue,
-                };
+                const subTotal = sumSafe(
+                    newProposedValue.map((action) => action.total_budget),
+                ) ?? 0;
 
                 return {
-                    ...newValue,
-                    ...calculateProposedActionsCost(newValue),
+                    ...oldVal,
+                    proposed_action: newProposedValue,
+                    sub_total_cost: subTotal,
+                    total_cost: sumSafe([
+                        subTotal,
+                        oldVal.surge_deployment_cost,
+                        oldVal.indirect_cost,
+                    ]),
                 };
             }, true);
         },
@@ -441,7 +449,7 @@ function Operation(props: Props) {
                                 {strings.drefFormPeopleAssisted}
                                 <Link
                                     title={strings.drefFormOperationClickEmergencyResponseFramework}
-                                    href={peopleTargetedLink}
+                                    href={DREF_ERF_URL}
                                     external
                                 >
                                     <WikiHelpSectionLineIcon />
@@ -742,96 +750,48 @@ function Operation(props: Props) {
                             </div>
                         )}
                     >
-                        <div className={styles.expenditure}>
-                            <NumberInput
-                                required
-                                name="sub_total_cost"
-                                readOnly
-                                onChange={setFieldValue}
-                                label={strings.drefFormProposedActionSubTotal}
-                                value={value.sub_total_cost}
-                                disabled={disabled}
-                                error={error?.sub_total_cost}
-                            />
-                            <NumberInput
-                                required
-                                name="sub_total_expenditure_cost"
-                                readOnly
-                                onChange={setFieldValue}
-                                label={strings.drefFinalReportSubTotalExpenditure}
-                                value={value.sub_total_expenditure_cost}
-                                disabled={disabled}
-                                error={error?.sub_total_expenditure_cost}
-                            />
-                        </div>
+                        <NumberInput
+                            required
+                            name="sub_total_cost"
+                            readOnly
+                            onChange={setFieldValue}
+                            label={strings.drefFormProposedActionSubTotal}
+                            value={value.sub_total_cost}
+                            disabled={disabled}
+                            error={error?.sub_total_cost}
+                        />
                         {value.surge_deployment_cost && (
-                            <div className={styles.expenditure}>
-                                <NumberInput
-                                    required
-                                    readOnly
-                                    name="surge_deployment_cost"
-                                    onChange={setFieldValue}
-                                    label={strings.drefFormProposedActionSurgeDeployment}
-                                    value={value.surge_deployment_cost}
-                                    error={error?.surge_deployment_cost}
-                                    disabled={disabled}
-                                />
-                                <NumberInput
-                                    required
-                                    readOnly
-                                    name="surge_deployment_expenditure_cost"
-                                    onChange={setFieldValue}
-                                    label={strings.drefFormProposedActionSurgeDeployment}
-                                    value={value.surge_deployment_cost}
-                                    error={error?.surge_deployment_cost}
-                                    disabled={disabled}
-                                />
-                            </div>
+                            <NumberInput
+                                required
+                                readOnly
+                                name="surge_deployment_cost"
+                                onChange={setFieldValue}
+                                label={strings.drefFormProposedActionSurgeDeployment}
+                                value={value.surge_deployment_cost}
+                                error={error?.surge_deployment_cost}
+                                disabled={disabled}
+                            />
                         )}
-                        <div className={styles.expenditure}>
-                            <NumberInput
-                                required
-                                readOnly
-                                name="indirect_cost"
-                                onChange={setFieldValue}
-                                label={strings.drefFormProposedActionIndirectCost}
-                                value={value.indirect_cost}
-                                error={error?.indirect_cost}
-                                disabled={disabled}
-                            />
-                            <NumberInput
-                                required
-                                readOnly
-                                name="indirect_expenditure_cost"
-                                onChange={setFieldValue}
-                                label={strings.drefFinalReportIndirectCostExpenditure}
-                                value={value.indirect_expenditure_cost}
-                                error={error?.indirect_expenditure_cost}
-                                disabled={disabled}
-                            />
-                        </div>
-                        <div className={styles.expenditure}>
-                            <NumberInput
-                                required
-                                readOnly
-                                name="total_cost"
-                                onChange={setFieldValue}
-                                label={strings.drefFormProposedActionTotal}
-                                value={value.total_cost}
-                                error={error?.total_cost}
-                                disabled={disabled}
-                            />
-                            <NumberInput
-                                required
-                                readOnly
-                                name="total_expenditure_cost"
-                                onChange={setFieldValue}
-                                label={strings.drefFinalReportTotalExpenditure}
-                                value={value.total_expenditure_cost}
-                                error={error?.total_expenditure_cost}
-                                disabled={disabled}
-                            />
-                        </div>
+                        <NumberInput
+                            required
+                            readOnly
+                            name="indirect_cost"
+                            onChange={setFieldValue}
+                            label={strings.drefFormProposedActionIndirectCost}
+                            value={value.indirect_cost}
+                            error={error?.indirect_cost}
+                            disabled={disabled}
+                        />
+                        <NumberInput
+                            required
+                            readOnly
+                            name="total_cost"
+                            onChange={setFieldValue}
+                            label={strings.drefFormProposedActionTotal}
+                            value={value.total_cost}
+                            error={error?.total_cost}
+                            disabled={disabled}
+                        />
                     </InputSection>
                 </Container>
             )}
@@ -885,7 +845,7 @@ function Operation(props: Props) {
                                             {
                                                 indicatorDatabankLink: (
                                                     <Link
-                                                        href="https://github.com/user-attachments/files/18903662/Annex.III.Risk.Categories.1.pdf"
+                                                        href={IFRC_INDICATOR_BANK_URL}
                                                         withLinkIcon
                                                         external
                                                     >
@@ -958,6 +918,7 @@ function Operation(props: Props) {
                             titleMap={interventionTitleMap}
                             readOnly={readOnly}
                             disabled={disabled}
+                            sourcePlannedInterventionIds={sourcePlannedInterventionIds}
                         />
                     ))}
                 </Container>

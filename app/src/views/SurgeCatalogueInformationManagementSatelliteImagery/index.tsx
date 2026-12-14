@@ -22,6 +22,7 @@ export function Component() {
             <Link
                 href="https://americanredcross.github.io/images-from-above/index.html"
                 external
+                withLinkIcon
             >
                 {strings.satelliteImageryTextThree}
             </Link>
@@ -33,6 +34,7 @@ export function Component() {
                             <Link
                                 href="https://docs.google.com/spreadsheets/d/1IGxQVIRF0PkNXNXUcEA9_dz66-U2MCPRzN5O1hol1Mg/edit#gid=1206256283"
                                 external
+                                withLinkIcon
                             >
                                 {strings.thisSpreadsheetLink}
                             </Link>
@@ -51,6 +53,7 @@ export function Component() {
                                 <Link
                                     href="https://americanredcross.github.io/images-from-above/index.html"
                                     external
+                                    withLinkIcon
                                 >
                                     {strings.imagesFromAboveLink}
                                 </Link>
@@ -77,6 +80,7 @@ export function Component() {
                 <Link
                     href="https://www.unitar.org/maps"
                     external
+                    withLinkIcon
                 >
                     {strings.satelliteImageryUnitarLink}
                 </Link>
@@ -94,6 +98,7 @@ export function Component() {
                                         <Link
                                             href="https://www.unitar.org/maps"
                                             external
+                                            withLinkIcon
                                         >
                                             {strings.satelliteTheirWebsiteLink}
                                         </Link>
@@ -109,6 +114,7 @@ export function Component() {
                                         <Link
                                             href="https://smcs.unosat.org/home"
                                             external
+                                            withLinkIcon
                                         >
                                             {strings.satelliteMappingCoordinationLink}
                                         </Link>
@@ -125,6 +131,7 @@ export function Component() {
                                     <Link
                                         href="mailto:im@ifrc.org"
                                         external
+                                        withLinkIcon
                                     >
                                         {strings.imageryImEmailLink}
                                     </Link>
@@ -148,6 +155,7 @@ export function Component() {
                                     <Link
                                         href="https://unosat.org/products/"
                                         external
+                                        withLinkIcon
                                     >
                                         {strings.satelliteUNOSATItemThreeLink}
                                     </Link>
@@ -164,6 +172,7 @@ export function Component() {
                 <Link
                     href="https://mapswipe.org"
                     external
+                    withLinkIcon
                 >
                     {strings.satelliteMapSwipeLink}
                 </Link>
@@ -180,6 +189,7 @@ export function Component() {
                                 <Link
                                     href="mailto:info@mapswipe.org"
                                     external
+                                    withLinkIcon
                                 >
                                     {strings.satelliteMapSwipeDescriptionEmailLink}
                                 </Link>
@@ -188,6 +198,7 @@ export function Component() {
                                 <Link
                                     href="https://mapswipe.org/en/index.html"
                                     external
+                                    withLinkIcon
                                 >
                                     {strings.satelliteMapSwipeDescriptionOnTheWebsite}
                                 </Link>
@@ -213,6 +224,7 @@ export function Component() {
                         <Link
                             href="https://www.maxar.com/open-data"
                             external
+                            withLinkIcon
                         >
                             {strings.imagerySourcesSubTitleItemLink}
                         </Link>
@@ -222,6 +234,7 @@ export function Component() {
                         <Link
                             href="https://www.planet.com/disasterdata"
                             external
+                            withLinkIcon
                         >
                             {strings.imagerySourcesSubTitleItemTwoLink}
                         </Link>
@@ -235,6 +248,7 @@ export function Component() {
                                 <Link
                                     href="https://openaerialmap.org/"
                                     external
+                                    withLinkIcon
                                 >
                                     {strings.imagerySourcesSubTitleDetailLink}
                                 </Link>
@@ -254,6 +268,7 @@ export function Component() {
                 <Link
                     href="https://disasterscharter.org/web/guest/home"
                     external
+                    withLinkIcon
                 >
                     {strings.imagerySourcesDisastersCharterHomeLink}
                 </Link>
@@ -265,6 +280,7 @@ export function Component() {
                         <Link
                             href="https://disasterscharter.org/web/guest/charter-activations"
                             external
+                            withLinkIcon
                         >
                             {strings.imagerySourcesDisastersCharterLink}
                         </Link>
@@ -278,6 +294,7 @@ export function Component() {
                 <Link
                     href="https://www.intelligence-airbusds.com/airbus-foundation/"
                     external
+                    withLinkIcon
                 >
                     {strings.imageryAirbusFoundationLink}
                 </Link>
@@ -290,6 +307,7 @@ export function Component() {
                                 <Link
                                     href="mailto:im@ifrc.org"
                                     external
+                                    withLinkIcon
                                 >
                                     {strings.imageryImEmailLink}
                                 </Link>
@@ -307,6 +325,7 @@ export function Component() {
                                     <Link
                                         href="https://www.intelligence-airbusds.com/airbus-foundation/"
                                         external
+                                        withLinkIcon
                                     >
                                         {strings.imageryAirbusFoundationListOneLink}
                                     </Link>
@@ -340,6 +359,7 @@ export function Component() {
                                     <Link
                                         href="mailto:im@ifrc.org"
                                         external
+                                        withLinkIcon
                                     >
                                         {strings.imageryImEmailLink}
                                     </Link>

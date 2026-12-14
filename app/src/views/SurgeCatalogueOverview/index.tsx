@@ -32,6 +32,7 @@ export function Component() {
                                 <Link
                                     href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EZgW1LWU_rpOpbe9pT7NnFQBVL8GL9r0JGjlJmleC4ujuA"
                                     external
+                                    withLinkIcon
                                     withUnderline
                                 >
                                     {strings.coreCompetencyFrameworkLabel}
@@ -48,6 +49,7 @@ export function Component() {
                                 <Link
                                     href="https://surgelearning.ifrc.org/resources/minimum-training-required-surge-personnel"
                                     external
+                                    withLinkIcon
                                     withUnderline
                                 >
                                     {strings.link}

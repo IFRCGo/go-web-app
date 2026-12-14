@@ -10,7 +10,13 @@
 pnpm build
 ```
 
-**IFRC GO UI Library**
+**IFRC GO Icons Library**
+
+```bash
+pnpm build:icons
+```
+
+**IFRC GO UI Library** (also builds the icons library it depends on)
 
 ```bash
 pnpm build:ui

@@ -39,6 +39,7 @@ ENV APP_ADMIN_URL=https://web-app-serve-placeholder.com/
 ENV APP_MAPBOX_ACCESS_TOKEN=web-app-serve-placeholder
 ENV APP_TINY_API_KEY=web-app-serve-placeholder
 ENV APP_RISK_API_ENDPOINT=https://web-app-serve-placeholder.com/
+ENV APP_MALAWI_RISK_WATCH_DOMAIN=https://web-app-serve-placeholder.com
 ENV APP_SDT_URL=https://web-app-serve-placeholder.com/
 ENV APP_POWER_BI_REPORT_ID_1=web-app-serve-placeholder
 ENV APP_SENTRY_DSN=https://web-app-serve-placeholder.com/
@@ -60,7 +61,7 @@ RUN WEB_APP_SERVE_ENABLED=true pnpm build
 
 # ---------------------------------------------------------------------
 # Final image using web-app-serve
-FROM ghcr.io/toggle-corp/web-app-serve:v0.1.2 AS web-app-serve
+FROM ghcr.io/toggle-corp/web-app-serve:v0.2.0 AS web-app-serve
 
 LABEL maintainer="IFRC"
 LABEL org.opencontainers.image.source="https://github.com/IFRCGo/go-web-app"

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+    <g clip-path="url(#scissors-fill_svg__a)">
+        <path d="M9.683 7.562 12 9.88l6.374-6.375a2 2 0 0 1 2.83 0l.706.707L9.683 16.438a4 4 0 1 1-2.12-2.121L9.88 12 7.562 9.683a4 4 0 1 1 2.121-2.121ZM6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm9.535-6.587 6.375 6.376-.707.707a1.999 1.999 0 0 1-2.829 0l-4.96-4.961 2.12-2.122h.001Z"/>
+    </g>
+    <defs>
+        <clipPath id="scissors-fill_svg__a">
+            <path d="M0 0h24v24H0z"/>
+        </clipPath>
+    </defs>
+</svg>

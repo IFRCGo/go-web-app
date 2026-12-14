@@ -3,7 +3,8 @@ extend-exclude = [
     "packages/e2e-tests/playwright-report/*",
     "translationMigrations/*",
     "patches/*",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "packages/icons/icons/coordinated-assessement.svg"
 ]
 [default.extend-identifiers]
     CoordinatedAssessementIcon = "CoordinatedAssessementIcon"

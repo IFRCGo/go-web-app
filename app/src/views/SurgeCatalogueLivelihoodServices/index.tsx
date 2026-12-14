@@ -63,6 +63,7 @@ export function Component() {
                                 <Link
                                     href="https://www.livelihoodscentre.org/"
                                     external
+                                    withLinkIcon
                                     withUnderline
                                 >
                                     {strings.livelihoodLink}
@@ -72,6 +73,7 @@ export function Component() {
                                 <Link
                                     href="https://www.livelihoodscentre.org/-/inundaciones-en-la-region-sur-de-paragu-1"
                                     external
+                                    withLinkIcon
                                     withUnderline
                                 >
                                     {strings.livelihoodWhatLink}
@@ -87,8 +89,9 @@ export function Component() {
                         {
                             link: (
                                 <Link
-                                    href="mailto: livelihoods@cruzroja.es"
+                                    href="mailto:livelihoods@cruzroja.es"
                                     external
+                                    withLinkIcon
                                     withUnderline
                                 >
                                     {strings.livelihoodEmailLink}

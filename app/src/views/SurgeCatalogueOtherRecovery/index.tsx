@@ -31,6 +31,7 @@ export function Component() {
                                 <Link
                                     href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EVGjsDkuPN1AjuiHEIPBAtIBeylQYJbOGqrUKoYZGBBsRg"
                                     external
+                                    withLinkIcon
                                 >
                                     {strings.technicalLink}
                                 </Link>
@@ -48,6 +49,7 @@ export function Component() {
                         <Link
                             href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EUbjt_mT-4tIr9UcmCRhLs4B71WUl7dazEtiTGccC-3rsQ"
                             external
+                            withLinkIcon
                         >
                             {strings.otherLinkOne}
                         </Link>
@@ -56,6 +58,7 @@ export function Component() {
                         <Link
                             href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ebi1UtwPTMtKhNoPY0fh9QYBuzsLVRy_nGLss1E0NCSkSA"
                             external
+                            withLinkIcon
                         >
                             {strings.otherLinkTwo}
                         </Link>

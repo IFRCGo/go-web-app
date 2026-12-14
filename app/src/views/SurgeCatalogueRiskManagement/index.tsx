@@ -33,6 +33,7 @@ export function Component() {
                                 <Link
                                     href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EV_Kj4k2doJFuyzrIRI9tukBp0jNTPHn-fY0f64McPxLWQ"
                                     external
+                                    withLinkIcon
                                 >
                                     {strings.roleLink}
                                 </Link>

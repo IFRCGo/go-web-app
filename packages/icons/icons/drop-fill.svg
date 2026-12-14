@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+    <g clip-path="url(#drop-fill_svg__a)">
+        <path d="M5.636 6.636 12 .272l6.364 6.364a9 9 0 1 1-12.728 0Z"/>
+    </g>
+    <defs>
+        <clipPath id="drop-fill_svg__a">
+            <path d="M0 0h24v24H0z"/>
+        </clipPath>
+    </defs>
+</svg>

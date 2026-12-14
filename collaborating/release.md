@@ -14,21 +14,25 @@ We use [changesets](https://github.com/changesets/changesets) to manage versioni
 
 changesets isn't required for internal-only updates, minor refactoring, or documentation changes that don't impact functionality.
 
+#### Where are changesets added?
+
+Changesets are only added in PRs that target `develop`. PRs into a project branch do not add any; the project branch adds them once, just before it is merged to `develop` (see [Prepare translation migrations and changeset in the project branch](./development-workflow.md#4-prepare-translation-migrations-and-changeset-in-the-project-branch)). The only exception is a [hotfix](./deployment-workflow.md#hotfixes) PR that targets `release` directly.
+
 ### Versioning Guidelines for IFRC GO Project
 
 In the IFRC GO project, we follow [SemVer](https://semver.org/) (Semantic Versioning) to maintain consistency and clarity. Here's a quick guide to determine whether your changes should be categorized as a patch, minor, or major version update
 
 1. **Patch Version (x.y.*patch*)**
-   * Bug fixes, small tweaks, or performance improvements.
+   * Reserved for hotfixes that target the `release` branch directly.
 
 2. **Minor Version (x.*minor*.z)**
-   * Adding new features.
+   * Every other fix or change: new features, bug fixes, small tweaks, or performance improvements.
 
 3. **Major Version (*major*.y.z)**
    * Introducing a significant new features.
 
 > \[!TIP]\
-> When in doubt, favor **patch** or **minor** updates to avoid unnecessary major releases.
+> When in doubt, favor **minor** updates to avoid unnecessary major releases. Never use **patch** outside a hotfix.
 
 ### Before Release
 
