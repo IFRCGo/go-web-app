@@ -101,7 +101,7 @@ export function Component() {
                                 {strings.goUserAnalytics}
                             </Link>
                             <Link
-                                href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EQraprcbhQdGgH1L8tSQXFAByvRgyoBRfW46HTMh71Nzlw?e=dMQIr8"
+                                href="https://ifrcorg.sharepoint.com/:f:/s/IFRCSharing/IgAmkDg721IMS583E7pK8PNLAcj-f3J-clDD93ciM43cq2g?e=DJfaVp"
                                 external
                                 withLinkIcon
                             >
@@ -548,7 +548,7 @@ export function Component() {
                         />
                     </Link>
                     <Link
-                        href="https://www.dgecho-partners-helpdesk.eu/visibility/visual-identity-official-logo"
+                        href="https://civil-protection-humanitarian-aid.ec.europa.eu/"
                         external
                         styleVariant="transparent"
                     >
