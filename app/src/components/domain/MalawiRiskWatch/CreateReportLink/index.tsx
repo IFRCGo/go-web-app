@@ -1,5 +1,8 @@
 import { useMemo } from 'react';
-import { isNotDefined } from '@togglecorp/fujs';
+import {
+    isDefined,
+    isNotDefined,
+} from '@togglecorp/fujs';
 
 import Link from '#components/Link';
 import useAuth from '#hooks/domain/useAuth';
@@ -15,6 +18,7 @@ import { getNewFieldReportRouteState } from '#views/FieldReportForm/common';
 import { MALAWI_ISO3 } from '../constants';
 import {
     type ExternalSource,
+    type FieldReportLookup,
     getExternalSourceId,
 } from '../useGoFieldReport';
 import { type AdminArea } from '../utils';
@@ -22,6 +26,7 @@ import { type AdminArea } from '../utils';
 type ReportStatus = typeof FIELD_REPORT_STATUS_EARLY_WARNING | typeof FIELD_REPORT_STATUS_EVENT;
 
 interface Props {
+    fieldReportLookup: FieldReportLookup;
     source: ExternalSource;
     // Early warning for forecasts, event for observed triggers
     status: ReportStatus;
@@ -39,6 +44,7 @@ interface Props {
 // Prefilled field report for a district flood signal
 function CreateReportLink(props: Props) {
     const {
+        fieldReportLookup,
         source,
         status,
         label,
@@ -95,7 +101,17 @@ function CreateReportLink(props: Props) {
         ],
     );
 
-    if (!isAuthenticated || isGuestUser || isNotDefined(routeState)) {
+    // NOTE: a failed lookup cannot rule out an existing report, so it hides the link too
+    const reportMayExist = fieldReportLookup.pending
+        || fieldReportLookup.errored
+        || isDefined(fieldReportLookup.fieldReport);
+
+    if (
+        !isAuthenticated
+        || isGuestUser
+        || isNotDefined(routeState)
+        || reportMayExist
+    ) {
         return null;
     }
 

@@ -12,10 +12,7 @@ import { APPEAL_TYPE_DREF } from '#components/domain/ActiveOperationMap/utils';
 import Link from '#components/Link';
 import { useRequest } from '#utils/restRequest';
 
-import useGoFieldReport, {
-    type ExternalSource,
-    getExternalSourceId,
-} from '../useGoFieldReport';
+import { type FieldReportLookup } from '../useGoFieldReport';
 
 import i18n from './i18n.json';
 
@@ -38,9 +35,7 @@ function stepDescriptionSelector(step: ChecklistItem) {
 function noop() {}
 
 interface Props {
-    source: ExternalSource;
-    pcode: string;
-    recordDate: string;
+    fieldReportLookup: FieldReportLookup;
     // Source-specific steps shown before the GO report step
     steps: ChecklistItem[];
     reportCreatedLabel: string;
@@ -51,9 +46,7 @@ interface Props {
 
 function ActivationChecklist(props: Props) {
     const {
-        source,
-        pcode,
-        recordDate,
+        fieldReportLookup,
         steps,
         reportCreatedLabel,
         withDrefStep,
@@ -64,7 +57,7 @@ function ActivationChecklist(props: Props) {
     const {
         fieldReport,
         pending: reportPending,
-    } = useGoFieldReport(source, getExternalSourceId(pcode, recordDate), recordDate);
+    } = fieldReportLookup;
 
     const eventId = fieldReport?.event ?? undefined;
     const {

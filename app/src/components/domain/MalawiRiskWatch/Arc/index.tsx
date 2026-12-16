@@ -34,6 +34,7 @@ import {
     type ArcDistrictEvent,
     getDistrictEvents,
     getImpactValues,
+    getLatestIngestedAt,
     getNationalReturnPeriod,
     getObservationDates,
     getTriggeredDistrictCount,
@@ -137,6 +138,7 @@ function Arc(props: Props) {
     const sourceMetric = useMemo<SourceMetric>(
         () => ({
             label: strings.arcMetricLabel,
+            loadedAt: getLatestIngestedAt(observations, activeDate),
             ...getImpactValues(observations, activeDate),
         }),
         [observations, activeDate, strings.arcMetricLabel],
