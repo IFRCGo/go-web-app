@@ -45,7 +45,11 @@ export function Component() {
     return (
         <TabPage>
             <ListView layout="block">
-                <ListView layout="block">
+                <ListView
+                    layout="grid"
+                    withSidebar
+                    sidebarSize="sm"
+                >
                     <Description>
                         <ListView
                             layout="block"

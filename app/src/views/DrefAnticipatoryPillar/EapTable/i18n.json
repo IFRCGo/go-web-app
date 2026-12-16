@@ -7,7 +7,6 @@
         "eapTableStatus": "EAP Status",
         "eapTableCountry": "Country",
         "eapTableDisasterType": "Disaster Type",
-        "eapTableRequirements": "Requirements (CHF)",
-        "eapTableLoginRequired": "Log in to view recent EAPs."
+        "eapTableRequirements": "Requirements (CHF)"
     }
 }

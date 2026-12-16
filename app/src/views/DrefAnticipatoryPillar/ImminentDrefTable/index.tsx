@@ -20,7 +20,6 @@ import {
     listToMap,
 } from '@togglecorp/fujs';
 
-import useAuth from '#hooks/domain/useAuth';
 import useDisasterTypes from '#hooks/domain/useDisasterType';
 import useFilterState from '#hooks/useFilterState';
 import { DREF_TYPE_IMMINENT } from '#utils/constants';
@@ -28,7 +27,7 @@ import {
     createAppealCodeColumn,
     createCountryColumn,
     createDisasterTypeColumn,
-    createTitleColumn,
+    createLinkColumn,
 } from '#utils/domain/tableHelpers';
 import {
     type GoApiResponse,
@@ -38,8 +37,8 @@ import {
 
 import i18n from './i18n.json';
 
-type ActiveDrefQueryParams = GoApiUrlQuery<'/api/v2/active-dref/'>;
-type ActiveDrefResponse = GoApiResponse<'/api/v2/active-dref/'>;
+type ActiveDrefQueryParams = GoApiUrlQuery<'/api/v2/public-active-dref/'>;
+type ActiveDrefResponse = GoApiResponse<'/api/v2/public-active-dref/'>;
 type ActiveDrefItem = NonNullable<ActiveDrefResponse['results']>[number];
 type Key = ActiveDrefItem['id'];
 
@@ -57,9 +56,6 @@ const yearOptions = Array.from(
 function ImminentDrefTable() {
     const strings = useTranslation(i18n);
     const disasterTypes = useDisasterTypes();
-    // Public page, private endpoint: without the skip this reads as an empty
-    // table rather than a login prompt.
-    const { isAuthenticated } = useAuth();
 
     const {
         page,
@@ -102,8 +98,7 @@ function ImminentDrefTable() {
         pending,
         response,
     } = useRequest({
-        skip: !isAuthenticated,
-        url: '/api/v2/active-dref/',
+        url: '/api/v2/public-active-dref/',
         preserveResponse: true,
         query,
     });
@@ -129,12 +124,19 @@ function ImminentDrefTable() {
                 strings.imminentCode,
                 (item) => item.appeal_code,
             ),
-            // NOTE: /api/v2/active-dref/ does not expose the linked emergency, so
-            // the title cannot be a link yet (see MiniDrefSerializer in go-api).
-            createTitleColumn<ActiveDrefItem, Key>(
+            createLinkColumn<ActiveDrefItem, Key>(
                 'operation',
                 strings.imminentOperation,
                 (item) => item.title,
+                (item) => (isDefined(item.event)
+                    ? {
+                        to: 'emergenciesLayout',
+                        urlParams: { emergencyId: item.event },
+                    }
+                    : {
+                        to: undefined,
+                        withUnderline: false,
+                    }),
             ),
             createDisasterTypeColumn<ActiveDrefItem, Key>(
                 'disaster_type',
@@ -172,9 +174,7 @@ function ImminentDrefTable() {
         <Container
             heading={strings.imminentTableHeading}
             withHeaderBorder
-            empty={!isAuthenticated}
-            emptyMessage={strings.imminentLoginRequired}
-            filters={isAuthenticated ? (
+            filters={(
                 <>
                     <TextInput
                         name="search"
@@ -201,15 +201,15 @@ function ImminentDrefTable() {
                         </Button>
                     )}
                 </>
-            ) : undefined}
-            footerActions={isAuthenticated ? (
+            )}
+            footerActions={(
                 <Pager
                     activePage={page}
                     itemsCount={response?.count ?? 0}
                     maxItemsPerPage={limit}
                     onActivePageChange={setPage}
                 />
-            ) : undefined}
+            )}
         >
             <Table
                 columns={columns}

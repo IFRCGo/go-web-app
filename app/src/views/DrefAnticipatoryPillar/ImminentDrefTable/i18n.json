@@ -9,7 +9,6 @@
         "imminentCountry": "Country",
         "imminentFilterSearchPlaceholder": "Search",
         "imminentFilterAllYears": "All Years",
-        "imminentClearFilters": "Clear Filters",
-        "imminentLoginRequired": "Log in to view imminent DREF operations."
+        "imminentClearFilters": "Clear Filters"
     }
 }

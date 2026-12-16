@@ -84,9 +84,7 @@ function DrefOperationsTable(props: Props) {
             offset,
             ordering: '-start_date',
             atype: APPEAL_TYPE_DREF,
-            // Default view lists ongoing operations only; picking a year
-            // browses that year's operations including ended ones.
-            end_date__gt: isDefined(filter.year) ? undefined : nowIso,
+            end_date__gt: nowIso,
             search: filter.search,
             start_date__gte: isDefined(filter.year) ? `${filter.year}-01-01` : undefined,
             start_date__lt: isDefined(filter.year) ? `${filter.year + 1}-01-01` : undefined,
