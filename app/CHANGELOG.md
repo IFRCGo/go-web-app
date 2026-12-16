@@ -1,5 +1,47 @@
 # go-web-app
 
+## 7.32.0
+
+### Minor Changes
+
+- f08f41d: Fix links in the Catalogue of Surge services
+
+  - Mark external links with the external link icon
+  - Fix the Livelihood services email link
+
+- 36b275a: Prevent removing planned interventions carried over from the approved DREF Application or Operational Update in the DREF final report
+- 316d28c: Refresh the Resources page
+
+  - Replace the Surge links with links to learn IFRC information management
+  - Remove outdated links and videos, and link the GO Workplan to its latest version
+  - Add ECHO, Sida, CRAF'd and the Swedish Red Cross to Funding & Support
+  - Rename "GO Resources" to "Resources" in the user menu
+
+- 4d29775: Bring the opened page into view when browsing the Catalogue of Surge services
+- e798d8b: Refine the DREF Anticipatory and Response Pillars
+
+  - Show the guidance links beside the introduction text on the Anticipatory and Response Pillars
+  - Show the Recent EAPs and Imminent DREF operations tables and maps without logging in
+  - Show only approved, active Imminent DREF operations in their table and map
+  - Link only Full EAP titles in the Recent EAPs table to their EAP Summary
+  - Link Imminent DREF operation titles to their Emergency Page when one exists
+  - Keep the DREF Operations year filter to ongoing operations
+  - Load historical disasters on an emergency's background only once its country is known
+
+- b2d1587: Correct wording and colours across the app
+
+  - Write "View All" links and budget labels consistently ("Budget (CHF)")
+  - Fix misspelt words in the EAP and surge catalogue pages
+  - Show rating changes and region highlights in the PER dashboard with the GO status colours
+
+- 845b8d0: Add Staff Health section in Catalogue of Surge services
+
+### Patch Changes
+
+- Updated dependencies [195ea31]
+- Updated dependencies [f79162d]
+  - @ifrc-go/ui@2.6.0
+
 ## 7.31.0
 
 ### Minor Changes

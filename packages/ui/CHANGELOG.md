@@ -1,5 +1,20 @@
 # @ifrc-go/ui
 
+## 2.6.0
+
+### Minor Changes
+
+- 195ea31: Add `hoverTarget` to `ChartAxes`, so tooltips can follow the data points when the x-axis ticks skip some of them
+- f79162d: Fix visible defects in tables, containers, progress bars and file inputs
+
+  - Space multiple actions in a container's footer, as in its header
+  - Right-align numbers and their headers in number columns
+  - Apply a column's `columnWidth` and `columnStyle` in tables without fixed column widths
+  - Format currency amounts instead of failing, and apply the `unit` number option
+  - Separate a progress bar's title from its percentage and round the percentage to a whole number
+  - Keep email and phone links in HTML content
+  - Make the file input reachable and visibly focused with the keyboard
+
 ## 2.5.0
 
 ### Minor Changes
