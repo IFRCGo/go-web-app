@@ -1,3 +1,8 @@
+/* FIXME: PageContainer isolates header and main section into separate stacking contexts; Page lacks a way to let header content overlap main */
+.page {
+    z-index: 1;
+}
+
 .introduction-video {
     margin-block-end: -10rem;
     z-index: 1;
