@@ -1,35 +1,34 @@
 import {
-    useCallback,
     useMemo,
     useState,
 } from 'react';
-import {
-    Container,
-    ListView,
-    NumberOutput,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { maxSafe } from '@ifrc-go/ui/utils';
+import {
+    DataDisplay,
+    Legend,
+} from '@ifrc-go/ui/next';
+import { resolveToString } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     isNotDefined,
     listToMap,
 } from '@togglecorp/fujs';
+import { MapBounds } from '@togglecorp/re-map';
 import {
-    MapBounds,
-    MapLayer,
-    MapSource,
-} from '@togglecorp/re-map';
-import { type CirclePaint } from 'mapbox-gl';
+    type FillPaint,
+    type LngLatLike,
+} from 'mapbox-gl';
 
-import GlobalMap from '#components/domain/GlobalMap';
+import GlobalMap, { type AdminZeroFeatureProperties } from '#components/domain/GlobalMap';
 import GoMapContainer from '#components/GoMapContainer';
-import GradientBar from '#components/GradientBar';
-import Link from '#components/Link';
 import MapPopup from '#components/MapPopup';
+import Link from '#components/next/Link';
 import useCountry from '#hooks/domain/useCountry';
 import {
+    COLOR_CHOROPLETH_HIGH,
+    COLOR_CHOROPLETH_LOW,
+    COLOR_CHOROPLETH_MEDIUM,
+    COLOR_MAP_LAND,
     DEFAULT_MAP_PADDING,
     DURATION_MAP_ZOOM,
 } from '#utils/constants';
@@ -39,23 +38,40 @@ import { type GoApiResponse } from '#utils/restRequest';
 import i18n from './i18n.json';
 
 type OperationLearningStatsResponse = GoApiResponse<'/api/v2/ops-learning/stats/'>;
-const sourceOptions: mapboxgl.GeoJSONSourceRaw = {
-    type: 'geojson',
-};
 
-interface CountryProperties {
+interface ClickedCountry {
     countryId: number;
     name: string;
     learningCount: number;
-}
-interface ClickedPoint {
-    feature: GeoJSON.Feature<GeoJSON.Point, CountryProperties>;
-    lngLat: mapboxgl.LngLatLike;
+    lngLat: LngLatLike;
 }
 
-const MIN_LEARNING_COUNT = 0;
-const LEARNING_COUNT_LOW_COLOR = '#AEB7C2';
-const LEARNING_COUNT_HIGH_COLOR = '#011E41';
+interface LearningCountGroup {
+    min: number;
+    /** Undefined for the last group, which has no upper bound */
+    max?: number;
+    color: string;
+}
+
+// NOTE: fixed groups keep countries apart where a scale up to the largest
+// count would leave most of them alike, as the counts are skewed
+const learningCountGroups: LearningCountGroup[] = [
+    { min: 1, max: 40, color: COLOR_CHOROPLETH_LOW },
+    { min: 41, max: 100, color: COLOR_CHOROPLETH_MEDIUM },
+    { min: 101, color: COLOR_CHOROPLETH_HIGH },
+];
+
+function getLearningCountGroup(count: number) {
+    return learningCountGroups.findLast((group) => count >= group.min);
+}
+
+function learningCountGroupKeySelector(group: LearningCountGroup) {
+    return group.min;
+}
+
+function learningCountGroupColorSelector(group: LearningCountGroup) {
+    return group.color;
+}
 
 interface Props {
     learningByCountry: OperationLearningStatsResponse['learning_by_country'] | undefined;
@@ -65,10 +81,7 @@ function OperationalLearningMap(props: Props) {
     const strings = useTranslation(i18n);
     const { learningByCountry } = props;
 
-    const [
-        clickedPointProperties,
-        setClickedPointProperties,
-    ] = useState<ClickedPoint | undefined>();
+    const [clickedCountry, setClickedCountry] = useState<ClickedCountry | undefined>();
 
     const countries = useCountry();
 
@@ -76,92 +89,55 @@ function OperationalLearningMap(props: Props) {
         listToMap(countries, (country) => country.id)
     ), [countries]);
 
-    const learningCountGeoJSON = useMemo(
-        (): GeoJSON.FeatureCollection<GeoJSON.Geometry> | undefined => {
-            if ((countries?.length ?? 0) < 1 || (learningByCountry?.length ?? 0) < 1) {
-                return undefined;
-            }
+    const learningCountByCountryId = useMemo(() => (
+        listToMap(learningByCountry, (item) => item.country_id, (item) => item.count)
+    ), [learningByCountry]);
 
-            const features = learningByCountry
-                ?.map((value) => {
-                    const country = countriesMap?.[value.country_id];
-                    if (isNotDefined(country)) {
-                        return undefined;
-                    }
-                    return {
-                        type: 'Feature' as const,
-                        geometry: country.centroid as {
-                        type: 'Point',
-                        coordinates: [number, number],
-                    },
-                        properties: {
-                            countryId: country.id,
-                            name: country.name,
-                            learningCount: value.count,
-                        },
-                    };
-                })
-                .filter(isDefined) ?? [];
+    const adminZeroFillPaint = useMemo((): FillPaint => {
+        const countryColors = learningByCountry?.flatMap((item) => {
+            const group = getLearningCountGroup(item.count);
+            return isDefined(group) ? [item.country_id, group.color] : [];
+        }) ?? [];
 
-            return {
-                type: 'FeatureCollection',
-                features,
-            };
-        },
-        [learningByCountry, countriesMap, countries],
-    );
-
-    const bluePointHaloCirclePaint: CirclePaint = useMemo(() => {
-        const countriesWithLearning = learningByCountry?.filter((value) => value.count > 0);
-
-        const maxScaleValue = countriesWithLearning && countriesWithLearning.length > 0
-            ? Math.max(
-                ...(countriesWithLearning
-                    .map((country) => country.count)),
-            )
-            : 0;
+        if (countryColors.length === 0) {
+            return { 'fill-color': COLOR_MAP_LAND };
+        }
 
         return {
-            'circle-opacity': 0.9,
-            'circle-color': [
-                'interpolate',
-                ['linear'],
-                ['number', ['get', 'learningCount']],
-                0,
-                LEARNING_COUNT_LOW_COLOR,
-                maxScaleValue,
-                LEARNING_COUNT_HIGH_COLOR,
-            ],
-            'circle-radius': [
-                'interpolate',
-                ['linear'],
-                ['zoom'],
-                3, 10,
-                8, 15,
+            'fill-color': [
+                'match',
+                ['get', 'country_id'],
+                ...countryColors,
+                COLOR_MAP_LAND,
             ],
         };
     }, [learningByCountry]);
 
-    const handlePointClose = useCallback(() => {
-        setClickedPointProperties(undefined);
-    }, []);
-
-    const handlePointClick = useCallback(
-        (feature: mapboxgl.MapboxGeoJSONFeature, lngLat: mapboxgl.LngLatLike) => {
-            setClickedPointProperties({
-                feature: feature as unknown as ClickedPoint['feature'],
-                lngLat,
-            });
-            return true;
-        },
-        [setClickedPointProperties],
+    const learningCountGroupLabelSelector = (group: LearningCountGroup) => (
+        isDefined(group.max)
+            ? resolveToString(
+                strings.learningCountRangeLabel,
+                { min: group.min, max: group.max },
+            )
+            : resolveToString(strings.learningCountMinimumLabel, { min: group.min })
     );
 
-    const maxLearning = useMemo(() => (
-        maxSafe(
-            learningByCountry?.map((value) => value.count),
-        )
-    ), [learningByCountry]);
+    const handleCountryClick = (
+        properties: AdminZeroFeatureProperties,
+        lngLat: LngLatLike,
+    ) => {
+        const learningCount = learningCountByCountryId?.[properties.country_id];
+        setClickedCountry(isDefined(learningCount) ? {
+            countryId: properties.country_id,
+            name: properties.name,
+            learningCount,
+            lngLat,
+        } : undefined);
+    };
+
+    const handlePopupClose = () => {
+        setClickedCountry(undefined);
+    };
 
     const bounds = useMemo(
         () => {
@@ -177,70 +153,43 @@ function OperationalLearningMap(props: Props) {
     );
 
     return (
-        <GlobalMap>
+        <GlobalMap
+            adminZeroFillPaint={adminZeroFillPaint}
+            onAdminZeroFillClick={handleCountryClick}
+        >
             <GoMapContainer
                 title={strings.downloadMapTitle}
+                size="sm"
                 footer={(
-                    <TextOutput
+                    <Legend
+                        layout="inline"
                         label={strings.learningCount}
-                        value={(
-                            <ListView
-                                layout="block"
-                                spacing="none"
-                            >
-                                <GradientBar
-                                    startColor={LEARNING_COUNT_LOW_COLOR}
-                                    endColor={LEARNING_COUNT_HIGH_COLOR}
-                                />
-                                <ListView withSpaceBetweenContents>
-                                    <NumberOutput value={MIN_LEARNING_COUNT} />
-                                    <NumberOutput value={maxLearning} />
-                                </ListView>
-                            </ListView>
-                        )}
+                        items={learningCountGroups}
+                        keySelector={learningCountGroupKeySelector}
+                        labelSelector={learningCountGroupLabelSelector}
+                        colorSelector={learningCountGroupColorSelector}
                     />
                 )}
             />
-            {isDefined(learningCountGeoJSON) && (
-                <MapSource
-                    sourceKey="points"
-                    sourceOptions={sourceOptions}
-                    geoJson={learningCountGeoJSON}
-                >
-                    <MapLayer
-                        layerKey="points-circle"
-                        onClick={handlePointClick}
-                        layerOptions={{
-                            type: 'circle',
-                            paint: bluePointHaloCirclePaint,
-                        }}
-                    />
-                </MapSource>
-            )}
-            {clickedPointProperties?.lngLat && (
+            {isDefined(clickedCountry) && (
                 <MapPopup
-                    onCloseButtonClick={handlePointClose}
-                    coordinates={clickedPointProperties.lngLat}
+                    onCloseButtonClick={handlePopupClose}
+                    coordinates={clickedCountry.lngLat}
                     heading={(
                         <Link
                             to="countriesLayout"
-                            urlParams={{
-                                countryId: clickedPointProperties.feature.properties.countryId,
-                            }}
+                            urlParams={{ countryId: clickedCountry.countryId }}
                         >
-                            {clickedPointProperties.feature.properties.name}
+                            {clickedCountry.name}
                         </Link>
                     )}
                 >
-                    <Container
-                        headingLevel={5}
-                    >
-                        <TextOutput
-                            value={clickedPointProperties.feature.properties.learningCount}
-                            label={strings.learningCount}
-                            valueType="number"
-                        />
-                    </Container>
+                    <DataDisplay
+                        value={clickedCountry.learningCount}
+                        label={strings.learningCount}
+                        valueType="number"
+                        variant="plain"
+                    />
                 </MapPopup>
             )}
             {isDefined(bounds) && (

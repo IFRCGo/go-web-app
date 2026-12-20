@@ -1,4 +1,14 @@
 .go-map-container {
+    --map-height: var(--go-ui-height-map-md);
+
+    &.small {
+        --map-height: var(--go-ui-height-map-sm);
+    }
+
+    &.large {
+        --map-height: var(--go-ui-height-map-lg);
+    }
+
     .go-icon {
         height: var(--go-ui-height-compact-status-icon);
     }
@@ -8,7 +18,7 @@
         isolation: isolate;
 
         .map {
-            height: var(--go-ui-height-map-md);
+            height: var(--map-height);
         }
 
         .download-button {
@@ -55,7 +65,7 @@
             border-top: var(--go-ui-width-separator-lg) solid var(--go-ui-color-primary-red);
 
             .map {
-                height: calc(var(--go-ui-width-separator-lg) + var(--go-ui-height-map-md));
+                height: calc(var(--go-ui-width-separator-lg) + var(--map-height));
             }
         }
 

@@ -1,13 +1,13 @@
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    Card,
     Description,
     Heading,
-    InlineFrame,
+    Iframe,
     ListView,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 function VideoList() {
     const strings = useTranslation(i18n);
@@ -40,31 +40,28 @@ function VideoList() {
 
     return (
         <ListView
-            className={styles.scrollView}
-            spacing="sm"
+            layout="grid"
+            layoutOptions={{
+                carousel: true,
+                numPreferredColumns: 3,
+                minColumnSize: 'md',
+            }}
         >
             {videoLinks.map(
                 (videoLink) => (
-                    <ListView
-                        key={videoLink.id}
-                        layout="block"
-                        withDarkBackground
-                        withPadding
-                        className={styles.videoItem}
-                        spacing="sm"
-                    >
-                        <InlineFrame
+                    <Card key={videoLink.id}>
+                        <Iframe
                             title={videoLink.heading}
                             src={videoLink.embedId}
                             allowFullScreen
                         />
-                        <Heading level={5}>
+                        <Heading>
                             {videoLink.heading}
                         </Heading>
                         <Description>
                             {videoLink.description}
                         </Description>
-                    </ListView>
+                    </Card>
                 ),
             )}
         </ListView>

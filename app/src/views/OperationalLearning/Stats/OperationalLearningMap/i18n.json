@@ -2,6 +2,8 @@
     "namespace": "operationalLearning",
     "strings": {
         "downloadMapTitle": "Operational learning map",
-        "learningCount": "Learning count"
+        "learningCount": "Learning count",
+        "learningCountRangeLabel": "{min}–{max}",
+        "learningCountMinimumLabel": "{min}+"
     }
 }

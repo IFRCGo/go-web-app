@@ -1,0 +1,7 @@
+{
+    "namespace": "common",
+    "strings": {
+        "opsLearningSourcesExtractSource": "Source",
+        "opsLearningSourcesExtractDateOfOperation": "Date of Operation"
+    }
+}

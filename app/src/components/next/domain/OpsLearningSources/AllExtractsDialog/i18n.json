@@ -1,0 +1,9 @@
+{
+    "namespace": "common",
+    "strings": {
+        "opsLearningSourcesAllExtractsHeading": "Operational Learning Extracts",
+        "opsLearningSourcesAllExtractsEmptyMessage": "No extracts",
+        "opsLearningSourcesAllExtractsExtractCount": "{count} extract",
+        "opsLearningSourcesAllExtractsExtractsCount": "{count} extracts"
+    }
+}
