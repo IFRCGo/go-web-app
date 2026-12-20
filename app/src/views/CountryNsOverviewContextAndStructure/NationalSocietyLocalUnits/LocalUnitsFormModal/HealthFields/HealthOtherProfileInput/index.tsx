@@ -1,12 +1,12 @@
 import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    IconButton,
-    InlineLayout,
+    Button,
+    InlineView,
     ListView,
     NumberInput,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     type ObjectError,
     type SetValueArg,
@@ -24,7 +24,6 @@ const defaultOtherProfilesValue: PartialOtherProfileFields = {
 interface Props {
     value: PartialOtherProfileFields;
     prevValue?: PartialOtherProfileFields | null;
-    withPrevValue?: boolean;
     withDiffView?: boolean;
     readOnly?: boolean;
     error: ObjectError<PartialOtherProfileFields> | undefined;
@@ -47,7 +46,6 @@ function HealthOtherProfileInput(props: Props) {
         error,
         prevValue,
         onChange,
-        withPrevValue,
         withDiffView,
     } = props;
 
@@ -58,17 +56,18 @@ function HealthOtherProfileInput(props: Props) {
     );
 
     return (
-        <InlineLayout
+        <InlineView
+            wrapBreakpoint="none"
             after={(
-                <IconButton
+                <Button
                     name={index}
                     onClick={onRemove}
-                    title={strings.otherProfilesRemoveLabel}
+                    variant="icon"
                     ariaLabel={strings.otherProfilesRemoveLabel}
                     disabled={readOnly}
                 >
                     <DeleteBinTwoLineIcon />
-                </IconButton>
+                </Button>
             )}
         >
             <ListView layout="grid">
@@ -79,12 +78,10 @@ function HealthOtherProfileInput(props: Props) {
                     onChange={onFieldChange}
                     error={error?.position}
                     readOnly={readOnly}
-                    withAsterisk
-                    prevValue={prevValue?.position}
-                    withPrevValue={withPrevValue}
+                    required
                     withDiffView={withDiffView}
+                    prevValue={prevValue?.position}
                 />
-
                 <NumberInput
                     label={strings.otherProfilesNumberLabel}
                     name="number"
@@ -92,13 +89,12 @@ function HealthOtherProfileInput(props: Props) {
                     onChange={onFieldChange}
                     error={error?.number}
                     readOnly={readOnly}
-                    withAsterisk
-                    prevValue={prevValue?.number}
-                    withPrevValue={withPrevValue}
+                    required
                     withDiffView={withDiffView}
+                    prevValue={prevValue?.number}
                 />
             </ListView>
-        </InlineLayout>
+        </InlineView>
     );
 }
 

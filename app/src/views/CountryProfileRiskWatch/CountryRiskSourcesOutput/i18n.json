@@ -1,7 +1,6 @@
 {
     "namespace": "countryProfileRiskWatch",
     "strings": {
-        "source": "Source",
         "inform": "INFORM",
         "idmc": "IDMC",
         "ipc": "IPC",

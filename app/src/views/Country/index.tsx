@@ -9,12 +9,12 @@ import {
     useParams,
 } from 'react-router-dom';
 import { PencilFillIcon } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Breadcrumbs,
     Message,
     NavigationTabList,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
 import {
     isDefined,
@@ -23,9 +23,9 @@ import {
     isTruthyString,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
-import NavigationTab from '#components/NavigationTab';
-import Page from '#components/Page';
+import Link from '#components/next/Link';
+import NavigationTab from '#components/next/NavigationTab';
+import Page from '#components/next/Page';
 import { adminUrl } from '#config';
 import RouteContext from '#contexts/route';
 import useAuth from '#hooks/domain/useAuth';
@@ -111,11 +111,10 @@ export function Component() {
 
     if (isDefined(countryResponseError)) {
         return (
-            <Page
-                title={pageTitle}
-            >
+            <Page title={pageTitle}>
                 <Message
-                    title={strings.countryLoadingErrorMessage}
+                    status="negative"
+                    heading={strings.countryLoadingErrorMessage}
                     description={countryResponseError.value?.messageForNotification}
                 />
             </Page>
@@ -126,7 +125,8 @@ export function Component() {
         return (
             <Page title={pageTitle}>
                 <Message
-                    title={strings.countryLoadingErrorMessage}
+                    status="negative"
+                    heading={strings.countryLoadingErrorMessage}
                 />
             </Page>
         );
@@ -136,11 +136,9 @@ export function Component() {
         <Page
             title={pageTitle}
             heading={country?.name ?? '--'}
-            breadCrumbs={(
+            breadcrumbs={(
                 <Breadcrumbs>
-                    <Link
-                        to="home"
-                    >
+                    <Link to="home">
                         {strings.home}
                     </Link>
                     <Link
@@ -181,44 +179,45 @@ export function Component() {
                     external
                     href={resolveUrl(adminUrl, `api/country/${countryId}/change/`)}
                     before={<PencilFillIcon />}
-                    colorVariant="primary"
-                    styleVariant="outline"
+                    variant="secondary"
                 >
                     {strings.editCountryLink}
                 </Link>
             )}
-        >
-            <NavigationTabList>
-                <NavigationTab
-                    to="countryOngoingActivitiesLayout"
-                    urlParams={{ countryId }}
-                    parentRoute
-                >
-                    {strings.ongoingActivitiesTabTitle}
-                </NavigationTab>
-                <NavigationTab
-                    to="countryNsOverviewLayout"
-                    urlParams={{ countryId }}
-                    parentRoute
-                >
-                    {strings.nsOverviewTabTitle}
-                </NavigationTab>
-                <NavigationTab
-                    to="countryProfileLayout"
-                    urlParams={{ countryId }}
-                    parentRoute
-                >
-                    {strings.countryProfileTabTitle}
-                </NavigationTab>
-                {hasAdditionalInfoData && (
+            navigation={(
+                <NavigationTabList ariaLabel={strings.countryNavigationLabel}>
                     <NavigationTab
-                        to="countryAdditionalInfo"
+                        to="countryOngoingActivitiesLayout"
                         urlParams={{ countryId }}
+                        parentRoute
                     >
-                        {additionalInfoTabName}
+                        {strings.ongoingActivitiesTabTitle}
                     </NavigationTab>
-                )}
-            </NavigationTabList>
+                    <NavigationTab
+                        to="countryNsOverviewLayout"
+                        urlParams={{ countryId }}
+                        parentRoute
+                    >
+                        {strings.nsOverviewTabTitle}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="countryProfileLayout"
+                        urlParams={{ countryId }}
+                        parentRoute
+                    >
+                        {strings.countryProfileTabTitle}
+                    </NavigationTab>
+                    {hasAdditionalInfoData && (
+                        <NavigationTab
+                            to="countryAdditionalInfo"
+                            urlParams={{ countryId }}
+                        >
+                            {additionalInfoTabName}
+                        </NavigationTab>
+                    )}
+                </NavigationTabList>
+            )}
+        >
             <Outlet
                 context={outletContext}
             />

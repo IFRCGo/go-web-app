@@ -6,7 +6,6 @@
         "appealsTypeLabel": "Appeal Type",
         "appealsDisasterType": "Disaster Type",
         "appealsFilterTypePlaceholder": "All Appeal Types",
-        "appealsFilterDisastersPlaceholder": "All Disaster Types",
-        "operationMapClearFilters": "Clear Filters"
+        "appealsFilterDisastersPlaceholder": "All Disaster Types"
     }
 }

@@ -9,8 +9,6 @@ import {
 
 import useCountry, { type Country } from '#hooks/domain/useCountry';
 
-export type CountryOption = Country;
-
 type Props<NAME> = MultiSelectInputProps<
     number,
     NAME,

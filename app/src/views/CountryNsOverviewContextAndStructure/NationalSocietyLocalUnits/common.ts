@@ -42,3 +42,12 @@ export function injectClientIdToResponse(response: LocalUnitResponse | undefined
         ...otherValues,
     });
 }
+
+// NOTE: null and undefined count as the same value
+export function isChanged(value: unknown, prevValue: unknown) {
+    if (isNotDefined(value) && isNotDefined(prevValue)) {
+        return false;
+    }
+
+    return JSON.stringify(value) !== JSON.stringify(prevValue);
+}

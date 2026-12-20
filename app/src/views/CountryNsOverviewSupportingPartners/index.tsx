@@ -1,7 +1,8 @@
 import { useOutletContext } from 'react-router-dom';
+import { TabPage } from '@ifrc-go/ui/next';
 import { isNotDefined } from '@togglecorp/fujs';
 
-import TabPage from '#components/TabPage';
+import WikiLink from '#components/next/WikiLink';
 import { type CountryOutletContext } from '#utils/outletContext';
 import { useRequest } from '#utils/restRequest';
 
@@ -29,9 +30,7 @@ export function Component() {
     });
 
     return (
-        <TabPage
-            wikiLinkPathName="user_guide/Country_Pages#partners"
-        >
+        <TabPage actions={<WikiLink pathName="user_guide/Country_Pages#partners" />}>
             <Presence />
             {countryResponse?.has_country_plan && (
                 <MembershipCoordinationTable

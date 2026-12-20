@@ -4,7 +4,6 @@
         "nsIncomeOverTimeHeading": "National Society Income Over Time",
         "nsIncomeOverTimeChartAxisLabel": "Income (CHF)",
         "nsIncomeOverTimeTooltipTotalLabel": "Total",
-        "sourceFDRSLabel": "{nationalSociety} on FDRS",
-        "sourceLabel": "Source"
+        "sourceFDRSLabel": "{nationalSociety} on FDRS"
     }
 }

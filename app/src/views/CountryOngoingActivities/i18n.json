@@ -2,6 +2,7 @@
     "namespace": "countryOngoingActivities",
     "strings": {
         "ongoingEmergenciesTabTitle": "Ongoing Emergencies",
-        "threeWProjectsTabTitle": "3W Projects"
+        "threeWProjectsTabTitle": "3W Projects",
+        "countryOngoingActivitiesNavigationLabel": "Ongoing activities sections"
     }
 }

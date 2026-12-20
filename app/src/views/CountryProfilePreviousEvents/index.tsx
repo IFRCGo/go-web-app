@@ -3,13 +3,15 @@ import {
     useState,
 } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BarChart,
-    Container,
+    FilterBar,
     ListView,
+    Section,
     SelectInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    TabPage,
+} from '@ifrc-go/ui/next';
 import { stringLabelSelector } from '@ifrc-go/ui/utils';
 import {
     encodeDate,
@@ -18,9 +20,9 @@ import {
     listToMap,
 } from '@togglecorp/fujs';
 
-import AppealsTable from '#components/domain/AppealsTable';
 import CountryPastEventsChart from '#components/domain/CountryPastEventsChart';
-import TabPage from '#components/TabPage';
+import AppealsTable from '#components/next/domain/AppealsTable';
+import WikiLink from '#components/next/WikiLink';
 import { type CountryOutletContext } from '#utils/outletContext';
 import {
     type GoApiResponse,
@@ -146,62 +148,65 @@ export function Component() {
     // FIXME: properly handle low data and empty conditions in charts
     return (
         <TabPage
-            wikiLinkPathName="user_guide/Country_Pages#previous-events"
+            actions={<WikiLink pathName="user_guide/Country_Pages#previous-events" />}
         >
-            <Container
-                filters={(
-                    <SelectInput
-                        name="timePeriod"
-                        options={timePeriodOptions}
-                        value={selectedTimePeriodKey}
-                        onChange={setSelectedTimePeriodKey}
-                        keySelector={timePeriodKeySelector}
-                        labelSelector={stringLabelSelector}
-                        nonClearable
-                    />
+            <Section
+                filterBar={(
+                    <FilterBar>
+                        <SelectInput
+                            name="timePeriod"
+                            ariaLabel={strings.timePeriodLabel}
+                            options={timePeriodOptions}
+                            value={selectedTimePeriodKey}
+                            onChange={setSelectedTimePeriodKey}
+                            keySelector={timePeriodKeySelector}
+                            labelSelector={stringLabelSelector}
+                            withoutClearButton
+                        />
+                    </FilterBar>
                 )}
-                pending={disasterCountPending || figureResponsePending}
-                errored={isDefined(disasterCountError)}
-                errorMessage={disasterCountError?.value.messageForNotification}
             >
                 <ListView
                     layout="block"
-                    spacing="lg"
+                    spacing="xl"
                 >
-                    {isDefined(figureResponse) && (
+                    {(figureResponsePending || isDefined(figureResponse)) && (
                         <CountryHistoricalKeyFigures
                             data={figureResponse}
+                            pending={figureResponsePending}
                         />
                     )}
                     <ListView
                         layout="grid"
-                        minGridColumnSize="20rem"
+                        spacing="xl"
+                        layoutOptions={{ minColumnSize: 'lg' }}
                     >
-                        <Container
+                        <Section
                             heading={strings.emergenciesByDisasterTypeHeading}
-                            withHeaderBorder
+                            pending={disasterCountPending}
+                            errored={isDefined(disasterCountError)}
+                            messages={{
+                                errored: disasterCountError?.value.messageForNotification,
+                            }}
                         >
                             <BarChart
+                                ariaLabel={strings.emergenciesByDisasterTypeHeading}
                                 data={disasterCountResponse}
                                 keySelector={disasterIdSelector}
                                 labelSelector={disasterNameSelector}
                                 valueSelector={disasterCountSelector}
                                 maxRows={8}
                             />
-                        </Container>
-                        <Container
+                        </Section>
+                        <EmergenciesOverMonth
                             heading={strings.emergenciesOverMonthHeading}
-                            withHeaderBorder
-                        >
-                            <EmergenciesOverMonth
-                                countryId={countryId}
-                                startDate={encodeDate(selectedTimePeriod.startDate)}
-                                endDate={encodeDate(selectedTimePeriod.endDate)}
-                            />
-                        </Container>
+                            countryId={countryId}
+                            startDate={encodeDate(selectedTimePeriod.startDate)}
+                            endDate={encodeDate(selectedTimePeriod.endDate)}
+                        />
                     </ListView>
                 </ListView>
-            </Container>
+            </Section>
             <CountryPastEventsChart
                 countryId={countryId}
             />

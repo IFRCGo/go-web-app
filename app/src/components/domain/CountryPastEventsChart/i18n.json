@@ -6,6 +6,8 @@
         "pastEventsAmountRequested": "Amount requested",
         "pastEventsAmountFunded": "Amount funded",
         "pastEventsLastFiveYearsLabel": "Last 5 years",
-        "pastEventsLastTenYearsLabel": "Last 10 years"
+        "pastEventsLastTenYearsLabel": "Last 10 years",
+        "pastEventsMetricLabel": "Metric",
+        "pastEventsTimePeriodLabel": "Time period"
     }
 }

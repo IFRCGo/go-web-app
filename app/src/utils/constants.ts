@@ -73,9 +73,18 @@ export const COLOR_RED = '#f5333f';
 export const COLOR_GREEN = '#8BB656';
 // const COLOR_DARK_RED = '#730413';
 export const COLOR_PRIMARY_BLUE = '#011e41';
+
+// NOTE: a three-step scale for choropleths (the blue token steps 40, 70 and 90),
+// whose lightest step still stands out from the map land
+export const COLOR_CHOROPLETH_LOW = '#99a5b3';
+export const COLOR_CHOROPLETH_MEDIUM = '#4d617a';
+export const COLOR_CHOROPLETH_HIGH = '#011e41';
 export const COLOR_PRIMARY_RED = '#f5333f';
 
 export const COLOR_ACTIVE_REGION = '#7d8b9d';
+
+export const COLOR_MAP_LAND = '#ededed';
+export const COLOR_AFFECTED_COUNTRY = '#e0e3e7';
 
 // Import template
 

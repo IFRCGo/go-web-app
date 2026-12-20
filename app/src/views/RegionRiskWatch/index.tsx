@@ -3,12 +3,15 @@ import {
     useOutletContext,
     useParams,
 } from 'react-router-dom';
-import { NavigationTabList } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    NavigationTabList,
+    TabPage,
+} from '@ifrc-go/ui/next';
 import { isFalsyString } from '@togglecorp/fujs';
 
-import NavigationTab from '#components/NavigationTab';
-import TabPage from '#components/TabPage';
+import NavigationTab from '#components/next/NavigationTab';
+import WikiLink from '#components/next/WikiLink';
 import { type RegionOutletContext } from '#utils/outletContext';
 
 import i18n from './i18n.json';
@@ -28,26 +31,27 @@ export function Component() {
 
     return (
         <TabPage
-            wikiLinkPathName="user_guide/risk_module"
+            actions={<WikiLink pathName="user_guide/risk_module" />}
+            navigation={(
+                <NavigationTabList
+                    variant="pill"
+                    ariaLabel={strings.regionRiskWatchNavigationLabel}
+                >
+                    <NavigationTab
+                        to="regionImminentRiskWatch"
+                        urlParams={{ regionId: numericRegionId }}
+                    >
+                        {strings.regionRiskWatchImminent}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="regionSeasonalRiskWatch"
+                        urlParams={{ regionId: numericRegionId }}
+                    >
+                        {strings.regionRiskWatchSeasonal}
+                    </NavigationTab>
+                </NavigationTabList>
+            )}
         >
-            <NavigationTabList styleVariant="pill">
-                <NavigationTab
-                    to="regionImminentRiskWatch"
-                    urlParams={{
-                        regionId: numericRegionId,
-                    }}
-                >
-                    {strings.regionRiskWatchImminent}
-                </NavigationTab>
-                <NavigationTab
-                    to="regionSeasonalRiskWatch"
-                    urlParams={{
-                        regionId: numericRegionId,
-                    }}
-                >
-                    {strings.regionRiskWatchSeasonal}
-                </NavigationTab>
-            </NavigationTabList>
             <Outlet context={regionOutletContext} />
         </TabPage>
     );

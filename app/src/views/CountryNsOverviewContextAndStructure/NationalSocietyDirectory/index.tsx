@@ -1,97 +1,69 @@
 import { useOutletContext } from 'react-router-dom';
-import {
-    Container,
-    ListView,
-    RawList,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Card,
+    ListView,
+    Section,
+    SourceDisplay,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isTruthyString,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
 import { type CountryOutletContext } from '#utils/outletContext';
-import { type GoApiResponse } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
-type DirectoryItem = GoApiResponse<'/api/v2/country/{id}/'>['directory'][number];
-
-interface NsDirectoryProps {
-    directory: DirectoryItem;
-}
-
-function NsDirectory(props: NsDirectoryProps) {
-    const { directory } = props;
-
-    return (
-        <div className={styles.nsDirectory}>
-            <div className={styles.fullName}>
-                {[directory?.first_name, directory?.last_name].filter(isTruthyString).join(' ')}
-            </div>
-            <div className={styles.position}>
-                {directory?.position}
-            </div>
-        </div>
-    );
-}
-
-interface Props {
-    className?: string;
-}
-
-function NationalSocietyDirectory(props: Props) {
-    const { className } = props;
+function NationalSocietyDirectory() {
     const strings = useTranslation(i18n);
 
     const { countryResponse } = useOutletContext<CountryOutletContext>();
     const directoryList = countryResponse?.directory ?? [];
 
+    const showSource = directoryList.length > 0
+        && isDefined(countryResponse?.society_name)
+        && isDefined(countryResponse.url_ifrc);
+
     return (
-        <Container
-            className={className}
+        <Section
             heading={strings.countryNSDirectoryTitle}
-            withHeaderBorder
-            footerActions={isDefined(directoryList)
-                && directoryList.length > 0
-                && isDefined(countryResponse?.society_name)
-                && isDefined(countryResponse.url_ifrc) && (
-                <TextOutput
-                    label={strings.countryNSDirectorySource}
-                    value={(
-                        <Link
-                            styleVariant="action"
-                            href={countryResponse.url_ifrc}
-                            external
-                            withUnderline
-                            withLinkIcon
-                        >
-                            {countryResponse.society_name}
-                        </Link>
-                    )}
-                />
-            )}
-            pending={false}
-            errored={false}
-            filtered={false}
+            footerActions={showSource ? (
+                <SourceDisplay>
+                    <Link
+                        href={countryResponse?.url_ifrc}
+                        external
+                        variant="underline"
+                    >
+                        {countryResponse?.society_name}
+                    </Link>
+                </SourceDisplay>
+            ) : undefined}
             empty={directoryList.length === 0}
-            withContentOverflow
         >
-            <ListView
-                layout="block"
-                withSpacingOpticalCorrection
-            >
-                <RawList
-                    data={directoryList}
-                    keySelector={({ id }) => id}
-                    renderer={NsDirectory}
-                    rendererParams={(_, datum) => ({ directory: datum })}
-                />
-            </ListView>
-        </Container>
+            <Card withScrollableContent>
+                <ListView
+                    layout="block"
+                    spacing="xs"
+                >
+                    {directoryList.map((directory) => (
+                        <Text key={directory.id}>
+                            <Text variant="strong">
+                                {[directory.first_name, directory.last_name].filter(isTruthyString).join(' ')}
+                            </Text>
+                            {isTruthyString(directory.position) && (
+                                <>
+                                    {' - '}
+                                    {directory.position}
+                                </>
+                            )}
+                        </Text>
+                    ))}
+                </ListView>
+            </Card>
+        </Section>
     );
 }
 

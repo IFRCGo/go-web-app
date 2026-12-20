@@ -3,10 +3,15 @@ import {
     useState,
 } from 'react';
 import { SearchLineIcon } from '@ifrc-go/icons';
-import { SearchSelectInput } from '@ifrc-go/ui';
-import { useDebouncedValue } from '@ifrc-go/ui/hooks';
+import {
+    useDebouncedValue,
+    useTranslation,
+} from '@ifrc-go/ui/hooks';
+import { SearchSelectInput } from '@ifrc-go/ui/next';
 
 import { useExternalRequest } from '#utils/restRequest';
+
+import i18n from './i18n.json';
 
 export interface LocationSearchResult {
     addresstype: string;
@@ -50,6 +55,7 @@ function LocationSearchInput(props: Props) {
         className, onResultSelect, readOnly, countryIso,
     } = props;
 
+    const strings = useTranslation(i18n);
     const [opened, setOpened] = useState(false);
     const [searchText, setSearchText] = useState<string | undefined>(undefined);
 
@@ -78,12 +84,14 @@ function LocationSearchInput(props: Props) {
         [onResultSelect],
     );
 
+    // NOTE: the select of the next library, which opens in the top layer and
+    // so above the dialog this input sits in
     return (
         <SearchSelectInput
             className={className}
             name=""
-            // FIXME: use translations
-            placeholder="Search for a place"
+            ariaLabel={strings.locationSearchLabel}
+            placeholder={strings.locationSearchLabel}
             readOnly={readOnly}
             options={undefined}
             value={undefined}
@@ -96,8 +104,7 @@ function LocationSearchInput(props: Props) {
             onChange={handleOptionSelect}
             totalOptionsCount={options?.length ?? 0}
             onShowDropdownChange={setOpened}
-            selectedOnTop={false}
-            icons={<SearchLineIcon />}
+            before={<SearchLineIcon />}
         />
     );
 }

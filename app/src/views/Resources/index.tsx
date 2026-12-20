@@ -1,12 +1,11 @@
-import {
-    Container,
-    Description,
-    Image,
-    InlineFrame,
-    Label,
-    ListView,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Card,
+    Image,
+    ListView,
+    Section,
+    Text,
+} from '@ifrc-go/ui/next';
 
 import arcLogo from '#assets/icons/arc_logo.png';
 import aurcLogo from '#assets/icons/aurc_logo.svg';
@@ -25,567 +24,358 @@ import sidaLogo from '#assets/icons/Sida.png';
 import swedishRedCrossLogo from '#assets/icons/swedish_red_cross.svg';
 import swissLogo from '#assets/icons/swiss.svg';
 import usAidLogo from '#assets/icons/us_aid.svg';
-import Link from '#components/Link';
-import Page from '#components/Page';
+import EmbeddedVideo from '#components/next/domain/EmbeddedVideo';
+import Link from '#components/next/Link';
+import Page from '#components/next/Page';
 import { useRequest } from '#utils/restRequest';
 
 import VideoList from './VideoList';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
     const strings = useTranslation(i18n);
-    const { response: contactsResponse } = useRequest({
+    const {
+        pending: contactsPending,
+        response: contactsResponse,
+    } = useRequest({
         url: '/api/v2/main_contact/',
     });
 
+    const supporters = [
+        {
+            href: 'https://www.redcross.org/',
+            src: arcLogo,
+            alt: strings.redCrossImageAmericanAlt,
+        },
+        {
+            href: 'https://www.redcross.org.au/',
+            src: aurcLogo,
+            alt: strings.redCrossImageAustralianAlt,
+        },
+        {
+            href: 'https://www.redcross.org.uk/',
+            src: brcLogo,
+            alt: strings.redCrossImageBritishAlt,
+        },
+        {
+            href: 'https://www.redcross.ca/',
+            src: crcLogo,
+            alt: strings.redCrossImageCanadaAlt,
+        },
+        {
+            href: 'https://en.rodekors.dk/',
+            src: dnkLogo,
+            alt: strings.redCrossImageDanishAlt,
+        },
+        {
+            href: 'https://www.redcross.fi/',
+            src: frcLogo,
+            alt: strings.redCrossImageFinnishAlt,
+        },
+        {
+            href: 'https://www.jrc.or.jp/english/',
+            src: jrcLogo,
+            alt: strings.redCrossImageJapaneseAlt,
+        },
+        {
+            href: 'https://www.rodekruis.nl/',
+            src: nlrcLogo,
+            alt: strings.redCrossImageNetherlandsAlt,
+        },
+        {
+            href: 'https://www2.cruzroja.es/',
+            src: esprcLogo,
+            alt: strings.redCrossImageSpanishAlt,
+        },
+        {
+            href: 'https://www.rodakorset.se/',
+            src: swedishRedCrossLogo,
+            alt: strings.redCrossImageSwedishAlt,
+        },
+        {
+            href: 'https://www.admin.ch/gov/de/start.html',
+            src: swissLogo,
+            alt: strings.visitSwissImageAlt,
+        },
+        {
+            href: 'https://www.usaid.gov/',
+            src: usAidLogo,
+            alt: strings.visitUSAidImageAlt,
+        },
+        {
+            href: 'https://www.ericsson.com/en',
+            src: ericLogo,
+            alt: strings.ericImageAlt,
+        },
+        {
+            href: 'https://www.pdc.org/',
+            src: pdcLogo,
+            alt: strings.visitPDCImageAlt,
+        },
+        {
+            href: 'https://civil-protection-humanitarian-aid.ec.europa.eu/',
+            src: echoLogo,
+            alt: strings.visitEchoImageAlt,
+        },
+        {
+            href: 'https://www.sida.se/en',
+            src: sidaLogo,
+            alt: strings.visitSidaImageAlt,
+        },
+        {
+            href: 'https://crafd.io/',
+            src: crafdLogo,
+            alt: strings.visitCrafdImageAlt,
+        },
+    ];
+
     return (
         <Page
-            className={styles.page}
             title={strings.aboutResourcesTitle}
             heading={strings.aboutResources}
             description={strings.resourcesDescription}
             info={(
-                <InlineFrame
-                    className={styles.introductionVideo}
-                    title="GO introduction video"
+                <EmbeddedVideo
+                    title={strings.introductionVideoTitle}
                     src="https://www.youtube.com/embed/dwPsQzla9A4"
-                    allowFullScreen
                 />
             )}
         >
-            <div className={styles.reservedSpace} />
-            <Container
+            <Section
                 heading={strings.goUserGuidance}
-                spacing="xl"
-                withCenteredHeading
+                withCenteredHeader
+                layout="block"
+                layoutOptions={{ align: 'center' }}
             >
-                <ListView
-                    layout="block"
-                    withCenteredContents
+                <Card
+                    heading={strings.goReferenceMaterial}
+                    description={strings.goUserReferenceMaterial}
+                    layout="grid"
                 >
-                    <Container
-                        heading={strings.goReferenceMaterial}
-                        headerDescription={strings.goUserReferenceMaterial}
-                        withHeaderBorder
-                        withBackground
-                        withPadding
-                        withShadow
-                        headingLevel={5}
+                    <Link
+                        href="https://go-wiki.ifrc.org"
+                        external
                     >
-                        <ListView
-                            layout="grid"
-                            withSpacingOpticalCorrection
-                        >
-                            <Link
-                                href="https://go-wiki.ifrc.org"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.visitGoWiki}
-                            </Link>
-                            <Link
-                                href="https://ifrcgoproject.medium.com/"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.goBlog}
-                            </Link>
-                            <Link
-                                href="https://app.powerbi.com/view?r=eyJrIjoiMmE2OTg5ZDgtYzMyNC00NjQ1LWJkZWUtMDI1ZDc5M2Q5ZDFlIiwidCI6ImEyYjUzYmU1LTczNGUtNGU2Yy1hYjBkLWQxODRmNjBmZDkxNyIsImMiOjh9"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.goUserAnalytics}
-                            </Link>
-                            <Link
-                                href="https://ifrcorg.sharepoint.com/:f:/s/IFRCSharing/IgAmkDg721IMS583E7pK8PNLAcj-f3J-clDD93ciM43cq2g?e=DJfaVp"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.goWorkplan}
-                            </Link>
-                        </ListView>
-                    </Container>
-                </ListView>
-            </Container>
-            <div />
-            <Container
+                        {strings.visitGoWiki}
+                    </Link>
+                    <Link
+                        href="https://ifrcgoproject.medium.com/"
+                        external
+                    >
+                        {strings.goBlog}
+                    </Link>
+                    <Link
+                        href="https://app.powerbi.com/view?r=eyJrIjoiMmE2OTg5ZDgtYzMyNC00NjQ1LWJkZWUtMDI1ZDc5M2Q5ZDFlIiwidCI6ImEyYjUzYmU1LTczNGUtNGU2Yy1hYjBkLWQxODRmNjBmZDkxNyIsImMiOjh9"
+                        external
+                    >
+                        {strings.goUserAnalytics}
+                    </Link>
+                    <Link
+                        href="https://ifrcorg.sharepoint.com/:f:/s/IFRCSharing/IgAmkDg721IMS583E7pK8PNLAcj-f3J-clDD93ciM43cq2g?e=DJfaVp"
+                        external
+                    >
+                        {strings.goWorkplan}
+                    </Link>
+                </Card>
+            </Section>
+            <Section
                 heading={strings.referenceVideos}
-                withCenteredHeading
-                spacing="xl"
+                withCenteredHeader
             >
                 <VideoList />
-            </Container>
-            <div />
-            <Container
+            </Section>
+            <Section
                 heading={strings.ifrcResources}
-                spacing="xl"
-                withCenteredHeading
+                withCenteredHeader
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 3 }}
+            >
+                <Card heading={strings.aboutLearnIm}>
+                    <Link to="surgeCatalogueInformationManagement">
+                        {strings.aboutSurgeImSupport}
+                    </Link>
+                    <Link
+                        href="https://learn-sims.org/"
+                        external
+                    >
+                        {strings.aboutSimsNetwork}
+                    </Link>
+                    <Link
+                        href="https://communities.ifrc.org/"
+                        external
+                    >
+                        {strings.aboutImCommunity}
+                    </Link>
+                    <Link
+                        href="https://ifrc.csod.com/ui/lms-learner-playlist/PlaylistDetails?playlistId=c636fd73-0ade-4ba7-8b21-5432faa94fa6"
+                        external
+                    >
+                        {strings.aboutImLearningPracticum}
+                    </Link>
+                    <Link
+                        href="https://app.fabric.microsoft.com/view?r=eyJrIjoiY2JkYjJmNTUtM2E0MC00YTU0LWJmOTAtNWM1Y2VmN2Q2OWUzIiwidCI6ImEyYjUzYmU1LTczNGUtNGU2Yy1hYjBkLWQxODRmNjBmZDkxNyIsImMiOjh9"
+                        external
+                    >
+                        {strings.aboutImLearningMaterials}
+                    </Link>
+                    <Link
+                        href="https://ifrcorg.sharepoint.com/sites/IFRCSharing/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FIFRCSharing%2FShared%20Documents%2FGLOBAL%20SURGE%2FCatalogue%20of%20Surge%20services%20%28final%29%2Fim"
+                        external
+                    >
+                        {strings.aboutImCompetencyFramework}
+                    </Link>
+                </Card>
+                <Card heading={strings.aboutGuidanceMaterial}>
+                    <Link
+                        href="https://www.cash-hub.org/"
+                        external
+                    >
+                        {strings.aboutCashHub}
+                    </Link>
+                    <Link
+                        href="https://www.communityengagementhub.org/"
+                        external
+                    >
+                        {strings.aboutCommunityHub}
+                    </Link>
+                    <Link
+                        href="https://preparecenter.org/"
+                        external
+                    >
+                        {strings.aboutDisasterPreparednessCenter}
+                    </Link>
+                    <Link
+                        href="https://preparecenter.org/toolkit/data-playbook-toolkit-v1/"
+                        external
+                    >
+                        {strings.aboutDataPlaybook}
+                    </Link>
+                    <Link
+                        href="https://surgelearning.ifrc.org/resources/core-competency-framework-surge-personnel"
+                        external
+                    >
+                        {strings.aboutCoreCompetencyFramework}
+                    </Link>
+                </Card>
+                <Card heading={strings.aboutOtherResources}>
+                    <Link
+                        href="https://www.ifrc.org/reference-centres/"
+                        external
+                    >
+                        {strings.aboutReferenceCenters}
+                    </Link>
+                    <Link
+                        href="https://www.missingmaps.org/"
+                        external
+                    >
+                        {strings.aboutMissingMaps}
+                    </Link>
+                    <Link
+                        href="https://data.ifrc.org/fdrs/"
+                        external
+                    >
+                        {strings.aboutReportingSystem}
+                    </Link>
+                    <Link
+                        href="https://ifrc.csod.com/client/ifrc/default.aspx"
+                        external
+                    >
+                        {strings.aboutLearningPlatform}
+                    </Link>
+                    <Link
+                        href="https://prddsgofilestorage.blob.core.windows.net/api/documents/Health/f872f96b01ab47d3853b301ebe17573d/Health_Mapping_Report_1.pdf"
+                        external
+                    >
+                        {strings.aboutHealthMapping}
+                    </Link>
+                    <Link
+                        href="https://surgelearning.ifrc.org/"
+                        external
+                    >
+                        {strings.aboutSurgeLearning}
+                    </Link>
+                    <Link
+                        href="https://docs.google.com/spreadsheets/d/1F-78qDc8vdh5hli5FLFeyTvlFQgw19OqZXMR50TQ1C0/edit?usp=sharing"
+                        external
+                    >
+                        {strings.aboutSurgeEvents}
+                    </Link>
+                </Card>
+            </Section>
+            <Section
+                heading={strings.aboutContacts}
+                withCenteredHeader
+                pending={contactsPending}
             >
                 <ListView
                     layout="grid"
-                    numPreferredGridColumns={3}
+                    layoutOptions={{
+                        numPreferredColumns: 5,
+                        minColumnSize: 'sm',
+                    }}
                 >
-                    <Container
-                        heading={strings.aboutLearnIm}
-                        withHeaderBorder
-                        withPadding
-                        withBackground
-                        withShadow
-                        headingLevel={5}
-                    >
-                        <ListView
-                            layout="block"
-                            withSpacingOpticalCorrection
-                            spacing="sm"
+                    {contactsResponse?.results?.map((contact) => (
+                        <Card
+                            key={contact.extent}
+                            heading={contact.extent}
+                            withCompactHeading
                         >
+                            <Text variant="strong">
+                                {contact.name}
+                            </Text>
                             <Link
-                                to="surgeCatalogueInformationManagement"
-                                withLinkIcon
-                            >
-                                {strings.aboutSurgeImSupport}
-                            </Link>
-                            <Link
-                                href="https://learn-sims.org/"
+                                href={`mailto:${contact.email}`}
                                 external
-                                withLinkIcon
+                                withEllipsis
                             >
-                                {strings.aboutSimsNetwork}
+                                {contact.email}
                             </Link>
-                            <Link
-                                href="https://communities.ifrc.org/"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutImCommunity}
-                            </Link>
-                            <Link
-                                href="https://ifrc.csod.com/ui/lms-learner-playlist/PlaylistDetails?playlistId=c636fd73-0ade-4ba7-8b21-5432faa94fa6"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutImLearningPracticum}
-                            </Link>
-                            <Link
-                                href="https://app.fabric.microsoft.com/view?r=eyJrIjoiY2JkYjJmNTUtM2E0MC00YTU0LWJmOTAtNWM1Y2VmN2Q2OWUzIiwidCI6ImEyYjUzYmU1LTczNGUtNGU2Yy1hYjBkLWQxODRmNjBmZDkxNyIsImMiOjh9"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutImLearningMaterials}
-                            </Link>
-                            <Link
-                                href="https://ifrcorg.sharepoint.com/sites/IFRCSharing/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FIFRCSharing%2FShared%20Documents%2FGLOBAL%20SURGE%2FCatalogue%20of%20Surge%20services%20%28final%29%2Fim"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutImCompetencyFramework}
-                            </Link>
-                        </ListView>
-                    </Container>
-                    <Container
-                        heading={strings.aboutGuidanceMaterial}
-                        withHeaderBorder
-                        withPadding
-                        withBackground
-                        withShadow
-                        headingLevel={5}
-                    >
-                        <ListView
-                            layout="block"
-                            withSpacingOpticalCorrection
-                            spacing="sm"
-                        >
-                            <Link
-                                href="https://www.cash-hub.org/"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutCashHub}
-                            </Link>
-                            <Link
-                                href="https://www.communityengagementhub.org/"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutCommunityHub}
-                            </Link>
-                            <Link
-                                href="https://preparecenter.org/"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutDisasterPreparednessCenter}
-                            </Link>
-                            <Link
-                                href="https://preparecenter.org/toolkit/data-playbook-toolkit-v1/"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutDataPlaybook}
-                            </Link>
-                            <Link
-                                href="https://surgelearning.ifrc.org/resources/core-competency-framework-surge-personnel"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutCoreCompetencyFramework}
-                            </Link>
-                        </ListView>
-                    </Container>
-                    <Container
-                        heading={strings.aboutOtherResources}
-                        withHeaderBorder
-                        withPadding
-                        withBackground
-                        withShadow
-                        headingLevel={5}
-                    >
-                        <ListView
-                            layout="block"
-                            withSpacingOpticalCorrection
-                            spacing="sm"
-                        >
-                            <Link
-                                href="https://www.ifrc.org/reference-centres/"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutReferenceCenters}
-                            </Link>
-
-                            <Link
-                                href="https://www.missingmaps.org/"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutMissingMaps}
-                            </Link>
-                            <Link
-                                href="https://data.ifrc.org/fdrs/"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutReportingSystem}
-                            </Link>
-                            <Link
-                                href="https://ifrc.csod.com/client/ifrc/default.aspx"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutLearningPlatform}
-                            </Link>
-                            <Link
-                                href="https://prddsgofilestorage.blob.core.windows.net/api/documents/Health/f872f96b01ab47d3853b301ebe17573d/Health_Mapping_Report_1.pdf"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutHealthMapping}
-                            </Link>
-                            <Link
-                                href="https://surgelearning.ifrc.org/"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutSurgeLearning}
-                            </Link>
-                            <Link
-                                href="https://docs.google.com/spreadsheets/d/1F-78qDc8vdh5hli5FLFeyTvlFQgw19OqZXMR50TQ1C0/edit?usp=sharing"
-                                external
-                                withLinkIcon
-                            >
-                                {strings.aboutSurgeEvents}
-                            </Link>
-                        </ListView>
-                    </Container>
+                        </Card>
+                    ))}
                 </ListView>
-            </Container>
-            <div />
-            <Container
-                heading={strings.aboutContacts}
-                spacing="xl"
-                withCenteredHeading
-            >
                 <ListView
                     layout="block"
-                    spacing="xl"
+                    layoutOptions={{ align: 'center' }}
+                    spacing="xs"
                 >
-                    <ListView
-                        layout="grid"
-                        numPreferredGridColumns={5}
+                    <Text variant="light">
+                        {strings.aboutFurtherInfo}
+                    </Text>
+                    <Link
+                        href="mailto:im@ifrc.org"
+                        external
+                        variant="primary"
                     >
-                        {contactsResponse?.results?.map((contact) => (
-                            <Container
-                                key={contact.extent}
-                                heading={contact.extent}
-                                headingLevel={6}
-                                withPadding
-                                withShadow
-                                withBackground
-                            >
-                                <ListView
-                                    layout="block"
-                                    withSpacingOpticalCorrection
-                                    spacing="sm"
-                                >
-                                    <Label strong>
-                                        {contact.name}
-                                    </Label>
-                                    <Link
-                                        href={`mailto:${contact.email}`}
-                                        external
-                                        withLinkIcon
-                                        withEllipsizedContent
-                                    >
-                                        {contact.email}
-                                    </Link>
-                                </ListView>
-                            </Container>
-                        ))}
-                    </ListView>
-                    <ListView
-                        layout="block"
-                        withSpacingOpticalCorrection
-                        withCenteredContents
-                        spacing="xs"
-                    >
-                        <Description withLightText>
-                            {strings.aboutFurtherInfo}
-                        </Description>
-                        <Link
-                            href="mailto:im@ifrc.org"
-                            external
-                            withLinkIcon
-                            colorVariant="primary"
-                            styleVariant="filled"
-                        >
-                            im@ifrc.org
-                        </Link>
-                    </ListView>
+                        im@ifrc.org
+                    </Link>
                 </ListView>
-            </Container>
-            <div />
-            <Container
+            </Section>
+            <Section
                 heading={strings.aboutGoFundingTitle}
-                headerDescription={strings.aboutGoFundingDescription}
-                withCenteredHeading
-                withCenteredHeaderDescription
-                spacing="xl"
+                description={strings.aboutGoFundingDescription}
+                withCenteredHeader
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 5 }}
             >
-                <ListView
-                    layout="grid"
-                    numPreferredGridColumns={5}
-                    spacing="lg"
-                >
+                {supporters.map((supporter) => (
                     <Link
-                        href="https://www.redcross.org/"
+                        key={supporter.href}
+                        href={supporter.href}
+                        variant="icon"
+                        ariaLabel={supporter.alt}
                         external
-                        styleVariant="transparent"
                     >
                         <Image
                             withContainedFit
                             withoutBackground
-                            src={arcLogo}
-                            alt={strings.redCrossImageAmericanAlt}
+                            src={supporter.src}
+                            alt={supporter.alt}
                         />
                     </Link>
-                    <Link
-                        href="https://www.redcross.org.au/"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={aurcLogo}
-                            alt={strings.redCrossImageAustralianAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://www.redcross.org.uk/"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={brcLogo}
-                            alt={strings.redCrossImageBritishAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://www.redcross.ca/"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={crcLogo}
-                            alt={strings.redCrossImageCanadaAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://en.rodekors.dk/"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={dnkLogo}
-                            alt={strings.redCrossImageDanishAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://www.redcross.fi/"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={frcLogo}
-                            alt={strings.redCrossImageFinnishAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://www.jrc.or.jp/english/"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={jrcLogo}
-                            alt={strings.redCrossImageJapaneseAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://www.rodekruis.nl/"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={nlrcLogo}
-                            alt={strings.redCrossImageNetherlandsAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://www2.cruzroja.es/"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={esprcLogo}
-                            alt={strings.redCrossImageSpanishAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://www.rodakorset.se/"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={swedishRedCrossLogo}
-                            alt={strings.redCrossImageSwedishAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://www.admin.ch/gov/de/start.html"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={swissLogo}
-                            alt={strings.visitSwissImageAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://www.usaid.gov/"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={usAidLogo}
-                            alt={strings.visitUSAidImageAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://www.ericsson.com/en"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={ericLogo}
-                            alt={strings.ericImageAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://www.pdc.org/"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={pdcLogo}
-                            alt={strings.visitPDCImageAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://civil-protection-humanitarian-aid.ec.europa.eu/"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={echoLogo}
-                            alt={strings.visitEchoImageAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://www.sida.se/en"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={sidaLogo}
-                            alt={strings.visitSidaImageAlt}
-                        />
-                    </Link>
-                    <Link
-                        href="https://crafd.io/"
-                        external
-                        styleVariant="transparent"
-                    >
-                        <Image
-                            withContainedFit
-                            withoutBackground
-                            src={crafdLogo}
-                            alt={strings.visitCrafdImageAlt}
-                        />
-                    </Link>
-                </ListView>
-            </Container>
-            <div />
+                ))}
+            </Section>
         </Page>
     );
 }

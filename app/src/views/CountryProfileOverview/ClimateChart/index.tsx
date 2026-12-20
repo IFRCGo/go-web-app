@@ -5,12 +5,16 @@ import {
 import {
     ChartAxes,
     ChartContainer,
-    Container,
-    ListView,
-    TextOutput,
-    Tooltip,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    Heading,
+    ListView,
+    Section,
+    SourceDisplay,
+    Tooltip,
+} from '@ifrc-go/ui/next';
 import {
     maxSafe,
     minSafe,
@@ -21,7 +25,7 @@ import {
     listToMap,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
 import useTemporalChartData from '#hooks/useTemporalChartData';
 import { type GoApiResponse } from '#utils/restRequest';
 
@@ -124,26 +128,29 @@ function ClimateChart(props: Props) {
 
             return (
                 <Tooltip
-                    title={currentData.month_display}
+                    heading={currentData.month_display}
                     description={(
                         <>
-                            <TextOutput
+                            <DataDisplay
                                 label={strings.climateChartMax}
                                 value={currentData.max_temp}
-                                suffix=" °C"
                                 valueType="number"
+                                formatOptions={{ suffix: ' °C' }}
+                                variant="plain"
                             />
-                            <TextOutput
+                            <DataDisplay
                                 label={strings.climateChangeAverage}
                                 value={currentData.avg_temp}
-                                suffix=" °C"
                                 valueType="number"
+                                formatOptions={{ suffix: ' °C' }}
+                                variant="plain"
                             />
-                            <TextOutput
+                            <DataDisplay
                                 label={strings.climateChangeMin}
                                 value={currentData.min_temp}
-                                suffix=" °C"
                                 valueType="number"
+                                formatOptions={{ suffix: ' °C' }}
+                                variant="plain"
                             />
                         </>
                     )}
@@ -173,13 +180,14 @@ function ClimateChart(props: Props) {
 
             return (
                 <Tooltip
-                    title={currentData.month_display}
+                    heading={currentData.month_display}
                     description={(
-                        <TextOutput
+                        <DataDisplay
                             label={strings.climateChangePrecipitation}
-                            suffix=" mm"
                             value={currentData.precipitation}
                             valueType="number"
+                            formatOptions={{ suffix: ' mm' }}
+                            variant="plain"
                         />
                     )}
                 />
@@ -195,98 +203,93 @@ function ClimateChart(props: Props) {
     );
 
     return (
-        <Container
-            className={styles.climateChart}
+        <Section
             heading={strings.climateChangeChart}
-            withHeaderBorder
             footerActions={(
-                <TextOutput
-                    label={strings.climateChartSource}
-                    value={(
-                        <Link
-                            styleVariant="action"
-                            href="https://climateknowledgeportal.worldbank.org/"
-                            external
-                            withUnderline
-                            withLinkIcon
-                        >
-                            {strings.climateKnowledgePortal}
-                        </Link>
-                    )}
-                />
+                <SourceDisplay>
+                    <Link
+                        href="https://climateknowledgeportal.worldbank.org/"
+                        external
+                        variant="underline"
+                    >
+                        {strings.climateKnowledgePortal}
+                    </Link>
+                </SourceDisplay>
             )}
         >
             <ListView
                 layout="block"
+                spacing="sm"
             >
-                <Container
-                    heading={strings.climateChartTemperature}
-                    headingLevel={5}
+                <Heading>
+                    {strings.climateChartTemperature}
+                </Heading>
+                <ChartContainer
+                    chartData={temperatureChartData}
+                    className={styles.chartContainer}
                 >
-                    <ChartContainer
+                    <ChartAxes
                         chartData={temperatureChartData}
-                        className={styles.temperatureChartContainer}
-                    >
-                        <ChartAxes
-                            chartData={temperatureChartData}
-                            tooltipSelector={temperatureTooltipSelector}
-                        />
-                        <g className={styles.temperature}>
-                            {temperatureChartData.chartPoints.map((chartPoint) => {
-                                const minY = chartPoint.y;
-                                const maxY = temperatureChartData.yScaleFn(
-                                    chartPoint.originalData.max_temp,
-                                );
+                        tooltipSelector={temperatureTooltipSelector}
+                    />
+                    <g className={styles.temperature}>
+                        {temperatureChartData.chartPoints.map((chartPoint) => {
+                            const minY = chartPoint.y;
+                            const maxY = temperatureChartData.yScaleFn(
+                                chartPoint.originalData.max_temp,
+                            );
 
-                                return (
-                                    <rect
-                                        key={chartPoint.key}
-                                        className={styles.rect}
-                                        x={chartPoint.x - barWidth / 2}
-                                        y={maxY}
-                                        width={barWidth}
-                                        height={Math.abs(minY - maxY)}
-                                    />
-                                );
-                            })}
-                        </g>
-                    </ChartContainer>
-                </Container>
-                <Container
-                    heading={strings.climateChangePrecipitation}
-                    headingLevel={5}
-                >
-                    <ChartContainer
-                        chartData={precipitationChartData}
-                        className={styles.precipitationChartContainer}
-                    >
-                        <ChartAxes
-                            chartData={precipitationChartData}
-                            tooltipSelector={precipitationTooltipSelector}
-                        />
-                        <g className={styles.precipitation}>
-                            {precipitationChartData.chartPoints.map((chartPoint) => (
+                            return (
                                 <rect
                                     key={chartPoint.key}
                                     className={styles.rect}
                                     x={chartPoint.x - barWidth / 2}
-                                    y={chartPoint.y}
+                                    y={maxY}
                                     width={barWidth}
-                                    height={(
-                                        Math.max(
-                                            precipitationChartData.dataAreaSize.height
-                                            - chartPoint.y
-                                            + precipitationChartData.dataAreaOffset.top,
-                                            0,
-                                        )
-                                    )}
+                                    height={Math.abs(minY - maxY)}
                                 />
-                            ))}
-                        </g>
-                    </ChartContainer>
-                </Container>
+                            );
+                        })}
+                    </g>
+                </ChartContainer>
             </ListView>
-        </Container>
+            <ListView
+                layout="block"
+                spacing="sm"
+            >
+                <Heading>
+                    {strings.climateChangePrecipitation}
+                </Heading>
+                <ChartContainer
+                    chartData={precipitationChartData}
+                    className={styles.chartContainer}
+                >
+                    <ChartAxes
+                        chartData={precipitationChartData}
+                        tooltipSelector={precipitationTooltipSelector}
+                    />
+                    <g className={styles.precipitation}>
+                        {precipitationChartData.chartPoints.map((chartPoint) => (
+                            <rect
+                                key={chartPoint.key}
+                                className={styles.rect}
+                                x={chartPoint.x - barWidth / 2}
+                                y={chartPoint.y}
+                                width={barWidth}
+                                height={(
+                                    Math.max(
+                                        precipitationChartData.dataAreaSize.height
+                                        - chartPoint.y
+                                        + precipitationChartData.dataAreaOffset.top,
+                                        0,
+                                    )
+                                )}
+                            />
+                        ))}
+                    </g>
+                </ChartContainer>
+            </ListView>
+        </Section>
     );
 }
 

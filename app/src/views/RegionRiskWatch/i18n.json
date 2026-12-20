@@ -2,6 +2,7 @@
     "namespace": "regionRiskWatch",
     "strings": {
         "regionRiskWatchImminent": "Imminent",
-        "regionRiskWatchSeasonal": "Seasonal"
+        "regionRiskWatchSeasonal": "Seasonal",
+        "regionRiskWatchNavigationLabel": "Risk Watch views"
     }
 }

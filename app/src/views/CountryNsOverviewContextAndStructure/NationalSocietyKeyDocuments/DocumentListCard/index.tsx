@@ -1,11 +1,9 @@
-import { DownloadFillIcon } from '@ifrc-go/icons';
 import {
-    Container,
-    Description,
+    Card,
     ListView,
-} from '@ifrc-go/ui';
+} from '@ifrc-go/ui/next';
 
-import Link from '#components/Link';
+import DocumentListItem from '#components/next/DocumentListItem';
 import { type GoApiResponse } from '#utils/restRequest';
 
 type GetKeyDocumentResponse = GoApiResponse<'/api/v2/country-document/'>;
@@ -23,55 +21,25 @@ function DocumentListCard(props: Props) {
     } = props;
 
     return (
-        <Container
-            errored={false}
-            empty={false}
-            pending={false}
-            filtered={false}
+        <Card
             heading={label}
-            headingLevel={4}
-            withHeaderBorder
-            withPadding
-            withShadow
-            withBackground
-            withContentOverflow
-            withFixedHeight
+            withEllipsizedHeading
+            withScrollableContent
         >
             <ListView
                 layout="block"
-                withSpacingOpticalCorrection
+                layoutOptions={{ withSeparators: true }}
             >
                 {documents.map((document) => (
-                    <Container
-                        errored={false}
-                        empty={false}
-                        pending={false}
-                        filtered={false}
+                    <DocumentListItem
                         key={document.id}
-                        heading={document.year_text}
-                        headerActions={(
-                            <Link
-                                external
-                                href={document.url}
-                            >
-                                <DownloadFillIcon />
-                            </Link>
-                        )}
-                        headingLevel={5}
-                        withEllipsizedHeading
-                        spacing="xs"
-                        withoutWrapInHeader
-                    >
-                        <Description
-                            textSize="sm"
-                            withLightText
-                        >
-                            {document.name}
-                        </Description>
-                    </Container>
+                        name={document.name}
+                        date={document.year_text}
+                        href={document.url}
+                    />
                 ))}
             </ListView>
-        </Container>
+        </Card>
     );
 }
 

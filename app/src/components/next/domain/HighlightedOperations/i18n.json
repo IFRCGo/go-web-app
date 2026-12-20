@@ -3,9 +3,9 @@
     "strings": {
         "highlightedOperationsHeading": "Highlighted Operations",
         "highlightedOperationsCountryHeading": "Active Operations",
-        "highlightedOperationsViewAllInRegionLabel": "View all Emergencies in this Region",
-        "highlightedOperationsViewAllInCountryLabel": "View all Emergencies in this Country",
-        "highlightedOperationsViewAllLabel": "View all Emergencies",
+        "highlightedOperationsViewAllInRegionLabel": "View All Emergencies in this Region",
+        "highlightedOperationsViewAllInCountryLabel": "View All Emergencies in this Country",
+        "highlightedOperationsViewAllLabel": "View All Emergencies",
         "highlightedOperationsTargetedPopulationLabel": "Targeted Population",
         "highlightedOperationsFundingLabel": "Funding Requirements",
         "highlightedOperationsFundingCoverageLabel": "Funding coverage",

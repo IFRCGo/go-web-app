@@ -1,4 +1,4 @@
+/* FIXME: the next library has no chart primitives; the bars are drawn on the v2 ChartContainer */
 .combined-chart {
-    height: 20rem;
+    height: var(--go-ui-height-chart-lg);
 }
-

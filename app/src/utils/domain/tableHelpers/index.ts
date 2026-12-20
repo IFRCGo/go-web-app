@@ -2,14 +2,12 @@ import {
     type Column,
     HeaderCell,
     type HeaderCellProps,
-    type NumberOutputProps,
     ReducedListDisplay,
     type ReducedListDisplayProps,
     type SortDirection,
     type TableActionsProps,
 } from '@ifrc-go/ui';
 import {
-    createNumberColumn,
     createStringColumn,
     numericIdSelector,
 } from '@ifrc-go/ui/utils';
@@ -182,25 +180,6 @@ export function createRegionListColumn<DATUM, KEY>(
     return item;
 }
 
-export function createCountryColumn<D, K>(
-    id: string,
-    title: string,
-    accessor: (item: D) => React.ReactNode,
-    rendererParams: (item: D) => LinkProps,
-    options?: Options<D, K, LinkProps, HeaderCellProps>,
-) {
-    return createLinkColumn<D, K>(
-        id,
-        title,
-        accessor,
-        rendererParams,
-        {
-            ...options,
-            columnClassName: _cs(styles.country, options?.columnClassName),
-        },
-    );
-}
-
 export function createEventColumn<D, K>(
     id: string,
     title: string,
@@ -216,23 +195,6 @@ export function createEventColumn<D, K>(
         {
             ...options,
             columnClassName: _cs(styles.event, options?.columnClassName),
-        },
-    );
-}
-
-export function createDisasterTypeColumn<D, K extends string | number>(
-    id: string,
-    title: string,
-    accessor: (item: D) => string | undefined | null,
-    options?: Options<D, K, { value: string }, HeaderCellProps>,
-) {
-    return createStringColumn<D, K>(
-        id,
-        title,
-        accessor,
-        {
-            ...options,
-            columnClassName: _cs(styles.disasterType, options?.columnClassName),
         },
     );
 }
@@ -267,24 +229,6 @@ export function createAppealCodeColumn<D, K extends string | number>(
         {
             ...options,
             columnClassName: _cs(styles.appealCode, options?.columnClassName),
-        },
-    );
-}
-
-export function createBudgetColumn<D, K extends string | number>(
-    id: string,
-    title: string,
-    accessor: (item: D) => number | undefined | null,
-    options?: Options<D, K, NumberOutputProps, HeaderCellProps>,
-) {
-    return createNumberColumn<D, K>(
-        id,
-        title,
-        accessor,
-        {
-            suffix: ' CHF',
-            ...options,
-            columnClassName: _cs(styles.budget, options?.columnClassName),
         },
     );
 }

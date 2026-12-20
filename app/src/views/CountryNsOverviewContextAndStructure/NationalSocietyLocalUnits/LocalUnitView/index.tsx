@@ -2,12 +2,13 @@ import {
     useCallback,
     useMemo,
 } from 'react';
-import {
-    Container,
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    ListView,
+    Section,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     injectClientId,
     numericIdSelector,
@@ -19,11 +20,6 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import DiffWrapper from '#components/DiffWrapper';
-import MultiSelectDiffWrapper from '#components/MultiSelectDiffWrapper';
-import MultiSelectOutput from '#components/MultiSelectOutput';
-import SelectDiffWrapper from '#components/SelectDiffWrapper';
-import SelectOutput from '#components/SelectOutput';
 import useCountry from '#hooks/domain/useCountry';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import hasDifferences, { getFormFields } from '#utils/localUnits';
@@ -32,7 +28,10 @@ import {
     useRequest,
 } from '#utils/restRequest';
 
-import { injectClientIdToResponse } from '../common';
+import {
+    injectClientIdToResponse,
+    isChanged,
+} from '../common';
 import {
     type PartialLocalUnits,
     TYPE_HEALTH_CARE,
@@ -40,17 +39,39 @@ import {
 import OtherProfilesDiffOutput from './OtherProfilesDiffOutput';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type VisibilityOptions = NonNullable<GoApiResponse<'/api/v2/global-enums/'>['api_visibility_choices']>[number]
 type LocalUnitResponse = NonNullable<GoApiResponse<'/api/v2/local-units/{id}/'>>;
+
+const coordinateFormatOptions = { maximumFractionDigits: 10 };
+
+const visibilityKeySelector = (option: VisibilityOptions) => option.key;
+
+function getOptionLabel<KEY, OPTION>(
+    options: OPTION[] | undefined,
+    value: KEY | null | undefined,
+    keySelector: (option: OPTION) => KEY,
+    labelSelector: (option: OPTION) => string,
+) {
+    const selectedOption = options?.find((option) => keySelector(option) === value);
+    return isDefined(selectedOption) ? labelSelector(selectedOption) : undefined;
+}
+
+function getOptionLabels<KEY, OPTION>(
+    options: OPTION[] | undefined,
+    values: KEY[] | null | undefined,
+    keySelector: (option: OPTION) => KEY,
+    labelSelector: (option: OPTION) => string,
+) {
+    return options?.filter(
+        (option) => values?.includes(keySelector(option)),
+    ).map(labelSelector).join(', ');
+}
 
 interface Props {
     localUnitId?: number;
     locallyChangedValue?: PartialLocalUnits;
 }
-
-const visibilityKeySelector = (option: VisibilityOptions) => option.key;
 
 function LocalUnitView(props: Props) {
     const {
@@ -138,933 +159,702 @@ function LocalUnitView(props: Props) {
         return hasDifferences(newFormFields, oldFormFields);
     }, [newValue, oldValue]);
 
+    const isHealthCare = newValue?.type === TYPE_HEALTH_CARE;
+
     return (
-        <Container
+        <Section
             pending={localUnitResponsePending || localUnitPreviousResponsePending}
             errored={!!localUnitResponseError}
             empty={!hasDifference}
-            emptyMessage={strings.localUnitViewNoChanges}
+            messages={{ empty: strings.localUnitViewNoChanges }}
             footer={isDefined(newValue?.update_reason_overview)
-                && isNotDefined(locallyChangedValue) && (
-                <TextOutput
-                    valueClassName={styles.updateReasonText}
-                    strongLabel
-                    value={newValue?.update_reason_overview}
-                    label={strings.localUnitViewUpdateReason}
-                    withBlockLayout
-                />
-            )}
+                && isNotDefined(locallyChangedValue) ? (
+                    <DataDisplay
+                        label={strings.localUnitViewUpdateReason}
+                        value={newValue?.update_reason_overview}
+                        valueType="text"
+                        layout="block"
+                    />
+                ) : undefined}
         >
             <ListView
                 layout="grid"
-                numPreferredGridColumns={2}
+                layoutOptions={{ numPreferredColumns: 2 }}
                 spacing="2xs"
             >
-                <SelectDiffWrapper
-                    showOnlyDiff
-                    value={newValue?.type}
-                    oldValue={oldValue?.type}
-                    options={localUnitsOptions?.type}
-                    keySelector={numericIdSelector}
-                    labelSelector={stringNameSelector}
-                    enabled
-                >
-                    <SelectOutput
+                {isChanged(newValue?.type, oldValue?.type) && (
+                    <DataDisplay
                         label={strings.localUnitViewType}
-                        options={localUnitsOptions?.type}
-                        value={newValue?.type}
-                        keySelector={numericIdSelector}
-                        labelSelector={stringNameSelector}
-                        withBackground
+                        value={getOptionLabel(
+                            localUnitsOptions?.type,
+                            newValue?.type,
+                            numericIdSelector,
+                            stringNameSelector,
+                        )}
+                        valueType="text"
+                        surface="contrast"
                     />
-                </SelectDiffWrapper>
-                <SelectDiffWrapper
-                    showOnlyDiff
-                    value={newValue?.visibility}
-                    oldValue={oldValue?.visibility}
-                    options={visibilityOptions}
-                    keySelector={visibilityKeySelector}
-                    labelSelector={stringValueSelector}
-                    enabled
-                >
-                    <SelectOutput
+                )}
+                {isChanged(newValue?.visibility, oldValue?.visibility) && (
+                    <DataDisplay
                         label={strings.localUnitViewVisibility}
-                        options={visibilityOptions}
-                        value={newValue?.visibility}
-                        keySelector={visibilityKeySelector}
-                        labelSelector={stringValueSelector}
-                        withBackground
+                        value={getOptionLabel(
+                            visibilityOptions,
+                            newValue?.visibility,
+                            visibilityKeySelector,
+                            stringValueSelector,
+                        )}
+                        valueType="text"
+                        surface="contrast"
                     />
-                </SelectDiffWrapper>
-                <DiffWrapper
-                    hideOnPristine
-                    diffViewEnabled
-                    previousValue={oldValue?.location_json?.lat}
-                    value={newValue?.location_json?.lat}
-                >
-                    <TextOutput
-                        strongLabel
+                )}
+                {isChanged(newValue?.location_json?.lat, oldValue?.location_json?.lat) && (
+                    <DataDisplay
                         label={strings.localUnitViewLatitude}
                         value={newValue?.location_json?.lat}
                         valueType="number"
-                        maximumFractionDigits={10}
-                        withBackground
+                        formatOptions={coordinateFormatOptions}
+                        surface="contrast"
                     />
-                </DiffWrapper>
-                <DiffWrapper
-                    hideOnPristine
-                    diffViewEnabled
-                    previousValue={oldValue?.location_json?.lng}
-                    value={newValue?.location_json?.lng}
-                >
-                    <TextOutput
-                        strongLabel
+                )}
+                {isChanged(newValue?.location_json?.lng, oldValue?.location_json?.lng) && (
+                    <DataDisplay
                         label={strings.localUnitViewLongitude}
                         value={newValue?.location_json?.lng}
                         valueType="number"
-                        maximumFractionDigits={10}
-                        withBackground
+                        formatOptions={coordinateFormatOptions}
+                        surface="contrast"
                     />
-                </DiffWrapper>
-                <DiffWrapper
-                    hideOnPristine
-                    value={newValue?.date_of_data}
-                    previousValue={oldValue?.date_of_data}
-                    diffViewEnabled
-                >
-                    <TextOutput
-                        strongLabel
+                )}
+                {isChanged(newValue?.date_of_data, oldValue?.date_of_data) && (
+                    <DataDisplay
                         label={strings.localUnitViewDateOfUpdate}
                         value={newValue?.date_of_data}
                         valueType="date"
-                        withBackground
+                        surface="contrast"
                     />
-                </DiffWrapper>
-                <DiffWrapper
-                    hideOnPristine
-                    value={newValue?.subtype}
-                    previousValue={oldValue?.subtype}
-                    diffViewEnabled
-                >
-                    <TextOutput
-                        strongLabel
+                )}
+                {isChanged(newValue?.subtype, oldValue?.subtype) && (
+                    <DataDisplay
                         label={strings.localUnitViewSubtype}
                         value={newValue?.subtype}
-                        withBackground
+                        valueType="text"
+                        surface="contrast"
                     />
-                </DiffWrapper>
-                <DiffWrapper
-                    hideOnPristine
-                    value={newValue?.english_branch_name}
-                    previousValue={oldValue?.english_branch_name}
-                    diffViewEnabled
-                >
-                    <TextOutput
-                        strongLabel
+                )}
+                {isChanged(newValue?.english_branch_name, oldValue?.english_branch_name) && (
+                    <DataDisplay
                         label={strings.localUnitViewLocalUnitNameEn}
                         value={newValue?.english_branch_name}
-                        withBackground
+                        valueType="text"
+                        surface="contrast"
                     />
-                </DiffWrapper>
-                <DiffWrapper
-                    hideOnPristine
-                    value={newValue?.local_branch_name}
-                    previousValue={oldValue?.local_branch_name}
-                    diffViewEnabled
-                >
-                    <TextOutput
-                        strongLabel
+                )}
+                {isChanged(newValue?.local_branch_name, oldValue?.local_branch_name) && (
+                    <DataDisplay
                         label={strings.localUnitViewLocalUnitNameLocal}
                         value={newValue?.local_branch_name}
-                        withBackground
+                        valueType="text"
+                        surface="contrast"
                     />
-                </DiffWrapper>
-                {newValue?.type !== TYPE_HEALTH_CARE && (
-                    <SelectDiffWrapper
-                        showOnlyDiff
-                        value={newValue?.level}
-                        oldValue={oldValue?.level}
-                        options={localUnitsOptions?.level}
-                        keySelector={numericIdSelector}
-                        labelSelector={stringNameSelector}
-                        enabled
-                    >
-                        <SelectOutput
-                            label={strings.localUnitViewCoverage}
-                            options={localUnitsOptions?.level}
-                            value={newValue?.level}
-                            keySelector={numericIdSelector}
-                            labelSelector={stringNameSelector}
-                            withBackground
-                        />
-                    </SelectDiffWrapper>
                 )}
-                {newValue?.type !== TYPE_HEALTH_CARE && (
-                    <>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.focal_person_en}
-                            previousValue={oldValue?.focal_person_en}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewFocalPersonEn}
-                                value={newValue?.focal_person_en}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.focal_person_loc}
-                            previousValue={oldValue?.focal_person_loc}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewFocalPersonLocal}
-                                value={newValue?.focal_person_loc}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                    </>
+                {!isHealthCare && isChanged(newValue?.level, oldValue?.level) && (
+                    <DataDisplay
+                        label={strings.localUnitViewCoverage}
+                        value={getOptionLabel(
+                            localUnitsOptions?.level,
+                            newValue?.level,
+                            numericIdSelector,
+                            stringNameSelector,
+                        )}
+                        valueType="text"
+                        surface="contrast"
+                    />
                 )}
-                {newValue?.type !== TYPE_HEALTH_CARE && (
-                    <>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.source_en}
-                            previousValue={oldValue?.source_en}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewSourceEn}
-                                value={newValue?.source_en}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.source_loc}
-                            previousValue={oldValue?.source_loc}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewSourceLocal}
-                                value={newValue?.source_loc}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                    </>
+                {!isHealthCare && isChanged(
+                    newValue?.focal_person_en,
+                    oldValue?.focal_person_en,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewFocalPersonEn}
+                        value={newValue?.focal_person_en}
+                        valueType="text"
+                        surface="contrast"
+                    />
                 )}
-                {newValue?.type === TYPE_HEALTH_CARE && (
-                    <>
-                        <SelectDiffWrapper
-                            showOnlyDiff
-                            value={newValue?.health?.affiliation}
-                            oldValue={oldValue?.health?.affiliation}
-                            options={localUnitsOptions?.affiliation}
-                            keySelector={numericIdSelector}
-                            labelSelector={stringNameSelector}
-                            enabled
-                        >
-                            <SelectOutput
-                                label={strings.localUnitViewAffiliation}
-                                options={localUnitsOptions?.affiliation}
-                                value={newValue?.health?.affiliation}
-                                keySelector={numericIdSelector}
-                                labelSelector={stringNameSelector}
-                                withBackground
-                            />
-                        </SelectDiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.other_affiliation}
-                            previousValue={oldValue?.health?.other_affiliation}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewOtherAffiliation}
-                                value={newValue?.health?.other_affiliation}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <SelectDiffWrapper
-                            showOnlyDiff
-                            value={newValue?.health?.functionality}
-                            oldValue={oldValue?.health?.functionality}
-                            options={localUnitsOptions?.functionality}
-                            keySelector={numericIdSelector}
-                            labelSelector={stringNameSelector}
-                            enabled
-                        >
-                            <SelectOutput
-                                label={strings.localUnitViewFunctionality}
-                                options={localUnitsOptions?.functionality}
-                                value={newValue?.health?.functionality}
-                                keySelector={numericIdSelector}
-                                labelSelector={stringNameSelector}
-                                withBackground
-                            />
-                        </SelectDiffWrapper>
-                        <SelectDiffWrapper
-                            showOnlyDiff
-                            value={newValue?.health?.hospital_type}
-                            oldValue={oldValue?.health?.hospital_type}
-                            options={localUnitsOptions?.hospital_type}
-                            keySelector={numericIdSelector}
-                            labelSelector={stringNameSelector}
-                            enabled
-                        >
-                            <SelectOutput
-                                label={strings.localUnitViewHospitalType}
-                                options={localUnitsOptions?.hospital_type}
-                                value={newValue?.health?.hospital_type}
-                                keySelector={numericIdSelector}
-                                labelSelector={stringNameSelector}
-                                withBackground
-                            />
-                        </SelectDiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.is_teaching_hospital}
-                            previousValue={
-                                oldValue?.health?.is_teaching_hospital
-                            }
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewTeachingHospital}
-                                value={newValue?.health?.is_teaching_hospital}
-                                valueType="boolean"
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.is_teaching_hospital}
-                            previousValue={
-                                oldValue?.health?.is_teaching_hospital
-                            }
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewInPatientCapacity}
-                                value={newValue?.health?.is_in_patient_capacity}
-                                valueType="boolean"
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.is_teaching_hospital}
-                            previousValue={
-                                oldValue?.health?.is_teaching_hospital
-                            }
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewIsolationRoomsWards}
-                                value={newValue?.health?.is_isolation_rooms_wards}
-                                valueType="boolean"
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <SelectDiffWrapper
-                            showOnlyDiff
-                            value={newValue?.country}
-                            oldValue={oldValue?.country}
-                            options={countries}
-                            keySelector={numericIdSelector}
-                            labelSelector={stringNameSelector}
-                            enabled
-                        >
-                            <SelectOutput
-                                label={strings.localUnitViewCountry}
-                                options={countries}
-                                value={newValue?.country}
-                                keySelector={numericIdSelector}
-                                labelSelector={stringNameSelector}
-                                withBackground
-                            />
-                        </SelectDiffWrapper>
-                    </>
+                {!isHealthCare && isChanged(
+                    newValue?.focal_person_loc,
+                    oldValue?.focal_person_loc,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewFocalPersonLocal}
+                        value={newValue?.focal_person_loc}
+                        valueType="text"
+                        surface="contrast"
+                    />
                 )}
-                <DiffWrapper
-                    hideOnPristine
-                    value={newValue?.address_en}
-                    previousValue={oldValue?.address_en}
-                    diffViewEnabled
-                >
-                    <TextOutput
-                        strongLabel
+                {!isHealthCare && isChanged(newValue?.source_en, oldValue?.source_en) && (
+                    <DataDisplay
+                        label={strings.localUnitViewSourceEn}
+                        value={newValue?.source_en}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {!isHealthCare && isChanged(newValue?.source_loc, oldValue?.source_loc) && (
+                    <DataDisplay
+                        label={strings.localUnitViewSourceLocal}
+                        value={newValue?.source_loc}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.affiliation,
+                    oldValue?.health?.affiliation,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewAffiliation}
+                        value={getOptionLabel(
+                            localUnitsOptions?.affiliation,
+                            newValue?.health?.affiliation,
+                            numericIdSelector,
+                            stringNameSelector,
+                        )}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.other_affiliation,
+                    oldValue?.health?.other_affiliation,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewOtherAffiliation}
+                        value={newValue?.health?.other_affiliation}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.functionality,
+                    oldValue?.health?.functionality,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewFunctionality}
+                        value={getOptionLabel(
+                            localUnitsOptions?.functionality,
+                            newValue?.health?.functionality,
+                            numericIdSelector,
+                            stringNameSelector,
+                        )}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.hospital_type,
+                    oldValue?.health?.hospital_type,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewHospitalType}
+                        value={getOptionLabel(
+                            localUnitsOptions?.hospital_type,
+                            newValue?.health?.hospital_type,
+                            numericIdSelector,
+                            stringNameSelector,
+                        )}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.is_teaching_hospital,
+                    oldValue?.health?.is_teaching_hospital,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewTeachingHospital}
+                        value={newValue?.health?.is_teaching_hospital}
+                        valueType="boolean"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.is_teaching_hospital,
+                    oldValue?.health?.is_teaching_hospital,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewInPatientCapacity}
+                        value={newValue?.health?.is_in_patient_capacity}
+                        valueType="boolean"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.is_teaching_hospital,
+                    oldValue?.health?.is_teaching_hospital,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewIsolationRoomsWards}
+                        value={newValue?.health?.is_isolation_rooms_wards}
+                        valueType="boolean"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(newValue?.country, oldValue?.country) && (
+                    <DataDisplay
+                        label={strings.localUnitViewCountry}
+                        value={getOptionLabel(
+                            countries,
+                            newValue?.country,
+                            numericIdSelector,
+                            stringNameSelector,
+                        )}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isChanged(newValue?.address_en, oldValue?.address_en) && (
+                    <DataDisplay
                         label={strings.localUnitViewAddressEn}
                         value={newValue?.address_en}
-                        withBackground
+                        valueType="text"
+                        surface="contrast"
                     />
-                </DiffWrapper>
-                <DiffWrapper
-                    hideOnPristine
-                    value={newValue?.address_loc}
-                    previousValue={oldValue?.address_loc}
-                    diffViewEnabled
-                >
-                    <TextOutput
-                        strongLabel
+                )}
+                {isChanged(newValue?.address_loc, oldValue?.address_loc) && (
+                    <DataDisplay
                         label={strings.localUnitViewAddressLocal}
                         value={newValue?.address_loc}
-                        withBackground
+                        valueType="text"
+                        surface="contrast"
                     />
-                </DiffWrapper>
-                <DiffWrapper
-                    hideOnPristine
-                    value={newValue?.city_en}
-                    previousValue={oldValue?.city_en}
-                    diffViewEnabled
-                >
-                    <TextOutput
-                        strongLabel
+                )}
+                {isChanged(newValue?.city_en, oldValue?.city_en) && (
+                    <DataDisplay
                         label={strings.localUnitViewLocalityEn}
                         value={newValue?.city_en}
-                        withBackground
+                        valueType="text"
+                        surface="contrast"
                     />
-                </DiffWrapper>
-                <DiffWrapper
-                    hideOnPristine
-                    value={newValue?.city_loc}
-                    previousValue={oldValue?.city_loc}
-                    diffViewEnabled
-                >
-                    <TextOutput
-                        strongLabel
+                )}
+                {isChanged(newValue?.city_loc, oldValue?.city_loc) && (
+                    <DataDisplay
                         label={strings.localUnitViewLocalityLocal}
                         value={newValue?.city_loc}
-                        withBackground
+                        valueType="text"
+                        surface="contrast"
                     />
-                </DiffWrapper>
-                <DiffWrapper
-                    hideOnPristine
-                    value={newValue?.postcode}
-                    previousValue={oldValue?.postcode}
-                    diffViewEnabled
-                >
-                    <TextOutput
-                        strongLabel
+                )}
+                {isChanged(newValue?.postcode, oldValue?.postcode) && (
+                    <DataDisplay
                         label={strings.localUnitViewPostCode}
                         value={newValue?.postcode}
-                        withBackground
+                        valueType="text"
+                        surface="contrast"
                     />
-                </DiffWrapper>
-                {newValue?.type !== TYPE_HEALTH_CARE && (
+                )}
+                {!isHealthCare && isChanged(newValue?.phone, oldValue?.phone) && (
+                    <DataDisplay
+                        label={strings.localUnitViewPhone}
+                        value={newValue?.phone}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {!isHealthCare && isChanged(newValue?.email, oldValue?.email) && (
+                    <DataDisplay
+                        label={strings.localUnitViewEmail}
+                        value={newValue?.email}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {!isHealthCare && isChanged(newValue?.link, oldValue?.link) && (
+                    <DataDisplay
+                        label={strings.localUnitViewWebsite}
+                        value={newValue?.link}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.health_facility_type,
+                    oldValue?.health?.health_facility_type,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewHealthFacilityType}
+                        value={getOptionLabel(
+                            localUnitsOptions?.health_facility_type,
+                            newValue?.health?.health_facility_type,
+                            numericIdSelector,
+                            stringNameSelector,
+                        )}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.other_facility_type,
+                    oldValue?.health?.other_facility_type,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewOtherFacilityType}
+                        value={newValue?.health?.other_facility_type}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.primary_health_care_center,
+                    oldValue?.health?.primary_health_care_center,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewPrimaryHealthCareCenter}
+                        value={getOptionLabel(
+                            localUnitsOptions?.primary_health_care_center,
+                            newValue?.health?.primary_health_care_center,
+                            numericIdSelector,
+                            stringNameSelector,
+                        )}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.speciality,
+                    oldValue?.health?.speciality,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewSpecialties}
+                        value={newValue?.health?.speciality}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.general_medical_services,
+                    oldValue?.health?.general_medical_services,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewGeneralMedicalServices}
+                        value={getOptionLabels(
+                            localUnitsOptions?.general_medical_services,
+                            newValue?.health?.general_medical_services,
+                            numericIdSelector,
+                            stringNameSelector,
+                        )}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.specialized_medical_beyond_primary_level,
+                    oldValue?.health?.specialized_medical_beyond_primary_level,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewSpecializedMedicalService}
+                        value={getOptionLabels(
+                            localUnitsOptions?.specialized_medical_beyond_primary_level,
+                            newValue?.health?.specialized_medical_beyond_primary_level,
+                            numericIdSelector,
+                            stringNameSelector,
+                        )}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.other_services,
+                    oldValue?.health?.other_services,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewOtherServices}
+                        value={newValue?.health?.other_services}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.blood_services,
+                    oldValue?.health?.blood_services,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewBloodServices}
+                        value={getOptionLabels(
+                            localUnitsOptions?.blood_services,
+                            newValue?.health?.blood_services,
+                            numericIdSelector,
+                            stringNameSelector,
+                        )}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.professional_training_facilities,
+                    oldValue?.health?.professional_training_facilities,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewProfessionalTrainingFacilities}
+                        value={getOptionLabels(
+                            localUnitsOptions?.professional_training_facilities,
+                            newValue?.health?.professional_training_facilities,
+                            numericIdSelector,
+                            stringNameSelector,
+                        )}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.number_of_isolation_rooms,
+                    oldValue?.health?.number_of_isolation_rooms,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewNumberOfIsolationRooms}
+                        value={newValue?.health?.number_of_isolation_rooms}
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.maximum_capacity,
+                    oldValue?.health?.maximum_capacity,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewMaximumCapacity}
+                        value={newValue?.health?.maximum_capacity}
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.is_warehousing,
+                    oldValue?.health?.is_warehousing,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewWarehousing}
+                        value={newValue?.health?.is_warehousing}
+                        valueType="boolean"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.is_cold_chain,
+                    oldValue?.health?.is_cold_chain,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewColdChain}
+                        value={newValue?.health?.is_cold_chain}
+                        valueType="boolean"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.ambulance_type_a,
+                    oldValue?.health?.ambulance_type_a,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewAmbulanceTypeA}
+                        value={newValue?.health?.ambulance_type_a}
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.ambulance_type_b,
+                    oldValue?.health?.ambulance_type_b,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewAmbulanceTypeB}
+                        value={newValue?.health?.ambulance_type_b}
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.ambulance_type_c,
+                    oldValue?.health?.ambulance_type_c,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewAmbulanceTypeC}
+                        value={newValue?.health?.ambulance_type_c}
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.total_number_of_human_resource,
+                    oldValue?.health?.total_number_of_human_resource,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewTotalNumberOfHumanResources}
+                        value={newValue?.health?.total_number_of_human_resource}
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.general_practitioner,
+                    oldValue?.health?.general_practitioner,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewGeneralPractitioner}
+                        value={newValue?.health?.general_practitioner}
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.specialist,
+                    oldValue?.health?.specialist,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewSpecialist}
+                        value={newValue?.health?.specialist}
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.residents_doctor,
+                    oldValue?.health?.residents_doctor,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewResidentsDoctor}
+                        value={newValue?.health?.residents_doctor}
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(newValue?.health?.nurse, oldValue?.health?.nurse) && (
+                    <DataDisplay
+                        label={strings.localUnitViewNurse}
+                        value={newValue?.health?.nurse}
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.dentist,
+                    oldValue?.health?.dentist,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewDentist}
+                        value={newValue?.health?.dentist}
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.nursing_aid,
+                    oldValue?.health?.nursing_aid,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewNursingAid}
+                        value={newValue?.health?.nursing_aid}
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.midwife,
+                    oldValue?.health?.midwife,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewMidwife}
+                        value={newValue?.health?.midwife}
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.pharmacists,
+                    oldValue?.health?.pharmacists,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewPharmacists}
+                        value={newValue?.health?.pharmacists}
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare
+                    && isDefined(changedOtherProfiles)
+                    && changedOtherProfiles.length > 0 && (
                     <>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.phone}
-                            previousValue={oldValue?.phone}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewPhone}
-                                value={newValue?.phone}
-                                withBackground
+                        <Text>
+                            {strings.localUnitViewOtherProfiles}
+                        </Text>
+                        {newValue?.health?.other_profiles?.map((profile) => (
+                            <OtherProfilesDiffOutput
+                                key={profile.client_id}
+                                newValue={profile}
+                                oldValue={getPreviousProfileValue(profile.client_id)}
                             />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.email}
-                            previousValue={oldValue?.email}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewEmail}
-                                value={newValue?.email}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.link}
-                            previousValue={oldValue?.link}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewWebsite}
-                                value={newValue?.link}
-                                valueType="text"
-                                withBackground
-                            />
-                        </DiffWrapper>
+                        ))}
                     </>
                 )}
-                {newValue?.type === TYPE_HEALTH_CARE && (
+                {isHealthCare
+                    && isDefined(removedOtherProfiles)
+                    && removedOtherProfiles.length > 0 && (
                     <>
-                        <SelectDiffWrapper
-                            showOnlyDiff
-                            value={newValue?.health?.health_facility_type}
-                            oldValue={oldValue?.health?.health_facility_type}
-                            options={localUnitsOptions?.health_facility_type}
-                            keySelector={numericIdSelector}
-                            labelSelector={stringNameSelector}
-                            enabled
-                        >
-                            <SelectOutput
-                                label={strings.localUnitViewHealthFacilityType}
-                                options={localUnitsOptions?.health_facility_type}
-                                value={newValue?.health?.health_facility_type}
-                                keySelector={numericIdSelector}
-                                labelSelector={stringNameSelector}
-                                withBackground
+                        <Text>
+                            {strings.localUnitViewRemovedOtherProfiles}
+                        </Text>
+                        {removedOtherProfiles.map((profile) => (
+                            <OtherProfilesDiffOutput
+                                key={profile.client_id}
+                                newValue={profile}
+                                oldValue={undefined}
                             />
-                        </SelectDiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.other_facility_type}
-                            previousValue={oldValue?.health?.other_facility_type}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewOtherFacilityType}
-                                value={newValue?.health?.other_facility_type}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <SelectDiffWrapper
-                            showOnlyDiff
-                            value={newValue?.health?.primary_health_care_center}
-                            oldValue={oldValue?.health?.primary_health_care_center}
-                            options={localUnitsOptions?.primary_health_care_center}
-                            keySelector={numericIdSelector}
-                            labelSelector={stringNameSelector}
-                            enabled
-                        >
-                            <SelectOutput
-                                label={strings.localUnitViewPrimaryHealthCareCenter}
-                                options={localUnitsOptions?.primary_health_care_center}
-                                value={newValue?.health?.primary_health_care_center}
-                                keySelector={numericIdSelector}
-                                labelSelector={stringNameSelector}
-                                withBackground
-                            />
-                        </SelectDiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.speciality}
-                            previousValue={oldValue?.health?.speciality}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewSpecialties}
-                                value={newValue?.health?.speciality}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <MultiSelectDiffWrapper
-                            showOnlyDiff
-                            value={newValue?.health?.general_medical_services}
-                            oldValue={oldValue?.health?.general_medical_services}
-                            options={localUnitsOptions?.general_medical_services}
-                            keySelector={numericIdSelector}
-                            labelSelector={stringNameSelector}
-                            enabled
-                        >
-                            <MultiSelectOutput
-                                label={strings.localUnitViewGeneralMedicalServices}
-                                options={localUnitsOptions?.general_medical_services}
-                                value={newValue?.health?.general_medical_services}
-                                keySelector={numericIdSelector}
-                                labelSelector={stringNameSelector}
-                                withBackground
-                            />
-                        </MultiSelectDiffWrapper>
-                        <MultiSelectDiffWrapper
-                            showOnlyDiff
-                            value={newValue?.health?.specialized_medical_beyond_primary_level}
-                            oldValue={oldValue?.health?.specialized_medical_beyond_primary_level}
-                            options={localUnitsOptions?.specialized_medical_beyond_primary_level}
-                            keySelector={numericIdSelector}
-                            labelSelector={stringNameSelector}
-                            enabled
-                        >
-                            <MultiSelectOutput
-                                label={strings.localUnitViewSpecializedMedicalService}
-                                options={localUnitsOptions
-                                    ?.specialized_medical_beyond_primary_level}
-                                value={newValue?.health?.specialized_medical_beyond_primary_level}
-                                keySelector={numericIdSelector}
-                                labelSelector={stringNameSelector}
-                                withBackground
-                            />
-                        </MultiSelectDiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.other_services}
-                            previousValue={oldValue?.health?.other_services}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewOtherServices}
-                                value={newValue?.health?.other_services}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <MultiSelectDiffWrapper
-                            showOnlyDiff
-                            value={newValue?.health?.blood_services}
-                            oldValue={oldValue?.health?.blood_services}
-                            options={localUnitsOptions?.blood_services}
-                            keySelector={numericIdSelector}
-                            labelSelector={stringNameSelector}
-                            enabled
-                        >
-                            <MultiSelectOutput
-                                label={strings.localUnitViewBloodServices}
-                                options={localUnitsOptions?.blood_services}
-                                value={newValue?.health?.blood_services}
-                                keySelector={numericIdSelector}
-                                labelSelector={stringNameSelector}
-                                withBackground
-                            />
-                        </MultiSelectDiffWrapper>
-                        <MultiSelectDiffWrapper
-                            showOnlyDiff
-                            value={newValue?.health?.professional_training_facilities}
-                            oldValue={oldValue?.health?.professional_training_facilities}
-                            options={localUnitsOptions?.professional_training_facilities}
-                            keySelector={numericIdSelector}
-                            labelSelector={stringNameSelector}
-                            enabled
-                        >
-                            <MultiSelectOutput
-                                label={strings.localUnitViewProfessionalTrainingFacilities}
-                                options={localUnitsOptions?.professional_training_facilities}
-                                value={newValue?.health?.professional_training_facilities}
-                                keySelector={numericIdSelector}
-                                labelSelector={stringNameSelector}
-                                withBackground
-                            />
-                        </MultiSelectDiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.number_of_isolation_rooms}
-                            previousValue={oldValue?.health?.number_of_isolation_rooms}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewNumberOfIsolationRooms}
-                                value={newValue?.health?.number_of_isolation_rooms}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.maximum_capacity}
-                            previousValue={oldValue?.health?.maximum_capacity}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewMaximumCapacity}
-                                value={newValue?.health?.maximum_capacity}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.is_warehousing}
-                            previousValue={oldValue?.health?.is_warehousing}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                valueType="boolean"
-                                label={strings.localUnitViewWarehousing}
-                                value={newValue?.health?.is_warehousing}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.is_cold_chain}
-                            previousValue={oldValue?.health?.is_cold_chain}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                valueType="boolean"
-                                label={strings.localUnitViewColdChain}
-                                value={newValue?.health?.is_cold_chain}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.ambulance_type_a}
-                            previousValue={oldValue?.health?.ambulance_type_a}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewAmbulanceTypeA}
-                                value={newValue?.health?.ambulance_type_a}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.ambulance_type_b}
-                            previousValue={oldValue?.health?.ambulance_type_b}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewAmbulanceTypeB}
-                                value={newValue?.health?.ambulance_type_b}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.ambulance_type_c}
-                            previousValue={oldValue?.health?.ambulance_type_c}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewAmbulanceTypeC}
-                                value={newValue?.health?.ambulance_type_c}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.total_number_of_human_resource}
-                            previousValue={oldValue?.health?.total_number_of_human_resource}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewTotalNumberOfHumanResources}
-                                value={newValue?.health?.total_number_of_human_resource}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.general_practitioner}
-                            previousValue={oldValue?.health?.general_practitioner}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewGeneralPractitioner}
-                                value={newValue?.health?.general_practitioner}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.specialist}
-                            previousValue={oldValue?.health?.specialist}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewSpecialist}
-                                value={newValue?.health?.specialist}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.residents_doctor}
-                            previousValue={oldValue?.health?.residents_doctor}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewResidentsDoctor}
-                                value={newValue?.health?.residents_doctor}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.nurse}
-                            previousValue={oldValue?.health?.nurse}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewNurse}
-                                value={newValue?.health?.nurse}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.dentist}
-                            previousValue={oldValue?.health?.dentist}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewDentist}
-                                value={newValue?.health?.dentist}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.nursing_aid}
-                            previousValue={oldValue?.health?.nursing_aid}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewNursingAid}
-                                value={newValue?.health?.nursing_aid}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.midwife}
-                            previousValue={oldValue?.health?.midwife}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewMidwife}
-                                value={newValue?.health?.midwife}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.pharmacists}
-                            previousValue={oldValue?.health?.pharmacists}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewPharmacists}
-                                value={newValue?.health?.pharmacists}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        {isDefined(changedOtherProfiles) && changedOtherProfiles.length > 0 && (
-                            <>
-                                <span>
-                                    {strings.localUnitViewOtherProfiles}
-                                </span>
-                                {newValue?.health?.other_profiles?.map((profile) => (
-                                    <OtherProfilesDiffOutput
-                                        key={profile.client_id}
-                                        newValue={profile}
-                                        oldValue={getPreviousProfileValue(profile.client_id)}
-                                        withBackground
-                                    />
-                                ))}
-                            </>
-                        )}
-                        {isDefined(removedOtherProfiles) && removedOtherProfiles.length > 0 && (
-                            <>
-                                <span>
-                                    {strings.localUnitViewRemovedOtherProfiles}
-                                </span>
-                                {removedOtherProfiles?.map((profile) => (
-                                    <OtherProfilesDiffOutput
-                                        key={profile.client_id}
-                                        newValue={profile}
-                                        oldValue={undefined}
-                                        withBackground
-                                    />
-                                ))}
-                            </>
-                        )}
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.other_medical_heal}
-                            previousValue={oldValue?.health?.other_medical_heal}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                valueType="boolean"
-                                label={strings.localUnitViewOtherMedicalHeal}
-                                value={newValue?.health?.other_medical_heal}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.feedback}
-                            previousValue={oldValue?.health?.feedback}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewCommentsNS}
-                                value={newValue?.health?.feedback}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.focal_point_position}
-                            previousValue={oldValue?.health?.focal_point_position}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewFocalPointPosition}
-                                value={newValue?.health?.focal_point_position}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.focal_point_email}
-                            previousValue={oldValue?.health?.focal_point_email}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewFocalPointEmail}
-                                value={newValue?.health?.focal_point_email}
-                                withBackground
-                            />
-                        </DiffWrapper>
-                        <DiffWrapper
-                            hideOnPristine
-                            value={newValue?.health?.focal_point_phone_number}
-                            previousValue={oldValue?.health?.focal_point_phone_number}
-                            diffViewEnabled
-                        >
-                            <TextOutput
-                                strongLabel
-                                label={strings.localUnitViewFocalPointPhoneNumber}
-                                value={newValue?.health?.focal_point_phone_number}
-                                withBackground
-                            />
-                        </DiffWrapper>
+                        ))}
                     </>
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.other_medical_heal,
+                    oldValue?.health?.other_medical_heal,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewOtherMedicalHeal}
+                        value={newValue?.health?.other_medical_heal}
+                        valueType="boolean"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.feedback,
+                    oldValue?.health?.feedback,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewCommentsNS}
+                        value={newValue?.health?.feedback}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.focal_point_position,
+                    oldValue?.health?.focal_point_position,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewFocalPointPosition}
+                        value={newValue?.health?.focal_point_position}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.focal_point_email,
+                    oldValue?.health?.focal_point_email,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewFocalPointEmail}
+                        value={newValue?.health?.focal_point_email}
+                        valueType="text"
+                        surface="contrast"
+                    />
+                )}
+                {isHealthCare && isChanged(
+                    newValue?.health?.focal_point_phone_number,
+                    oldValue?.health?.focal_point_phone_number,
+                ) && (
+                    <DataDisplay
+                        label={strings.localUnitViewFocalPointPhoneNumber}
+                        value={newValue?.health?.focal_point_phone_number}
+                        valueType="text"
+                        surface="contrast"
+                    />
                 )}
             </ListView>
-        </Container>
+        </Section>
     );
 }
 

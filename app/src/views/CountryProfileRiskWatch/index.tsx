@@ -3,12 +3,13 @@ import {
     useOutletContext,
     useParams,
 } from 'react-router-dom';
-import {
-    Container,
-    Description,
-    ListView,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Card,
+    Description,
+    Section,
+    TabPage,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -18,8 +19,8 @@ import {
 import MalawiRiskWatchIntro from '#components/domain/MalawiRiskWatch/Intro';
 import { isMalawiRiskWatchEnabled } from '#components/domain/MalawiRiskWatch/utils';
 import RiskImminentEvents, { type ImminentEventSource } from '#components/domain/RiskImminentEvents';
-import Link from '#components/Link';
-import TabPage from '#components/TabPage';
+import Link from '#components/next/Link';
+import WikiLink from '#components/next/WikiLink';
 import useInputState from '#hooks/useInputState';
 import { multiMonthSelectDefaultValue } from '#utils/constants';
 import { getGeoJsonBounds } from '#utils/geo';
@@ -34,7 +35,6 @@ import RiskBarChart from './RiskBarChart';
 import RiskTable from './RiskTable';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 function getCurrentMonth() {
     return new Date().getMonth();
@@ -139,14 +139,15 @@ export function Component() {
     return (
         <TabPage
             pending={pendingImminentEventCounts}
-            wikiLinkPathName="user_guide/Country_Pages#risk-watch"
+            actions={<WikiLink pathName="user_guide/Country_Pages#risk-watch" />}
         >
             {isMalawiRiskWatchEnabled(countryResponse?.iso3 ?? undefined) && (
                 <MalawiRiskWatchIntro />
             )}
-            <Description withCenteredContent>
-                {strings.riskWatchDescription}
-            </Description>
+            <Section
+                description={strings.riskWatchDescription}
+                withCenteredHeader
+            />
             {isDefined(countryResponse)
                 && isDefined(countryResponse.iso3)
                 && (hasImminentEvents || isMalawiRiskWatchEnabled(countryResponse.iso3))
@@ -159,47 +160,39 @@ export function Component() {
                         defaultSource={defaultImminentEventSource}
                     />
                 )}
-            <Container
+            <Section
                 heading={strings.risksByMonthHeading}
-                headerDescription={strings.risksByMonthDescription}
-                withHeaderBorder
+                description={strings.risksByMonthDescription}
                 footerActions={<CountryRiskSourcesOutput />}
             >
-                <ListView layout="block">
-                    <MultiMonthSelectInput
-                        name={undefined}
-                        value={selectedMonths}
-                        onChange={setSelectedMonths}
-                    />
-                    <RiskTable
-                        riskData={riskResponse}
-                        selectedMonths={selectedMonths}
-                        dataPending={pendingCountryRiskResponse}
-                    />
-                </ListView>
-            </Container>
-            <Container
-                className={styles.eapContainer}
+                <MultiMonthSelectInput
+                    name={undefined}
+                    value={selectedMonths}
+                    onChange={setSelectedMonths}
+                />
+                <RiskTable
+                    riskData={riskResponse}
+                    selectedMonths={selectedMonths}
+                    dataPending={pendingCountryRiskResponse}
+                />
+            </Section>
+            <Card
                 heading={strings.eapHeading}
-                withHeaderBorder
-                headerActions={(
+                withCenteredContent
+                actions={(
                     <Link
                         href="https://www.ifrc.org/appeals?date_from=&date_to=&type%5B%5D=30&appeal_code=&text="
                         external
-                        withLinkIcon
-                        colorVariant="primary"
-                        styleVariant="filled"
+                        variant="primary"
                     >
                         {strings.eapDownloadButtonLabel}
                     </Link>
                 )}
-                spacing="lg"
-                withShadow
-                withPadding
-                withBackground
             >
-                {strings.eapDescription}
-            </Container>
+                <Description>
+                    {strings.eapDescription}
+                </Description>
+            </Card>
             <RiskBarChart
                 pending={pendingCountryRiskResponse}
                 seasonalRiskData={riskResponse}

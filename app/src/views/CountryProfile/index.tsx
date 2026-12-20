@@ -2,11 +2,13 @@ import {
     Outlet,
     useOutletContext,
 } from 'react-router-dom';
-import { NavigationTabList } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    NavigationTabList,
+    TabPage,
+} from '@ifrc-go/ui/next';
 
-import NavigationTab from '#components/NavigationTab';
-import TabPage from '#components/TabPage';
+import NavigationTab from '#components/next/NavigationTab';
 import { type CountryOutletContext } from '#utils/outletContext';
 
 import i18n from './i18n.json';
@@ -18,27 +20,33 @@ export function Component() {
     const strings = useTranslation(i18n);
 
     return (
-        <TabPage>
-            <NavigationTabList styleVariant="pill">
-                <NavigationTab
-                    to="countryProfileOverview"
-                    urlParams={{ countryId }}
+        <TabPage
+            navigation={(
+                <NavigationTabList
+                    ariaLabel={strings.countryProfileNavigationLabel}
+                    variant="pill"
                 >
-                    {strings.overviewTabTitle}
-                </NavigationTab>
-                <NavigationTab
-                    to="countryProfileSeasonalRisks"
-                    urlParams={{ countryId }}
-                >
-                    {strings.riskWatchTabTitle}
-                </NavigationTab>
-                <NavigationTab
-                    to="countryProfilePreviousEvents"
-                    urlParams={{ countryId }}
-                >
-                    {strings.previousEventsTabTitle}
-                </NavigationTab>
-            </NavigationTabList>
+                    <NavigationTab
+                        to="countryProfileOverview"
+                        urlParams={{ countryId }}
+                    >
+                        {strings.overviewTabTitle}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="countryProfileSeasonalRisks"
+                        urlParams={{ countryId }}
+                    >
+                        {strings.riskWatchTabTitle}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="countryProfilePreviousEvents"
+                        urlParams={{ countryId }}
+                    >
+                        {strings.previousEventsTabTitle}
+                    </NavigationTab>
+                </NavigationTabList>
+            )}
+        >
             <Outlet context={outletContext} />
         </TabPage>
     );

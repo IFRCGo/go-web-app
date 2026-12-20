@@ -5,12 +5,11 @@ import {
     FundingIcon,
     TargetedPopulationIcon,
 } from '@ifrc-go/icons';
-import {
-    InfoPopup,
-    KeyFigureView,
-    ListView,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    KeyFigureCard,
+    ListView,
+} from '@ifrc-go/ui/next';
 import { getPercentage } from '@ifrc-go/ui/utils';
 
 import i18n from './i18n.json';
@@ -34,65 +33,40 @@ function CountryKeyFigures(props: Props) {
     return (
         <ListView
             layout="grid"
-            numPreferredGridColumns={5}
+            layoutOptions={{ numPreferredColumns: 5 }}
         >
-            <KeyFigureView
+            <KeyFigureCard
                 icon={<DrefIcon />}
                 value={data.active_drefs}
-                valueType="number"
-                info={(
-                    <InfoPopup
-                        title={strings.countryOngoingActivitiesKeyFiguresDrefTitle}
-                        description={strings.countryOngoingActivitiesKeyFiguresDref}
-                    />
-                )}
+                info={strings.countryOngoingActivitiesKeyFiguresDref}
                 label={strings.activeDrefOperationsLabel}
-                withShadow
             />
-            <KeyFigureView
+            <KeyFigureCard
                 icon={<AppealsIcon />}
                 value={data.active_appeals}
-                valueType="number"
-                info={(
-                    <InfoPopup
-                        title={strings.countryOngoingActivitiesKeyFiguresAppealsTitle}
-                        description={
-                            strings.countryOngoingActivitiesFigureAppealDescription
-                        }
-                    />
-                )}
+                info={strings.countryOngoingActivitiesFigureAppealDescription}
                 label={strings.countryOngoingActivitiesKeyFiguresActiveAppeals}
-                withShadow
             />
-            <KeyFigureView
+            <KeyFigureCard
                 icon={<TargetedPopulationIcon />}
                 value={data.target_population}
-                valueType="number"
-                valueOptions={{ compact: true }}
+                format="compact"
                 label={strings.countryOngoingActivitiesKeyFiguresTargetPop}
-                withShadow
             />
-            <KeyFigureView
+            <KeyFigureCard
                 icon={<FundingIcon />}
                 value={data.amount_requested_dref_included}
-                valueType="number"
-                valueOptions={{ compact: true }}
+                format="compact"
                 label={strings.countryOngoingActivitiesKeyFiguresBudget}
-                withShadow
             />
-            <KeyFigureView
+            <KeyFigureCard
                 icon={<FundingCoverageIcon />}
                 value={getPercentage(
                     data.amount_funded_dref_included,
                     data.amount_requested_dref_included,
                 )}
-                valueType="number"
-                valueOptions={{
-                    suffix: '%',
-                    compact: true,
-                }}
+                format="percent"
                 label={strings.countryOngoingActivitiesKeyFiguresAppealsFunding}
-                withShadow
             />
         </ListView>
     );

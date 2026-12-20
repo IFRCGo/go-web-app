@@ -42,6 +42,7 @@ import { getGeoJsonBounds } from '#utils/geo';
 import { localUnitMapStyle } from '#utils/map';
 
 import ActiveCountryBaseMapLayer from '../ActiveCountryBaseMapLayer';
+import CountryOutline from '../CountryOutline';
 import LocationSearchInput, { type LocationSearchResult } from '../LocationSearchInput';
 
 import i18n from './i18n.json';
@@ -293,6 +294,9 @@ function BaseMapPointInput<NAME extends string>(props: Props<NAME>) {
             >
                 <MapContainer
                     className={_cs(styles.mapContainer, mapContainerClassName)}
+                />
+                <CountryOutline
+                    countryIso3List={isDefined(countryDetails?.iso3) ? [countryDetails.iso3] : []}
                 />
                 {isDefined(pointGeoJson) && (
                     <MapSource
