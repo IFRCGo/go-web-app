@@ -1,12 +1,14 @@
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     ListView,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
-import { type SpacingType } from '@ifrc-go/ui/utils';
-import { getErrorObject } from '@togglecorp/toggle-form';
+} from '@ifrc-go/ui/next';
+import {
+    getErrorObject,
+    getErrorString,
+} from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
+import FormErrorAlert from '#components/next/FormErrorAlert';
 
 import type useRecoverAccountForm from './useRecoverAccountForm';
 
@@ -15,24 +17,22 @@ import i18n from './i18n.json';
 type RecoverAccountFormState = ReturnType<typeof useRecoverAccountForm>;
 
 interface Props {
-    className?: string;
-    spacing?: SpacingType;
     value: RecoverAccountFormState['value'];
     error: RecoverAccountFormState['error'];
     setFieldValue: RecoverAccountFormState['setFieldValue'];
     disabled?: boolean;
-    actions?: React.ReactNode;
 }
 
+/**
+ * The inputs of an account recovery: the email to send the link to. The
+ * state and the submit handler come from useRecoverAccountForm.
+ */
 function RecoverAccountForm(props: Props) {
     const {
-        className,
-        spacing,
         value,
         error,
         setFieldValue,
         disabled,
-        actions,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -40,26 +40,18 @@ function RecoverAccountForm(props: Props) {
     const fieldError = getErrorObject(error);
 
     return (
-        <ListView
-            className={className}
-            layout="block"
-            spacing={spacing}
-        >
-            <NonFieldError
-                error={error}
-                withFallbackError
-            />
+        <ListView layout="block">
+            <FormErrorAlert error={error} />
             <TextInput
                 name="email"
-                label={strings.emailInputLabel}
+                label={strings.recoverAccountFormEmailInputLabel}
                 value={value.email}
                 onChange={setFieldValue}
-                error={fieldError?.email}
+                error={getErrorString(fieldError?.email)}
                 disabled={disabled}
-                withAsterisk
+                required
                 autoFocus
             />
-            {actions}
         </ListView>
     );
 }

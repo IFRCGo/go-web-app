@@ -1,21 +1,22 @@
 import { useMemo } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    Container,
     ListView,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     createSubmitHandler,
     getErrorObject,
+    getErrorString,
     type ObjectSchema,
     requiredStringCondition,
     useForm,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
-import Page from '#components/Page';
+import AccountFormContainer from '#components/next/domain/AccountFormContainer';
+import FormErrorAlert from '#components/next/FormErrorAlert';
+import Page from '#components/next/Page';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
 import { useLazyRequest } from '#utils/restRequest';
@@ -104,42 +105,29 @@ export function Component() {
         <Page
             title={strings.pageTitle}
             heading={strings.pageHeading}
+            disabled={pending}
         >
             <form onSubmit={handleFormSubmit}>
-                <Container
-                    withCenteredContent
-                    headerDescription={strings.pageDescription}
-                    spacing="2xl"
-                >
-                    <ListView
-                        layout="block"
-                        spacing="2xl"
-                    >
-                        <NonFieldError
-                            error={formError}
-                            withFallbackError
-                        />
-                        <TextInput
-                            name="username"
-                            label={strings.emailInputLabel}
-                            value={formValue.username}
-                            onChange={setFieldValue}
-                            error={fieldError?.username}
-                            disabled={pending}
-                            withAsterisk
-                            autoFocus
-                        />
-                        <ListView withCenteredContents>
-                            <Button
-                                name={undefined}
-                                type="submit"
-                                disabled={pending}
-                            >
-                                {strings.submitButtonLabel}
-                            </Button>
-                        </ListView>
+                <AccountFormContainer description={strings.pageDescription}>
+                    <FormErrorAlert error={formError} />
+                    <TextInput
+                        name="username"
+                        label={strings.emailInputLabel}
+                        value={formValue.username}
+                        onChange={setFieldValue}
+                        error={getErrorString(fieldError?.username)}
+                        required
+                        autoFocus
+                    />
+                    <ListView layoutOptions={{ align: 'center' }}>
+                        <Button
+                            name={undefined}
+                            type="submit"
+                        >
+                            {strings.submitButtonLabel}
+                        </Button>
                     </ListView>
-                </Container>
+                </AccountFormContainer>
             </form>
         </Page>
     );

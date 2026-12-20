@@ -1,14 +1,14 @@
 import { useCallback } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    Container,
     Description,
     ListView,
+    PasswordInput,
     SelectInput,
     TextArea,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     isWhitelistedEmail,
     resolveToComponent,
@@ -23,6 +23,7 @@ import {
     createSubmitHandler,
     emailCondition,
     getErrorObject,
+    getErrorString,
     type ObjectSchema,
     type PartialForm,
     requiredStringCondition,
@@ -30,11 +31,12 @@ import {
     useForm,
 } from '@togglecorp/toggle-form';
 
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import Link from '#components/Link';
-import NonFieldError from '#components/NonFieldError';
-import Page from '#components/Page';
-import WikiLink from '#components/WikiLink';
+import AccountFormContainer from '#components/next/domain/AccountFormContainer';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import FormErrorAlert from '#components/next/FormErrorAlert';
+import Link from '#components/next/Link';
+import Page from '#components/next/Page';
+import WikiLink from '#components/next/WikiLink';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useNationalSociety, { type NationalSociety } from '#hooks/domain/useNationalSociety';
 import useAlert from '#hooks/useAlert';
@@ -276,7 +278,7 @@ export function Component() {
             loginLink: (
                 <Link
                     to="login"
-                    withUnderline
+                    variant="underline"
                 >
                     {strings.registerLogin}
                 </Link>
@@ -296,25 +298,22 @@ export function Component() {
                     pathName="user_guide/account"
                 />
             )}
+            disabled={pending}
         >
-            <Container
-                withCenteredContent
-                withPadding
-            >
+            <AccountFormContainer>
+                <FormErrorAlert error={formError} />
                 <ListView layout="block">
-                    <NonFieldError
-                        error={formError}
-                        withFallbackError
-                    />
-                    <ListView layout="grid">
+                    <ListView
+                        layout="grid"
+                        layoutOptions={{ minColumnSize: 'md' }}
+                    >
                         <TextInput
                             name="first_name"
                             label={strings.registerFirstName}
                             value={formValue.first_name}
                             onChange={setFieldValue}
-                            error={fieldError?.first_name}
-                            disabled={pending}
-                            withAsterisk
+                            error={getErrorString(fieldError?.first_name)}
+                            required
                             autoFocus
                         />
                         <TextInput
@@ -322,9 +321,8 @@ export function Component() {
                             label={strings.registerLastName}
                             value={formValue.last_name}
                             onChange={setFieldValue}
-                            error={fieldError?.last_name}
-                            disabled={pending}
-                            withAsterisk
+                            error={getErrorString(fieldError?.last_name)}
+                            required
                         />
                     </ListView>
                     <TextInput
@@ -332,149 +330,140 @@ export function Component() {
                         label={strings.registerEmail}
                         value={formValue.email}
                         onChange={setFieldValue}
-                        error={fieldError?.email}
-                        disabled={pending}
-                        withAsterisk
+                        error={getErrorString(fieldError?.email)}
+                        required
                     />
-                    <ListView layout="grid">
-                        <TextInput
+                    <ListView
+                        layout="grid"
+                        layoutOptions={{ minColumnSize: 'md' }}
+                    >
+                        <PasswordInput
                             name="password"
-                            type="password"
                             label={strings.registerPassword}
                             value={formValue.password}
                             onChange={setFieldValue}
-                            error={fieldError?.password}
-                            disabled={pending}
-                            withAsterisk
+                            error={getErrorString(fieldError?.password)}
+                            required
                         />
-                        <TextInput
+                        <PasswordInput
                             name="confirm_password"
-                            type="password"
                             label={strings.registerConfirmPassword}
                             value={formValue.confirm_password}
                             onChange={setFieldValue}
-                            error={fieldError?.confirm_password}
-                            disabled={pending}
-                            withAsterisk
+                            error={getErrorString(fieldError?.confirm_password)}
+                            required
                         />
                     </ListView>
-                    <div />
-                    <ListView layout="grid">
-                        <CountrySelectInput
-                            label={strings.registerCountry}
-                            name="country"
-                            value={formValue?.country}
-                            onChange={setFieldValue}
-                            error={fieldError?.country}
-                            disabled={pending}
-                            withAsterisk
-                        />
-                        <TextInput
-                            name="city"
-                            label={strings.registerCity}
-                            value={formValue.city}
-                            onChange={setFieldValue}
-                            error={fieldError?.city}
-                            disabled={pending}
-                            withAsterisk
-                        />
-                        <SelectInput
-                            label={strings.registerOrganizationType}
-                            name="organization_type"
-                            value={formValue.organization_type}
-                            onChange={handleOrganizationTypeChange}
-                            keySelector={keySelector}
-                            labelSelector={labelSelector}
-                            options={organizationTypes}
-                            error={fieldError?.organization_type}
-                            disabled={pending}
-                            withAsterisk
-                        />
-                        {isNationalSociety ? (
-                            <SelectInput
-                                label={strings.registerOrganizationName}
-                                name="organization"
-                                options={nationalSocietyOptions}
-                                keySelector={nsLabelSelector}
-                                labelSelector={nsLabelSelector}
-                                value={formValue.organization}
-                                onChange={setFieldValue}
-                                error={fieldError?.organization}
-                                disabled={pending}
-                                withAsterisk
-                            />
-                        ) : (
-                            <TextInput
-                                name="organization"
-                                label={strings.registerOrganizationName}
-                                value={formValue.organization}
-                                onChange={setFieldValue}
-                                error={fieldError?.organization}
-                                disabled={pending}
-                                withAsterisk
-                            />
-                        )}
-                        <TextInput
-                            name="department"
-                            label={strings.registerDepartment}
-                            value={formValue.department}
-                            onChange={setFieldValue}
-                            error={fieldError?.department}
-                            disabled={pending}
-                        />
-                        <TextInput
-                            name="position"
-                            label={strings.registerPosition}
-                            value={formValue.position}
-                            onChange={setFieldValue}
-                            error={fieldError?.position}
-                            disabled={pending}
-                        />
-                        <TextInput
-                            name="phone_number"
-                            label={strings.registerPhoneNumber}
-                            value={formValue.phone_number}
-                            onChange={setFieldValue}
-                            error={fieldError?.phone_number}
-                            disabled={pending}
-                        />
-                    </ListView>
-                    {justificationNeeded && (
-                        <>
-                            <Description withLightText>
-                                {strings.registerJustify}
-                            </Description>
-                            <TextArea
-                                name="justification"
-                                label={strings.registerJustification}
-                                value={formValue.justification}
-                                error={fieldError?.justification}
-                                onChange={setFieldValue}
-                                disabled={pending}
-                                rows={5}
-                                withAsterisk
-                            />
-                        </>
-                    )}
                 </ListView>
-            </Container>
-            <ListView
-                layout="block"
-                withCenteredContents
-            >
-                <Button
-                    name={undefined}
-                    onClick={handleFormSubmit}
-                    disabled={pending}
+                <ListView
+                    layout="grid"
+                    layoutOptions={{ minColumnSize: 'md' }}
                 >
-                    {justificationNeeded
-                        ? strings.requestAccess
-                        : strings.registerSubmit}
-                </Button>
-                <div>
-                    {loginInfo}
-                </div>
-            </ListView>
+                    <CountrySelectInput
+                        label={strings.registerCountry}
+                        name="country"
+                        value={formValue.country}
+                        onChange={setFieldValue}
+                        error={getErrorString(fieldError?.country)}
+                        required
+                    />
+                    <TextInput
+                        name="city"
+                        label={strings.registerCity}
+                        value={formValue.city}
+                        onChange={setFieldValue}
+                        error={getErrorString(fieldError?.city)}
+                        required
+                    />
+                    <SelectInput
+                        label={strings.registerOrganizationType}
+                        name="organization_type"
+                        value={formValue.organization_type}
+                        onChange={handleOrganizationTypeChange}
+                        keySelector={keySelector}
+                        labelSelector={labelSelector}
+                        options={organizationTypes}
+                        error={getErrorString(fieldError?.organization_type)}
+                        required
+                    />
+                    {isNationalSociety ? (
+                        <SelectInput
+                            label={strings.registerOrganizationName}
+                            name="organization"
+                            options={nationalSocietyOptions}
+                            keySelector={nsLabelSelector}
+                            labelSelector={nsLabelSelector}
+                            value={formValue.organization}
+                            onChange={setFieldValue}
+                            error={getErrorString(fieldError?.organization)}
+                            required
+                        />
+                    ) : (
+                        <TextInput
+                            name="organization"
+                            label={strings.registerOrganizationName}
+                            value={formValue.organization}
+                            onChange={setFieldValue}
+                            error={getErrorString(fieldError?.organization)}
+                            required
+                        />
+                    )}
+                    <TextInput
+                        name="department"
+                        label={strings.registerDepartment}
+                        value={formValue.department}
+                        onChange={setFieldValue}
+                        error={getErrorString(fieldError?.department)}
+                    />
+                    <TextInput
+                        name="position"
+                        label={strings.registerPosition}
+                        value={formValue.position}
+                        onChange={setFieldValue}
+                        error={getErrorString(fieldError?.position)}
+                    />
+                    <TextInput
+                        name="phone_number"
+                        label={strings.registerPhoneNumber}
+                        value={formValue.phone_number}
+                        onChange={setFieldValue}
+                        error={getErrorString(fieldError?.phone_number)}
+                    />
+                </ListView>
+                {justificationNeeded && (
+                    <ListView layout="block">
+                        <Description variant="light">
+                            {strings.registerJustify}
+                        </Description>
+                        <TextArea
+                            name="justification"
+                            label={strings.registerJustification}
+                            value={formValue.justification}
+                            error={getErrorString(fieldError?.justification)}
+                            onChange={setFieldValue}
+                            rows={5}
+                            required
+                        />
+                    </ListView>
+                )}
+                <ListView
+                    layout="block"
+                    layoutOptions={{ align: 'center' }}
+                >
+                    <Button
+                        name={undefined}
+                        onClick={handleFormSubmit}
+                        disabled={pending}
+                    >
+                        {justificationNeeded
+                            ? strings.requestAccess
+                            : strings.registerSubmit}
+                    </Button>
+                    <div>
+                        {loginInfo}
+                    </div>
+                </ListView>
+            </AccountFormContainer>
         </Page>
     );
 }

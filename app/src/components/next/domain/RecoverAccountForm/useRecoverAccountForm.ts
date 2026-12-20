@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createSubmitHandler,
@@ -17,8 +16,7 @@ interface RecoverAccountFormFields {
     email?: string;
 }
 
-const defaultFormValue: RecoverAccountFormFields = {
-};
+const defaultFormValue: RecoverAccountFormFields = {};
 
 type FormSchema = ObjectSchema<RecoverAccountFormFields>;
 type FormSchemaFields = ReturnType<FormSchema['fields']>;
@@ -28,8 +26,7 @@ const formSchema: FormSchema = {
         email: {
             required: true,
             requiredValidation: requiredStringCondition,
-            // FIXME: Not adding email condition as we are not sure if we also
-            // support usernames
+            // FIXME: no email condition, as usernames may also be supported
         },
     }),
 };
@@ -38,6 +35,7 @@ interface Props {
     onSuccess?: () => void;
 }
 
+/** The state of an account recovery form; the request emails a link to set a new password */
 function useRecoverAccountForm(props: Props) {
     const { onSuccess } = props;
 
@@ -61,9 +59,9 @@ function useRecoverAccountForm(props: Props) {
         body: (body: RecoverAccountFormFields) => body,
         onSuccess: () => {
             alert.show(
-                strings.successfulMessageTitle,
+                strings.recoverAccountFormSuccessMessageTitle,
                 {
-                    description: strings.successfulMessageDescription,
+                    description: strings.recoverAccountFormSuccessMessageDescription,
                     variant: 'success',
                 },
             );
@@ -80,19 +78,16 @@ function useRecoverAccountForm(props: Props) {
             setError(transformObjectError(formErrors, () => undefined));
 
             alert.show(
-                strings.failureMessageTitle,
+                strings.recoverAccountFormFailureMessageTitle,
                 { variant: 'danger' },
             );
         },
     });
 
-    const handleFormSubmit = useMemo(
-        () => createSubmitHandler(
-            validate,
-            setError,
-            requestPasswordRecovery,
-        ),
-        [validate, setError, requestPasswordRecovery],
+    const handleFormSubmit = createSubmitHandler(
+        validate,
+        setError,
+        requestPasswordRecovery,
     );
 
     return {

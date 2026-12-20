@@ -1,18 +1,16 @@
 import {
-    useCallback,
     useContext,
     useEffect,
     useState,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
     Checkbox,
     Checklist,
-    Container,
-    ListView,
-    MultiSelectInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    FieldGroup,
+    Section,
+} from '@ifrc-go/ui/next';
 import {
     numericIdSelector,
     stringNameSelector,
@@ -24,9 +22,9 @@ import {
 } from '@togglecorp/fujs';
 import { type EntriesAsList } from '@togglecorp/toggle-form';
 
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
 import DomainContext from '#contexts/domain';
 import { type components } from '#generated/types';
-import useCountry from '#hooks/domain/useCountry';
 import useDisasterTypes from '#hooks/domain/useDisasterType';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useUserMe from '#hooks/domain/useUserMe';
@@ -80,7 +78,6 @@ interface Value {
 type UpdateSubscriptionBody = GoApiBody<'/api/v2/update_subscriptions/', 'POST'>;
 
 function SubscriptionPreferences() {
-    const countryOptions = useCountry();
     const disasterTypeOptions = useDisasterTypes();
     const user = useUserMe();
     const alert = useAlert();
@@ -169,183 +166,158 @@ function SubscriptionPreferences() {
         [user],
     );
 
-    const handleChange = useCallback(
-        (...args: EntriesAsList<Value>) => {
-            const [val, key] = args;
-            setValue((prevValue): Value => ({
-                ...prevValue,
-                [key]: val,
-            }));
-        },
-        [],
-    );
+    const handleChange = (...args: EntriesAsList<Value>) => {
+        const [val, key] = args;
+        setValue((prevValue): Value => ({
+            ...prevValue,
+            [key]: val,
+        }));
+    };
 
-    const handleUpdateButtonClick = useCallback(
-        (fieldValues: Value) => {
-            const fieldKeys = Object.keys(fieldValues) as (keyof Value)[];
-            // NOTE: using flatMap gives an error
-            const updates = fieldKeys.map(
-                (fieldKey) => {
-                    const fieldValue = fieldValues[fieldKey];
+    const handleUpdateButtonClick = (fieldValues: Value) => {
+        const fieldKeys = Object.keys(fieldValues) as (keyof Value)[];
+        // NOTE: using flatMap gives an error
+        const updates = fieldKeys.map(
+            (fieldKey) => {
+                const fieldValue = fieldValues[fieldKey];
 
-                    if (typeof fieldValue === 'boolean' && fieldValue === true) {
-                        return [{
+                if (typeof fieldValue === 'boolean' && fieldValue === true) {
+                    return [{
+                        type: fieldKey,
+                        value: fieldValue,
+                    }];
+                }
+
+                if (Array.isArray(fieldValue) && fieldValue.length > 0) {
+                    return fieldValue.map(
+                        (subValue) => ({
                             type: fieldKey,
-                            value: fieldValue,
-                        }];
-                    }
+                            value: subValue,
+                        }),
+                    );
+                }
 
-                    if (Array.isArray(fieldValue) && fieldValue.length > 0) {
-                        return fieldValue.map(
-                            (subValue) => ({
-                                type: fieldKey,
-                                value: subValue,
-                            }),
-                        );
-                    }
+                return [];
+            },
+        ).flat();
 
-                    return [];
-                },
-            ).flat();
-
-            // FIXME: fix typing in server (low priority)
-            updateUserSubscription(updates as never);
-        },
-        [updateUserSubscription],
-    );
+        // FIXME: fix typing in server (low priority)
+        updateUserSubscription(updates as never);
+    };
 
     return (
-        <Container
+        <Section
             heading={strings.subscriptionPreferencesHeading}
-            withHeaderBorder
             footerActions={(
                 <Button
                     name={value}
                     onClick={handleUpdateButtonClick}
-                    colorVariant="primary"
+                    variant="primary"
                 >
                     {strings.subscriptionUpdateButtonLabel}
                 </Button>
             )}
         >
-            <ListView
-                layout="block"
-                spacing="xl"
+            <FieldGroup
+                heading={strings.subscriptionNotificationTypesHeading}
+                description={strings.subscriptionNotificationTypesDescription}
             >
-                <Container
-                    heading={strings.subscriptionNotificationTypesHeading}
-                    headerDescription={strings.subscriptionNotificationTypesDescription}
-                    headingLevel={5}
-                >
-                    <ListView layout="block">
-                        <Checkbox
-                            name="weeklyDigest"
-                            label={strings.subscriptionWeeklyDigestHeading}
-                            description={strings.subscriptionWeeklyDigestDescription}
-                            value={value.weeklyDigest}
-                            onChange={handleChange}
-                        />
-                        <Checkbox
-                            name="newEmergencies"
-                            label={strings.subscriptionNewEmergenciesHeading}
-                            description={strings.subscriptionNewEmergenciesDescription}
-                            value={value.newEmergencies}
-                            onChange={handleChange}
-                        />
-                        <Checkbox
-                            name="newOperations"
-                            label={strings.subscriptionNewOperationsHeading}
-                            description={strings.subscriptionNewOperationsDescription}
-                            value={value.newOperations}
-                            onChange={handleChange}
-                        />
-                        <Checkbox
-                            name="general"
-                            label={strings.subscriptionGeneralAnnouncementsHeading}
-                            value={value.general}
-                            onChange={handleChange}
-                        />
-                    </ListView>
-                </Container>
-                <Container
-                    heading={strings.subscriptionRegionalNotificationsHeading}
-                    headerDescription={strings.subscriptionRegionalNotificationsDescription}
-                    headingLevel={5}
-                >
-                    <Checklist
-                        checkListLayout="grid"
-                        checkListLayoutPreferredGridColumns={5}
-                        name="region"
-                        options={regionOptions}
-                        keySelector={regionKeySelector}
-                        labelSelector={stringValueSelector}
-                        value={value.region}
-                        onChange={handleChange}
-                    />
-                </Container>
-                <Container
-                    heading={strings.subscriptionCountryLevelNotificationsHeading}
-                    headerDescription={strings.subscriptionCountryLevelNotificationsDescription}
-                    headingLevel={5}
-                >
-                    <MultiSelectInput
-                        name="country"
-                        placeholder={strings.subscriptionCountryInputPlaceholder}
-                        options={countryOptions}
-                        keySelector={numericIdSelector}
-                        labelSelector={stringNameSelector}
-                        value={value.country}
-                        onChange={handleChange}
-                    />
-                </Container>
-                <Container
-                    heading={strings.subscriptionDisasterTypesHeading}
-                    headerDescription={strings.subscriptionDisasterTypesDescription}
-                    headingLevel={5}
-                >
-                    <Checklist
-                        name="disasterType"
-                        options={disasterTypeOptions}
-                        keySelector={numericIdSelector}
-                        labelSelector={stringNameSelector}
-                        value={value.disasterType}
-                        onChange={handleChange}
-                        checkListLayout="grid"
-                        checkListLayoutPreferredGridColumns={4}
-                    />
-                </Container>
-                <Container
-                    heading={strings.subscriptionSurgeNotificationsHeading}
-                    headingLevel={5}
-                >
-                    <ListView layout="block">
-                        <Checkbox
-                            name="surge"
-                            label={strings.subscriptionSurgeAlertCheckboxLabel}
-                            value={value.surge}
-                            onChange={handleChange}
-                        />
-                        <Checkbox
-                            name="surgeDM"
-                            label={strings.subscriptionSurgeDeploymentMessagesCheckboxLabel}
-                            value={value.surgeDM}
-                            onChange={handleChange}
-                        />
-                    </ListView>
-                </Container>
-                <Container
-                    heading={strings.subscriptionOtherNotificationsHeading}
-                    headingLevel={5}
-                >
-                    <Checkbox
-                        name="perDueDate"
-                        label={strings.subscriptionPerDueDateCheckboxLabel}
-                        value={value.perDueDate}
-                        onChange={handleChange}
-                    />
-                </Container>
-            </ListView>
-        </Container>
+                <Checkbox
+                    name="weeklyDigest"
+                    label={strings.subscriptionWeeklyDigestHeading}
+                    description={strings.subscriptionWeeklyDigestDescription}
+                    value={value.weeklyDigest}
+                    onChange={handleChange}
+                />
+                <Checkbox
+                    name="newEmergencies"
+                    label={strings.subscriptionNewEmergenciesHeading}
+                    description={strings.subscriptionNewEmergenciesDescription}
+                    value={value.newEmergencies}
+                    onChange={handleChange}
+                />
+                <Checkbox
+                    name="newOperations"
+                    label={strings.subscriptionNewOperationsHeading}
+                    description={strings.subscriptionNewOperationsDescription}
+                    value={value.newOperations}
+                    onChange={handleChange}
+                />
+                <Checkbox
+                    name="general"
+                    label={strings.subscriptionGeneralAnnouncementsHeading}
+                    value={value.general}
+                    onChange={handleChange}
+                />
+            </FieldGroup>
+            <FieldGroup
+                heading={strings.subscriptionRegionalNotificationsHeading}
+                description={strings.subscriptionRegionalNotificationsDescription}
+            >
+                <Checklist
+                    name="region"
+                    ariaLabel={strings.subscriptionRegionalNotificationsHeading}
+                    options={regionOptions}
+                    keySelector={regionKeySelector}
+                    labelSelector={stringValueSelector}
+                    value={value.region}
+                    onChange={handleChange}
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 5 }}
+                />
+            </FieldGroup>
+            <FieldGroup
+                heading={strings.subscriptionCountryLevelNotificationsHeading}
+                description={strings.subscriptionCountryLevelNotificationsDescription}
+            >
+                <CountrySelectInput
+                    name="country"
+                    ariaLabel={strings.subscriptionCountryLevelNotificationsHeading}
+                    placeholder={strings.subscriptionCountryInputPlaceholder}
+                    multiple
+                    value={value.country}
+                    onChange={handleChange}
+                />
+            </FieldGroup>
+            <FieldGroup
+                heading={strings.subscriptionDisasterTypesHeading}
+                description={strings.subscriptionDisasterTypesDescription}
+            >
+                <Checklist
+                    name="disasterType"
+                    ariaLabel={strings.subscriptionDisasterTypesHeading}
+                    options={disasterTypeOptions}
+                    keySelector={numericIdSelector}
+                    labelSelector={stringNameSelector}
+                    value={value.disasterType}
+                    onChange={handleChange}
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 4 }}
+                />
+            </FieldGroup>
+            <FieldGroup heading={strings.subscriptionSurgeNotificationsHeading}>
+                <Checkbox
+                    name="surge"
+                    label={strings.subscriptionSurgeAlertCheckboxLabel}
+                    value={value.surge}
+                    onChange={handleChange}
+                />
+                <Checkbox
+                    name="surgeDM"
+                    label={strings.subscriptionSurgeDeploymentMessagesCheckboxLabel}
+                    value={value.surgeDM}
+                    onChange={handleChange}
+                />
+            </FieldGroup>
+            <FieldGroup heading={strings.subscriptionOtherNotificationsHeading}>
+                <Checkbox
+                    name="perDueDate"
+                    label={strings.subscriptionPerDueDateCheckboxLabel}
+                    value={value.perDueDate}
+                    onChange={handleChange}
+                />
+            </FieldGroup>
+        </Section>
     );
 }
 

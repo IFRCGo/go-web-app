@@ -1,13 +1,12 @@
-import { useCallback } from 'react';
 import { CopyLineIcon } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    Container,
+    Card,
+    DataDisplay,
+    DataDisplayList,
     Description,
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { isDefined } from '@togglecorp/fujs';
 
 import useAlert from '#hooks/useAlert';
@@ -17,74 +16,62 @@ import i18n from './i18n.json';
 
 interface Props {
     data: GoApiResponse<'/api/v2/external-token/{id}/'> | undefined;
-    withoutPadding?: boolean;
 }
 
 function TokenDetails(props: Props) {
-    const {
-        data,
-        withoutPadding,
-    } = props;
+    const { data } = props;
 
     const alert = useAlert();
     const strings = useTranslation(i18n);
 
-    const handleCopyButtonClick = useCallback(
-        (token: string | undefined) => {
-            if (isDefined(token)) {
-                window.navigator.clipboard.writeText(token);
-                alert.show(strings.copySuccessMessage);
-            }
-        },
-        [alert, strings],
-    );
+    const handleCopyButtonClick = (token: string | null | undefined) => {
+        if (isDefined(token)) {
+            window.navigator.clipboard.writeText(token);
+            alert.show(strings.copySuccessMessage);
+        }
+    };
 
     return (
-        <Container
+        <Card
             heading={data?.title}
-            headingLevel={5}
-            headerActions={isDefined(data?.token) && (
+            withCompactHeading
+            withoutHeaderBorder
+            actions={isDefined(data?.token) && (
                 <Button
-                    name={data?.token}
-                    styleVariant="action"
-                    title={strings.copyButtonLabel}
+                    name={data.token}
+                    variant="icon"
+                    ariaLabel={strings.copyButtonLabel}
                     onClick={handleCopyButtonClick}
                 >
                     <CopyLineIcon />
                 </Button>
             )}
-            headerDescription={(
-                <ListView
-                    withSpacingOpticalCorrection
-                    spacing="3xs"
-                    layout="block"
-                >
-                    <TextOutput
-                        label={strings.createdAtLabel}
-                        value={data?.created_at}
-                        valueType="date"
-                        textSize="sm"
-                    />
-                    <TextOutput
-                        label={strings.expiresOnLabel}
-                        value={data?.expire_timestamp}
-                        valueType="date"
-                        textSize="sm"
-                    />
-                </ListView>
-            )}
-            withBackground={!withoutPadding}
-            withPadding={!withoutPadding}
         >
+            <DataDisplayList
+                variant="plain"
+                textSize="sm"
+                spacing="3xs"
+            >
+                <DataDisplay
+                    label={strings.createdAtLabel}
+                    value={data?.created_at}
+                    valueType="date"
+                />
+                <DataDisplay
+                    label={strings.expiresOnLabel}
+                    value={data?.expire_timestamp}
+                    valueType="date"
+                />
+            </DataDisplayList>
             {isDefined(data?.token) && (
                 <Description
                     textSize="sm"
-                    withLightText
+                    variant="light"
                 >
-                    {data?.token}
+                    {data.token}
                 </Description>
             )}
-        </Container>
+        </Card>
     );
 }
 

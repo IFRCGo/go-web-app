@@ -182,7 +182,10 @@ function EapStatus(props: Props) {
 
     return (
         <>
-            <Menu label={statusLabelMapping?.[status] ?? '--'}>
+            <Menu
+                label={statusLabelMapping?.[status] ?? '--'}
+                variant="tertiary"
+            >
                 {eapStatusOptions?.map((option) => (
                     <MenuItem
                         key={option.key}

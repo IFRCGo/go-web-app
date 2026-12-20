@@ -1,23 +1,18 @@
-import {
-    useCallback,
-    useState,
-} from 'react';
+import { useState } from 'react';
 import {
     AddLineIcon,
     DeleteBinTwoLineIcon,
     PencilLineIcon,
 } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    ConfirmButton,
-    Container,
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
-import {
-    useBooleanState,
-    useTranslation,
-} from '@ifrc-go/ui/hooks';
+    Card,
+    DataDisplay,
+    DataDisplayList,
+    Section,
+    useDialogState,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -46,6 +41,9 @@ function EmailPreferences() {
     } = useRequest<'/api/v2/alert-subscription/'>({
         url: '/api/v2/alert-subscription/',
         method: 'GET',
+        // NOTE: the cards stay mounted while the list reloads after an edit,
+        // so the focus can go back to their Edit button
+        preserveResponse: true,
     });
 
     const {
@@ -68,134 +66,104 @@ function EmailPreferences() {
                 { variant: 'danger' },
             );
         },
-
     });
 
     const subscriptionList = subscriptionListResponse?.results;
 
-    const [subscriptionModalVisible, {
-        setTrue: showSubscriptionModal,
-        setFalse: hideSubscriptionModal,
-    }] = useBooleanState(false);
-
+    const subscriptionDialog = useDialogState();
     const [activeSubscriptionId, setActiveSubscriptionId] = useState<number | undefined>();
 
-    const handleSubscriptionModalClose = useCallback(() => {
+    const handleSubscriptionModalClose = () => {
         refetchSubscriptionList();
         setActiveSubscriptionId(undefined);
-        hideSubscriptionModal();
-    }, [refetchSubscriptionList, hideSubscriptionModal]);
+        subscriptionDialog.close();
+    };
 
-    const handleSubscriptionEditClick = useCallback((subId: number) => {
-        showSubscriptionModal();
+    const handleSubscriptionEditClick = (subId: number) => {
+        subscriptionDialog.open();
         setActiveSubscriptionId(subId);
-    }, [setActiveSubscriptionId, showSubscriptionModal]);
+    };
 
-    const handleSubscriptionDelete = useCallback((subId: number) => {
+    const handleSubscriptionDelete = (subId: number) => {
         deleteSubscription({ id: subId });
-    }, [deleteSubscription]);
+    };
 
-    const handleSubscriptionAddClick = useCallback(() => {
-        showSubscriptionModal();
+    const handleSubscriptionAddClick = () => {
+        subscriptionDialog.open();
         setActiveSubscriptionId(undefined);
-    }, [setActiveSubscriptionId, showSubscriptionModal]);
+    };
 
     return (
         <>
-            <Container
+            <Section
                 heading={strings.heading}
-                headerDescription={strings.description}
-                pending={subscriptionListPending}
-                empty={isNotDefined(subscriptionList) || subscriptionList?.length === 0}
-                emptyMessage={strings.emptyMessage}
-                headerActions={(
+                description={strings.description}
+                actions={(
                     <Button
                         name={undefined}
                         onClick={handleSubscriptionAddClick}
-                        title={strings.addSubscriptionLabel}
                         before={<AddLineIcon />}
                     >
                         {strings.addSubscriptionLabel}
                     </Button>
                 )}
-                withHeaderBorder
+                pending={subscriptionListPending}
+                empty={isNotDefined(subscriptionList) || subscriptionList.length === 0}
+                messages={{ empty: strings.emptyMessage }}
             >
-                <ListView
-                    layout="block"
-                    spacing="2xs"
-                >
-                    {subscriptionList?.map((item) => (
-                        <Container
-                            key={item.id}
-                            heading={item.title}
-                            withDarkBackground
-                            withPadding
-                            headerActions={(
-                                <>
-                                    <Button
-                                        name={item.id}
-                                        onClick={handleSubscriptionEditClick}
-                                        title={strings.editSubscriptionTitle}
-                                        before={<PencilLineIcon />}
-                                        styleVariant="action"
-                                        colorVariant="primary"
-                                    >
-                                        {strings.editSubscriptionLabel}
-                                    </Button>
-                                    <ConfirmButton
-                                        name={item.id}
-                                        styleVariant="action"
-                                        colorVariant="primary"
-                                        title={strings.deleteSubscriptionTitle}
-                                        onConfirm={handleSubscriptionDelete}
-                                        // eslint-disable-next-line max-len
-                                        confirmHeading={strings.deleteSubscriptionConfirmationHeading}
-                                        // eslint-disable-next-line max-len
-                                        confirmMessage={strings.deleteSubscriptionConfirmationMessage}
-                                        before={<DeleteBinTwoLineIcon />}
-                                        disabled={subscriptionDeletePending}
-                                    >
-                                        {strings.deleteSubscriptionLabel}
-                                    </ConfirmButton>
-                                </>
-                            )}
-                            headingLevel={5}
-                            withHeaderBorder
-                            spacing="sm"
-                        >
-                            <ListView
-                                layout="grid"
-                                withSpacingOpticalCorrection
-                                spacing="xs"
-                            >
-                                <TextOutput
-                                    label={strings.alertFrequencies}
-                                    value={isDefined(item.alert_per_day)
-                                        ? item.alert_per_day_display
-                                        : strings.unlimitedOption}
-                                    strongLabel
-                                />
-                                <TextOutput
-                                    label={strings.regions}
-                                    value={item.regions_detail.map((c) => c.name).join(', ')}
-                                    strongLabel
-                                />
-                                <TextOutput
-                                    label={strings.countries}
-                                    value={item.countries_detail.map((c) => c.name).join(', ')}
-                                    strongLabel
-                                />
-                                <TextOutput
-                                    label={strings.disasters}
-                                    value={item.hazard_types_detail.map((c) => c.name).join(', ')}
-                                    strongLabel
-                                />
-                            </ListView>
-                        </Container>
-                    ))}
-                </ListView>
-            </Container>
-            {subscriptionModalVisible && isDefined(user?.id) && (
+                {subscriptionList?.map((item) => (
+                    <Card
+                        key={item.id}
+                        heading={item.title}
+                        withCompactHeading
+                        actions={(
+                            <>
+                                <Button
+                                    name={item.id}
+                                    onClick={handleSubscriptionEditClick}
+                                    variant="tertiary"
+                                    before={<PencilLineIcon />}
+                                >
+                                    {strings.editSubscriptionLabel}
+                                </Button>
+                                <Button
+                                    name={item.id}
+                                    onConfirm={handleSubscriptionDelete}
+                                    confirmHeading={strings.deleteSubscriptionConfirmationHeading}
+                                    confirmMessage={strings.deleteSubscriptionConfirmationMessage}
+                                    variant="tertiary"
+                                    before={<DeleteBinTwoLineIcon />}
+                                    disabled={subscriptionDeletePending}
+                                >
+                                    {strings.deleteSubscriptionLabel}
+                                </Button>
+                            </>
+                        )}
+                    >
+                        <DataDisplayList layout="grid">
+                            <DataDisplay
+                                label={strings.alertFrequencies}
+                                value={isDefined(item.alert_per_day)
+                                    ? item.alert_per_day_display
+                                    : strings.unlimitedOption}
+                            />
+                            <DataDisplay
+                                label={strings.regions}
+                                value={item.regions_detail.map((region) => region.name).join(', ')}
+                            />
+                            <DataDisplay
+                                label={strings.countries}
+                                value={item.countries_detail.map((country) => country.name).join(', ')}
+                            />
+                            <DataDisplay
+                                label={strings.disasters}
+                                value={item.hazard_types_detail.map((hazard) => hazard.name).join(', ')}
+                            />
+                        </DataDisplayList>
+                    </Card>
+                ))}
+            </Section>
+            {subscriptionDialog.isOpen && isDefined(user?.id) && (
                 <SubscriptionModal
                     onClose={handleSubscriptionModalClose}
                     subscriptionId={activeSubscriptionId}

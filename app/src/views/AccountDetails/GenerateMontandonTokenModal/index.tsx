@@ -1,14 +1,13 @@
-import { useCallback } from 'react';
-import {
-    Button,
-    ListView,
-    Modal,
-    TextInput,
-} from '@ifrc-go/ui';
 import {
     useBooleanState,
     useTranslation,
 } from '@ifrc-go/ui/hooks';
+import {
+    Button,
+    Description,
+    Dialog,
+    TextInput,
+} from '@ifrc-go/ui/next';
 import {
     resolveToComponent,
     resolveToString,
@@ -18,14 +17,13 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
 import useInputState from '#hooks/useInputState';
 import { useLazyRequest } from '#utils/restRequest';
 
 import TokenDetails from '../TokenDetails';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 const MIN_TITLE_LENGTH = 3;
 
@@ -56,102 +54,85 @@ function GenerateMontandonTokenModal(props: Props) {
         onSuccess: onCreate,
     });
 
-    const handleAcceptAndGenerateClick = useCallback(
-        (title: string | undefined) => {
-            if (isDefined(title) && title.length >= MIN_TITLE_LENGTH) {
-                setAcceptedTrue();
-                triggerGenerateTokenRequest(title);
-            }
-        },
-        [setAcceptedTrue, triggerGenerateTokenRequest],
-    );
+    const handleAcceptAndGenerateClick = (title: string | undefined) => {
+        if (isDefined(title) && title.length >= MIN_TITLE_LENGTH) {
+            setAcceptedTrue();
+            triggerGenerateTokenRequest(title);
+        }
+    };
+
+    const titleTooShort = isNotDefined(tokenTitle)
+        || tokenTitle.trim().length < MIN_TITLE_LENGTH;
 
     return (
-        <Modal
-            className={styles.generateMontandonTokenModal}
+        <Dialog
             heading={strings.title}
             onClose={onClose}
-            headerDescription={!accepted && resolveToComponent(
+            description={!accepted && resolveToComponent(
                 strings.description,
                 {
                     termsLink: (
                         <Link
                             to="termsAndConditions"
+                            variant="underline"
                             withLinkIcon
-                            withUnderline
-                            spacing="xs"
                         >
                             {strings.termsAndConditionLabel}
                         </Link>
                     ),
                 },
             )}
-            footerActions={(
-                <ListView spacing="sm">
-                    {!accepted && (
-                        <>
-                            <Button
-                                name={undefined}
-                                onClick={onClose}
-                            >
-                                {strings.cancelButtonLabel}
-                            </Button>
-                            <Button
-                                name={tokenTitle}
-                                onClick={handleAcceptAndGenerateClick}
-                                disabled={isNotDefined(tokenTitle)
-                                    || tokenTitle.trim().length < MIN_TITLE_LENGTH}
-                                styleVariant="filled"
-                            >
-                                {strings.acceptButtonLabel}
-                            </Button>
-                        </>
-                    )}
-                    {accepted && (
-                        <Button
-                            name={undefined}
-                            onClick={onClose}
-                        >
-                            {strings.doneButtonLabel}
-                        </Button>
-                    )}
-                </ListView>
+            footerActions={accepted ? (
+                <Button
+                    name={undefined}
+                    onClick={onClose}
+                >
+                    {strings.doneButtonLabel}
+                </Button>
+            ) : (
+                <>
+                    <Button
+                        name={undefined}
+                        onClick={onClose}
+                    >
+                        {strings.cancelButtonLabel}
+                    </Button>
+                    <Button
+                        name={tokenTitle}
+                        onClick={handleAcceptAndGenerateClick}
+                        disabled={titleTooShort}
+                        variant="primary"
+                    >
+                        {strings.acceptButtonLabel}
+                    </Button>
+                </>
             )}
             pending={tokenPending}
             errored={isDefined(tokenError)}
-            errorMessage={tokenError?.value.messageForNotification}
-            withHeaderBorder
-            withFooterBorder
+            messages={{ errored: tokenError?.value.messageForNotification }}
         >
-            <ListView layout="block">
-                {!accepted && (
-                    <TextInput
-                        name="tokenTitle"
-                        label={strings.titleInputLabel}
-                        value={tokenTitle}
-                        onChange={setTokenTitle}
-                        hint={
-                            resolveToString(
-                                strings.titleInputHint,
-                                { minCharacters: MIN_TITLE_LENGTH },
-                            )
-                        }
-                        placeholder={strings.titleInputPlaceholder}
-                    />
-                )}
-                {accepted && (
-                    <>
-                        <TokenDetails
-                            data={tokenResponse}
-                            withoutPadding
-                        />
-                        <div className={styles.note}>
-                            {strings.tokenNote}
-                        </div>
-                    </>
-                )}
-            </ListView>
-        </Modal>
+            {!accepted && (
+                <TextInput
+                    name="tokenTitle"
+                    label={strings.titleInputLabel}
+                    value={tokenTitle}
+                    onChange={setTokenTitle}
+                    hint={resolveToString(
+                        strings.titleInputHint,
+                        { minCharacters: MIN_TITLE_LENGTH },
+                    )}
+                    placeholder={strings.titleInputPlaceholder}
+                />
+            )}
+            {accepted && (
+                <>
+                    <TokenDetails data={tokenResponse} />
+                    <Description variant="brand">
+                        {strings.tokenNote}
+                    </Description>
+                </>
+            )}
+        </Dialog>
     );
 }
 

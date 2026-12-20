@@ -1,21 +1,16 @@
+import { useMemo } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    useCallback,
-    useMemo,
-} from 'react';
-import {
+    Alert,
     Button,
     Checklist,
-    Container,
-    ExpandableContainer,
-    InputError,
-    ListView,
-    Modal,
-    Radio,
+    Dialog,
+    ExpandableSection,
+    FieldGroup,
     RadioInput,
     Switch,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     numericIdSelector,
     resolveToString,
@@ -35,7 +30,6 @@ import {
     useForm,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
 import { type components } from '#generated/types';
 import useCountry from '#hooks/domain/useCountry';
 import { type DisasterType } from '#hooks/domain/useDisasterType';
@@ -56,9 +50,16 @@ import formSchema, {
 import i18n from './i18n.json';
 
 type SubscriptionPostRequestBody = GoApiBody<'/api/v2/alert-subscription/{id}/', 'POST'>;
-type AlertPerDayEnums = components['schemas']['NotificationsAlertPerDayEnum'];
+type AlertPerDayEnum = components['schemas']['NotificationsAlertPerDayEnum'];
 
-function alertPerDayKeySelector(option: AlertPerDayEnums) {
+// NOTE: "No limit" is offered next to the limits and clears the limit
+const ALERT_PER_DAY_UNLIMITED = 'unlimited';
+interface AlertPerDayOption {
+    key: AlertPerDayEnum['key'] | typeof ALERT_PER_DAY_UNLIMITED;
+    value: string;
+}
+
+function alertPerDayKeySelector(option: AlertPerDayOption) {
     return option.key;
 }
 
@@ -78,7 +79,7 @@ function SubscriptionModal(props: Props) {
     } = props;
 
     const {
-        notifications_alert_per_day: alertPerDayOptions,
+        notifications_alert_per_day: alertPerDayEnums,
         api_region_name: regionOptions,
     } = useGlobalEnums();
 
@@ -99,6 +100,11 @@ function SubscriptionModal(props: Props) {
             id: 12,
             name: strings.floodLabel,
         },
+    ];
+
+    const alertPerDayOptions: AlertPerDayOption[] = [
+        ...(alertPerDayEnums ?? []),
+        { key: ALERT_PER_DAY_UNLIMITED, value: strings.unlimitedOptionValue },
     ];
 
     const defaultFormValue: PartialFormFields = useMemo(() => ({
@@ -207,43 +213,36 @@ function SubscriptionModal(props: Props) {
         },
     });
 
-    const handleUnlimitedAlertsRadioClick = useCallback(() => {
+    const handleAlertPerDayChange = (key: AlertPerDayOption['key']) => {
         // NOTE: Setting undefined as forms don't handle null values
         // Null value is required to set alert frequency to unlimited
-        setFieldValue(undefined, 'alert_per_day');
-    }, [setFieldValue]);
+        setFieldValue(key === ALERT_PER_DAY_UNLIMITED ? undefined : key, 'alert_per_day');
+    };
 
-    const handleFinalSubmit = useCallback(
-        (formValues: PartialFormFields) => {
-            if (isDefined(subscriptionId)) {
-                updateSubscription({
-                    ...formValues,
-                    // NOTE: @frozenhelium Will undefined be set to null by default?
-                    alert_per_day: isNotDefined(formValues.alert_per_day)
-                        ? null
-                        : formValues.alert_per_day,
-                } as SubscriptionRequestBody);
-            } else {
-                createSubscription({
-                    ...formValues,
-                    // NOTE: @frozenhelium Will undefined be set to null by default?
-                    alert_per_day: isNotDefined(formValues.alert_per_day)
-                        ? null
-                        : formValues.alert_per_day,
-                } as SubscriptionPostRequestBody);
-            }
-        },
-        [subscriptionId, updateSubscription, createSubscription],
+    const handleFinalSubmit = (formValues: PartialFormFields) => {
+        // NOTE: an unset limit is sent as null, which means no limit
+        const alertPerDay = isNotDefined(formValues.alert_per_day)
+            ? null
+            : formValues.alert_per_day;
+
+        if (isDefined(subscriptionId)) {
+            updateSubscription({
+                ...formValues,
+                alert_per_day: alertPerDay,
+            } as SubscriptionRequestBody);
+        } else {
+            createSubscription({
+                ...formValues,
+                alert_per_day: alertPerDay,
+            } as SubscriptionPostRequestBody);
+        }
+    };
+
+    const handleUpdateButtonClick = createSubmitHandler(
+        validate,
+        setError,
+        handleFinalSubmit,
     );
-
-    const handleUpdateButtonClick = useCallback(() => {
-        const handler = createSubmitHandler(
-            validate,
-            setError,
-            handleFinalSubmit,
-        );
-        handler();
-    }, [handleFinalSubmit, validate, setError]);
 
     const countries = useCountry();
     const countryDetailsById = useMemo(() => (
@@ -290,7 +289,7 @@ function SubscriptionModal(props: Props) {
         )
     ), [value.regions]);
 
-    const updateRegionSelection = useCallback((isSelected: boolean, region: number) => {
+    const updateRegionSelection = (isSelected: boolean, region: number) => {
         setFieldValue(
             (selectedRegions: number[] | undefined = []) => {
                 const regionIndex = selectedRegions.findIndex(
@@ -314,9 +313,9 @@ function SubscriptionModal(props: Props) {
             },
             'regions' as const,
         );
-    }, [setFieldValue]);
+    };
 
-    const updateCountrySelection = useCallback((isSelected: boolean, country: number) => {
+    const updateCountrySelection = (isSelected: boolean, country: number) => {
         setFieldValue(
             (selectedCountries: number[] | undefined = []) => {
                 const countryIndex = selectedCountries.findIndex(
@@ -342,13 +341,19 @@ function SubscriptionModal(props: Props) {
         if (isSelected) {
             const countryDetails = countryDetailsById[country];
             if (isDefined(countryDetails?.region)) {
-                updateRegionSelection(false, countryDetails?.region);
+                updateRegionSelection(false, countryDetails.region);
             }
         }
-    }, [setFieldValue, countryDetailsById, updateRegionSelection]);
+    };
+
+    const formErrorMessage = getErrorString(formError);
+    const regionSelectionError = [
+        getErrorString(error?.regions),
+        getErrorString(error?.countries),
+    ].filter(isDefined).join(' ') || undefined;
 
     return (
-        <Modal
+        <Dialog
             heading={isDefined(subscriptionId)
                 ? strings.editSubscriptionHeading
                 : strings.addSubscriptionHeading}
@@ -358,7 +363,7 @@ function SubscriptionModal(props: Props) {
                 || updateSubscriptionPending
                 || createSubscriptionPending}
             footerActions={(
-                <ListView spacing="sm">
+                <>
                     <Button
                         name={undefined}
                         onClick={onClose}
@@ -368,164 +373,122 @@ function SubscriptionModal(props: Props) {
                     <Button
                         name={undefined}
                         onClick={handleUpdateButtonClick}
-                        styleVariant="filled"
+                        variant="primary"
                         disabled={pristine
                             || updateSubscriptionPending
                             || createSubscriptionPending}
                     >
                         {strings.updateButtonLabel}
                     </Button>
-                </ListView>
-            )}
-            withHeaderBorder
-            headerDescription={(
-                <NonFieldError error={error} />
+                </>
             )}
         >
-            <ListView
-                layout="block"
-                spacing="xl"
-            >
+            {isDefined(formErrorMessage) && (
+                <Alert
+                    name="subscription-form-error"
+                    status="negative"
+                    heading={formErrorMessage}
+                    withoutCloseButton
+                />
+            )}
+            <FieldGroup>
                 <TextInput
                     name="title"
-                    value={value.title}
-                    onChange={setFieldValue}
-                    error={error?.title}
                     label={strings.subscriptionTitleLabel}
                     placeholder={strings.subscriptionTitlePlaceholder}
+                    value={value.title}
+                    onChange={setFieldValue}
+                    error={getErrorString(error?.title)}
+                    required
                 />
-                <Container
-                    heading={strings.alertPerDayLabel}
-                    headerDescription={strings.alertPerDayDescription}
-                    spacing="sm"
-                    withContentWell
-                    headingLevel={5}
-                >
-                    <ListView
-                        withStartAlignment
-                        spacing="3xs"
-                    >
-                        <RadioInput
-                            name="alert_per_day"
-                            options={alertPerDayOptions}
-                            keySelector={alertPerDayKeySelector}
-                            labelSelector={stringValueSelector}
-                            value={value.alert_per_day}
-                            onChange={setFieldValue}
-                            error={error?.alert_per_day}
-                        />
-                        <Radio
-                            name={undefined}
-                            value={isNotDefined(value.alert_per_day)}
-                            onClick={handleUnlimitedAlertsRadioClick}
-                        >
-                            {strings.unlimitedOptionValue}
-                        </Radio>
-                    </ListView>
-                </Container>
-                <Container
-                    heading={strings.regionSelectionHeading}
-                    headerDescription={strings.regionSelectionDescription}
-                    spacing="sm"
-                    headingLevel={5}
-                >
-                    <ListView
-                        layout="block"
-                        spacing="2xs"
-                    >
-                        {regionOptions?.map((region) => {
-                            const regionCountries = regionGroupedCountries[region.key];
-                            const selectedCountries = regionCountries?.filter(
-                                (country) => !!selectedCountriesIdMap?.[country.id],
-                            );
-                            const hasSelectedCountries = isDefined(selectedCountries)
-                                && selectedCountries?.length > 0;
+            </FieldGroup>
+            <FieldGroup
+                heading={strings.alertPerDayLabel}
+                description={strings.alertPerDayDescription}
+            >
+                <RadioInput
+                    name="alert_per_day"
+                    ariaLabel={strings.alertPerDayLabel}
+                    options={alertPerDayOptions}
+                    keySelector={alertPerDayKeySelector}
+                    labelSelector={stringValueSelector}
+                    value={value.alert_per_day ?? ALERT_PER_DAY_UNLIMITED}
+                    onChange={handleAlertPerDayChange}
+                    error={getErrorString(error?.alert_per_day)}
+                />
+            </FieldGroup>
+            <FieldGroup
+                heading={strings.regionSelectionHeading}
+                description={strings.regionSelectionDescription}
+                error={regionSelectionError}
+                required
+            >
+                {regionOptions?.map((region) => {
+                    const regionCountries = regionGroupedCountries[region.key];
+                    const numSelectedCountries = regionCountries?.filter(
+                        (country) => !!selectedCountriesIdMap?.[country.id],
+                    ).length ?? 0;
+                    const hasSelectedCountries = numSelectedCountries > 0;
+                    const countriesSelectedText = hasSelectedCountries
+                        ? resolveToString(
+                            strings.countriesSelectedLabel,
+                            {
+                                numCountries: numSelectedCountries,
+                                countryLabel: numSelectedCountries > 1
+                                    ? strings.countryLabelPlural
+                                    : strings.countryLabelSingular,
+                            },
+                        )
+                        : undefined;
 
-                            return (
-                                <ExpandableContainer
-                                    key={region.key}
-                                    heading={region.value}
-                                    headingLevel={6}
-                                    withDarkBackground
-                                    withPadding
-                                    headerActions={(
-                                        <>
-                                            {hasSelectedCountries && (
-                                                <div>
-                                                    {resolveToString(
-                                                        strings.countriesSelectedLabel,
-                                                        {
-                                                            numCountries: selectedCountries?.length,
-                                                            // eslint-disable-next-line max-len
-                                                            countryLabel: (selectedCountries?.length ?? 0) > 1
-                                                                ? strings.countryLabelPlural
-                                                                : strings.countryLabelSingular,
-                                                        },
-                                                    )}
-                                                </div>
-                                            )}
-                                            <Switch
-                                                name={region.key}
-                                                value={!!selectedRegionIdMap?.[region.key]
-                                                    || hasSelectedCountries}
-                                                onChange={updateRegionSelection}
-                                                disabled={hasSelectedCountries}
-                                            />
-                                        </>
-                                    )}
-                                >
-                                    <ListView
-                                        layout="grid"
-                                        numPreferredGridColumns={5}
-                                        spacing="2xs"
-                                    >
-                                        {regionCountries?.map((country) => (
-                                            <Switch
-                                                key={country.id}
-                                                name={country.id}
-                                                label={country.name}
-                                                value={selectedCountriesIdMap?.[country.id]}
-                                                onChange={updateCountrySelection}
-                                                withBackground
-                                                withInvertedView
-                                            />
-                                        ))}
-                                    </ListView>
-                                </ExpandableContainer>
-                            );
-                        })}
-                        {error?.regions && (
-                            <InputError>
-                                {getErrorString(error.regions)}
-                            </InputError>
-                        )}
-                        {error?.countries && (
-                            <InputError>
-                                {getErrorString(error?.countries)}
-                            </InputError>
-                        )}
-                    </ListView>
-                </Container>
-                <Container
-                    heading={strings.hazardTypeHeading}
-                    headerDescription={strings.hazardTypeDescription}
-                    spacing="sm"
-                    headingLevel={5}
-                >
-                    <Checklist
-                        name="hazard_types"
-                        options={disasterTypeOptions}
-                        keySelector={numericIdSelector}
-                        labelSelector={disasterTypeLabelSelector}
-                        value={value.hazard_types}
-                        onChange={setFieldValue}
-                        checkListLayout="grid"
-                        checkListLayoutPreferredGridColumns={5}
-                        error={getErrorString(error?.hazard_types)}
-                    />
-                </Container>
-            </ListView>
-        </Modal>
+                    return (
+                        <ExpandableSection
+                            key={region.key}
+                            heading={region.value}
+                            description={countriesSelectedText}
+                            actions={(
+                                <Switch
+                                    name={region.key}
+                                    ariaLabel={region.value}
+                                    value={!!selectedRegionIdMap?.[region.key]
+                                        || hasSelectedCountries}
+                                    onChange={updateRegionSelection}
+                                    disabled={hasSelectedCountries}
+                                />
+                            )}
+                            layout="grid"
+                            layoutOptions={{ numPreferredColumns: 5 }}
+                        >
+                            {regionCountries?.map((country) => (
+                                <Switch
+                                    key={country.id}
+                                    name={country.id}
+                                    label={country.name}
+                                    value={selectedCountriesIdMap?.[country.id]}
+                                    onChange={updateCountrySelection}
+                                />
+                            ))}
+                        </ExpandableSection>
+                    );
+                })}
+            </FieldGroup>
+            <FieldGroup
+                heading={strings.hazardTypeHeading}
+                description={strings.hazardTypeDescription}
+                required
+            >
+                <Checklist
+                    name="hazard_types"
+                    ariaLabel={strings.hazardTypeHeading}
+                    options={disasterTypeOptions}
+                    keySelector={numericIdSelector}
+                    labelSelector={disasterTypeLabelSelector}
+                    value={value.hazard_types}
+                    onChange={setFieldValue}
+                    error={getErrorString(error?.hazard_types)}
+                />
+            </FieldGroup>
+        </Dialog>
     );
 }
 
