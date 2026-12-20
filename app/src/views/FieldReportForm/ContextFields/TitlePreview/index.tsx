@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { DataDisplay } from '@ifrc-go/ui/next';
 
 import useAlert from '#hooks/useAlert';
 import useDebouncedValue from '#hooks/useDebouncedValue';
@@ -63,10 +63,9 @@ function TitlePreview(props: Props) {
     });
 
     return (
-        <TextOutput
-            value={generateTitleResponse?.title}
+        <DataDisplay
             label={strings.titlePreview}
-            strongLabel
+            value={generateTitleResponse?.title}
         />
     );
 }

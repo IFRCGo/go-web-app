@@ -2,6 +2,7 @@
     "namespace": "termsAndConditions",
     "strings": {
         "termsAndConditionTitle": "Terms and Conditions",
+        "termsAndConditionsNavigationLabel": "Terms and conditions sections",
         "termsAndConditionsDescription1": "The IFRC GO is a Red Cross Crescent platform that to connect information on emergency needs with the the right response. This goal is achieved by making sure that the information – or data – we use is both accurate and accessible. Better data enables the Movement to respond more effectively to the needs of disaster-affected people.",
         "termsAndConditionsDescription2": "At present some data on the GO platform is visible to everyone. Access to certain National Society data requires registration and is restricted to the IFRC, ICRC, and the National Societies and is managed by IFRC.",
         "termsAndConditionsDescription3": "The Montandon is a public good with applications beyond IFRC. It contains information about natural hazards, their impacts, and what actions were taken when, where, by whom, and to what effect.",

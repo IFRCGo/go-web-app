@@ -1,11 +1,11 @@
 import { useContext } from 'react';
 import { Outlet } from 'react-router-dom';
-import { NavigationTabList } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { NavigationTabList } from '@ifrc-go/ui/next';
 
-import NavigationTab from '#components/NavigationTab';
-import Page from '#components/Page';
-import WikiLink from '#components/WikiLink';
+import NavigationTab from '#components/next/NavigationTab';
+import Page from '#components/next/Page';
+import WikiLink from '#components/next/WikiLink';
 import UserContext from '#contexts/user';
 import useUserMe from '#hooks/domain/useUserMe';
 import { getUserName } from '#utils/domain/user';
@@ -31,25 +31,27 @@ export function Component() {
                     ? getUserName(userMe)
                     : userDetails?.displayName ?? '--'
             }
+            navigation={(
+                <NavigationTabList ariaLabel={strings.accountNavigationLabel}>
+                    <NavigationTab
+                        to="accountDetails"
+                    >
+                        {strings.accountDetailsTabTitle}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="accountMyFormsLayout"
+                        parentRoute
+                    >
+                        {strings.accountMyFormTabTitle}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="accountNotifications"
+                    >
+                        {strings.accountNotificationTabTitle}
+                    </NavigationTab>
+                </NavigationTabList>
+            )}
         >
-            <NavigationTabList>
-                <NavigationTab
-                    to="accountDetails"
-                >
-                    {strings.accountDetailsTabTitle}
-                </NavigationTab>
-                <NavigationTab
-                    to="accountMyFormsLayout"
-                    parentRoute
-                >
-                    {strings.accountMyFormTabTitle}
-                </NavigationTab>
-                <NavigationTab
-                    to="accountNotifications"
-                >
-                    {strings.accountNotificationTabTitle}
-                </NavigationTab>
-            </NavigationTabList>
             <Outlet />
         </Page>
     );

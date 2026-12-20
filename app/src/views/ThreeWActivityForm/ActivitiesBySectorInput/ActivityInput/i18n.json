@@ -1,7 +1,6 @@
 {
     "namespace": "threeWActivityForm",
     "strings": {
-        "deleteActivityTitle": "Delete activity",
         "customActivityHeading": "Custom Activity",
         "deleteButton": "Delete",
         "activityTitleLabel": "Activity Title",
@@ -16,12 +15,12 @@
         "amountLabel": "Amount in CHF",
         "pointCountLabel": "No of Locations",
         "locationsContainerHeading": "Locations",
-        "locationsButtonTitle": "Add locations",
         "addLocationButtonLabel": "Add Location",
         "suppliesContainerHeading": "Supplies",
         "addActionButtonLabel": "Add Action Supply",
         "customSuppliesContainerHeading": "Custom Supplies",
         "addCustomSupplyButtonTitle": "Add custom supply",
-        "activityDetailsLabel": "Activity Details"
+        "activityDetailsLabel": "Activity Details",
+        "peopleHouseholdsLabel": "Reach reported in"
     }
 }

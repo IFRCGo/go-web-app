@@ -1,11 +1,11 @@
-import {
-    Message,
-    Modal,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Dialog,
+    Message,
+} from '@ifrc-go/ui/next';
 import { isDefined } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
 import { useRequest } from '#utils/restRequest';
 
 import i18n from './i18n.json';
@@ -44,30 +44,32 @@ function FlashUpdateExportModal(props: Props) {
     });
 
     return (
-        <Modal
+        <Dialog
             heading={strings.flashUpdateExportTitle}
             onClose={onClose}
         >
             {exportPending && (
                 <Message
                     pending
-                    title={strings.flashUpdateWaiting}
+                    heading={strings.flashUpdateWaiting}
                 />
             )}
             {isDefined(exportResponseError) && (
                 <Message
-                    title={strings.flashUpdateExportFailed}
+                    status="negative"
+                    heading={strings.flashUpdateExportFailed}
                     description={exportResponseError.value.messageForNotification}
                 />
             )}
             {isDefined(exportResponse) && (
                 <Message
-                    title={strings.flashUpdateExportCompleted}
+                    status="positive"
+                    heading={strings.flashUpdateExportCompleted}
                     description={strings.flashUpdateExportCompletedDescription}
                     actions={(
                         <Link
-                            colorVariant="primary"
-                            href={exportResponse?.url}
+                            href={exportResponse.url}
+                            variant="primary"
                             external
                         >
                             {strings.flashUpdateDownload}
@@ -75,7 +77,7 @@ function FlashUpdateExportModal(props: Props) {
                     )}
                 />
             )}
-        </Modal>
+        </Dialog>
     );
 }
 

@@ -1,18 +1,13 @@
-import {
-    useCallback,
-    useMemo,
-} from 'react';
 import { useParams } from 'react-router-dom';
 import { PencilFillIcon } from '@ifrc-go/icons';
-import {
-    Container,
-    DateOutput,
-    ListView,
-    Message,
-    RawList,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    DataDisplayList,
+    DateDisplay,
+    Message,
+    Section,
+} from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 import {
     isDefined,
@@ -20,25 +15,15 @@ import {
     listToMap,
 } from '@togglecorp/fujs';
 
-import DetailsFailedToLoadMessage from '#components/domain/DetailsFailedToLoadMessage';
-import Link from '#components/Link';
-import Page from '#components/Page';
+import DetailsFailedToLoadMessage from '#components/next/domain/DetailsFailedToLoadMessage';
+import Link from '#components/next/Link';
+import Page from '#components/next/Page';
 import { getUserName } from '#utils/domain/user';
-import {
-    type GoApiResponse,
-    useRequest,
-} from '#utils/restRequest';
+import { useRequest } from '#utils/restRequest';
 
-import ActivityListItem, { type Props as ActivityListItemProps } from './ActivityListItem';
+import ActivityListItem from './ActivityListItem';
 
 import i18n from './i18n.json';
-
-type ProjectItem = NonNullable<GoApiResponse<'/api/v2/emergency-project/'>['results']>[number];
-type ActivityItem = NonNullable<ProjectItem['activities']>[number];
-
-function simplifiedKeySelector(item: ActivityItem) {
-    return item.id;
-}
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
@@ -87,23 +72,13 @@ export function Component() {
     // activity_lead = national_society
     const nationalSocietyName = activityResponse?.reporting_ns_details?.society_name;
 
-    const supplyMapping = useMemo(() => (
-        listToMap(
-            optionsResponse?.actions?.flatMap(
-                (detail) => detail.supplies_details,
-            ).filter(isDefined),
-            (detail) => detail.id,
-            (detail) => detail,
-        )
-    ), [optionsResponse?.actions]);
-
-    const simplifiedReportListRendererParams = useCallback((
-        _: number,
-        data: ActivityItem,
-    ): ActivityListItemProps => ({
-        activityItem: data,
-        supplyMapping,
-    }), [supplyMapping]);
+    const supplyMapping = listToMap(
+        optionsResponse?.actions?.flatMap(
+            (detail) => detail.supplies_details,
+        ).filter(isDefined),
+        (detail) => detail.id,
+        (detail) => detail,
+    );
 
     const shouldHideDetails = fetchingActivity
         || isDefined(activityResponseError);
@@ -114,11 +89,10 @@ export function Component() {
             heading={heading}
             actions={(
                 <Link
-                    colorVariant="primary"
-                    styleVariant="outline"
                     to="threeWActivityEdit"
                     urlParams={{ activityId }}
                     before={<PencilFillIcon />}
+                    variant="secondary"
                     disabled={shouldHideDetails}
                 >
                     {strings.emergencyEdit}
@@ -128,20 +102,14 @@ export function Component() {
                 resolveToComponent(
                     strings.emergencyLastModifiedOnTitle,
                     {
-                        date: (
-                            <DateOutput
-                                value={modifiedAt}
-                            />
-                        ),
+                        date: <DateDisplay value={modifiedAt} />,
                         user: getUserName(modifiedBy),
                     },
                 )
             )}
         >
             {fetchingActivity && (
-                <Message
-                    pending
-                />
+                <Message pending />
             )}
             {isDefined(activityResponseError) && (
                 <DetailsFailedToLoadMessage
@@ -150,91 +118,74 @@ export function Component() {
             )}
             {!shouldHideDetails && (
                 <>
-                    <Container>
-                        <ListView
-                            layout="block"
-                            withSpacingOpticalCorrection
-                        >
-                            <TextOutput
-                                label={strings.emergencyIFRCSupportedOperation}
-                                value={(
-                                    <Link
-                                        to="emergencyOverview"
-                                        urlParams={{ emergencyId: eventId }}
-                                        withUnderline
-                                    >
-                                        {eventName}
-                                    </Link>
-                                )}
-                                strongLabel
-                            />
-                            <TextOutput
-                                label={strings.emergencyCountry}
-                                value={(
-                                    <Link
-                                        to="countriesLayout"
-                                        urlParams={{ countryId }}
-                                        withUnderline
-                                    >
-                                        {countryName}
-                                    </Link>
-                                )}
-                                strongLabel
-                            />
-                            <TextOutput
-                                label={strings.emergencyProvince}
-                                value={districtsName}
-                                strongLabel
-                            />
-                            <TextOutput
-                                label={strings.emergencyStartDate}
-                                value={startDate}
-                                valueType="date"
-                                strongLabel
-                            />
-                            <TextOutput
-                                label={strings.emergencyStatus}
-                                value={statusName}
-                                strongLabel
-                            />
-                            <TextOutput
-                                label={strings.emergencyActivityLead}
-                                value={activityLeadName}
-                                strongLabel
-                            />
-                            {activityLead === 'deployed_eru' && (
-                                <TextOutput
-                                    label={strings.emergencyERU}
-                                    value={eruNationalSocietyName}
-                                    strongLabel
-                                />
+                    <DataDisplayList>
+                        <DataDisplay
+                            label={strings.emergencyIFRCSupportedOperation}
+                            value={(
+                                <Link
+                                    to="emergencyOverview"
+                                    urlParams={{ emergencyId: eventId }}
+                                    variant="underline"
+                                >
+                                    {eventName}
+                                </Link>
                             )}
-                            {activityLead === 'national_society' && (
-                                <TextOutput
-                                    label={strings.emergencyNationalSociety}
-                                    value={nationalSocietyName}
-                                    strongLabel
-                                />
+                        />
+                        <DataDisplay
+                            label={strings.emergencyCountry}
+                            value={(
+                                <Link
+                                    to="countriesLayout"
+                                    urlParams={{ countryId }}
+                                    variant="underline"
+                                >
+                                    {countryName}
+                                </Link>
                             )}
-                        </ListView>
-                    </Container>
-                    <Container
+                        />
+                        <DataDisplay
+                            label={strings.emergencyProvince}
+                            value={districtsName}
+                        />
+                        <DataDisplay
+                            label={strings.emergencyStartDate}
+                            value={startDate}
+                            valueType="date"
+                        />
+                        <DataDisplay
+                            label={strings.emergencyStatus}
+                            value={statusName}
+                        />
+                        <DataDisplay
+                            label={strings.emergencyActivityLead}
+                            value={activityLeadName}
+                        />
+                        {activityLead === 'deployed_eru' && (
+                            <DataDisplay
+                                label={strings.emergencyERU}
+                                value={eruNationalSocietyName}
+                            />
+                        )}
+                        {activityLead === 'national_society' && (
+                            <DataDisplay
+                                label={strings.emergencyNationalSociety}
+                                value={nationalSocietyName}
+                            />
+                        )}
+                    </DataDisplayList>
+                    <Section
                         heading={strings.emergencyActivities}
-                        withHeaderBorder
-                        pending={fetchingActivity}
+                        layout="grid"
+                        layoutOptions={{ numPreferredColumns: 3, minColumnSize: 'md' }}
                     >
-                        <ListView
-                            layout="block"
-                            withSpacingOpticalCorrection
-                        >
-                            <RawList
-                                data={activityResponse?.activities}
-                                renderer={ActivityListItem}
-                                rendererParams={simplifiedReportListRendererParams}
-                                keySelector={simplifiedKeySelector}
+                        {activityResponse?.activities?.map((activity) => (
+                            <ActivityListItem
+                                key={activity.id}
+                                activityItem={activity}
+                                supplyMapping={supplyMapping}
                             />
-                        </ListView>
-                    </Container>
+                        ))}
+                    </Section>
                 </>
             )}
         </Page>

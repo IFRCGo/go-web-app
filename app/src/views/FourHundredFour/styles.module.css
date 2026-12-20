@@ -1,42 +1,15 @@
-.main-container {
-    display: flex;
+/* FIXME: the library has no decorative background for a page's main area */
+.background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0.2;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+}
 
-    .main {
-        display: flex;
-        align-items: center;
-        flex-direction: column;
-        flex-grow: 1;
-        justify-content: center;
-        gap: var(--go-ui-spacing-xl);
-
-        .background-layer {
-            position: absolute;
-            top: 0;
-            opacity: 0.2;
-            width: 100%;
-            height: 100%;
-
-            .image {
-                width: 100%;
-                height: 100%;
-            }
-        }
-
-        .four-hundred-four-heading {
-            width: 16rem;
-        }
-
-        .content {
-            display: flex;
-            align-items: center;
-            flex-direction: column;
-            gap: var(--go-ui-spacing-xs);
-        }
-
-        .description {
-            text-align: center;
-            font-size: var(--go-ui-font-size-xl);
-            font-weight: var(--go-ui-font-weight-medium);
-        }
-    }
+/* FIXME: Text has no text alignment, so wrapped lines would not stay centred */
+.message {
+    text-align: center;
 }

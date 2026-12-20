@@ -243,7 +243,10 @@ export function Component() {
                 </PrintableContainer>
             )}
             <PrintableContainer>
-                <ListView layout="grid" spacing="2xs">
+                <ListView
+                    layout="grid"
+                    spacing="2xs"
+                >
                     <PrintableDataDisplay
                         label={strings.sEapNoLabel}
                         value="--"
@@ -275,7 +278,10 @@ export function Component() {
                 <PrintableContainer headingLevel={4}>
                     <PrintableDescription value={strings.contactInformationDescription} />
                 </PrintableContainer>
-                <PrintableContainer heading={strings.nationalHeading} headingLevel={4}>
+                <PrintableContainer
+                    heading={strings.nationalHeading}
+                    headingLevel={4}
+                >
                     <PrintableContactOutput
                         label={strings.nationalSocietyContactHeading}
                         namePrefix="national_society_contact"
@@ -386,7 +392,11 @@ export function Component() {
                 headingLevel={2}
             >
                 <PrintableContainer headingLevel={3}>
-                    <ListView layout="grid" spacing="2xs" numPreferredGridColumns={3}>
+                    <ListView
+                        layout="grid"
+                        spacing="2xs"
+                        numPreferredGridColumns={3}
+                    >
                         <PrintableDataDisplay
                             label={strings.peopleTargetedHeading}
                             value={total_people_targeted}
@@ -566,7 +576,10 @@ export function Component() {
                                     >
                                         {strings.indicatorTitleLabel}
                                     </Label>
-                                    <Label textSize="sm" strong>
+                                    <Label
+                                        textSize="sm"
+                                        strong
+                                    >
                                         {strings.indicatorTargetLabel}
                                     </Label>
                                     {operation.indicators.map((indicator) => {
@@ -738,7 +751,10 @@ export function Component() {
                                     >
                                         {strings.indicatorTitleLabel}
                                     </Label>
-                                    <Label textSize="sm" strong>
+                                    <Label
+                                        textSize="sm"
+                                        strong
+                                    >
                                         {strings.indicatorTargetLabel}
                                     </Label>
                                     {approach.indicators.map((indicator) => {
@@ -856,7 +872,10 @@ export function Component() {
                     />
                 </PrintableContainer>
             </PrintableContainer>
-            <PrintableContainer heading={strings.budgetHeading} headingLevel={2}>
+            <PrintableContainer
+                heading={strings.budgetHeading}
+                headingLevel={2}
+            >
                 <ListView
                     layout="grid"
                     numPreferredGridColumns={4}

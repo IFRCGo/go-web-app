@@ -1,21 +1,19 @@
 import {
-    useEffect,
-    useRef,
-} from 'react';
-import {
-    ChevronDownLineIcon,
-    ChevronUpLineIcon,
-} from '@ifrc-go/icons';
-import {
-    Button,
-    Container,
-} from '@ifrc-go/ui';
+    DrillDownItem,
+    ListView,
+} from '@ifrc-go/ui/next';
 
 interface Props {
     className?: string;
     eventId: number | string;
+    /** The hazard, as its marker shows on the map */
+    icon?: React.ReactNode;
     heading: React.ReactNode;
+    /** Right after the name in the list, such as the hazard type */
+    headingSuffix?: React.ReactNode;
+    /** The facts under the name (ImminentEventMetaItems) */
     description: React.ReactNode;
+    /** Open: the event takes the whole panel, its name as the panel's heading */
     expanded: boolean;
     onExpandClick: (eventId: number | string) => void;
     children?: React.ReactNode;
@@ -25,59 +23,38 @@ function ImminentEventListItem(props: Props) {
     const {
         eventId,
         className,
+        icon,
         heading,
+        headingSuffix,
         description,
         expanded,
         onExpandClick,
         children,
     } = props;
 
-    const elementRef = useRef<HTMLDivElement>(null);
-
-    useEffect(
-        () => {
-            if (expanded && elementRef.current) {
-                const y = window.scrollY;
-                const x = window.scrollX;
-                elementRef.current.scrollIntoView({
-                    behavior: 'instant',
-                    block: 'start',
-                });
-                // NOTE: We need to scroll back because scrollIntoView also
-                // scrolls the parent container
-                window.scroll(x, y);
-            }
-        },
-        [expanded],
+    const facts = (
+        <ListView
+            spacing="sm"
+            layoutOptions={{ wrap: true }}
+        >
+            {description}
+        </ListView>
     );
 
     return (
-        <Container
-            elementRef={elementRef}
+        <DrillDownItem
             className={className}
+            name={eventId}
+            icon={icon}
             heading={heading ?? '--'}
-            headingLevel={5}
-            headerActions={(
-                <Button
-                    name={eventId}
-                    onClick={onExpandClick}
-                    styleVariant="action"
-                    // FIXME: use strings
-                    title={expanded ? 'Hide details' : 'Show details'}
-                >
-                    {expanded
-                        ? <ChevronUpLineIcon />
-                        : <ChevronDownLineIcon />}
-                </Button>
-            )}
-            headerDescription={description}
-            spacing="sm"
-            withDarkBackground
-            withPadding
-            withoutSpacingOpticalCorrection
+            headingSuffix={headingSuffix}
+            description={facts}
+            open={expanded}
+            onOpen={onExpandClick}
+            onBack={onExpandClick}
         >
             {children}
-        </Container>
+        </DrillDownItem>
     );
 }
 

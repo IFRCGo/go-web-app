@@ -1,6 +1,7 @@
 import type { ESLint, Rule } from 'eslint';
 
 const NEXT_ENTRY = '@ifrc-go/ui/next';
+const NEXT_ENTRIES = new Set([NEXT_ENTRY, '@ifrc-go/ui/next/print']);
 const STYLING_PROPS = new Set(['className', 'style']);
 
 // NOTE: ESLint's core types do not cover JSX nodes
@@ -28,7 +29,7 @@ const noStylingProps: Rule.RuleModule = {
 
         return {
             ImportDeclaration(node) {
-                if (node.source.value !== NEXT_ENTRY) {
+                if (typeof node.source.value !== 'string' || !NEXT_ENTRIES.has(node.source.value)) {
                     return;
                 }
                 node.specifiers.forEach((specifier) => {

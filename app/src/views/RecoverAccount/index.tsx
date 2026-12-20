@@ -1,14 +1,14 @@
 import { useCallback } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    Container,
     ListView,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 
-import RecoverAccountForm from '#components/domain/RecoverAccountForm';
-import useRecoverAccountForm from '#components/domain/RecoverAccountForm/useRecoverAccountForm';
-import Page from '#components/Page';
+import AccountFormContainer from '#components/next/domain/AccountFormContainer';
+import RecoverAccountForm from '#components/next/domain/RecoverAccountForm';
+import useRecoverAccountForm from '#components/next/domain/RecoverAccountForm/useRecoverAccountForm';
+import Page from '#components/next/Page';
 import useRouting from '#hooks/useRouting';
 
 import i18n from './i18n.json';
@@ -37,33 +37,25 @@ export function Component() {
         <Page
             title={strings.pageTitle}
             heading={strings.pageHeading}
+            disabled={pending}
         >
-            <Container
-                spacing="2xl"
-                headerDescription={strings.pageDescription}
-                withCenteredContent
-            >
-                <form onSubmit={handleFormSubmit}>
+            <form onSubmit={handleFormSubmit}>
+                <AccountFormContainer description={strings.pageDescription}>
                     <RecoverAccountForm
-                        spacing="2xl"
                         value={value}
                         error={error}
                         setFieldValue={setFieldValue}
-                        disabled={pending}
-                        actions={(
-                            <ListView>
-                                <Button
-                                    name={undefined}
-                                    type="submit"
-                                    disabled={pending}
-                                >
-                                    {strings.submitButtonLabel}
-                                </Button>
-                            </ListView>
-                        )}
                     />
-                </form>
-            </Container>
+                    <ListView layoutOptions={{ align: 'center' }}>
+                        <Button
+                            name={undefined}
+                            type="submit"
+                        >
+                            {strings.submitButtonLabel}
+                        </Button>
+                    </ListView>
+                </AccountFormContainer>
+            </form>
         </Page>
     );
 }

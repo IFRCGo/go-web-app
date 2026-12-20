@@ -3,19 +3,18 @@ import {
     useMemo,
     useState,
 } from 'react';
+import { ListView } from '@ifrc-go/ui';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Button,
-    Container,
     DateInput,
-    InfoPopup,
-    InlineLayout,
-    ListView,
+    FilterBar,
+    MoreInfo,
+    Section,
     SelectInput,
     Tab,
     TabList,
     Tabs,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     hasSomeDefinedValue,
     resolveToComponent,
@@ -23,9 +22,9 @@ import {
 import { isDefined } from '@togglecorp/fujs';
 import { type LngLatBoundsLike } from 'mapbox-gl';
 
-import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
-import DistrictSearchMultiSelectInput, { type DistrictItem } from '#components/domain/DistrictSearchMultiSelectInput';
 import Link from '#components/Link';
+import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
+import DistrictSearchSelectInput, { type DistrictItem } from '#components/next/domain/DistrictSearchSelectInput';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useFilterState from '#hooks/useFilterState';
 import {
@@ -275,71 +274,82 @@ function ActiveOperationMap(props: Props) {
         <Tabs
             onChange={handleTabChanges}
             value={activeTab}
-            styleVariant="nav"
+            variant="view"
         >
-            <Container
+            <Section
                 pending={appealPending}
                 filtered={filtered}
                 errored={isDefined(appealError)}
-                overlayPending
                 className={className}
                 heading={!presentationMode && heading}
-                withHeaderBorder={!presentationMode}
-                filters={
-                    !presentationMode && (
-                        <>
-                            <DateInput
-                                name="startDateAfter"
-                                label={strings.mapStartDateAfter}
-                                onChange={setFilterField}
-                                value={rawFilter.startDateAfter}
-                            />
-                            <DateInput
-                                name="startDateBefore"
-                                label={strings.mapStartDateBefore}
-                                onChange={setFilterField}
-                                value={rawFilter.startDateBefore}
-                            />
-                            {variant === 'country' && (
-                                <DistrictSearchMultiSelectInput
-                                    name="district"
-                                    placeholder={strings.operationFilterDistrictPlaceholder}
-                                    label={strings.operationMapProvinces}
-                                    value={rawFilter.district}
-                                    options={districtOptions}
-                                    onOptionsChange={setDistrictOptions}
+                filterBar={(
+                    <FilterBar
+                        viewSwitch={(
+                            <TabList>
+                                <ListView spacing="3xs">
+                                    <Tab name="crisis">
+                                        {strings.crisisTabName}
+                                    </Tab>
+                                    <MoreInfo heading={strings.crisisTabName}>
+                                        {strings.crisisCategorisationDescription}
+                                    </MoreInfo>
+                                </ListView>
+                                <Tab name="appeal">
+                                    {strings.appealTabName}
+                                </Tab>
+                            </TabList>
+                        )}
+                    >
+                        {!presentationMode && (
+                            <>
+                                <DateInput
+                                    name="startDateAfter"
+                                    label={strings.mapStartDateAfter}
                                     onChange={setFilterField}
-                                    countryId={countryId}
+                                    value={rawFilter.startDateAfter}
                                 />
-                            )}
-                            <SelectInput
-                                placeholder={strings.operationFilterTypePlaceholder}
-                                label={strings.operationType}
-                                name="appeal"
-                                value={rawFilter.appeal}
-                                onChange={setFilterField}
-                                keySelector={appealTypeKeySelector}
-                                labelSelector={appealTypeLabelSelector}
-                                options={appealTypeOptions}
-                            />
-                            <DisasterTypeSelectInput
-                                placeholder={strings.operationFilterDisastersPlaceholder}
-                                label={strings.operationDisasterType}
-                                name="displacement"
-                                value={rawFilter.displacement}
-                                onChange={setFilterField}
-                            />
-                            <Button
-                                name={undefined}
-                                onClick={handleClearFiltersButtonClick}
-                                disabled={!filtered}
-                            >
-                                {strings.operationMapClearFilters}
-                            </Button>
-                        </>
-                    )
-                }
-                headerActions={
+                                <DateInput
+                                    name="startDateBefore"
+                                    label={strings.mapStartDateBefore}
+                                    onChange={setFilterField}
+                                    value={rawFilter.startDateBefore}
+                                />
+                                {variant === 'country' && (
+                                    <DistrictSearchSelectInput
+                                        name="district"
+                                        multiple
+                                        placeholder={strings.operationFilterDistrictPlaceholder}
+                                        label={strings.operationMapProvinces}
+                                        value={rawFilter.district}
+                                        options={districtOptions}
+                                        onOptionsChange={setDistrictOptions}
+                                        onChange={setFilterField}
+                                        countryId={countryId}
+                                    />
+                                )}
+                                <SelectInput
+                                    placeholder={strings.operationFilterTypePlaceholder}
+                                    label={strings.operationType}
+                                    name="appeal"
+                                    value={rawFilter.appeal}
+                                    onChange={setFilterField}
+                                    keySelector={appealTypeKeySelector}
+                                    labelSelector={appealTypeLabelSelector}
+                                    options={appealTypeOptions}
+                                />
+                                <DisasterTypeSelectInput
+                                    placeholder={strings.operationFilterDisastersPlaceholder}
+                                    label={strings.operationDisasterType}
+                                    name="displacement"
+                                    value={rawFilter.displacement}
+                                    onChange={setFilterField}
+                                />
+                            </>
+                        )}
+                    </FilterBar>
+                )}
+                onFiltersClear={handleClearFiltersButtonClick}
+                actions={
                     !presentationMode && (
                         <Link
                             to="allAppeals"
@@ -352,28 +362,6 @@ function ActiveOperationMap(props: Props) {
                     )
                 }
             >
-                <InlineLayout
-                    after={(
-                        <TabList>
-                            <ListView spacing="3xs">
-                                <Tab
-                                    name="crisis"
-                                >
-                                    {strings.crisisTabName}
-                                </Tab>
-                                <InfoPopup
-                                    title={strings.crisisTabName}
-                                    description={strings.crisisCategorisationDescription}
-                                />
-                            </ListView>
-                            <Tab
-                                name="appeal"
-                            >
-                                {strings.appealTabName}
-                            </Tab>
-                        </TabList>
-                    )}
-                />
                 <OperationMapContainer
                     variant={activeTab}
                     presentationModeAdditionalAfterContent={
@@ -389,7 +377,7 @@ function ActiveOperationMap(props: Props) {
                     scaleOptions={scaleOptions}
                     legendOptions={legendOptions}
                 />
-            </Container>
+            </Section>
         </Tabs>
     );
 }

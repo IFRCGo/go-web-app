@@ -3,7 +3,7 @@ import {
     Legend,
     ListView,
     Switch,
-} from '@ifrc-go/ui';
+} from '@ifrc-go/ui/next';
 
 import useSetFieldValue from '#hooks/useSetFieldValue';
 import {
@@ -80,10 +80,12 @@ function LayerOptions(props: Props) {
         },
     ]), []);
 
+    // NOTE: each switch is a block of the contrast surface, as the event's figures
+    // above them, with the same gap
     return (
         <ListView
             layout="block"
-            spacing="sm"
+            spacing="2xs"
         >
             <Switch
                 // FIXME: use strings
@@ -91,35 +93,27 @@ function LayerOptions(props: Props) {
                 name="showStormPosition"
                 value={value.showStormPosition}
                 onChange={setFieldValue}
-                withBackground
-                withInvertedView
+                surface="contrast"
             />
             {!exposureAreaControlHidden && (
-                <ListView
-                    layout="block"
-                    spacing="sm"
-                    withBackground
-                    withPadding
-                >
-                    <Switch
-                        // FIXME: use strings
-                        label="Exposed area to tropical storm or cyclone strength wind"
-                        name="showExposedArea"
-                        value={value.showExposedArea}
-                        onChange={setFieldValue}
-                        withInvertedView
-                    />
-                    {value.showExposedArea && (
+                <Switch
+                    // FIXME: use strings
+                    label="Exposed area to tropical storm or cyclone strength wind"
+                    name="showExposedArea"
+                    value={value.showExposedArea}
+                    onChange={setFieldValue}
+                    surface="contrast"
+                    description={value.showExposedArea && (
                         <Legend
                             // FIXME: use strings
-                            label="Severity:"
+                            label="Severity"
                             items={severityLegendItems}
                             keySelector={severitySelector}
                             labelSelector={labelSelector}
                             colorSelector={colorSelector}
                         />
                     )}
-                </ListView>
+                />
             )}
             <Switch
                 // FIXME: use strings
@@ -127,8 +121,7 @@ function LayerOptions(props: Props) {
                 name="showTrackLine"
                 value={value.showTrackLine}
                 onChange={setFieldValue}
-                withBackground
-                withInvertedView
+                surface="contrast"
             />
             <Switch
                 // FIXME: use strings
@@ -136,8 +129,7 @@ function LayerOptions(props: Props) {
                 name="showForecastUncertainty"
                 value={value.showForecastUncertainty}
                 onChange={setFieldValue}
-                withBackground
-                withInvertedView
+                surface="contrast"
             />
         </ListView>
     );

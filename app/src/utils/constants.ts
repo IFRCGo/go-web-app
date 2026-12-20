@@ -161,6 +161,11 @@ export type DisasterCategory = components<'read'>['schemas']['ApiAlertLevelEnumK
 export const DISASTER_CATEGORY_YELLOW = 0 satisfies DisasterCategory;
 export const DISASTER_CATEGORY_ORANGE = 1 satisfies DisasterCategory;
 export const DISASTER_CATEGORY_RED = 2 satisfies DisasterCategory;
+export const disasterCategoryColorMap: Record<DisasterCategory, string> = {
+    [DISASTER_CATEGORY_YELLOW]: COLOR_DREF_YELLOW,
+    [DISASTER_CATEGORY_ORANGE]: COLOR_ORANGE,
+    [DISASTER_CATEGORY_RED]: COLOR_RED,
+};
 
 export const COUNTRY_AMERICAS_REGION = 282;
 export const COUNTRY_ASIA_REGION = 283;
@@ -184,8 +189,8 @@ export const regionKeyList: Region[] = [
 
 // TODO: use these in ActiveOperationMap and AppealsOverYearsChart, which keep their own copies
 type AppealType = components<'read'>['schemas']['ApiAppealTypeEnumKey'];
-const APPEAL_TYPE_DREF = 0 satisfies AppealType;
-const APPEAL_TYPE_EMERGENCY = 1 satisfies AppealType;
+export const APPEAL_TYPE_DREF = 0 satisfies AppealType;
+export const APPEAL_TYPE_EMERGENCY = 1 satisfies AppealType;
 const APPEAL_TYPE_INTERNATIONAL = 2 satisfies AppealType;
 const APPEAL_TYPE_EAP = 3 satisfies AppealType;
 export const appealTypeKeyList: AppealType[] = [

@@ -1,19 +1,16 @@
-import {
-    useCallback,
-    useMemo,
-} from 'react';
+import { useCallback } from 'react';
 import { useParams } from 'react-router-dom';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
-    Container,
+    DataDisplay,
     DateInput,
-    InputSection,
-    ListView,
+    FieldGroup,
+    FormSection,
     RadioInput,
+    TabPage,
     TextInput,
-    TextOutput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -26,10 +23,10 @@ import {
     getErrorString,
 } from '@togglecorp/toggle-form';
 
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import DisasterTypeSelectInput, { type DisasterTypeItem } from '#components/domain/DisasterTypeSelectInput';
-import DistrictSearchMultiSelectInput, { type DistrictItem } from '#components/domain/DistrictSearchMultiSelectInput';
-import EventSearchSelectInput, { type EventItem } from '#components/domain/EventSearchSelectInput';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
+import DistrictSearchSelectInput, { type DistrictItem } from '#components/next/domain/DistrictSearchSelectInput';
+import EventSearchSelectInput, { type EventItem } from '#components/next/domain/EventSearchSelectInput';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import {
     DISASTER_TYPE_EPIDEMIC,
@@ -44,9 +41,25 @@ import TitlePreview from './TitlePreview';
 
 import i18n from './i18n.json';
 
-function isNotEpidemic(o: DisasterTypeItem) {
-    return o.id !== DISASTER_TYPE_EPIDEMIC;
+interface StatusOption {
+    key: FieldReportStatusEnum;
+    value: string;
 }
+
+function statusKeySelector(option: StatusOption) {
+    return option.key;
+}
+function statusLabelSelector(option: StatusOption) {
+    return option.value;
+}
+
+function isNotEpidemic(option: { id: number }) {
+    return option.id !== DISASTER_TYPE_EPIDEMIC;
+}
+
+type MapByReportType<VALUE = string> = {
+    [key in ReportType]: VALUE;
+};
 
 interface Props {
     error: Error<PartialFormValue> | undefined;
@@ -80,27 +93,22 @@ function ContextFields(props: Props) {
         api_field_report_status,
     } = useGlobalEnums();
 
-    const statusOptions = useMemo(() => api_field_report_status?.filter((item) => (
+    const statusOptions = api_field_report_status?.filter((item) => (
         item.key === FIELD_REPORT_STATUS_EARLY_WARNING || item.key === FIELD_REPORT_STATUS_EVENT
-    )) || [], [api_field_report_status]);
+    )) ?? [];
 
-    const statusDescriptionSelector = useMemo(() => ({ key }: { key: FieldReportStatusEnum }) => {
-        if (key === FIELD_REPORT_STATUS_EARLY_WARNING) {
-            return strings.statusEarlyWarningDescription;
-        }
-        if (key === FIELD_REPORT_STATUS_EVENT) {
-            return strings.statusEventDescription;
-        }
-        return '';
-    }, [
-        strings.statusEarlyWarningDescription,
-        strings.statusEventDescription,
-    ]);
-
-    type MapByReportType = {
-
-        [key in ReportType]: string | undefined;
-    }
+    const statusDescriptionSelector = useCallback(
+        ({ key }: StatusOption) => {
+            if (key === FIELD_REPORT_STATUS_EARLY_WARNING) {
+                return strings.statusEarlyWarningDescription;
+            }
+            if (key === FIELD_REPORT_STATUS_EVENT) {
+                return strings.statusEventDescription;
+            }
+            return '';
+        },
+        [strings],
+    );
 
     const startDateDescriptionMap: MapByReportType = {
         EW: strings.startDateDescriptionEW,
@@ -123,7 +131,7 @@ function ContextFields(props: Props) {
         EVT: strings.countryLabelAffected,
     };
 
-    const countryDescriptionMap: MapByReportType = {
+    const countryDescriptionMap: MapByReportType<string | undefined> = {
         EW: strings.countryDescriptionEW,
         COVID: undefined,
         EPI: undefined,
@@ -135,10 +143,7 @@ function ContextFields(props: Props) {
     const countrySectionTitle = countryTitleMap[reportType];
     const countrySectionDescription = countryDescriptionMap[reportType];
 
-    const error = useMemo(
-        () => getErrorObject(formError),
-        [formError],
-    );
+    const error = getErrorObject(formError);
 
     const handleCountryChange = useCallback(
         (val: number | undefined, name: 'country') => {
@@ -148,16 +153,6 @@ function ContextFields(props: Props) {
         },
         [onValueChange],
     );
-
-    /*
-    const handleIsCovidReportChange = useCallback(
-        (val: boolean, name: 'is_covid_report') => {
-            onValueChange(val, name);
-            onValueChange(DISASTER_TYPE_EPIDEMIC, 'dtype');
-        },
-        [onValueChange],
-    );
-    */
 
     const handleStatusChange = useCallback(
         (val: FieldReportStatusEnum, name: 'status') => {
@@ -169,47 +164,32 @@ function ContextFields(props: Props) {
                 }
             }
         },
-        [onValueChange, value.dtype],
+        [onValueChange, value],
     );
 
     const summaryVisible = !value.is_covid_report;
 
     return (
-        <Container heading={strings.fieldReportFormContextTitle}>
-            <ListView layout="block">
-                <InputSection
-                    title={strings.statusSectionTitle}
-                    withAsteriskOnTitle
+        <TabPage>
+            <FormSection heading={strings.fieldReportFormContextTitle}>
+                <FieldGroup
+                    heading={strings.statusSectionTitle}
+                    required
                 >
                     <RadioInput
                         name="status"
+                        ariaLabel={strings.statusSectionTitle}
                         options={statusOptions}
-                        // FIXME: do not use inline functions
-                        keySelector={(d) => d.key}
-                        labelSelector={(d) => d.value}
+                        keySelector={statusKeySelector}
+                        labelSelector={statusLabelSelector}
                         descriptionSelector={statusDescriptionSelector}
                         value={value.status}
-                        error={error?.status}
+                        error={getErrorString(error?.status)}
                         onChange={handleStatusChange}
-                        disabled={disabled}
                     />
-                </InputSection>
-                {/*
-                <InputSection
-                    title={strings.covidSectionTitle}
-                    withAsteriskOnTitle
-                >
-                    <BooleanInput
-                        name="is_covid_report"
-                        value={value.is_covid_report}
-                        onChange={handleIsCovidReportChange}
-                        error={error?.is_covid_report}
-                        disabled={value.status === FIELD_REPORT_STATUS_EARLY_WARNING || disabled}
-                    />
-                </InputSection>
-                */}
-                <InputSection
-                    title={strings.fieldReportFormSearchTitle}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.fieldReportFormSearchTitle}
                     description={strings.fieldReportFormSearchDescription}
                 >
                     <EventSearchSelectInput
@@ -218,47 +198,48 @@ function ContextFields(props: Props) {
                         name="event"
                         value={value.event}
                         onChange={onValueChange}
-                        error={error?.event}
+                        error={getErrorString(error?.event)}
                         options={eventOptions}
                         onOptionsChange={setEventOptions}
-                        disabled={disabled}
                     />
-                </InputSection>
-                <InputSection
-                    title={countrySectionTitle}
+                </FieldGroup>
+                <FieldGroup
+                    heading={countrySectionTitle}
                     description={countrySectionDescription}
-                    numPreferredColumns={2}
-                    withAsteriskOnTitle
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                    required
                 >
                     <CountrySelectInput
-                        error={error?.country}
                         label={strings.countryInputLabel}
                         name="country"
-                        onChange={handleCountryChange}
                         value={value.country}
-                        disabled={disabled}
-                        withAsterisk
+                        onChange={handleCountryChange}
+                        error={getErrorString(error?.country)}
+                        required
                     />
-                    <DistrictSearchMultiSelectInput
-                        error={getErrorString(error?.districts)}
+                    <DistrictSearchSelectInput
                         label={strings.districtInputLabel}
                         name="districts"
-                        disabled={isNotDefined(value.country) || disabled}
-                        countryId={value?.country}
-                        onChange={onValueChange}
+                        multiple
+                        withSelectAllButton
+                        countryId={value.country}
                         options={districtOptions}
                         onOptionsChange={setDistrictOptions}
                         value={value.districts}
+                        onChange={onValueChange}
+                        error={getErrorString(error?.districts)}
+                        disabled={disabled || isNotDefined(value.country)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.disasterTypeLabel}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.disasterTypeLabel}
                     description={strings.disasterTypeDescription}
-                    numPreferredColumns={2}
-                    withAsteriskOnTitle
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                    required
                 >
                     <DisasterTypeSelectInput
                         name="dtype"
+                        ariaLabel={strings.disasterTypeLabel}
                         optionsFilter={(
                             value.status === FIELD_REPORT_STATUS_EARLY_WARNING
                                 ? isNotEpidemic
@@ -266,29 +247,28 @@ function ContextFields(props: Props) {
                         )}
                         value={value.dtype}
                         onChange={onValueChange}
-                        error={error?.dtype}
-                        disabled={value.is_covid_report || disabled}
+                        error={getErrorString(error?.dtype)}
+                        disabled={disabled || value.is_covid_report}
                     />
-                </InputSection>
-                <InputSection
-                    title={startDateSectionTitle}
+                </FieldGroup>
+                <FieldGroup
+                    heading={startDateSectionTitle}
                     description={startDateSectionDescription}
-                    numPreferredColumns={2}
-                    withAsteriskOnTitle
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                    required
                 >
                     <DateInput
                         name="start_date"
+                        ariaLabel={startDateSectionTitle}
                         value={value.start_date}
                         onChange={onValueChange}
-                        error={error?.start_date || disabled}
-                        disabled={disabled}
+                        error={getErrorString(error?.start_date)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.summaryLabel}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.summaryLabel}
                     description={strings.summaryDescription}
-                    withAsteriskOnTitle
-                    numPreferredColumns={1}
+                    required
                 >
                     {summaryVisible && (
                         <>
@@ -299,9 +279,8 @@ function ContextFields(props: Props) {
                                 value={value.title}
                                 maxLength={256}
                                 onChange={onValueChange}
-                                error={error?.title}
-                                disabled={disabled}
-                                withAsterisk
+                                error={getErrorString(error?.title)}
+                                required
                             />
                             {isDefined(value.country)
                                 && isDefined(value.dtype)
@@ -318,44 +297,44 @@ function ContextFields(props: Props) {
                                         id={value.id}
                                     />
                                 ) : (
-                                    <TextOutput
-                                        value={value.summary}
+                                    <DataDisplay
                                         label={isDefined(fieldReportId)
-                                            ? strings.originalTitle : strings.generatedTitlePreview}
-                                        strongLabel
+                                            ? strings.originalTitle
+                                            : strings.generatedTitlePreview}
+                                        value={value.summary}
                                     />
                                 )}
                         </>
                     )}
-                </InputSection>
-                <InputSection
-                    title={strings.assistanceLabel}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.assistanceLabel}
                     description={strings.assistanceDescription}
                 >
                     <BooleanInput
                         name="request_assistance"
+                        ariaLabel={strings.assistanceLabel}
                         value={value.request_assistance}
                         onChange={onValueChange}
-                        error={error?.request_assistance}
-                        disabled={disabled}
-                        clearable
+                        error={getErrorString(error?.request_assistance)}
+                        withDeselect
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.nsAssistanceLabel}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.nsAssistanceLabel}
                     description={strings.nsAssistanceDescription}
                 >
                     <BooleanInput
                         name="ns_request_assistance"
+                        ariaLabel={strings.nsAssistanceLabel}
                         value={value.ns_request_assistance}
                         onChange={onValueChange}
-                        error={error?.ns_request_assistance}
-                        disabled={disabled}
-                        clearable
+                        error={getErrorString(error?.ns_request_assistance)}
+                        withDeselect
                     />
-                </InputSection>
-            </ListView>
-        </Container>
+                </FieldGroup>
+            </FormSection>
+        </TabPage>
     );
 }
 

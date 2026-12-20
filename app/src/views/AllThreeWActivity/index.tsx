@@ -1,20 +1,15 @@
-import {
-    useCallback,
-    useMemo,
-} from 'react';
-import {
-    Container,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    createActionColumn,
     createDateColumn,
-    createElementColumn,
-    createListDisplayColumn,
     createNumberColumn,
     createStringColumn,
-    formatNumber,
+    NumberDisplay,
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
     numericIdSelector,
     resolveToComponent,
     sumSafe,
@@ -23,12 +18,16 @@ import { isDefined } from '@togglecorp/fujs';
 import { saveAs } from 'file-saver';
 import Papa from 'papaparse';
 
-import ExportButton from '#components/domain/ExportButton';
-import Page from '#components/Page';
+import ExportButton from '#components/next/domain/ExportButton';
+import Page from '#components/next/Page';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useAlert from '#hooks/useAlert';
 import useFilterState, { type UrlParams } from '#hooks/useFilterState';
 import useRecursiveCsvExport from '#hooks/useRecursiveCsvRequest';
-import { createLinkColumn } from '#utils/domain/tableHelpers';
+import {
+    createCountryColumn,
+    createTitleLinkColumn,
+} from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     useRequest,
@@ -38,12 +37,10 @@ import urlParam from '#utils/urlParam';
 import ThreeWActivityTableActions, { type Props as ThreeWActivityTableActionsProps } from './AllThreeWProjectTableActions';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type ProjectsResponse = GoApiResponse<'/api/v2/emergency-project/'>;
 type ProjectListItem = NonNullable<ProjectsResponse['results']>[number];
 type ActivityListItem = NonNullable<ProjectListItem['activities']>[number];
-type DistrictListItem = NonNullable<ProjectListItem['districts_details']>[number];
 
 type TableKey = number;
 
@@ -54,17 +51,6 @@ interface ThreeWActivityFilter {
 const threeWActivityUrlParams: UrlParams<ThreeWActivityFilter> = {
     country: urlParam.number('country'),
 };
-
-interface DistrictNameOutputProps {
-    name: string;
-}
-function DistrictNameOutput({ name }: DistrictNameOutputProps) {
-    return name;
-}
-
-function districtKeySelector(item: DistrictListItem) {
-    return item.id;
-}
 
 function getPeopleReachedInActivity(activity: ActivityListItem) {
     const {
@@ -133,18 +119,17 @@ export function Component() {
     const strings = useTranslation(i18n);
 
     const alert = useAlert();
-    const {
-        page: projectActivePage,
-        setPage: setProjectActivePage,
-        limit,
-        offset,
-        filter,
-        filtered,
-    } = useFilterState<ThreeWActivityFilter>({
+    const getRouteHref = useRouteHref();
+    const filterState = useFilterState<ThreeWActivityFilter>({
         filter: {},
         urlParams: threeWActivityUrlParams,
         pageSize: 15,
     });
+    const {
+        limit,
+        offset,
+        filter,
+    } = filterState;
 
     const query = useMemo(() => ({
         limit,
@@ -165,25 +150,19 @@ export function Component() {
         query,
     });
 
-    const districtRendererParams = useCallback(
-        (value: DistrictListItem) => ({
-            name: value.name,
-        }),
-        [],
-    );
-
     const columns = useMemo(
         () => ([
             createStringColumn<ProjectListItem, TableKey>(
                 'ns',
                 strings.allThreeWActivityNS,
                 (item) => item.reporting_ns_details?.society_name,
+                { width: 'sm' },
             ),
-            createLinkColumn<ProjectListItem, TableKey>(
+            createTitleLinkColumn<ProjectListItem, TableKey>(
                 'title',
                 strings.allThreeWActivityTitle,
                 (item) => item.title,
-                (item) => ({
+                (item) => getRouteHref({
                     to: 'threeWActivityDetail',
                     urlParams: { activityId: item.id },
                 }),
@@ -193,56 +172,40 @@ export function Component() {
                 strings.allThreeWActivityStartDate,
                 (item) => item.start_date,
             ),
-            createLinkColumn<ProjectListItem, number>(
+            createCountryColumn<ProjectListItem, TableKey>(
                 'country',
                 strings.allThreeWCountry,
-                (activity) => activity.country_details.name,
-                (activity) => ({
-                    to: 'countriesLayout',
-                    urlParams: {
-                        countryId: activity.country,
-                    },
-                }),
+                (item) => item.country_details,
+                getRouteHref,
             ),
-            createListDisplayColumn<
-                ProjectListItem,
-                number,
-                DistrictListItem,
-                DistrictNameOutputProps
-            >(
+            createStringColumn<ProjectListItem, TableKey>(
                 'districts',
                 strings.allThreeWActivityRegion,
-                (activity) => ({
-                    list: activity.districts_details,
-                    renderer: DistrictNameOutput,
-                    rendererParams: districtRendererParams,
-                    keySelector: districtKeySelector,
-                }),
+                (item) => item.districts_details.map((district) => district.name).join(', '),
+                { width: 'sm' },
             ),
             createStringColumn<ProjectListItem, TableKey>(
                 'disasterType',
                 strings.allThreeWActivityStatus,
                 (item) => item.status_display,
+                { width: 'xs' },
             ),
             createNumberColumn<ProjectListItem, TableKey>(
                 'people_count',
                 strings.allThreeWActivityPeopleReached,
                 (item) => getPeopleReached(item),
+                { width: 'sm' },
             ),
-            createElementColumn<
-            ProjectListItem,
-                number,
-                ThreeWActivityTableActionsProps
-            >(
+            createActionColumn<ProjectListItem, TableKey, ThreeWActivityTableActionsProps>(
                 'actions',
-                '',
-                ThreeWActivityTableActions,
-                (activityId) => ({
-                    activityId,
-                }),
+                {
+                    renderer: ThreeWActivityTableActions,
+                    rendererParams: (activityId) => ({ activityId }),
+                },
             ),
         ]),
         [
+            getRouteHref,
             strings.allThreeWActivityNS,
             strings.allThreeWActivityTitle,
             strings.allThreeWActivityStartDate,
@@ -250,13 +213,12 @@ export function Component() {
             strings.allThreeWActivityRegion,
             strings.allThreeWActivityStatus,
             strings.allThreeWActivityPeopleReached,
-            districtRendererParams,
         ],
     );
 
     const heading = resolveToComponent(
         strings.allThreeWActivityHeading,
-        { numThreeWs: formatNumber(projectResponse?.count) ?? '--' },
+        { numThreeWs: <NumberDisplay value={projectResponse?.count} /> },
     );
 
     const [
@@ -280,28 +242,24 @@ export function Component() {
         },
     });
 
-    const handleExportClick = useCallback(() => {
+    const handleExportClick = () => {
         if (!projectResponse?.count) {
             return;
         }
         triggerExportStart(
             '/api/v2/emergency-project/',
-            projectResponse?.count,
+            projectResponse.count,
             query,
         );
-    }, [
-        query,
-        triggerExportStart,
-        projectResponse?.count,
-    ]);
+    };
+
     return (
         <Page
-            className={styles.allThreeW}
             title={strings.allThreeWTitle}
             heading={heading}
         >
-            <Container
-                headerActions={(
+            <Section
+                actions={(
                     <ExportButton
                         onClick={handleExportClick}
                         progress={progress}
@@ -309,24 +267,19 @@ export function Component() {
                         totalCount={projectResponse?.count}
                     />
                 )}
-                footerActions={(
-                    <Pager
-                        activePage={projectActivePage}
-                        onActivePageChange={setProjectActivePage}
-                        itemsCount={projectResponse?.count ?? 0}
-                        maxItemsPerPage={limit}
-                    />
-                )}
+                list={{
+                    state: filterState,
+                    response: projectResponse,
+                    pending: projectResponsePending,
+                }}
             >
                 <Table
-                    pending={projectResponsePending}
-                    filtered={filtered}
-                    className={styles.projectTable}
+                    caption={strings.allThreeWTitle}
                     data={projectResponse?.results}
                     columns={columns}
                     keySelector={numericIdSelector}
                 />
-            </Container>
+            </Section>
         </Page>
     );
 }

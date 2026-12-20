@@ -1,0 +1,6 @@
+{
+    "namespace": "common",
+    "strings": {
+        "formErrorAlertFallbackMessage": "Please correct all the errors before submission!"
+    }
+}

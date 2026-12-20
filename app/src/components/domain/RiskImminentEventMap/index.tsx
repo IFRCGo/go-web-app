@@ -5,10 +5,10 @@ import {
 } from 'react';
 import {
     Container,
-    ListView,
     RawList,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { DrillDownList } from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -506,33 +506,33 @@ function RiskImminentEventMap<
             </GlobalMap>
             <Container
                 className={styles.sidePanel}
-                heading={sidePanelHeading}
-                headerDescription={headerDescription}
+                // NOTE: an open event names the panel itself, with its way back
+                heading={isDefined(activeEvent) ? undefined : sidePanelHeading}
+                headerDescription={isDefined(activeEvent) ? undefined : headerDescription}
                 headerActions={headerActions}
                 pending={pending}
                 errored={errored}
                 errorMessage={errorMessage}
                 empty={isNotDefined(events) || events.length === 0}
                 emptyMessage={emptyMessage ?? strings.emptyImminentEventMessage}
+                withHeaderBorder={!isDefined(activeEvent)}
                 withPadding
                 withBackground
                 withShadow
                 withContentOverflow
-                withContentWell
                 spacing="sm"
                 withoutSpacingOpticalCorrection
             >
-                <ListView
-                    layout="block"
-                    spacing="2xs"
-                >
+                <DrillDownList>
+                    {/* NOTE: an open event takes the whole panel; its back
+                    button brings the list back */}
                     <RawList
-                        data={events}
+                        data={isDefined(activeEvent) ? [activeEvent] : events}
                         keySelector={keySelector}
                         renderer={listItemRenderer}
                         rendererParams={eventListRendererParams}
                     />
-                </ListView>
+                </DrillDownList>
             </Container>
         </div>
     );

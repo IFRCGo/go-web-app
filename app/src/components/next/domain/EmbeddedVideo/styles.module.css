@@ -1,0 +1,6 @@
+/* FIXME: the library Iframe has no size option, so a video always fills the width of its container */
+.embedded-video {
+    display: block;
+    margin-inline: auto;
+    max-width: var(--go-ui-width-column-xl);
+}

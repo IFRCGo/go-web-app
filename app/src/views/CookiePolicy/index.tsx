@@ -1,20 +1,22 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Container,
+    Heading,
     ListView,
     NavigationTabList,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Section,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     resolveToComponent,
     resolveToString,
 } from '@ifrc-go/ui/utils';
 import { isFalsyString } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
-import NavigationTab from '#components/NavigationTab';
-import Page from '#components/Page';
+import Link from '#components/next/Link';
+import NavigationTab from '#components/next/NavigationTab';
+import Page from '#components/next/Page';
 
 import i18n from './i18n.json';
 
@@ -48,10 +50,12 @@ export function Component() {
         <Page heading={strings.cookiePolicyTitle}>
             <ListView
                 layout="grid"
-                withSidebar
-                sidebarPosition="start"
+                layoutOptions={{ sidebar: { position: 'start' } }}
             >
-                <NavigationTabList styleVariant="vertical">
+                <NavigationTabList
+                    ariaLabel={strings.cookiePolicyNavigationLabel}
+                    variant="vertical"
+                >
                     <NavigationTab
                         to="cookiePolicy"
                         urlHash={sectionUrlHash.disclaimer}
@@ -75,29 +79,23 @@ export function Component() {
                     layout="block"
                     spacing="2xl"
                 >
-                    <Container
-                        id={sectionUrlHash.disclaimer}
-                        heading={strings.disclaimerTitle}
-                        withHeaderBorder
-                    >
-                        {strings.disclaimerDescription}
-                    </Container>
-                    <Container
-                        id={sectionUrlHash.useOfOurInformation}
-                        heading={strings.useOfOurInformationTitle}
-                        withHeaderBorder
-                    >
-                        <ListView layout="block">
+                    {/* NOTE: Section takes no id, so a wrapper is the hash target */}
+                    <div id={sectionUrlHash.disclaimer}>
+                        <Section heading={strings.disclaimerTitle}>
+                            {strings.disclaimerDescription}
+                        </Section>
+                    </div>
+                    <div id={sectionUrlHash.useOfOurInformation}>
+                        <Section heading={strings.useOfOurInformationTitle}>
                             <div>{strings.useOfOurInformationDescription1}</div>
                             <div>
-                                { resolveToComponent(
+                                {resolveToComponent(
                                     strings.useOfOurInformationDescription2,
                                     {
                                         termsLink: (
                                             <Link
                                                 href="mailto:av@ifrc.org"
-                                                withUnderline
-                                                external
+                                                variant="underline"
                                             >
                                                 {strings.useOfOurInformationAudiovisualLink}
                                             </Link>
@@ -109,54 +107,45 @@ export function Component() {
                             <div>
                                 <Link
                                     href="https://www.ifrc.org/fraudulent-emails-and-websites"
-                                    withUnderline
-                                    external
+                                    variant="underline"
                                 >
                                     {strings.useOfOurInformationDescriptionLink}
                                 </Link>
                             </div>
-                        </ListView>
-                    </Container>
-                    <Container
-                        id={sectionUrlHash.ourPrivacyPolicy}
-                        heading={strings.ourPrivacyPolicyHeading}
-                        withHeaderBorder
-                    >
-                        <ListView
-                            layout="block"
-                            spacing="xl"
-                        >
-                            <div>
-                                {resolveToString(strings.ourPrivacyPolicyContent, {
-                                    publishedDay: 'November',
-                                    publishedDate: 29,
-                                    publishedYear: 2021,
-                                })}
-                            </div>
-                            <Container
-                                heading={strings.dataCollectedByAccessingHeading}
-                                headingLevel={4}
+                        </Section>
+                    </div>
+                    <div id={sectionUrlHash.ourPrivacyPolicy}>
+                        <Section heading={strings.ourPrivacyPolicyHeading}>
+                            <ListView
+                                layout="block"
+                                spacing="xl"
                             >
-                                <ListView
-                                    layout="block"
-                                    spacing="lg"
-                                    withPadding
-                                    withSpacingOpticalCorrection
-                                >
-                                    <Container
-                                        heading={strings.informationProvideHeading}
-                                        headingLevel={5}
+                                <div>
+                                    {resolveToString(strings.ourPrivacyPolicyContent, {
+                                        publishedDay: 'November',
+                                        publishedDate: 29,
+                                        publishedYear: 2021,
+                                    })}
+                                </div>
+                                <ListView layout="block">
+                                    <Heading>
+                                        {strings.dataCollectedByAccessingHeading}
+                                    </Heading>
+                                    <ListView
+                                        layout="block"
+                                        spacing="lg"
                                     >
                                         <ListView layout="block">
+                                            <Heading level={4}>
+                                                {strings.informationProvideHeading}
+                                            </Heading>
                                             <div>{strings.informationProvideDescription1}</div>
                                             <div>{strings.informationProvideDescription2}</div>
                                         </ListView>
-                                    </Container>
-                                    <Container
-                                        heading={strings.automaticallyCollectedHeading}
-                                        headingLevel={5}
-                                    >
                                         <ListView layout="block">
+                                            <Heading level={4}>
+                                                {strings.automaticallyCollectedHeading}
+                                            </Heading>
                                             <div>{strings.automaticallyCollectedDescription}</div>
                                             <ul>
                                                 <li>{strings.automaticallyCollectedList1}</li>
@@ -166,12 +155,10 @@ export function Component() {
                                                 <li>{strings.automaticallyCollectedList5}</li>
                                             </ul>
                                         </ListView>
-                                    </Container>
-                                    <Container
-                                        heading={strings.ifrcLimitedCookiesAnalyticHeading}
-                                        headingLevel={5}
-                                    >
                                         <ListView layout="block">
+                                            <Heading level={4}>
+                                                {strings.ifrcLimitedCookiesAnalyticHeading}
+                                            </Heading>
                                             <div>
                                                 {strings.ifrcLimitedCookiesAnalyticDescription}
                                             </div>
@@ -188,14 +175,12 @@ export function Component() {
                                                 {strings.ifrcLimitedCookiesAnalyticDescription3}
                                             </div>
                                         </ListView>
-                                    </Container>
+                                    </ListView>
                                 </ListView>
-                            </Container>
-                            <Container
-                                heading={strings.howInformationUsedHeading}
-                                headingLevel={4}
-                            >
                                 <ListView layout="block">
+                                    <Heading>
+                                        {strings.howInformationUsedHeading}
+                                    </Heading>
                                     <div>{strings.howInformationUsedDescription}</div>
                                     <ul>
                                         <li>{strings.howInformationUsedDescriptionList1}</li>
@@ -206,22 +191,18 @@ export function Component() {
                                         <li>{strings.howInformationUsedDescriptionList6}</li>
                                     </ul>
                                 </ListView>
-                            </Container>
-                            <Container
-                                heading={strings.dataAccessSharingHeading}
-                                headingLevel={4}
-                            >
                                 <ListView layout="block">
+                                    <Heading>
+                                        {strings.dataAccessSharingHeading}
+                                    </Heading>
                                     <div>{strings.dataAccessSharingDescription1}</div>
                                     <div>{strings.dataAccessSharingDescription2}</div>
                                     <div>{strings.dataAccessSharingDescription3}</div>
                                 </ListView>
-                            </Container>
-                            <Container
-                                heading={strings.storageSecurityQuestionsAboutDataHeading}
-                                headingLevel={4}
-                            >
                                 <ListView layout="block">
+                                    <Heading>
+                                        {strings.storageSecurityQuestionsAboutDataHeading}
+                                    </Heading>
                                     <div>{strings.storageSecurityQuestionsDataDescription1}</div>
                                     <div>{strings.storageSecurityQuestionsDataDescription2}</div>
                                     <div>
@@ -231,8 +212,7 @@ export function Component() {
                                                 termsLink: (
                                                     <Link
                                                         href="https://www.ifrc.org/document/IFRC-Data-Protection-Policy"
-                                                        withUnderline
-                                                        external
+                                                        variant="underline"
                                                     >
                                                         {strings.policyProtectionOfPersonalDataLink}
                                                     </Link>
@@ -247,8 +227,7 @@ export function Component() {
                                                 termsLink: (
                                                     <Link
                                                         href="https://www.ifrc.org/data-protection"
-                                                        withUnderline
-                                                        external
+                                                        variant="underline"
                                                     >
                                                         {strings.dataProtectionPageLink}
                                                     </Link>
@@ -259,121 +238,103 @@ export function Component() {
                                     <div>{strings.storageSecurityQuestionsDataDescription5}</div>
                                     <ListView
                                         layout="block"
-                                        withSpacingOpticalCorrection
-                                        // FIXME: use text outputs on following
+                                        spacing="xs"
                                     >
-                                        <div>
-                                            <strong>
-                                                { resolveToComponent(
-                                                    strings.storageSecurityQuestionsDataGoEnquires,
-                                                    {
-                                                        termsLink: (
-                                                            <Link
-                                                                href="mailto:im@ifrc.org"
-                                                                withUnderline
-                                                                external
-                                                            >
-                                                                im@ifrc.org
-                                                            </Link>
-                                                        ),
-                                                    },
-                                                )}
-                                            </strong>
-                                        </div>
-                                        <div>
-                                            <strong>
-                                                { resolveToComponent(
-                                                    strings.storageSecurityQuestionsDataDonations,
-                                                    {
-                                                        termsLink: (
-                                                            <Link
-                                                                href="mailto:prd@ifrc.org"
-                                                                withUnderline
-                                                                external
-                                                            >
-                                                                prd@ifrc.org
-                                                            </Link>
-                                                        ),
-                                                    },
-                                                )}
-                                            </strong>
-                                        </div>
-                                        <div>
-                                            <strong>
-                                                {resolveToComponent(
-                                                    strings.storageSecurityQuestionsDataRecruitment,
-                                                    {
-                                                        termsLink: (
-                                                            <Link
-                                                                href="mailto:ask.hr@ifrc.org"
-                                                                withUnderline
-                                                                external
-                                                            >
-                                                                ask.hr@ifrc.org
-                                                            </Link>
-                                                        ),
-                                                    },
-                                                )}
-                                            </strong>
-                                        </div>
-                                        <div>
-                                            <strong>
-                                                { resolveToComponent(
-                                                    strings.securityQuestionsWebpageCollection,
-                                                    {
-                                                        termsLink: (
-                                                            <Link
-                                                                href="mailto:webteam@ifrc.org"
-                                                                withUnderline
-                                                                external
-                                                            >
-                                                                webteam@ifrc.org
-                                                            </Link>
-                                                        ),
-                                                    },
-                                                )}
-                                            </strong>
-                                        </div>
-                                        <div>
-                                            <strong>
-                                                { resolveToComponent(
-                                                    strings.storageSecurityQuestionsDataEnquires,
-                                                    {
-                                                        termsLink: (
-                                                            <Link
-                                                                href="mailto:dataprotection@ifrc.org"
-                                                                withUnderline
-                                                                external
-                                                            >
-                                                                dataprotection@ifrc.org
-                                                            </Link>
-                                                        ),
-                                                    },
-                                                )}
-                                            </strong>
-                                        </div>
+                                        <Text variant="strong">
+                                            {resolveToComponent(
+                                                strings.storageSecurityQuestionsDataGoEnquires,
+                                                {
+                                                    termsLink: (
+                                                        <Link
+                                                            href="mailto:im@ifrc.org"
+                                                            variant="underline"
+                                                        >
+                                                            im@ifrc.org
+                                                        </Link>
+                                                    ),
+                                                },
+                                            )}
+                                        </Text>
+                                        <Text variant="strong">
+                                            {resolveToComponent(
+                                                strings.storageSecurityQuestionsDataDonations,
+                                                {
+                                                    termsLink: (
+                                                        <Link
+                                                            href="mailto:prd@ifrc.org"
+                                                            variant="underline"
+                                                        >
+                                                            prd@ifrc.org
+                                                        </Link>
+                                                    ),
+                                                },
+                                            )}
+                                        </Text>
+                                        <Text variant="strong">
+                                            {resolveToComponent(
+                                                strings.storageSecurityQuestionsDataRecruitment,
+                                                {
+                                                    termsLink: (
+                                                        <Link
+                                                            href="mailto:ask.hr@ifrc.org"
+                                                            variant="underline"
+                                                        >
+                                                            ask.hr@ifrc.org
+                                                        </Link>
+                                                    ),
+                                                },
+                                            )}
+                                        </Text>
+                                        <Text variant="strong">
+                                            {resolveToComponent(
+                                                strings.securityQuestionsWebpageCollection,
+                                                {
+                                                    termsLink: (
+                                                        <Link
+                                                            href="mailto:webteam@ifrc.org"
+                                                            variant="underline"
+                                                        >
+                                                            webteam@ifrc.org
+                                                        </Link>
+                                                    ),
+                                                },
+                                            )}
+                                        </Text>
+                                        <Text variant="strong">
+                                            {resolveToComponent(
+                                                strings.storageSecurityQuestionsDataEnquires,
+                                                {
+                                                    termsLink: (
+                                                        <Link
+                                                            href="mailto:dataprotection@ifrc.org"
+                                                            variant="underline"
+                                                        >
+                                                            dataprotection@ifrc.org
+                                                        </Link>
+                                                    ),
+                                                },
+                                            )}
+                                        </Text>
                                     </ListView>
                                 </ListView>
-                            </Container>
-                            <Container
-                                heading={strings.privilegesAndImmunitiesHeading}
-                                headingLevel={4}
-                            >
-                                <div>
-                                    {strings.privilegesAndImmunitiesDescription}
-                                </div>
-                            </Container>
-                            <Container
-                                heading={strings.noteOnLinksToExternalWebsitesHeading}
-                                headingLevel={4}
-                            >
                                 <ListView layout="block">
+                                    <Heading>
+                                        {strings.privilegesAndImmunitiesHeading}
+                                    </Heading>
+                                    <div>
+                                        {strings.privilegesAndImmunitiesDescription}
+                                    </div>
+                                </ListView>
+                                <ListView layout="block">
+                                    <Heading>
+                                        {strings.noteOnLinksToExternalWebsitesHeading}
+                                    </Heading>
                                     <div>{strings.noteOnLinksToExternalWebsitesDescription1}</div>
                                     <div>{strings.noteOnLinksToExternalWebsitesDescription2}</div>
                                 </ListView>
-                            </Container>
-                        </ListView>
-                    </Container>
+                            </ListView>
+                        </Section>
+                    </div>
                 </ListView>
             </ListView>
         </Page>

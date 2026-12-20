@@ -1,15 +1,16 @@
 import {
     useCallback,
     useContext,
+    useMemo,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    Alert,
     Button,
-    ListView,
-    Modal,
+    Dialog,
     SelectInput,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { stringValueSelector } from '@ifrc-go/ui/utils';
 import {
     isDefined,
@@ -18,6 +19,7 @@ import {
 import {
     createSubmitHandler,
     getErrorObject,
+    getErrorString,
     type ObjectSchema,
     type PartialForm,
     requiredStringCondition,
@@ -25,8 +27,8 @@ import {
     useFormObject,
 } from '@togglecorp/toggle-form';
 
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import NonFieldError from '#components/NonFieldError';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import FormErrorAlert from '#components/next/FormErrorAlert';
 import DomainContext from '#contexts/domain';
 import UserContext from '#contexts/user';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -100,30 +102,33 @@ function clearEmptyString<T extends string>(value: T | null | undefined) {
 
 interface Props {
     userDetails: UserMeResponse | undefined;
-    handleModalCloseButton: () => void;
+    onClose: () => void;
 }
 
 function EditAccountInfo(props: Props) {
     const {
         userDetails,
-        handleModalCloseButton,
+        onClose,
     } = props;
 
-    const defaultFormValue: PartialFormFields = {
-        first_name: userDetails?.first_name,
-        last_name: userDetails?.last_name,
-        profile: {
-            country: userDetails?.profile?.country,
-            city: userDetails?.profile?.city,
-            // FIXME: The server sends empty string as org_type
-            org_type: clearEmptyString(userDetails?.profile?.org_type),
-            // FIXME: The server sends empty string as org
-            org: clearEmptyString(userDetails?.profile?.org),
-            department: userDetails?.profile?.department,
-            phone_number: userDetails?.profile?.phone_number,
-            position: userDetails?.profile.position,
-        },
-    };
+    const defaultFormValue = useMemo<PartialFormFields>(
+        () => ({
+            first_name: userDetails?.first_name,
+            last_name: userDetails?.last_name,
+            profile: {
+                country: userDetails?.profile?.country,
+                city: userDetails?.profile?.city,
+                // FIXME: The server sends empty string as org_type
+                org_type: clearEmptyString(userDetails?.profile?.org_type),
+                // FIXME: The server sends empty string as org
+                org: clearEmptyString(userDetails?.profile?.org),
+                department: userDetails?.profile?.department,
+                phone_number: userDetails?.profile?.phone_number,
+                position: userDetails?.profile.position,
+            },
+        }),
+        [userDetails],
+    );
 
     const strings = useTranslation(i18n);
     const alert = useAlert();
@@ -161,7 +166,7 @@ function EditAccountInfo(props: Props) {
                 { variant: 'success' },
             );
             invalidate('user-me');
-            handleModalCloseButton();
+            onClose();
         },
         onFailure: (error) => {
             const {
@@ -181,14 +186,7 @@ function EditAccountInfo(props: Props) {
 
     const nationalSocietyOptions = useNationalSociety();
 
-    const handleConfirmProfileEdit = useCallback(
-        (formValues: PartialFormFields) => {
-            updateAccountInfo(formValues as AccountRequestBody);
-        },
-        [updateAccountInfo],
-    );
-
-    const handleOrganizationNameChange = useCallback(
+    const handleOrganizationTypeChange = useCallback(
         (val: OrganizationTypeOption['key'] | undefined) => {
             setProfileFieldValue(val, 'org_type');
             if (val === 'NTLS') {
@@ -198,25 +196,31 @@ function EditAccountInfo(props: Props) {
         [setProfileFieldValue],
     );
 
-    const handleFormSubmit = createSubmitHandler(validate, setError, handleConfirmProfileEdit);
+    const handleFormSubmit = createSubmitHandler(
+        validate,
+        setError,
+        (formValues: PartialFormFields) => {
+            updateAccountInfo(formValues as AccountRequestBody);
+        },
+    );
 
     const fieldError = getErrorObject(formError);
+    const profileError = getErrorObject(fieldError?.profile);
+
+    const profileErrorMessage = getErrorString(fieldError?.profile);
 
     const isNationalSociety = formValue.profile?.org_type === 'NTLS';
 
-    const profileError = getErrorObject(fieldError?.profile);
-
     return (
-        <Modal
+        <Dialog
             heading={strings.editUserProfileHeading}
-            headingLevel={3}
-            onClose={handleModalCloseButton}
-            withoutCloseButton
+            onClose={onClose}
+            withoutCloseOnEscape
             footerActions={(
-                <ListView spacing="sm">
+                <>
                     <Button
                         name={undefined}
-                        onClick={handleModalCloseButton}
+                        onClick={onClose}
                     >
                         {strings.editProfileCancelButtonLabel}
                     </Button>
@@ -224,117 +228,115 @@ function EditAccountInfo(props: Props) {
                         name={undefined}
                         onClick={handleFormSubmit}
                         disabled={updateAccountPending}
-                        styleVariant="filled"
+                        variant="primary"
                     >
                         {strings.editProfileConfirmButtonLabel}
                     </Button>
-                </ListView>
+                </>
             )}
-            withFooterBorder
-            withHeaderBorder
         >
-            <ListView layout="block">
-                <NonFieldError
-                    error={formError}
-                    withFallbackError
+            <FormErrorAlert error={formError} />
+            {isDefined(profileErrorMessage) && (
+                <Alert
+                    name="edit-profile-profile-error"
+                    status="negative"
+                    heading={profileErrorMessage}
+                    withoutCloseButton
                 />
-                <NonFieldError
-                    error={profileError}
-                />
-                <TextInput
-                    name="first_name"
-                    label={strings.firstNameInputLabel}
-                    value={formValue.first_name}
-                    onChange={setFieldValue}
-                    error={fieldError?.first_name}
-                    disabled={updateAccountPending}
-                    withAsterisk
-                    autoFocus
-                />
-                <TextInput
-                    name="last_name"
-                    label={strings.lastNameInputLabel}
-                    value={formValue.last_name}
-                    onChange={setFieldValue}
-                    error={fieldError?.last_name}
-                    disabled={updateAccountPending}
-                    withAsterisk
-                />
-                <CountrySelectInput
-                    name="country"
-                    label={strings.countryInputLabel}
-                    value={formValue?.profile?.country}
-                    onChange={setProfileFieldValue}
-                    error={profileError?.country}
-                    disabled={updateAccountPending}
-                />
-                <TextInput
-                    name="city"
-                    label={strings.cityInputLabel}
-                    value={formValue?.profile?.city}
-                    onChange={setProfileFieldValue}
-                    error={profileError?.city}
-                    disabled={updateAccountPending}
-                />
+            )}
+            <TextInput
+                name="first_name"
+                label={strings.firstNameInputLabel}
+                value={formValue.first_name}
+                onChange={setFieldValue}
+                error={getErrorString(fieldError?.first_name)}
+                disabled={updateAccountPending}
+                required
+                autoFocus
+            />
+            <TextInput
+                name="last_name"
+                label={strings.lastNameInputLabel}
+                value={formValue.last_name}
+                onChange={setFieldValue}
+                error={getErrorString(fieldError?.last_name)}
+                disabled={updateAccountPending}
+                required
+            />
+            <CountrySelectInput
+                name="country"
+                label={strings.countryInputLabel}
+                value={formValue.profile?.country}
+                onChange={setProfileFieldValue}
+                error={getErrorString(profileError?.country)}
+                disabled={updateAccountPending}
+            />
+            <TextInput
+                name="city"
+                label={strings.cityInputLabel}
+                value={formValue.profile?.city}
+                onChange={setProfileFieldValue}
+                error={getErrorString(profileError?.city)}
+                disabled={updateAccountPending}
+            />
+            <SelectInput
+                name="org_type"
+                label={strings.organizationTypeInputLabel}
+                value={formValue.profile?.org_type}
+                onChange={handleOrganizationTypeChange}
+                keySelector={organizationTypeKeySelector}
+                labelSelector={stringValueSelector}
+                options={organizationTypeOptions}
+                error={getErrorString(profileError?.org_type)}
+                disabled={updateAccountPending}
+            />
+            {isNationalSociety ? (
                 <SelectInput
-                    label={strings.organizationTypeInputLabel}
-                    name="org_type"
-                    value={formValue?.profile?.org_type}
-                    onChange={handleOrganizationNameChange}
-                    keySelector={organizationTypeKeySelector}
-                    labelSelector={stringValueSelector}
-                    options={organizationTypeOptions}
-                    error={profileError?.org_type}
-                    disabled={updateAccountPending}
-                />
-                {isNationalSociety ? (
-                    <SelectInput
-                        label={strings.organizationNameInputLabel}
-                        name="org"
-                        value={formValue?.profile?.org}
-                        onChange={setProfileFieldValue}
-                        keySelector={nsLabelSelector}
-                        labelSelector={nsLabelSelector}
-                        options={nationalSocietyOptions}
-                        disabled={updateAccountPending}
-                        error={profileError?.org}
-                    />
-                ) : (
-                    <TextInput
-                        name="org"
-                        label={strings.organizationNameInputLabel}
-                        value={formValue?.profile?.org}
-                        onChange={setProfileFieldValue}
-                        disabled={updateAccountPending}
-                        error={profileError?.org}
-                    />
-                )}
-                <TextInput
-                    name="department"
-                    label={strings.departmentInputLabel}
-                    value={formValue?.profile?.department}
+                    name="org"
+                    label={strings.organizationNameInputLabel}
+                    value={formValue.profile?.org}
                     onChange={setProfileFieldValue}
-                    error={profileError?.department}
+                    keySelector={nsLabelSelector}
+                    labelSelector={nsLabelSelector}
+                    options={nationalSocietyOptions}
+                    error={getErrorString(profileError?.org)}
                     disabled={updateAccountPending}
                 />
+            ) : (
                 <TextInput
-                    name="phone_number"
-                    label={strings.phoneNumberInputLabel}
-                    value={formValue?.profile?.phone_number}
+                    name="org"
+                    label={strings.organizationNameInputLabel}
+                    value={formValue.profile?.org}
                     onChange={setProfileFieldValue}
-                    error={profileError?.phone_number}
+                    error={getErrorString(profileError?.org)}
                     disabled={updateAccountPending}
                 />
-                <TextInput
-                    name="position"
-                    label={strings.positionInputLabel}
-                    value={formValue?.profile?.position}
-                    onChange={setProfileFieldValue}
-                    error={profileError?.position}
-                    disabled={updateAccountPending}
-                />
-            </ListView>
-        </Modal>
+            )}
+            <TextInput
+                name="department"
+                label={strings.departmentInputLabel}
+                value={formValue.profile?.department}
+                onChange={setProfileFieldValue}
+                error={getErrorString(profileError?.department)}
+                disabled={updateAccountPending}
+            />
+            <TextInput
+                name="phone_number"
+                label={strings.phoneNumberInputLabel}
+                value={formValue.profile?.phone_number}
+                onChange={setProfileFieldValue}
+                error={getErrorString(profileError?.phone_number)}
+                disabled={updateAccountPending}
+            />
+            <TextInput
+                name="position"
+                label={strings.positionInputLabel}
+                value={formValue.profile?.position}
+                onChange={setProfileFieldValue}
+                error={getErrorString(profileError?.position)}
+                disabled={updateAccountPending}
+            />
+        </Dialog>
     );
 }
 

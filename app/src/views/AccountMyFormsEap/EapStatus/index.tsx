@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useState,
+} from 'react';
 import {
     ArrowRightFillIcon,
     UploadLineIcon,
@@ -160,11 +163,14 @@ function EapStatus(props: Props) {
         final_review_checklist_file: finalChecklistFile,
     } as EapStatusBody;
 
-    const handleStatusUpdateCancel = () => {
-        setNewStatus(undefined);
-        setChecklistFile(undefined);
-        setFinalChecklistFile(undefined);
-    };
+    const handleStatusUpdateCancel = useCallback(
+        () => {
+            setNewStatus(undefined);
+            setChecklistFile(undefined);
+            setFinalChecklistFile(undefined);
+        },
+        [setNewStatus, setChecklistFile, setFinalChecklistFile],
+    );
 
     const isSimplifiedEapLocked = status === EAP_STATUS_NS_ADDRESSING_COMMENTS
         && latestSimplifiedEap?.is_locked;
@@ -182,7 +188,10 @@ function EapStatus(props: Props) {
 
     return (
         <>
-            <Menu label={statusLabelMapping?.[status] ?? '--'}>
+            <Menu
+                label={statusLabelMapping?.[status] ?? '--'}
+                variant="tertiary"
+            >
                 {eapStatusOptions?.map((option) => (
                     <MenuItem
                         key={option.key}

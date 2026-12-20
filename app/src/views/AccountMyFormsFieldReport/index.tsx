@@ -2,10 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
-    createElementColumn,
     NumberDisplay,
-    ReducedListDisplay,
-    type ReducedListDisplayProps,
     Section,
     Table,
 } from '@ifrc-go/ui/next';
@@ -20,6 +17,7 @@ import useRouteHref from '#hooks/domain/useRouteHref';
 import useUserMe from '#hooks/domain/useUserMe';
 import useFilterState from '#hooks/useFilterState';
 import {
+    createCountryListColumn,
     createDisasterTypeColumn,
     createEventColumn,
     createTitleLinkColumn,
@@ -33,23 +31,6 @@ import i18n from './i18n.json';
 
 type FieldReportResponse = GoApiResponse<'/api/v2/field-report/'>;
 type FieldReportListItem = NonNullable<FieldReportResponse['results']>[number];
-type CountryItem = FieldReportListItem['countries_details'][number];
-
-function countryKeySelector(country: CountryItem) {
-    return country.id;
-}
-
-function countryLabelSelector(country: CountryItem) {
-    return (
-        <Link
-            to="countriesLayout"
-            urlParams={{ countryId: country.id }}
-            variant="underline"
-        >
-            {country.name}
-        </Link>
-    );
-}
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
@@ -114,17 +95,10 @@ export function Component() {
                 (item) => item.dtype_details?.name,
                 { sortable: true },
             ),
-            createElementColumn<FieldReportListItem, number, ReducedListDisplayProps<CountryItem>>(
+            createCountryListColumn<FieldReportListItem, number>(
                 'countries',
                 strings.countryHeading,
-                ReducedListDisplay,
-                (_, item) => ({
-                    data: item.countries_details,
-                    keySelector: countryKeySelector,
-                    labelSelector: countryLabelSelector,
-                    heading: strings.countryHeading,
-                }),
-                { width: 'md' },
+                (item) => item.countries_details,
             ),
         ]),
         [

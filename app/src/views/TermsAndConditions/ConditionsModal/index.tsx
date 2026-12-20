@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
-import {
-    Modal,
-    Table,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { createStringColumn } from '@ifrc-go/ui/utils';
-import { isDefined } from '@togglecorp/fujs';
+import {
+    createStringColumn,
+    Dialog,
+    Table,
+} from '@ifrc-go/ui/next';
 
 import i18n from './i18n.json';
 
@@ -223,25 +222,23 @@ function ConditionalModal(props: Props) {
                 'src_orgtype_code',
                 (item) => item.srcOrgtypeCode,
             ),
-        ].filter(isDefined)),
+        ]),
         [],
     );
 
     return (
-        <Modal
+        <Dialog
             heading={strings.hereConditionTitle}
             onClose={onClose}
             size="full"
-            withContentOverflow
         >
             <Table
-                filtered={false}
+                caption={strings.hereConditionTitle}
                 columns={columns}
                 keySelector={keySelector}
                 data={tableData}
-                pending={false}
             />
-        </Modal>
+        </Dialog>
     );
 }
 
