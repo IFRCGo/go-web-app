@@ -1,10 +1,11 @@
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { DataDisplay } from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -15,77 +16,72 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.communityBasedTitle}
-            goBackFallbackLink="surgeCatalogueHealth"
+            backLinkTo="surgeCatalogueHealth"
         >
-            <SurgeContentContainer
-                heading={strings.communityBasedCapacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.communityBasedDetail}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.communityBasedEmergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>
                     {strings.communityBasedEmergencyDetailOne}
                     <br />
                     {strings.communityBasedEmergencyDetailTwo}
                 </div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.communityBasedDesignedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.communityBasedDesignedForDetail}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.communityBasedPersonnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <DataDisplay
                     value={(
                         <ul>
                             <li>{strings.communityBasedPersonnelListItemOne}</li>
                             <li>{strings.communityBasedPersonnelListItemTwo}</li>
                         </ul>
                     )}
-                    strongLabel
                 />
                 <div>
                     {strings.communityBasedPersonnelCompositionDescription}
                 </div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.communityBasedStandardComponentsLabel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <ul>
                     <li>{strings.communityBasedStandardComponentsListItemOne}</li>
                     <li>{strings.communityBasedStandardComponentsListItemTwo}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.communityBasedSpecificationsLabel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="weight"
                     value={strings.communityBasedSpecificationsWeightValue}
-                    label={strings.communityBasedSpecificationsWeightLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="volume"
                     value={strings.communityBasedSpecificationsVolumeLabel}
-                    label={strings.communityBasedSpecificationsVolumeValue}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="cost"
                     value={strings.communityBasedSpecificationsCostValue}
-                    label={strings.communityBasedSpecificationsCostLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.communityBasedSpecificationsNationValue}
-                    label={strings.communityBasedSpecificationsNationLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.communityBasedAdditionalResources}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="additionalResources"
             >
                 <ul>
                     <li>
@@ -95,8 +91,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://rodekors.service-now.com/drm?id=hb_catalog&handbook=09f973a8db15f4103408d7b2f39619ee&category=31fefb60dbb938503408d7b2f3961958"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.communityBasedAdditionalResourcesListItemOneLink}
                                     </Link>
@@ -111,8 +105,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://cbs.ifrc.org/"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.communityBasedAdditionalResourcesListItemTwoLink}
                                     </Link>
@@ -121,7 +113,7 @@ export function Component() {
                         )}
                     </li>
                 </ul>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

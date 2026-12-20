@@ -3,17 +3,18 @@ import {
     useMemo,
     useState,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Button,
-    Container,
-    LegendItem,
+    DataDisplay,
+    FilterBar,
+    Legend,
     ListView,
     RadioInput,
     ReducedListDisplay,
+    Section,
     SelectInput,
-    TextOutput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     encodeDate,
     numericIdSelector,
@@ -21,7 +22,6 @@ import {
     sumSafe,
 } from '@ifrc-go/ui/utils';
 import {
-    _cs,
     isDefined,
     isNotDefined,
     listToGroupList,
@@ -33,12 +33,11 @@ import {
     MapSource,
 } from '@togglecorp/re-map';
 
-import DisplayName from '#components/DisplayName';
-import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
 import GlobalMap, { type AdminZeroFeatureProperties } from '#components/domain/GlobalMap';
 import GoMapContainer from '#components/GoMapContainer';
-import Link from '#components/Link';
 import MapPopup from '#components/MapPopup';
+import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
+import Link from '#components/next/Link';
 import useCountryRaw from '#hooks/domain/useCountryRaw';
 import useInputState from '#hooks/useInputState';
 import { MAX_PAGE_LIMIT } from '#utils/constants';
@@ -60,7 +59,6 @@ import {
 } from './utils';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 const sourceOptions: mapboxgl.GeoJSONSourceRaw = {
     type: 'geojson',
@@ -71,18 +69,28 @@ const SURGE_MECHANISM_RR = 2;
 
 const now = encodeDate(new Date());
 
+interface LegendOption {
+    value: number;
+    label: string;
+    color: string;
+}
+
+function legendKeySelector(option: LegendOption) {
+    return option.value;
+}
+function legendLabelSelector(option: LegendOption) {
+    return option.label;
+}
+function legendColorSelector(option: LegendOption) {
+    return option.color;
+}
+
 interface ClickedPoint {
     properties: AdminZeroFeatureProperties;
     lngLat: mapboxgl.LngLatLike;
 }
 
-interface Props {
-    className?: string;
-}
-
-function SurgeMap(props: Props) {
-    const { className } = props;
-
+function SurgeMap() {
     const [
         disasterFilter,
         setDisasterFilter,
@@ -140,14 +148,7 @@ function SurgeMap(props: Props) {
 
     const countryResponse = useCountryRaw();
 
-    const rendererParams = useCallback(
-        (value: { name: string }) => ({
-            name: value.name,
-        }),
-        [],
-    );
-
-    const legendOptions = useMemo(() => ([
+    const legendOptions = useMemo<LegendOption[]>(() => ([
         {
             value: SURGE_TYPE_ERU_AND_PERSONNEL,
             label: strings.eruAndPersonnel,
@@ -322,13 +323,18 @@ function SurgeMap(props: Props) {
         setSurgeMechanismFilter(undefined);
     }, [setDisasterFilter, setSurgeMechanismFilter]);
 
+    const filtered = isDefined(disasterFilter) || isDefined(surgeMechanismFilter);
+
+    const popupEmpty = isNotDefined(popupDetails) || (
+        popupDetails.eruDeployedEvents.length === 0
+        && popupDetails.personnelDeployedEvents.length === 0
+    );
+
     return (
-        <Container
-            className={_cs(styles.surgeMap, className)}
+        <Section
             heading={strings.surgeMapTitle}
-            withHeaderBorder
-            filters={(
-                <>
+            filterBar={(
+                <FilterBar>
                     <DisasterTypeSelectInput
                         placeholder={strings.disasterTypePlaceholder}
                         label={strings.disasterTypeLabel}
@@ -346,18 +352,10 @@ function SurgeMap(props: Props) {
                         keySelector={numericIdSelector}
                         labelSelector={stringNameSelector}
                     />
-                    <div className={styles.clearButton}>
-                        <Button
-                            name={undefined}
-                            onClick={handleClearFiltersButtonClick}
-                            disabled={isNotDefined(disasterFilter)
-                                && isNotDefined(surgeMechanismFilter)}
-                        >
-                            {strings.clearFilters}
-                        </Button>
-                    </div>
-                </>
+                </FilterBar>
             )}
+            filtered={filtered}
+            onFiltersClear={handleClearFiltersButtonClick}
         >
             <GlobalMap
                 onAdminZeroFillClick={handleCountryClick}
@@ -375,16 +373,12 @@ function SurgeMap(props: Props) {
                                 value={scaleBy}
                                 onChange={setScaleBy}
                             />
-                            <ListView withWrap>
-                                {legendOptions.map((legendItem) => (
-                                    <LegendItem
-                                        className={styles.legendItem}
-                                        key={legendItem.value}
-                                        label={legendItem.label}
-                                        color={legendItem.color}
-                                    />
-                                ))}
-                            </ListView>
+                            <Legend
+                                items={legendOptions}
+                                keySelector={legendKeySelector}
+                                labelSelector={legendLabelSelector}
+                                colorSelector={legendColorSelector}
+                            />
                         </>
                     )}
                 />
@@ -421,107 +415,91 @@ function SurgeMap(props: Props) {
                                 {clickedPointProperties.properties.name}
                             </Link>
                         )}
+                        empty={popupEmpty}
+                        emptyMessage={strings.eventPopoverEmpty}
                     >
-                        {popupDetails?.eruDeployedEvents?.map(
-                            (event) => (
-                                <Container
-                                    key={event.id}
-                                    heading={event?.name}
-                                    headingLevel={5}
-                                >
-                                    <TextOutput
-                                        value={event.units}
-                                        label={strings.deployedEru}
-                                        strongLabel
-                                        valueType="number"
-                                    />
-                                    <TextOutput
-                                        className={styles.textOutput}
-                                        labelClassName={styles.label}
-                                        value={(
-                                            <ReducedListDisplay
-                                                list={event.eruType}
-                                                keySelector={stringNameSelector}
-                                                renderer={DisplayName}
-                                                rendererParams={rendererParams}
-                                            />
-                                        )}
-                                        label={strings.eruType}
-                                        strongLabel
-                                    />
-                                    <TextOutput
-                                        className={styles.textOutput}
-                                        labelClassName={styles.label}
-                                        value={(
-                                            <ReducedListDisplay
-                                                list={event.deployingNS}
-                                                keySelector={stringNameSelector}
-                                                renderer={DisplayName}
-                                                rendererParams={rendererParams}
-                                            />
-                                        )}
-                                        label={strings.deployingNS}
-                                        strongLabel
-                                    />
-                                </Container>
-                            ),
-                        )}
-                        {popupDetails?.personnelDeployedEvents?.map(
-                            (event) => (
-                                <Container
-                                    key={event.id}
-                                    heading={event?.name}
-                                    headingLevel={5}
-                                >
-                                    <TextOutput
-                                        value={event.units}
-                                        label={strings.deployedPersonnel}
-                                        strongLabel
-                                        valueType="number"
-                                    />
-                                    <TextOutput
-                                        className={styles.textOutput}
-                                        labelClassName={styles.label}
-                                        value={(
-                                            <ReducedListDisplay
-                                                list={event.roleProfile}
-                                                keySelector={stringNameSelector}
-                                                renderer={DisplayName}
-                                                rendererParams={rendererParams}
-                                            />
-                                        )}
-                                        label={strings.roleProfile}
-                                        strongLabel
-                                    />
-                                    <TextOutput
-                                        className={styles.textOutput}
-                                        labelClassName={styles.label}
-                                        value={(
-                                            <ReducedListDisplay
-                                                list={event.deployingNS}
-                                                keySelector={stringNameSelector}
-                                                renderer={DisplayName}
-                                                rendererParams={rendererParams}
-                                            />
-                                        )}
-                                        label={strings.deployingNS}
-                                        strongLabel
-                                    />
-                                </Container>
-                            ),
-                        )}
-                        {(isNotDefined(popupDetails) || (
-                            popupDetails.eruDeployedEvents.length === 0
-                            && popupDetails.personnelDeployedEvents.length === 0
-                        )) && (
-                            <div>
-                                {strings.eventPopoverEmpty}
-                            </div>
-                        )}
+                        <ListView layout="block">
+                            {popupDetails?.eruDeployedEvents?.map(
+                                (event) => (
+                                    <ListView
+                                        key={event.id}
+                                        layout="block"
+                                        spacing="2xs"
+                                    >
+                                        <Text variant="strong">
+                                            {event?.name}
+                                        </Text>
+                                        <DataDisplay
+                                            value={event.units}
+                                            label={strings.deployedEru}
+                                            valueType="number"
+                                        />
+                                        <DataDisplay
+                                            value={(
+                                                <ReducedListDisplay
+                                                    data={event.eruType}
+                                                    keySelector={stringNameSelector}
+                                                    labelSelector={stringNameSelector}
+                                                />
+                                            )}
+                                            label={strings.eruType}
+                                        />
+                                        <DataDisplay
+                                            value={(
+                                                <ReducedListDisplay
+                                                    data={event.deployingNS}
+                                                    keySelector={stringNameSelector}
+                                                    labelSelector={stringNameSelector}
+                                                />
+                                            )}
+                                            label={strings.deployingNS}
+                                        />
+                                    </ListView>
+                                ),
+                            )}
+                            {popupDetails?.personnelDeployedEvents?.map(
+                                (event) => (
+                                    <ListView
+                                        key={event.id}
+                                        layout="block"
+                                        spacing="2xs"
+                                    >
+                                        <Text variant="strong">
+                                            {event?.name}
+                                        </Text>
+                                        <DataDisplay
+                                            value={event.units}
+                                            label={strings.deployedPersonnel}
+                                            valueType="number"
+                                        />
+                                        <DataDisplay
+                                            value={(
+                                                <ReducedListDisplay
+                                                    data={event.roleProfile}
+                                                    keySelector={stringNameSelector}
+                                                    labelSelector={stringNameSelector}
+                                                />
+                                            )}
+                                            label={strings.roleProfile}
+                                        />
+                                        <DataDisplay
+                                            value={(
+                                                <ReducedListDisplay
+                                                    data={event.deployingNS}
+                                                    keySelector={stringNameSelector}
+                                                    labelSelector={stringNameSelector}
+                                                />
+                                            )}
+                                            label={strings.deployingNS}
+                                        />
+                                    </ListView>
+                                ),
+                            )}
+                        </ListView>
                     </MapPopup>
                 )}
             </GlobalMap>
-        </Container>
+        </Section>
     );
 }
 

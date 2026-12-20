@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useMemo,
+    useState,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
@@ -11,6 +15,7 @@ import {
     NumberInput,
     RepeatableList,
     SelectInput,
+    TabPage,
     TextArea,
     useRepeatableList,
 } from '@ifrc-go/ui/next';
@@ -34,7 +39,6 @@ import {
 
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import { IFRC_INDICATOR_BANK_URL } from '#utils/domain/dref';
 import {
@@ -117,44 +121,53 @@ function Operation(props: Props) {
     const riskSecurity = useRepeatableList('risk_security', value.risk_security, setFieldValue);
     const riskSecurityError = getErrorObject(error?.risk_security);
 
-    const handleInterventionAddButtonClick = (
-        title: PlannedInterventionOption['key'] | undefined,
-    ) => {
-        interventions.add({ title });
-        setSelectedIntervention(undefined);
-    };
+    const handleInterventionAddButtonClick = useCallback(
+        (
+            title: PlannedInterventionOption['key'] | undefined,
+        ) => {
+            interventions.add({ title });
+            setSelectedIntervention(undefined);
+        },
+        [interventions, setSelectedIntervention],
+    );
 
-    const handleAdditionalAllocationChange = (
-        additionalAllocation: number | undefined,
-        name: 'additional_allocation',
-    ) => {
-        setFieldValue(additionalAllocation, name);
-        setFieldValue(
-            sumSafe([
-                value.dref_allocated_so_far,
-                additionalAllocation,
-            ]),
-            'total_dref_allocation',
-        );
-    };
+    const handleAdditionalAllocationChange = useCallback(
+        (
+            additionalAllocation: number | undefined,
+            name: 'additional_allocation',
+        ) => {
+            setFieldValue(additionalAllocation, name);
+            setFieldValue(
+                sumSafe([
+                    value.dref_allocated_so_far,
+                    additionalAllocation,
+                ]),
+                'total_dref_allocation',
+            );
+        },
+        [setFieldValue, value],
+    );
 
-    const onPopulationChange = (
-        val: number | undefined,
-        name: 'men' | 'women' | 'girls' | 'boys',
-    ) => {
-        setValue(
-            (oldValue: Value | undefined) => {
-                const newValue = {
-                    ...oldValue,
-                    [name]: val,
-                };
-                return {
-                    ...newValue,
-                    total_targeted_population: calculateTotalTargetedPopulation(newValue),
-                };
-            },
-        );
-    };
+    const onPopulationChange = useCallback(
+        (
+            val: number | undefined,
+            name: 'men' | 'women' | 'girls' | 'boys',
+        ) => {
+            setValue(
+                (oldValue: Value | undefined) => {
+                    const newValue = {
+                        ...oldValue,
+                        [name]: val,
+                    };
+                    return {
+                        ...newValue,
+                        total_targeted_population: calculateTotalTargetedPopulation(newValue),
+                    };
+                },
+            );
+        },
+        [setValue],
+    );
 
     const isImminent = value?.type_of_dref === TYPE_IMMINENT;
     const isAssessment = value?.type_of_dref === TYPE_ASSESSMENT;
@@ -173,10 +186,13 @@ function Operation(props: Props) {
             value?.planned_interventions?.map((item) => item.budget),
         ) !== value?.total_dref_allocation;
 
-    const filteredInterventionOptions = plannedInterventionOptions?.filter(
-        (option) => !value.planned_interventions?.some(
-            (intervention) => intervention.title === option.key,
+    const filteredInterventionOptions = useMemo(
+        () => plannedInterventionOptions?.filter(
+            (option) => !value.planned_interventions?.some(
+                (intervention) => intervention.title === option.key,
+            ),
         ),
+        [plannedInterventionOptions, value],
     );
 
     const interventionTitleMap = listToMap(
@@ -186,11 +202,12 @@ function Operation(props: Props) {
     );
 
     return (
-        <TabPage>
+        <TabPage
+            disabled={disabled}
+            readOnly={readOnly}
+        >
             <FormSection
                 heading={strings.drefFormObjectiveAndStrategy}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormObjectiveOperation}
@@ -234,8 +251,6 @@ function Operation(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.drefFormTargetingStrategy}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormPeopleAssistedThroughOperation}
@@ -269,8 +284,6 @@ function Operation(props: Props) {
                         {strings.drefOperationalUpdateFormTotalTargetedPopulation}
                     </Description>
                 )}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormTargetedPopulation}
@@ -367,8 +380,6 @@ function Operation(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.drefFormRiskSecurity}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup heading={strings.drefFormRiskDoesNSHaveAntiFraudPolicy}>
                     <BooleanInput
@@ -495,7 +506,10 @@ function Operation(props: Props) {
                     description={(
                         <>
                             <p>{strings.drefFormRiskSecurityHasChildRiskCompletedDescription}</p>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Link
                                     href="https://www.ifrc.org/document/child-safeguarding-policy"
                                     variant="underline"
@@ -532,8 +546,6 @@ function Operation(props: Props) {
                         {strings.drefOperationalUpdateFormTotalDrefAllocation}
                     </Description>
                 )}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefOperationalUpdateAllocationSoFar}
@@ -675,8 +687,6 @@ function Operation(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.drefFormSupportServices}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormHumanResourceTitle}

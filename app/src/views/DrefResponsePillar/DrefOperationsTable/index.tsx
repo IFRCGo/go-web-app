@@ -1,5 +1,7 @@
-import { useMemo } from 'react';
-import { SearchLineIcon } from '@ifrc-go/icons';
+import {
+    useCallback,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
@@ -7,7 +9,6 @@ import {
     Section,
     SelectInput,
     Table,
-    TextInput,
 } from '@ifrc-go/ui/next';
 import {
     numericKeySelector,
@@ -143,20 +144,19 @@ function DrefOperationsTable() {
         ],
     );
 
+    const handleSearchTextChange = useCallback(
+        (value: string | undefined) => setFilterField(value, 'search'),
+        [setFilterField],
+    );
+
     return (
         <Section
             heading={strings.drefOpsHeading}
             filterBar={(
-                <FilterBar>
-                    <TextInput
-                        name="search"
-                        ariaLabel={strings.drefOpsFilterSearchPlaceholder}
-                        placeholder={strings.drefOpsFilterSearchPlaceholder}
-                        type="search"
-                        value={rawFilter.search}
-                        onChange={setFilterField}
-                        before={<SearchLineIcon />}
-                    />
+                <FilterBar
+                    searchText={rawFilter.search}
+                    onSearchTextChange={handleSearchTextChange}
+                >
                     <SelectInput
                         name="year"
                         ariaLabel={strings.drefOpsFilterYearLabel}

@@ -2,6 +2,7 @@
     "namespace": "surgeOverview",
     "strings": {
         "rapidResponsePersonnelTitle": "Rapid Response Personnel",
-        "emergencyResponseUnitTitle": "Emergency Response Unit"
+        "emergencyResponseUnitTitle": "Emergency Response Unit",
+        "surgeOverviewNavigationLabel": "Surge overview sections"
     }
 }

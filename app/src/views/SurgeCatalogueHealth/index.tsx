@@ -1,8 +1,9 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import CatalogueInfoCard, { type LinkData } from '#components/CatalogueInfoCard';
-import SurgeCardContainer from '#components/domain/SurgeCardContainer';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
+import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -10,271 +11,274 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const clinic: LinkData[] = [
-        {
-            title: strings.healthServicesEruClinicDetailsLink,
-            to: 'surgeCatalogueHealthEruClinic',
-            withLinkIcon: true,
-        },
-    ];
+    const clinic = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.healthServicesEruClinicDetailsLink,
+                to: 'surgeCatalogueHealthEruClinic',
+            },
+        ]),
+        [strings],
+    );
 
-    const hospital: LinkData[] = [
-        {
-            title: strings.healthServicesEruHospitalTitleLink,
-            to: 'surgeCatalogueHealthEruHospital',
-            withLinkIcon: true,
-        },
-    ];
+    const hospital = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.healthServicesEruHospitalTitleLink,
+                to: 'surgeCatalogueHealthEruHospital',
+            },
+        ]),
+        [strings],
+    );
 
-    const surgical: LinkData[] = [
-        {
-            title: strings.healthServicesEruSurgicalTitleLink,
-            to: 'surgeCatalogueHealthEruSurgical',
-            withLinkIcon: true,
-        },
-    ];
+    const surgical = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.healthServicesEruSurgicalTitleLink,
+                to: 'surgeCatalogueHealthEruSurgical',
+            },
+        ]),
+        [strings],
+    );
 
-    const maternalNewbornClinic: LinkData[] = [
-        {
-            title: strings.maternalNewbornClinicTitleLink,
-            to: 'surgeCatalogueHealthMaternalNewbornClinic',
-            withLinkIcon: true,
-        },
-    ];
+    const maternalNewbornClinic = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.maternalNewbornClinicTitleLink,
+                to: 'surgeCatalogueHealthMaternalNewbornClinic',
+            },
+        ]),
+        [strings],
+    );
 
-    const emergencyClinic: LinkData[] = [
-        {
-            title: strings.emergencyClinicTitleLink,
-            to: 'surgeCatalogueHealthEmergencyClinic',
-            withLinkIcon: true,
-        },
-    ];
+    const emergencyClinic = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.emergencyClinicTitleLink,
+                to: 'surgeCatalogueHealthEmergencyClinic',
+            },
+        ]),
+        [strings],
+    );
 
-    const emergencyCholeraTreatment: LinkData[] = [
-        {
-            title: strings.emergencyCholeraTreatmentTitleLink,
-            to: 'surgeCatalogueHealthEruCholeraTreatment',
-            withLinkIcon: true,
-        },
-    ];
+    const emergencyCholeraTreatment = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.emergencyCholeraTreatmentTitleLink,
+                to: 'surgeCatalogueHealthEruCholeraTreatment',
+            },
+        ]),
+        [strings],
+    );
 
-    const healthCCMC: LinkData[] = [
-        {
-            title: strings.healthCCMCLink,
-            to: 'surgeCatalogueHealthCommunityCaseManagementCholera',
-            withLinkIcon: true,
-        },
-    ];
+    const healthCCMC = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.healthCCMCLink,
+                to: 'surgeCatalogueHealthCommunityCaseManagementCholera',
+            },
+        ]),
+        [strings],
+    );
 
-    const healthCBS: LinkData[] = [
-        {
-            title: strings.healthCBSLink,
-            to: 'surgeCatalogueHealthCommunityBasedSurveillance',
-            withLinkIcon: true,
-        },
-    ];
+    const healthCBS = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.healthCBSLink,
+                to: 'surgeCatalogueHealthCommunityBasedSurveillance',
+            },
+        ]),
+        [strings],
+    );
 
-    const healthIPC: LinkData[] = [
-        {
-            title: strings.healthIPCTitle,
-            to: 'surgeCatalogueHealthInfectionPreventionAndControl',
-            withLinkIcon: true,
-        },
-    ];
+    const healthIPC = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.healthIPCTitle,
+                to: 'surgeCatalogueHealthInfectionPreventionAndControl',
+            },
+        ]),
+        [strings],
+    );
 
-    const healthBurials: LinkData[] = [
-        {
-            title: strings.healthBurialsTitle,
-            to: 'surgeCatalogueHealthSafeDignifiedBurials',
-            withLinkIcon: true,
-        },
-    ];
+    const healthBurials = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.healthBurialsTitle,
+                to: 'surgeCatalogueHealthSafeDignifiedBurials',
+            },
+        ]),
+        [strings],
+    );
 
-    // const healthCCMM: LinkData[] = [
+    // const healthCCMM: CatalogueLink[] = [
     //     {
-    //         title: strings.communityCaseLink,
+    //         label: strings.communityCaseLink,
     //         to: 'surgeCatalogueHealthCommunityManagementMalnutrition',
-    //         withLinkIcon: true,
     //     },
     // ];
 
-    const healthPSS: LinkData[] = [
-        {
-            title: strings.pssModuleLink,
-            to: 'surgeCatalogueHealthEruPsychosocialSupport',
-            withLinkIcon: true,
-        },
-    ];
+    const healthPSS = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.pssModuleLink,
+                to: 'surgeCatalogueHealthEruPsychosocialSupport',
+            },
+        ]),
+        [strings],
+    );
 
-    const roleProfiles: LinkData[] = [
-        {
-            title: strings.healthCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EUT_voU9qbNMm4qju7cLpSYBHUbqfjOAjqnkE9Tgj2_XKA',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.medicalCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ed8efoyRbQtHkU6XR5daOuMBxj9n_DqaE_gADCuspNUTmQ',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.publicHealthAnalyst,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/IQAr-ZmOmRooTZr023tipXAEAQ5_l-Vo4rnDBVyVYraedZc',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.publicHealthCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EQQznuV_sHtGi7HH1PJ96Q0BWaetAeQgBdZlNg9vFsXOhw',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.publicHealthOfficer,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EQI_KH-MiBVIiYUuCTZdN0wB3RvRGeSRoUdJtzt1DKK8YA',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.safeBurialCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EdiLb6_d41JKiiD_TjSNK1kBfVHb_j4F4WDox7lKbxmLxg',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.psychoSocialCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EXnFbcXuGx9Ji7Po-Krtap8B_FneBhqcx-lq1NZupfZA7Q',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.psychoSocialOfficer,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EcVhELHbH-VDv8qHNK_03B4BbEJ-FiAL-TIswYju_mNMUg',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.healthInformationManagement,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EXjPQtXpM7tGpAk6QSaMCAkBMQjlA4EVwZRJT1_zPGVKFw',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const roleProfiles = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.healthCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EUT_voU9qbNMm4qju7cLpSYBHUbqfjOAjqnkE9Tgj2_XKA',
+            },
+            {
+                label: strings.medicalCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ed8efoyRbQtHkU6XR5daOuMBxj9n_DqaE_gADCuspNUTmQ',
+            },
+            {
+                label: strings.publicHealthAnalyst,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/IQAr-ZmOmRooTZr023tipXAEAQ5_l-Vo4rnDBVyVYraedZc',
+            },
+            {
+                label: strings.publicHealthCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EQQznuV_sHtGi7HH1PJ96Q0BWaetAeQgBdZlNg9vFsXOhw',
+            },
+            {
+                label: strings.publicHealthOfficer,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EQI_KH-MiBVIiYUuCTZdN0wB3RvRGeSRoUdJtzt1DKK8YA',
+            },
+            {
+                label: strings.safeBurialCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EdiLb6_d41JKiiD_TjSNK1kBfVHb_j4F4WDox7lKbxmLxg',
+            },
+            {
+                label: strings.psychoSocialCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EXnFbcXuGx9Ji7Po-Krtap8B_FneBhqcx-lq1NZupfZA7Q',
+            },
+            {
+                label: strings.psychoSocialOfficer,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EcVhELHbH-VDv8qHNK_03B4BbEJ-FiAL-TIswYju_mNMUg',
+            },
+            {
+                label: strings.healthInformationManagement,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EXjPQtXpM7tGpAk6QSaMCAkBMQjlA4EVwZRJT1_zPGVKFw',
+            },
+        ]),
+        [strings],
+    );
 
-    const eruRoleProfiles: LinkData[] = [
-        {
-            title: strings.eruClinicalCare,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ElDuDGQxA49PmjfwgXVsJUMBxWdRfhpKt8caXnaTF6NdJA',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.eruPublicHealth,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EmuhNZ7JWjNHtwmW6cCWrFYBjklsiPNM4vqHc2PYUOIE2w',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.eruMHPSSOfficer,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/IQD_n4fIbRorS6PBc5ZVLEAnAZr7DycXkrvUw3j1MlCH8Kg',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const eruRoleProfiles = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.eruClinicalCare,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ElDuDGQxA49PmjfwgXVsJUMBxWdRfhpKt8caXnaTF6NdJA',
+            },
+            {
+                label: strings.eruPublicHealth,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EmuhNZ7JWjNHtwmW6cCWrFYBjklsiPNM4vqHc2PYUOIE2w',
+            },
+            {
+                label: strings.eruMHPSSOfficer,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/IQD_n4fIbRorS6PBc5ZVLEAnAZr7DycXkrvUw3j1MlCH8Kg',
+            },
+        ]),
+        [strings],
+    );
 
-    const frameworkData: LinkData[] = [
-        {
-            title: strings.technicalCompetencyFrameworkItemOneTitle,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ETuQ0_ZUXEhEhG4cNFvlQxMBdgYsR3juNpBsB_O5PY608w',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.technicalCompetencyFrameworkItemTwoTitle,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Eb-Q-qToQQxAj6mZZ6RXs74BJXbj1-8PUODAscOIVxVv8g',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const frameworkData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.technicalCompetencyFrameworkItemOneTitle,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ETuQ0_ZUXEhEhG4cNFvlQxMBdgYsR3juNpBsB_O5PY608w',
+            },
+            {
+                label: strings.technicalCompetencyFrameworkItemTwoTitle,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Eb-Q-qToQQxAj6mZZ6RXs74BJXbj1-8PUODAscOIVxVv8g',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer
             heading={strings.catalogueHealthTitle}
             description={strings.healthDetails}
         >
-            <SurgeCardContainer
-                heading={strings.healthRapidResponsePersonnelTitle}
+            <SurgeCatalogueSection
+                type="rapidResponsePersonnel"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.healthRoleProfiles}
-                    data={roleProfiles}
+                    type="roleProfiles"
+                    links={roleProfiles}
                 />
                 <CatalogueInfoCard
-                    title={strings.healthERURoleProfiles}
-                    data={eruRoleProfiles}
+                    heading={strings.healthERURoleProfiles}
+                    links={eruRoleProfiles}
                 />
                 <CatalogueInfoCard
-                    title={strings.technicalCompetencyFramework}
-                    data={frameworkData}
-                    description={strings.technicalCompetencyFrameworkDetails}
+                    type="technicalCompetencyFramework"
+                    links={frameworkData}
                 />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.healthServicesTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="services"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.healthServicesEruClinicTitle}
-                    data={clinic}
+                    heading={strings.healthServicesEruClinicTitle}
+                    links={clinic}
                     description={strings.healthServicesEruClinicDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.healthServicesEruClinicTitle}
-                    data={hospital}
+                    heading={strings.healthServicesEruClinicTitle}
+                    links={hospital}
                     description={strings.healthServicesEruHospitalDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.healthClinical}
-                    data={surgical}
+                    heading={strings.healthClinical}
+                    links={surgical}
                     description={strings.healthServicesEruSurgicalDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.healthClinical}
-                    data={maternalNewbornClinic}
+                    heading={strings.healthClinical}
+                    links={maternalNewbornClinic}
                     description={strings.maternalNewbornClinicTitleDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.healthClinical}
-                    data={emergencyClinic}
+                    heading={strings.healthClinical}
+                    links={emergencyClinic}
                     description={strings.emergencyClinicDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.healthServicesEruClinicTitle}
-                    data={emergencyCholeraTreatment}
+                    heading={strings.healthServicesEruClinicTitle}
+                    links={emergencyCholeraTreatment}
                     description={strings.emergencyCholeraTreatmentDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.publicHealth}
-                    data={healthCCMC}
+                    heading={strings.publicHealth}
+                    links={healthCCMC}
                 />
                 <CatalogueInfoCard
-                    title={strings.publicHealth}
-                    data={healthCBS}
+                    heading={strings.publicHealth}
+                    links={healthCBS}
                 />
                 <CatalogueInfoCard
-                    title={strings.publicHealth}
-                    data={healthIPC}
+                    heading={strings.publicHealth}
+                    links={healthIPC}
                 />
                 <CatalogueInfoCard
-                    title={strings.publicHealth}
-                    data={healthBurials}
+                    heading={strings.publicHealth}
+                    links={healthBurials}
                 />
                 <CatalogueInfoCard
-                    title={strings.nonClinicalTitle}
-                    data={healthPSS}
+                    heading={strings.nonClinicalTitle}
+                    links={healthPSS}
                 />
-            </SurgeCardContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

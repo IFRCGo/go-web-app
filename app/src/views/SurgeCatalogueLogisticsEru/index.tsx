@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -53,29 +53,22 @@ export function Component() {
                 caption: strings.logisticsEmergencyImageElevenCaption,
             },
         ]),
-        [
-            strings.logisticsEmergencyImageOneCaption,
-            strings.logisticsEmergencyImageTwoCaption,
-            strings.logisticsEmergencyImageThreeCaption,
-            strings.logisticsEmergencyImageNineCaption,
-            strings.logisticsEmergencyImageTenCaption,
-            strings.logisticsEmergencyImageElevenCaption,
-        ],
+        [strings],
     );
 
     return (
         <SurgeCatalogueContainer
             heading={strings.logisticsEruTitle}
-            goBackFallbackLink="surgeCatalogueLogistics"
+            backLinkTo="surgeCatalogueLogistics"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.logisticsEmergencyCapacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.logisticsEmergencyCapacityDescription}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.logisticsEmergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.logisticsEmergencyServicesDescription}</div>
                 <ul>
@@ -83,23 +76,21 @@ export function Component() {
                     <li>{strings.logisticsEmergencyServicesItemThree}</li>
                     <li>{strings.logisticsEmergencyServicesItemFour}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.logisticsPersonnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.logisticsPersonnelValue}
-                    label={strings.logisticsPersonnelLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.logisticsPersonnelCompositionValue}
-                    label={strings.logisticsPersonnelCompositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.logisticsStandardComposition}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <div>{strings.logisticsStandardCompositionText}</div>
                 <ul>
@@ -111,31 +102,27 @@ export function Component() {
                     <li>{strings.logisticsStandardCompositionTextListSix}</li>
                     <li>{strings.logisticsStandardCompositionTextListSeven}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.logisticsSpecifications}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="weight"
                     value={strings.logisticsSpecificationsWeightValue}
-                    label={strings.logisticsSpecificationsWeightLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="volume"
                     value={strings.logisticsSpecificationsVolumeValue}
-                    label={strings.logisticsSpecificationsVolumeLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="cost"
                     value={strings.logisticsSpecificationsCostValue}
-                    label={strings.logisticsSpecificationsCostLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.logisticsSpecificationsNSValue}
-                    label={strings.logisticsSpecificationsNSLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

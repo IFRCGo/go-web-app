@@ -1,6 +1,8 @@
 import {
     type Dispatch,
     type SetStateAction,
+    useCallback,
+    useMemo,
     useState,
 } from 'react';
 import { ShareLineIcon } from '@ifrc-go/icons';
@@ -16,6 +18,7 @@ import {
     InlineView,
     ListView,
     SelectInput,
+    TabPage,
     Tag,
     TextArea,
     TextInput,
@@ -40,7 +43,6 @@ import DistrictSearchSelectInput, { type DistrictItem } from '#components/next/d
 import ImageWithCaptionInput from '#components/next/domain/ImageWithCaptionInput';
 import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import useCountry from '#hooks/domain/useCountry';
 import useDisasterType from '#hooks/domain/useDisasterType';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -126,28 +128,37 @@ function Overview(props: Props) {
 
     const isImminent = value?.type_of_dref === TYPE_IMMINENT;
 
-    const handleNSChange = (nationalSociety: number | undefined) => {
-        setFieldValue(nationalSociety, 'national_society');
-        setFieldValue(nationalSociety, 'country');
-    };
+    const handleNSChange = useCallback(
+        (nationalSociety: number | undefined) => {
+            setFieldValue(nationalSociety, 'national_society');
+            setFieldValue(nationalSociety, 'country');
+        },
+        [setFieldValue],
+    );
 
-    const handleGenerateTitleButtonClick = () => {
-        const countryName = countryOptions?.find(
-            (country) => country.id === value?.country,
-        )?.name || '{Country}';
-        const disasterName = disasterTypes?.find(
-            (disasterType) => disasterType.id === value?.disaster_type,
-        )?.name || '{Disaster}';
-        const currentYear = new Date().getFullYear();
+    const handleGenerateTitleButtonClick = useCallback(
+        () => {
+            const countryName = countryOptions?.find(
+                (country) => country.id === value?.country,
+            )?.name || '{Country}';
+            const disasterName = disasterTypes?.find(
+                (disasterType) => disasterType.id === value?.disaster_type,
+            )?.name || '{Disaster}';
+            const currentYear = new Date().getFullYear();
 
-        const title = `${countryName} ${disasterName} ${currentYear}`;
-        setFieldValue(title, 'title');
-    };
+            const title = `${countryName} ${disasterName} ${currentYear}`;
+            setFieldValue(title, 'title');
+        },
+        [countryOptions, value, disasterTypes, setFieldValue],
+    );
 
     // NOTE: the imminent type is offered only when the report already was imminent
-    const typeOfDrefOptionsForReport = typeOfDrefOptions?.filter(
-        (option) => option.key !== TYPE_LOAN
-            && (isPreviousImminent || option.key !== TYPE_IMMINENT),
+    const typeOfDrefOptionsForReport = useMemo(
+        () => typeOfDrefOptions?.filter(
+            (option) => option.key !== TYPE_LOAN
+                && (isPreviousImminent || option.key !== TYPE_IMMINENT),
+        ),
+        [typeOfDrefOptions, isPreviousImminent],
     );
 
     const {
@@ -161,24 +172,30 @@ function Overview(props: Props) {
         },
     });
 
-    const handleUserShareSuccess = () => {
-        setShowShareModalFalse();
-        getDrefUsers();
-    };
+    const handleUserShareSuccess = useCallback(
+        () => {
+            setShowShareModalFalse();
+            getDrefUsers();
+        },
+        [setShowShareModalFalse, getDrefUsers],
+    );
 
-    const handleTypeofDrefChange = (
-        typeOfDref: DrefTypeOption['key'] | undefined,
-        name: 'type_of_dref',
-    ) => {
-        setFieldValue(typeOfDref, name);
-        if (typeOfDref === TYPE_IMMINENT) {
-            setValue((oldValue) => ({
-                ...oldValue,
-                [name]: typeOfDref,
-                type_of_onset: ONSET_SUDDEN,
-            }));
-        }
-    };
+    const handleTypeofDrefChange = useCallback(
+        (
+            typeOfDref: DrefTypeOption['key'] | undefined,
+            name: 'type_of_dref',
+        ) => {
+            setFieldValue(typeOfDref, name);
+            if (typeOfDref === TYPE_IMMINENT) {
+                setValue((oldValue) => ({
+                    ...oldValue,
+                    [name]: typeOfDref,
+                    type_of_onset: ONSET_SUDDEN,
+                }));
+            }
+        },
+        [setFieldValue, setValue],
+    );
 
     const error = getErrorObject(formError);
 
@@ -200,7 +217,10 @@ function Overview(props: Props) {
                     )}
                 >
                     {drefUsers.length > 0 ? (
-                        <ListView spacing="sm" layoutOptions={{ wrap: true }}>
+                        <ListView
+                            spacing="sm"
+                            layoutOptions={{ wrap: true }}
+                        >
                             {drefUsers.map((user) => (
                                 <Tag
                                     key={user.id}
@@ -318,6 +338,7 @@ function Overview(props: Props) {
                         name="district"
                         label={strings.drefFormAddRegion}
                         multiple
+                        withSelectAllButton
                         countryId={value.country}
                         options={districtOptions}
                         onOptionsChange={setDistrictOptions}

@@ -1,3 +1,7 @@
+import {
+    useCallback,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Description,
@@ -7,6 +11,7 @@ import {
     ListView,
     NumberInput,
     SelectInput,
+    TabPage,
     Text,
     TextArea,
 } from '@ifrc-go/ui/next';
@@ -25,7 +30,6 @@ import {
 import Admin1MultiSelectWithDescriptionInput from '#components/next/domain/Admin1MultiSelectWithDescriptionInput';
 import Admin2Input from '#components/next/domain/Admin2Input';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import useCountryHasAdmin2 from '#hooks/domain/useCountryHasAdmin2';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import { TIMEFRAME_YEAR } from '#utils/constants';
@@ -49,9 +53,7 @@ interface Props {
     value: NonNullable<PartialSimplifiedEapType>;
     setFieldValue: (...entries: EntriesAsList<PartialSimplifiedEapType>) => void;
     error: Error<PartialSimplifiedEapType> | undefined;
-    disabled?: boolean;
     eapRegistrationDetail?: GoApiResponse<'/api/v2/eap-registration/{id}/'>;
-    readOnly?: boolean;
 }
 
 function EarlyAction(props: Props) {
@@ -59,9 +61,7 @@ function EarlyAction(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         eapRegistrationDetail,
-        readOnly,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -71,8 +71,11 @@ function EarlyAction(props: Props) {
         eap_timeframe,
     } = useGlobalEnums();
 
-    const eapTimeframeOption = eap_timeframe?.filter(
-        (item) => item.key !== TIMEFRAME_YEAR,
+    const eapTimeframeOption = useMemo(
+        () => eap_timeframe?.filter(
+            (item) => item.key !== TIMEFRAME_YEAR,
+        ),
+        [eap_timeframe],
     );
 
     const countryId = eapRegistrationDetail?.country;
@@ -82,59 +85,65 @@ function EarlyAction(props: Props) {
 
     // NOTE: the early action activities are timed in the lead time unit, so
     // a new unit clears the activity times set in another one
-    const handleLeadTimeframeUnitChange = (newValue: TimeframeOption['key'] | undefined) => {
-        setFieldValue(newValue, 'seap_lead_timeframe_unit');
+    const handleLeadTimeframeUnitChange = useCallback(
+        (newValue: TimeframeOption['key'] | undefined) => {
+            setFieldValue(newValue, 'seap_lead_timeframe_unit');
 
-        setFieldValue(
-            (oldValue: PartialSimplifiedEapType['planned_operations']) => (
-                oldValue?.map((operation) => ({
-                    ...operation,
-                    early_action_activities: operation.early_action_activities?.map(
-                        (activity) => (
-                            activity.timeframe === newValue
-                                ? activity
-                                : {
-                                    ...activity,
-                                    timeframe: newValue,
-                                    time_value: undefined,
-                                }
+            setFieldValue(
+                (oldValue: PartialSimplifiedEapType['planned_operations']) => (
+                    oldValue?.map((operation) => ({
+                        ...operation,
+                        early_action_activities: operation.early_action_activities?.map(
+                            (activity) => (
+                                activity.timeframe === newValue
+                                    ? activity
+                                    : {
+                                        ...activity,
+                                        timeframe: newValue,
+                                        time_value: undefined,
+                                    }
+                            ),
                         ),
-                    ),
-                }))
-            ),
-            'planned_operations',
-        );
+                    }))
+                ),
+                'planned_operations',
+            );
 
-        setFieldValue(
-            (oldValue: PartialSimplifiedEapType['enabling_approaches']) => (
-                oldValue?.map((approach) => ({
-                    ...approach,
-                    early_action_activities: approach.early_action_activities?.map(
-                        (activity) => (
-                            activity.timeframe === newValue
-                                ? activity
-                                : {
-                                    ...activity,
-                                    timeframe: newValue,
-                                    time_value: undefined,
-                                }
+            setFieldValue(
+                (oldValue: PartialSimplifiedEapType['enabling_approaches']) => (
+                    oldValue?.map((approach) => ({
+                        ...approach,
+                        early_action_activities: approach.early_action_activities?.map(
+                            (activity) => (
+                                activity.timeframe === newValue
+                                    ? activity
+                                    : {
+                                        ...activity,
+                                        timeframe: newValue,
+                                        time_value: undefined,
+                                    }
+                            ),
                         ),
-                    ),
-                }))
-            ),
-            'enabling_approaches',
-        );
-    };
+                    }))
+                ),
+                'enabling_approaches',
+            );
+        },
+        [setFieldValue],
+    );
 
     return (
         <TabPage
-            headerAction={(
+            actions={(
                 <GuidanceSeap
                     heading={strings.earlySectionHeading}
                     content={(
                         <ListView layout="block">
                             <Heading>{strings.triggerModelSectionHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.earlySectionCriteriaIntroduction1}
                                 </Text>
@@ -145,7 +154,10 @@ function EarlyAction(props: Props) {
                                 <Description>{strings.earlySectionCriteriaComment15}</Description>
                             </ListView>
                             <Heading>{strings.eapActivationSectionCriteriaHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.earlySectionCriteriaIntroduction2}
                                 </Text>
@@ -153,7 +165,10 @@ function EarlyAction(props: Props) {
                                 <Description>{strings.earlySectionCriteriaComment22}</Description>
                                 <Description>{strings.earlySectionCriteriaComment23}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.earlySectionCriteriaIntroduction3}
                                 </Text>
@@ -169,14 +184,15 @@ function EarlyAction(props: Props) {
         >
             <FormSection
                 heading={strings.actionHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.intervention}
                     description={strings.interventionDescription}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Description>{strings.interventionTooltipDescription}</Description>
                             <Description>
                                 <ul>
@@ -266,7 +282,10 @@ function EarlyAction(props: Props) {
                     info={(
                         <ListView layout="block">
                             <Description>{strings.actionOperationTooltip}</Description>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.actionCriteria}</Text>
                                 <Description>{strings.actionCriteriaTooltip}</Description>
                             </ListView>
@@ -299,7 +318,10 @@ function EarlyAction(props: Props) {
                             <Description>
                                 {strings.actionsStatementTooltipDescriptionOne}
                             </Description>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.actionsStatementTooltipDescriptionTwo}
                                 </Text>
@@ -315,7 +337,10 @@ function EarlyAction(props: Props) {
                                     </ul>
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.actionsStatementTooltipDescriptionFour}
                                 </Text>
@@ -406,7 +431,10 @@ function EarlyAction(props: Props) {
                     info={(
                         <ListView layout="block">
                             <Description>{strings.justificationTooltipDescriptionOne}</Description>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.justificationTooltipDescriptionTwo}
                                 </Text>

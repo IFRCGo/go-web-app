@@ -1,6 +1,7 @@
 import {
     type Dispatch,
     type SetStateAction,
+    useCallback,
     useState,
 } from 'react';
 import { useParams } from 'react-router-dom';
@@ -18,6 +19,7 @@ import {
     InlineView,
     ListView,
     SelectInput,
+    TabPage,
     Tag,
     TextInput,
 } from '@ifrc-go/ui/next';
@@ -50,7 +52,6 @@ import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import ImageWithCaptionInput from '#components/next/domain/ImageWithCaptionInput';
 import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import useCountry from '#hooks/domain/useCountry';
 import useDisasterType from '#hooks/domain/useDisasterType';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -154,76 +155,88 @@ function Overview(props: Props) {
     ) && !isImminent;
     const isResponseOrAssessment = value?.type_of_dref !== TYPE_LOAN && !isImminent;
 
-    const handleNSChange = (nationalSociety: number | undefined) => {
-        setFieldValue(nationalSociety, 'national_society');
-        if (nationalSociety) {
-            setFieldValue(nationalSociety, 'country');
+    const handleNSChange = useCallback(
+        (nationalSociety: number | undefined) => {
+            setFieldValue(nationalSociety, 'national_society');
+            if (nationalSociety) {
+                setFieldValue(nationalSociety, 'country');
+                setFieldValue(undefined, 'district');
+            }
+        },
+        [setFieldValue],
+    );
+
+    const handleCountryChange = useCallback(
+        (val: number | undefined, name: 'country') => {
+            setFieldValue(val, name);
             setFieldValue(undefined, 'district');
-        }
-    };
+        },
+        [setFieldValue],
+    );
 
-    const handleCountryChange = (val: number | undefined, name: 'country') => {
-        setFieldValue(val, name);
-        setFieldValue(undefined, 'district');
-    };
+    const handleGenerateTitleButtonClick = useCallback(
+        () => {
+            const countryName = countryOptions?.find(
+                (country) => country.id === value?.country,
+            )?.name || '{Country}';
+            const disasterName = disasterTypes?.find(
+                (disasterType) => disasterType.id === value?.disaster_type,
+            )?.name || '{Disaster}';
+            const currentYear = new Date().getFullYear();
 
-    const handleGenerateTitleButtonClick = () => {
-        const countryName = countryOptions?.find(
-            (country) => country.id === value?.country,
-        )?.name || '{Country}';
-        const disasterName = disasterTypes?.find(
-            (disasterType) => disasterType.id === value?.disaster_type,
-        )?.name || '{Disaster}';
-        const currentYear = new Date().getFullYear();
+            const title = `${countryName} ${disasterName} ${currentYear}`;
+            setFieldValue(title, 'title');
+        },
+        [countryOptions, value, disasterTypes, setFieldValue],
+    );
 
-        const title = `${countryName} ${disasterName} ${currentYear}`;
-        setFieldValue(title, 'title');
-    };
-
-    const handleTypeofDrefChange = (
-        typeOfDref: DrefTypeOption['key'] | undefined,
-        name: 'type_of_dref',
-    ) => {
-        setFieldValue(typeOfDref, name);
-        if (typeOfDref === TYPE_IMMINENT) {
-            setValue((oldValue) => {
-                const endDate = ceilToEndOfMonth(
-                    addNumDaysToDate(
+    const handleTypeofDrefChange = useCallback(
+        (
+            typeOfDref: DrefTypeOption['key'] | undefined,
+            name: 'type_of_dref',
+        ) => {
+            setFieldValue(typeOfDref, name);
+            if (typeOfDref === TYPE_IMMINENT) {
+                setValue((oldValue) => {
+                    const endDate = ceilToEndOfMonth(
+                        addNumDaysToDate(
+                            oldValue.date_of_approval,
+                            oldValue.operation_timeframe_imminent,
+                        ),
+                    );
+                    return {
+                        ...oldValue,
+                        type_of_onset: ONSET_SUDDEN,
+                        operation_timeframe_imminent: OPERATION_TIMEFRAME_IMMINENT,
+                        end_date: isDefined(endDate) ? encodeDate(endDate) : undefined,
+                        proposed_action: isNotDefined(oldValue.proposed_action)
+                            || oldValue.proposed_action.length < 1 ? [
+                                {
+                                    client_id: randomString(),
+                                    proposed_type: EARLY_ACTION,
+                                },
+                                {
+                                    client_id: randomString(),
+                                    proposed_type: EARLY_RESPONSE,
+                                },
+                            ] : oldValue.proposed_action,
+                    };
+                });
+            } else {
+                setValue((oldValue) => {
+                    const endDate = addNumMonthsToDate(
                         oldValue.date_of_approval,
-                        oldValue.operation_timeframe_imminent,
-                    ),
-                );
-                return {
-                    ...oldValue,
-                    type_of_onset: ONSET_SUDDEN,
-                    operation_timeframe_imminent: OPERATION_TIMEFRAME_IMMINENT,
-                    end_date: isDefined(endDate) ? encodeDate(endDate) : undefined,
-                    proposed_action: isNotDefined(oldValue.proposed_action)
-                        || oldValue.proposed_action.length < 1 ? [
-                            {
-                                client_id: randomString(),
-                                proposed_type: EARLY_ACTION,
-                            },
-                            {
-                                client_id: randomString(),
-                                proposed_type: EARLY_RESPONSE,
-                            },
-                        ] : oldValue.proposed_action,
-                };
-            });
-        } else {
-            setValue((oldValue) => {
-                const endDate = addNumMonthsToDate(
-                    oldValue.date_of_approval,
-                    oldValue.operation_timeframe,
-                );
-                return {
-                    ...oldValue,
-                    end_date: endDate,
-                };
-            });
-        }
-    };
+                        oldValue.operation_timeframe,
+                    );
+                    return {
+                        ...oldValue,
+                        end_date: endDate,
+                    };
+                });
+            }
+        },
+        [setFieldValue, setValue],
+    );
 
     const error = getErrorObject(formError);
     const [showShareModal, {
@@ -242,10 +255,13 @@ function Overview(props: Props) {
         },
     });
 
-    const handleUserShareSuccess = () => {
-        setShowShareModalFalse();
-        getDrefUsers();
-    };
+    const handleUserShareSuccess = useCallback(
+        () => {
+            setShowShareModalFalse();
+            getDrefUsers();
+        },
+        [setShowShareModalFalse, getDrefUsers],
+    );
 
     return (
         <TabPage>
@@ -265,7 +281,10 @@ function Overview(props: Props) {
                     )}
                 >
                     {drefUsers.length > 0 ? (
-                        <ListView spacing="sm" layoutOptions={{ wrap: true }}>
+                        <ListView
+                            spacing="sm"
+                            layoutOptions={{ wrap: true }}
+                        >
                             {drefUsers.map((user) => (
                                 <Tag
                                     key={user.id}

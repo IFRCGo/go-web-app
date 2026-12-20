@@ -6,6 +6,7 @@ import {
     Heading,
     ListView,
     RepeatableList,
+    TabPage,
     Text,
     TextArea,
     useRepeatableList,
@@ -20,7 +21,6 @@ import {
 
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import { EAP_ACCEPTED_FILE_FORMATS } from '#utils/constants';
 
 import { wordLimits } from '../common';
@@ -35,10 +35,8 @@ interface Props {
     value: PartialSimplifiedEapType;
     setFieldValue: (...entries: EntriesAsList<PartialSimplifiedEapType>) => void;
     error: Error<PartialSimplifiedEapType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<React.SetStateAction<Record<number, string>>>;
-    readOnly?: boolean;
 }
 
 function RiskAnalysis(props: Props) {
@@ -46,10 +44,8 @@ function RiskAnalysis(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
-        readOnly,
     } = props;
 
     const error = getErrorObject(formError);
@@ -71,14 +67,16 @@ function RiskAnalysis(props: Props) {
 
     return (
         <TabPage
-            spacingOffset={-2}
-            headerAction={(
+            actions={(
                 <GuidanceSeap
                     heading={strings.riskSectionHeading}
                     content={(
                         <ListView layout="block">
                             <Heading>{strings.riskHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.riskSectionCriteriaIntroduction1}
                                 </Text>
@@ -88,14 +86,20 @@ function RiskAnalysis(props: Props) {
                                 <Description>{strings.riskSectionCriteriaComment14}</Description>
                                 <Description>{strings.riskSectionCriteriaComment15}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.riskSectionCriteriaIntroduction2}
                                 </Text>
                                 <Description>{strings.riskSectionCriteriaComment2}</Description>
                             </ListView>
                             <Heading>{strings.earlyActionSectionCriteriaHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.riskSectionCriteriaIntroduction3}
                                 </Text>
@@ -115,7 +119,10 @@ function RiskAnalysis(props: Props) {
                                     )}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.riskSectionCriteriaIntroduction4}
                                 </Text>
@@ -140,8 +147,6 @@ function RiskAnalysis(props: Props) {
         >
             <FormSection
                 heading={strings.riskHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.historicalImpact}
@@ -157,7 +162,12 @@ function RiskAnalysis(props: Props) {
                                         </Link>
                                     ),
                                     goPlatformLink: (
-                                        <Link href="https://go.ifrc.org/">
+                                        // NOTE: the same origin in production, which
+                                        // would open in this tab and leave the form
+                                        <Link
+                                            href="https://go.ifrc.org/"
+                                            external
+                                        >
                                             {strings.goPlatformLink}
                                         </Link>
                                     ),
@@ -256,14 +266,15 @@ function RiskAnalysis(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.earlyActionSelection}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.selectedEarlyAction}
                     description={strings.selectedEarlyActionDescription}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Description>
                                 {resolveToComponent(
                                     strings.selectedEarlyActionDescription1,

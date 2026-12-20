@@ -1,24 +1,22 @@
 import {
     Fragment,
     useMemo,
-    useState,
 } from 'react';
 import { useParams } from 'react-router-dom';
-import {
-    DateOutput,
-    NumberOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Text } from '@ifrc-go/ui/next';
 import {
-    Container,
-    DescriptionText,
-    Heading,
-    Image,
-    TextOutput,
-} from '@ifrc-go/ui/printable';
-import { DEFAULT_PRINT_DATE_FORMAT } from '@ifrc-go/ui/utils';
+    PrintCell,
+    PrintDataDisplay,
+    type PrintDataDisplaySeverity,
+    PrintDescription,
+    PrintGrid,
+    PrintHeading,
+    PrintImage,
+    PrintLink,
+    PrintSection,
+} from '@ifrc-go/ui/next/print';
 import {
-    _cs,
     isDefined,
     isFalsyString,
     isNotDefined,
@@ -29,10 +27,8 @@ import {
 
 import earlyActionsIcon from '#assets/icons/early_actions.svg';
 import earlyResponseIcon from '#assets/icons/early_response.svg';
-import ifrcLogo from '#assets/icons/ifrc-square.png';
-import Link from '#components/printable/Link';
-import SelectOutput from '#components/SelectOutput';
-import usePrimarySector, { type PrimarySector } from '#hooks/domain/usePrimarySector';
+import PrintPage from '#components/next/PrintPage';
+import usePrimarySector from '#hooks/domain/usePrimarySector';
 import useUrlSearchState from '#hooks/useUrlSearchState';
 import { joinStrings } from '#utils/common';
 import {
@@ -59,29 +55,22 @@ import {
     TYPE_IMMINENT,
 } from '#views/DrefApplicationForm/common';
 
-import PgaExport, { BlockTextOutput } from './PgaExport';
+import PgaExport from './PgaExport';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
-const colorMap: Record<DisasterCategory, string | undefined> = {
-    [DISASTER_CATEGORY_YELLOW]: styles.yellow,
-    [DISASTER_CATEGORY_ORANGE]: styles.orange,
-    [DISASTER_CATEGORY_RED]: styles.red,
+const severityMap: Record<DisasterCategory, PrintDataDisplaySeverity> = {
+    [DISASTER_CATEGORY_YELLOW]: 'yellow',
+    [DISASTER_CATEGORY_ORANGE]: 'orange',
+    [DISASTER_CATEGORY_RED]: 'red',
 };
 
-function primarySectoryLabelSelector(option: PrimarySector) {
-    return option.label;
-}
-
-function primarySectoryKeySelector(option: PrimarySector) {
-    return option.key;
-}
+// NOTE: up to three event images share a row; fewer images share its width
+const MAX_EVENT_IMAGES_PER_ROW = 3;
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
     const { drefId } = useParams<{ drefId: string }>();
-    const [previewReady, setPreviewReady] = useState(false);
     const strings = useTranslation(i18n);
     const primarySectorOptions = usePrimarySector();
 
@@ -93,38 +82,6 @@ export function Component() {
         pathVariables: isDefined(drefId) ? {
             id: drefId,
         } : undefined,
-        onSuccess: () => {
-            // FIXME: create common function / hook for this
-            async function waitForImages() {
-                const images = document.querySelectorAll('img');
-                if (images.length === 0) {
-                    setPreviewReady(true);
-                    return;
-                }
-
-                const promises = Array.from(images).map(
-                    (image) => {
-                        if (image.complete) {
-                            return undefined;
-                        }
-
-                        return new Promise((accept) => {
-                            image.addEventListener('load', () => {
-                                accept(true);
-                            });
-                        });
-                    },
-                ).filter(isDefined);
-
-                await Promise.all(promises);
-                setPreviewReady(true);
-            }
-
-            waitForImages();
-        },
-        onFailure: () => {
-            setPreviewReady(true);
-        },
     });
 
     const plannedInterventions = useMemo(
@@ -253,9 +210,9 @@ export function Component() {
 
     if (isNotDefined(drefResponse)) {
         return (
-            <div className={styles.drefApplicationExport}>
+            <PrintPage>
                 Loading...
-            </div>
+            </PrintPage>
         );
     }
 
@@ -637,1151 +594,1144 @@ export function Component() {
         || nationalSocietyIntegrityContactDefined
         || nationalSocietyHotlineDefined;
 
+    const crisisCategoryDocumentDefined = !!disaster_category_analysis_details?.file
+        && (type_of_dref !== DREF_TYPE_IMMINENT || !is_dref_imminent_v2);
+    const eventMapDefined = isTruthyString(event_map_file?.file)
+        && (type_of_dref !== DREF_TYPE_IMMINENT || !is_dref_imminent_v2);
+
+    const getPrimarySectorLabel = (sector: number) => (
+        primarySectorOptions?.find((option) => option.key === sector)?.label
+    );
+
     return (
-        <div className={styles.drefApplicationExport}>
-            <Container childrenContainerClassName={styles.pageTitleSection}>
-                <img
-                    className={styles.ifrcLogo}
-                    src={ifrcLogo}
-                    alt={strings.imageLogoIFRCAlt}
-                />
-                <div>
-                    {is_dref_imminent_v2 && type_of_dref === DREF_TYPE_IMMINENT ? (
-                        <Heading level={1}>
-                            {strings.exportDrefImminentTitle}
-                        </Heading>
-                    ) : (
-                        <Heading level={1}>
-                            {strings.exportTitle}
-                        </Heading>
-                    )}
-                    <div className={styles.drefContentTitle}>
-                        {title}
-                    </div>
-                </div>
-            </Container>
-            {isDefined(cover_image_file?.file)
-                && (
-                    <Container>
-                        <Image
-                            src={cover_image_file.file}
-                            alt={title ?? ''}
-                            caption={cover_image_file.caption}
-                        />
-                    </Container>
-                )}
-            <Container childrenContainerClassName={styles.metaSection}>
-                <TextOutput
-                    className={styles.metaItem}
-                    label={strings.appealLabel}
-                    value={appeal_code}
-                    strongValue
-                />
-                {type_of_dref === TYPE_IMMINENT && is_dref_imminent_v2 && (
-                    <TextOutput
-                        className={styles.metaItem}
-                        label={strings.drefAllocatedLabel}
-                        value={drefAllocated?.total_cost}
-                        prefix={strings.chfPrefix}
-                        valueType="number"
-                        strongValue
+        <PrintPage
+            ready
+            heading={is_dref_imminent_v2 && type_of_dref === DREF_TYPE_IMMINENT
+                ? strings.exportDrefImminentTitle
+                : strings.exportTitle}
+            description={title}
+        >
+            {isDefined(cover_image_file?.file) && (
+                <PrintSection>
+                    <PrintImage
+                        src={cover_image_file.file}
+                        alt={title ?? ''}
+                        caption={cover_image_file.caption}
                     />
-                )}
-                <TextOutput
-                    className={styles.metaItem}
-                    label={strings.hazardLabel}
-                    value={disaster_type_details?.name}
-                    strongValue
-                />
-                <TextOutput
-                    className={styles.metaItem}
-                    label={strings.countryLabel}
-                    value={country_details?.name}
-                    strongValue
-                />
-                {type_of_dref === TYPE_IMMINENT && is_dref_imminent_v2 && (
-                    <>
-                        <TextOutput
-                            className={styles.metaItem}
-                            label={strings.drefFormRiskPeopleLabel}
-                            value={num_affected}
-                            strongValue
-                            valueType="number"
-                        />
-                        <TextOutput
-                            className={styles.metaItem}
-                            label={strings.operationStartDateLabel}
-                            value={date_of_approval}
-                            valueType="date"
-                            strongValue
-                        />
-                        <TextOutput
-                            className={styles.metaItem}
-                            label={strings.operationEndDateLabel}
-                            value={end_date}
-                            valueType="date"
-                            strongValue
-                        />
-                        <div className={styles.metaActionsItem} />
-                    </>
-                )}
-                {(type_of_dref !== TYPE_IMMINENT || !is_dref_imminent_v2) && (
-                    <>
-                        <TextOutput
-                            className={styles.metaItem}
-                            label={strings.typeOfDrefLabel}
-                            value={type_of_dref_display}
-                            strongValue
-                        />
-                        <TextOutput
-                            className={styles.metaItem}
-                            label={strings.crisisCategoryLabel}
-                            value={disaster_category_display}
-                            valueClassName={(
-                                isDefined(disaster_category)
-                                    ? colorMap[disaster_category]
-                                    : undefined
-                            )}
-                            strongValue
-                        />
-                    </>
-                )}
-                <TextOutput
-                    className={styles.metaItem}
-                    label={strings.eventOnsetLabel}
-                    value={type_of_onset_display}
-                    strongValue
-                />
-                {type_of_dref === DREF_TYPE_IMMINENT && is_dref_imminent_v2 && (
-                    <>
-                        <TextOutput
-                            className={styles.metaItem}
-                            label={strings.drefApplicationExportForecastedLabel}
-                            value={hazard_date}
-                            strongValue
-                        />
-                        <TextOutput
-                            className={styles.metaItem}
-                            label={strings.operationTimeframeLabel}
-                            value={operation_timeframe_imminent}
-                            valueType="number"
-                            suffix={strings.daysSuffix}
-                            strongValue
-                        />
-                        <div className={styles.metaActionsItem} />
-                    </>
-                )}
-                {(type_of_dref !== DREF_TYPE_IMMINENT || !is_dref_imminent_v2) && (
-                    <>
-                        <TextOutput
-                            className={styles.budget}
-                            label={strings.drefAllocationLabel}
-                            value={amount_requested}
-                            valueType="number"
-                            prefix={strings.chfPrefix}
-                            strongValue
-                        />
-                        <TextOutput
-                            className={styles.metaItem}
-                            label={strings.glideNumberLabel}
-                            value={joinStrings(glide_codes ?? [])}
-                            strongValue
-                        />
-                        <TextOutput
-                            className={styles.metaItem}
-                            label={type_of_dref === DREF_TYPE_RESPONSE
-                                ? strings.peopleAffectedLabel
-                                : strings.peopleAtRiskLabel}
-                            value={num_affected}
-                            valueType="number"
-                            suffix={strings.peopleSuffix}
-                            strongValue
-                        />
-                        <TextOutput
-                            className={styles.budget}
-                            label={strings.peopleTargetedLabel}
-                            value={total_targeted_population}
-                            suffix={strings.peopleSuffix}
-                            valueType="number"
-                            strongValue
-                        />
-                        <TextOutput
-                            className={styles.metaItem}
-                            label={strings.operationStartDateLabel}
-                            value={date_of_approval}
-                            valueType="date"
-                            strongValue
-                        />
-                        <TextOutput
-                            className={styles.metaItem}
-                            label={strings.operationTimeframeLabel}
-                            value={operation_timeframe}
-                            valueType="number"
-                            suffix={strings.monthsSuffix}
-                            strongValue
-                        />
-                        <TextOutput
-                            className={styles.metaItem}
-                            label={strings.operationEndDateLabel}
-                            value={end_date}
-                            valueType="date"
-                            strongValue
-                        />
-                        <TextOutput
-                            className={styles.metaItem}
-                            label={strings.drefPublishedLabel}
-                            value={publishing_date}
-                            valueType="date"
-                            strongValue
-                        />
-                    </>
-                )}
-                <TextOutput
-                    className={styles.targetedAreas}
-                    label={strings.targetedAreasLabel}
-                    value={riskRegions}
-                    strongValue
-                />
-            </Container>
-            <div className={styles.pageBreak} />
-            {showScenarioAnalysis && (
-                <>
-                    <Heading level={2}>
-                        {(type_of_dref === DREF_TYPE_IMMINENT && is_dref_imminent_v2)
-                            ? strings.scenarioAnalysis
-                            : strings.eventDescriptionSectionHeading}
-                    </Heading>
-                    {hazardDateAndLocationDefined && (
-                        <Container heading={strings.hazardDate}>
-                            <DescriptionText>
-                                {hazard_date_and_location}
-                            </DescriptionText>
-                        </Container>
-                    )}
-                    {hazardRiskDefined && (
-                        <Container heading={strings.hazardRisk}>
-                            <DescriptionText>
-                                {hazard_vulnerabilities_and_risks}
-                            </DescriptionText>
-                        </Container>
-                    )}
-                </>
+                </PrintSection>
             )}
+            <PrintSection breakAfter>
+                <PrintGrid
+                    columns={4}
+                    spacing="sm"
+                >
+                    <PrintDataDisplay
+                        label={strings.appealLabel}
+                        value={appeal_code}
+                        layout="block"
+                        variant="strong-value"
+                    />
+                    {type_of_dref === TYPE_IMMINENT && is_dref_imminent_v2 && (
+                        <PrintDataDisplay
+                            label={strings.drefAllocatedLabel}
+                            value={drefAllocated?.total_cost}
+                            valueType="number"
+                            formatOptions={{ prefix: strings.chfPrefix }}
+                            layout="block"
+                            variant="strong-value"
+                        />
+                    )}
+                    <PrintDataDisplay
+                        label={strings.hazardLabel}
+                        value={disaster_type_details?.name}
+                        layout="block"
+                        variant="strong-value"
+                    />
+                    <PrintDataDisplay
+                        label={strings.countryLabel}
+                        value={country_details?.name}
+                        layout="block"
+                        variant="strong-value"
+                    />
+                    {type_of_dref === TYPE_IMMINENT && is_dref_imminent_v2 && (
+                        <>
+                            <PrintDataDisplay
+                                label={strings.drefFormRiskPeopleLabel}
+                                value={num_affected}
+                                valueType="number"
+                                layout="block"
+                                variant="strong-value"
+                            />
+                            <PrintDataDisplay
+                                label={strings.operationStartDateLabel}
+                                value={date_of_approval}
+                                valueType="date"
+                                layout="block"
+                                variant="strong-value"
+                            />
+                            <PrintDataDisplay
+                                label={strings.operationEndDateLabel}
+                                value={end_date}
+                                valueType="date"
+                                layout="block"
+                                variant="strong-value"
+                            />
+                            <PrintCell />
+                        </>
+                    )}
+                    {(type_of_dref !== TYPE_IMMINENT || !is_dref_imminent_v2) && (
+                        <>
+                            <PrintDataDisplay
+                                label={strings.typeOfDrefLabel}
+                                value={type_of_dref_display}
+                                layout="block"
+                                variant="strong-value"
+                            />
+                            <PrintDataDisplay
+                                label={strings.crisisCategoryLabel}
+                                value={disaster_category_display}
+                                layout="block"
+                                variant="strong-value"
+                                severity={isDefined(disaster_category)
+                                    ? severityMap[disaster_category]
+                                    : undefined}
+                            />
+                        </>
+                    )}
+                    <PrintDataDisplay
+                        label={strings.eventOnsetLabel}
+                        value={type_of_onset_display}
+                        layout="block"
+                        variant="strong-value"
+                    />
+                    {type_of_dref === DREF_TYPE_IMMINENT && is_dref_imminent_v2 && (
+                        <>
+                            <PrintDataDisplay
+                                label={strings.drefApplicationExportForecastedLabel}
+                                value={hazard_date}
+                                layout="block"
+                                variant="strong-value"
+                            />
+                            <PrintDataDisplay
+                                label={strings.operationTimeframeLabel}
+                                value={operation_timeframe_imminent}
+                                valueType="number"
+                                formatOptions={{ suffix: strings.daysSuffix }}
+                                layout="block"
+                                variant="strong-value"
+                            />
+                            <PrintCell />
+                        </>
+                    )}
+                    {(type_of_dref !== DREF_TYPE_IMMINENT || !is_dref_imminent_v2) && (
+                        <>
+                            <PrintDataDisplay
+                                label={strings.drefAllocationLabel}
+                                value={amount_requested}
+                                valueType="number"
+                                formatOptions={{ prefix: strings.chfPrefix }}
+                                layout="block"
+                                variant="strong-value"
+                                span={2}
+                            />
+                            <PrintDataDisplay
+                                label={strings.glideNumberLabel}
+                                value={joinStrings(glide_codes ?? [])}
+                                layout="block"
+                                variant="strong-value"
+                            />
+                            <PrintDataDisplay
+                                label={type_of_dref === DREF_TYPE_RESPONSE
+                                    ? strings.peopleAffectedLabel
+                                    : strings.peopleAtRiskLabel}
+                                value={num_affected}
+                                valueType="number"
+                                formatOptions={{ suffix: strings.peopleSuffix }}
+                                layout="block"
+                                variant="strong-value"
+                            />
+                            <PrintDataDisplay
+                                label={strings.peopleTargetedLabel}
+                                value={total_targeted_population}
+                                valueType="number"
+                                formatOptions={{ suffix: strings.peopleSuffix }}
+                                layout="block"
+                                variant="strong-value"
+                                span={2}
+                            />
+                            <PrintDataDisplay
+                                label={strings.operationStartDateLabel}
+                                value={date_of_approval}
+                                valueType="date"
+                                layout="block"
+                                variant="strong-value"
+                            />
+                            <PrintDataDisplay
+                                label={strings.operationTimeframeLabel}
+                                value={operation_timeframe}
+                                valueType="number"
+                                formatOptions={{ suffix: strings.monthsSuffix }}
+                                layout="block"
+                                variant="strong-value"
+                            />
+                            <PrintDataDisplay
+                                label={strings.operationEndDateLabel}
+                                value={end_date}
+                                valueType="date"
+                                layout="block"
+                                variant="strong-value"
+                            />
+                            <PrintDataDisplay
+                                label={strings.drefPublishedLabel}
+                                value={publishing_date}
+                                valueType="date"
+                                layout="block"
+                                variant="strong-value"
+                            />
+                        </>
+                    )}
+                    <PrintDataDisplay
+                        label={strings.targetedAreasLabel}
+                        value={riskRegions}
+                        variant="strong-value"
+                        span={4}
+                    />
+                </PrintGrid>
+            </PrintSection>
             {/* FIXME: merge scenario analysis and event description section */}
-            {showEventDescriptionSection && (
-                <>
-                    {disaster_category_analysis_details?.file
-                        && (type_of_dref !== DREF_TYPE_IMMINENT || !is_dref_imminent_v2) && (
-                        <Container>
-                            <Link href={disaster_category_analysis_details?.file}>
-                                {strings.crisisCategorySupportingDocumentLabel}
-                            </Link>
-                        </Container>
+            {(showScenarioAnalysis || showEventDescriptionSection) && (
+                <PrintSection
+                    heading={showScenarioAnalysis && (
+                        (type_of_dref === DREF_TYPE_IMMINENT && is_dref_imminent_v2)
+                            ? strings.scenarioAnalysis
+                            : strings.eventDescriptionSectionHeading
                     )}
-                    {eventTextDefined && (
-                        <Container heading={strings.approximateDateOfImpactHeading}>
-                            <DescriptionText>
-                                {drefResponse?.event_text}
-                            </DescriptionText>
-                        </Container>
+                >
+                    {/* NOTE: the parts keep level 3 when the event description has no heading */}
+                    {showScenarioAnalysis && (
+                        <>
+                            {hazardDateAndLocationDefined && (
+                                <PrintSection
+                                    heading={strings.hazardDate}
+                                    headingLevel={3}
+                                >
+                                    <PrintDescription value={hazard_date_and_location} />
+                                </PrintSection>
+                            )}
+                            {hazardRiskDefined && (
+                                <PrintSection
+                                    heading={strings.hazardRisk}
+                                    headingLevel={3}
+                                >
+                                    <PrintDescription value={hazard_vulnerabilities_and_risks} />
+                                </PrintSection>
+                            )}
+                        </>
                     )}
-                    {eventDateDefined && (
-                        <Container
-                            heading={type_of_onset === ONSET_SLOW
-                                ? strings.dateWhenTriggerWasMetHeading
-                                : strings.dateOfEventSlowHeading}
-                        >
-                            <DateOutput
-                                value={event_date}
-                                format={DEFAULT_PRINT_DATE_FORMAT}
-                            />
-                        </Container>
-                    )}
-                    {isTruthyString(event_map_file?.file)
-                        && (type_of_dref !== DREF_TYPE_IMMINENT || !is_dref_imminent_v2) && (
-                        <Container>
-                            <Image
-                                src={event_map_file?.file}
-                                caption={event_map_file?.caption}
-                            />
-                        </Container>
-                    )}
-                    {eventDescriptionDefined && (
-                        <Container
-                            heading={(type_of_dref === DREF_TYPE_IMMINENT && !is_dref_imminent_v2)
-                                ? strings.situationUpdateSectionHeading
-                                : strings.whatWhereWhenSectionHeading}
-                        >
-                            <DescriptionText>
-                                {event_description}
-                            </DescriptionText>
-                        </Container>
-                    )}
-                    {imagesFileDefined && (
-                        <Container childrenContainerClassName={styles.eventImages}>
-                            {images_file?.map(
-                                (imageFile) => (
-                                    <Image
-                                        key={imageFile.id}
-                                        src={imageFile.file}
-                                        caption={imageFile.caption}
+                    {showEventDescriptionSection && (
+                        <>
+                            {crisisCategoryDocumentDefined && (
+                                <PrintSection>
+                                    <PrintLink href={disaster_category_analysis_details?.file}>
+                                        {strings.crisisCategorySupportingDocumentLabel}
+                                    </PrintLink>
+                                </PrintSection>
+                            )}
+                            {eventTextDefined && (
+                                <PrintSection
+                                    heading={strings.approximateDateOfImpactHeading}
+                                    headingLevel={3}
+                                >
+                                    <PrintDescription value={drefResponse?.event_text} />
+                                </PrintSection>
+                            )}
+                            {eventDateDefined && (
+                                <PrintSection
+                                    heading={type_of_onset === ONSET_SLOW
+                                        ? strings.dateWhenTriggerWasMetHeading
+                                        : strings.dateOfEventSlowHeading}
+                                    headingLevel={3}
+                                >
+                                    <PrintDataDisplay
+                                        value={event_date}
+                                        valueType="date"
                                     />
-                                ),
+                                </PrintSection>
                             )}
-                        </Container>
-                    )}
-                    {anticipatoryActionsDefined && (
-                        <Container
-                            heading={strings.anticipatoryActionsHeading}
-                        >
-                            <DescriptionText>
-                                {drefResponse?.anticipatory_actions}
-                            </DescriptionText>
-                        </Container>
-                    )}
-                    {eventScopeDefined && (
-                        <Container
-                            heading={strings.scopeAndScaleSectionHeading}
-                        >
-                            <DescriptionText>
-                                {event_scope}
-                            </DescriptionText>
-                        </Container>
-                    )}
-                    {supporting_document_details?.file && (
-                        <Container>
-                            <Link href={supporting_document_details?.file}>
-                                {strings.drefApplicationSupportingDocumentation}
-                            </Link>
-                        </Container>
-                    )}
-                    {sourceInformationDefined && (
-                        <Container
-                            heading={type_of_dref === DREF_TYPE_IMMINENT
-                                && !is_dref_imminent_v2
-                                && strings.sourceInformationSectionHeading}
-                            headingLevel={3}
-                            childrenContainerClassName={styles.sourceInformationList}
-                        >
-                            <div className={styles.nameTitle}>
-                                {strings.sourceInformationSourceNameTitle}
-                            </div>
-                            <div className={styles.linkTitle}>
-                                {strings.sourceInformationSourceLinkTitle}
-                            </div>
-                            {source_information?.map(
-                                (source, index) => (
-                                    <Fragment key={source.id}>
-                                        <DescriptionText className={styles.name}>
-                                            <div className={styles.nameList}>
-                                                {`${index + 1}. ${source.source_name}`}
-                                            </div>
-                                        </DescriptionText>
-                                        <DescriptionText className={styles.link}>
-                                            <Link href={source.source_link}>
-                                                {source?.source_link}
-                                            </Link>
-                                        </DescriptionText>
-                                    </Fragment>
-                                ),
+                            {eventMapDefined && (
+                                <PrintSection>
+                                    <PrintImage
+                                        src={event_map_file?.file}
+                                        alt=""
+                                        caption={event_map_file?.caption}
+                                    />
+                                </PrintSection>
                             )}
-                        </Container>
+                            {eventDescriptionDefined && (
+                                <PrintSection
+                                    heading={(
+                                        type_of_dref === DREF_TYPE_IMMINENT && !is_dref_imminent_v2
+                                    )
+                                        ? strings.situationUpdateSectionHeading
+                                        : strings.whatWhereWhenSectionHeading}
+                                    headingLevel={3}
+                                >
+                                    <PrintDescription value={event_description} />
+                                </PrintSection>
+                            )}
+                            {imagesFileDefined && (
+                                <PrintSection>
+                                    <PrintGrid
+                                        columns={Math.min(
+                                            images_file?.length ?? 1,
+                                            MAX_EVENT_IMAGES_PER_ROW,
+                                        )}
+                                        variant="plain"
+                                        spacing="sm"
+                                    >
+                                        {images_file?.map(
+                                            (imageFile) => (
+                                                <PrintImage
+                                                    key={imageFile.id}
+                                                    src={imageFile.file}
+                                                    alt=""
+                                                    caption={imageFile.caption}
+                                                />
+                                            ),
+                                        )}
+                                    </PrintGrid>
+                                </PrintSection>
+                            )}
+                            {anticipatoryActionsDefined && (
+                                <PrintSection
+                                    heading={strings.anticipatoryActionsHeading}
+                                    headingLevel={3}
+                                >
+                                    <PrintDescription value={drefResponse?.anticipatory_actions} />
+                                </PrintSection>
+                            )}
+                            {eventScopeDefined && (
+                                <PrintSection
+                                    heading={strings.scopeAndScaleSectionHeading}
+                                    headingLevel={3}
+                                >
+                                    <PrintDescription value={event_scope} />
+                                </PrintSection>
+                            )}
+                            {supporting_document_details?.file && (
+                                <PrintSection>
+                                    <PrintLink href={supporting_document_details?.file}>
+                                        {strings.drefApplicationSupportingDocumentation}
+                                    </PrintLink>
+                                </PrintSection>
+                            )}
+                            {sourceInformationDefined && (
+                                <PrintSection
+                                    heading={type_of_dref === DREF_TYPE_IMMINENT
+                                        && !is_dref_imminent_v2
+                                        && strings.sourceInformationSectionHeading}
+                                    headingLevel={3}
+                                >
+                                    <PrintGrid columns={2}>
+                                        <PrintCell>
+                                            <Text variant="strong">
+                                                {strings.sourceInformationSourceNameTitle}
+                                            </Text>
+                                        </PrintCell>
+                                        <PrintCell>
+                                            <Text variant="strong">
+                                                {strings.sourceInformationSourceLinkTitle}
+                                            </Text>
+                                        </PrintCell>
+                                        {source_information?.map(
+                                            (source, index) => (
+                                                <Fragment key={source.id}>
+                                                    <PrintDescription
+                                                        value={`${index + 1}. ${source.source_name}`}
+                                                    />
+                                                    <PrintDescription>
+                                                        <PrintLink href={source.source_link} />
+                                                    </PrintDescription>
+                                                </Fragment>
+                                            ),
+                                        )}
+                                    </PrintGrid>
+                                </PrintSection>
+                            )}
+                            {scenarioAnalysisSupportingDocumentDefined && (
+                                <PrintSection>
+                                    <PrintLink
+                                        href={drefResponse
+                                            ?.scenario_analysis_supporting_document_details?.file}
+                                    >
+                                        {strings.drefApplicationSupportingDocumentation}
+                                    </PrintLink>
+                                </PrintSection>
+                            )}
+                        </>
                     )}
-                    {scenarioAnalysisSupportingDocumentDefined && (
-                        <Container>
-                            <Link href={drefResponse
-                                ?.scenario_analysis_supporting_document_details?.file}
-                            >
-                                {strings.drefApplicationSupportingDocumentation}
-                            </Link>
-                        </Container>
-                    )}
-                </>
+                </PrintSection>
             )}
             {showPreviousOperations && (
-                <Container
-                    heading={strings.previousOperationsSectionHeading}
-                    childrenContainerClassName={styles.previousOperationsContent}
-                    headingLevel={2}
-                >
-                    <BlockTextOutput
-                        label={strings.sameAreaAffectedLabel}
-                        value={did_it_affect_same_area}
-                        valueType="boolean"
-                        strongValue
-                    />
-                    <BlockTextOutput
-                        label={strings.samePopulationAffectedLabel}
-                        value={did_it_affect_same_population}
-                        valueType="boolean"
-                        strongValue
-                    />
-                    <BlockTextOutput
-                        label={strings.didNsRespondLabel}
-                        value={did_ns_respond}
-                        valueType="boolean"
-                        strongValue
-                    />
-                    <BlockTextOutput
-                        label={strings.didNsRequestFundLabel}
-                        value={did_ns_request_fund}
-                        valueType="boolean"
-                        strongValue
-                    />
-                    <BlockTextOutput
-                        label={strings.nsOperationLabel}
-                        value={ns_request_text}
-                        valueType="text"
-                    />
-                    <TextOutput
-                        className={styles.recurrentEventJustification}
-                        label={strings.recurrentEventJustificationLabel}
-                        value={dref_recurrent_text}
-                        strongLabel
-                        valueType="text"
-                    />
-                    {lessonsLearnedDefined && (
-                        <TextOutput
-                            className={styles.lessonsLearned}
-                            label={strings.lessonsLearnedLabel}
-                            value={lessons_learned}
-                            valueType="text"
-                            strongLabel
+                <PrintSection heading={strings.previousOperationsSectionHeading}>
+                    <PrintGrid columns={2}>
+                        <PrintDataDisplay
+                            label={strings.sameAreaAffectedLabel}
+                            value={did_it_affect_same_area}
+                            valueType="boolean"
+                            layout="cells"
+                            variant="strong-value"
                         />
-                    )}
-                    <BlockTextOutput
-                        label={strings.completeChildSafeguardingRiskLabel}
-                        value={complete_child_safeguarding_risk}
-                        valueType="boolean"
-                        strongValue
-                    />
-                    {childSafeguardingRiskLevelDefined && (
-                        <TextOutput
-                            className={styles.childSafeguardingRiskLevel}
-                            label={strings.childSafeguardingRiskLevelLabel}
-                            value={child_safeguarding_risk_level}
-                            valueType="text"
-                            strongValue
-                            variant="contents"
+                        <PrintDataDisplay
+                            label={strings.samePopulationAffectedLabel}
+                            value={did_it_affect_same_population}
+                            valueType="boolean"
+                            layout="cells"
+                            variant="strong-value"
                         />
-                    )}
-                </Container>
+                        <PrintDataDisplay
+                            label={strings.didNsRespondLabel}
+                            value={did_ns_respond}
+                            valueType="boolean"
+                            layout="cells"
+                            variant="strong-value"
+                        />
+                        <PrintDataDisplay
+                            label={strings.didNsRequestFundLabel}
+                            value={did_ns_request_fund}
+                            valueType="boolean"
+                            layout="cells"
+                            variant="strong-value"
+                        />
+                        <PrintDataDisplay
+                            label={strings.nsOperationLabel}
+                            value={ns_request_text}
+                            valueType="text"
+                            layout="cells"
+                        />
+                        <PrintDataDisplay
+                            label={strings.recurrentEventJustificationLabel}
+                            value={dref_recurrent_text}
+                            valueType="text"
+                            variant="strong-label"
+                            span={2}
+                            spacing="sm"
+                        />
+                        {lessonsLearnedDefined && (
+                            <PrintDataDisplay
+                                label={strings.lessonsLearnedLabel}
+                                value={lessons_learned}
+                                valueType="text"
+                                variant="strong-label"
+                                span={2}
+                                spacing="sm"
+                            />
+                        )}
+                        <PrintDataDisplay
+                            label={strings.completeChildSafeguardingRiskLabel}
+                            value={complete_child_safeguarding_risk}
+                            valueType="boolean"
+                            layout="cells"
+                            variant="strong-value"
+                        />
+                        {childSafeguardingRiskLevelDefined && (
+                            <PrintDataDisplay
+                                label={strings.childSafeguardingRiskLevelLabel}
+                                value={child_safeguarding_risk_level}
+                                valueType="text"
+                                layout="cells"
+                                variant="strong-value"
+                            />
+                        )}
+                    </PrintGrid>
+                </PrintSection>
             )}
             {showNsAction && (
-                <>
-                    <Heading level={2}>
-                        {strings.currentNationalSocietyActionsHeading}
-                    </Heading>
+                <PrintSection heading={strings.currentNationalSocietyActionsHeading}>
                     {ns_respond_date && (
-                        <Container
+                        <PrintSection
                             heading={(type_of_dref === DREF_TYPE_IMMINENT && is_dref_imminent_v2)
                                 ? strings.nationalSocietyActionsHeading
                                 : strings.drefFormNsResponseStarted}
                         >
-                            <DateOutput
+                            <PrintDataDisplay
                                 value={ns_respond_date}
-                                format={DEFAULT_PRINT_DATE_FORMAT}
+                                valueType="date"
                             />
-                        </Container>
+                        </PrintSection>
                     )}
-                    <Container
-                        childrenContainerClassName={styles.nsActionsContent}
-                    >
-                        {nsActions?.map(
-                            (nsAction) => (
-                                <BlockTextOutput
-                                    key={nsAction.id}
-                                    label={nsAction.title_display}
-                                    value={nsAction.description}
-                                    valueType="text"
-                                    strongLabel
-                                />
-                            ),
-                        )}
-                    </Container>
-                </>
+                    <PrintSection>
+                        <PrintGrid columns={[1, 2]}>
+                            {nsActions?.map(
+                                (nsAction) => (
+                                    <PrintDataDisplay
+                                        key={nsAction.id}
+                                        label={nsAction.title_display}
+                                        value={nsAction.description}
+                                        valueType="text"
+                                        layout="cells"
+                                        variant="strong-label"
+                                    />
+                                ),
+                            )}
+                        </PrintGrid>
+                    </PrintSection>
+                </PrintSection>
             )}
             {showMovementPartnersActionsSection && (
-                <Container
-                    heading={strings.movementPartnersActionsHeading}
-                    childrenContainerClassName={styles.movementPartnersActionsContent}
-                    headingLevel={2}
-                >
-                    {ifrcActionsDefined && (
-                        <BlockTextOutput
-                            label={strings.secretariatLabel}
-                            value={ifrc}
-                            valueType="text"
-                            strongLabel
-                        />
-                    )}
-                    {partnerNsActionsDefined && (
-                        <BlockTextOutput
-                            label={strings.participatingNsLabel}
-                            value={partner_national_society}
-                            valueType="text"
-                            strongLabel
-                        />
-                    )}
-                </Container>
+                <PrintSection heading={strings.movementPartnersActionsHeading}>
+                    <PrintGrid columns={[1, 2]}>
+                        {ifrcActionsDefined && (
+                            <PrintDataDisplay
+                                label={strings.secretariatLabel}
+                                value={ifrc}
+                                valueType="text"
+                                layout="cells"
+                                variant="strong-label"
+                            />
+                        )}
+                        {partnerNsActionsDefined && (
+                            <PrintDataDisplay
+                                label={strings.participatingNsLabel}
+                                value={partner_national_society}
+                                valueType="text"
+                                layout="cells"
+                                variant="strong-label"
+                            />
+                        )}
+                    </PrintGrid>
+                </PrintSection>
             )}
             {icrcActionsDefined && (
-                <Container
-                    heading={strings.icrcActionsHeading}
-                    childrenContainerClassName={styles.icrcActionsContent}
-                    headingLevel={2}
-                >
-                    <DescriptionText>
-                        {icrc}
-                    </DescriptionText>
-                </Container>
+                <PrintSection heading={strings.icrcActionsHeading}>
+                    <PrintGrid columns={1}>
+                        <PrintDescription value={icrc} />
+                    </PrintGrid>
+                </PrintSection>
             )}
             {showOtherActorsActionsSection && (
-                <Container
-                    heading={strings.otherActionsHeading}
-                    childrenContainerClassName={styles.otherActionsContent}
-                    headingLevel={2}
-                >
-                    {governmentRequestedAssistanceDefined && (
-                        <BlockTextOutput
-                            label={strings.governmentRequestedAssistanceLabel}
-                            value={government_requested_assistance}
-                            valueType="boolean"
-                            strongLabel
-                        />
-                    )}
-                    {nationalAuthoritiesDefined && (
-                        <BlockTextOutput
-                            label={strings.nationalAuthoritiesLabel}
-                            value={national_authorities}
-                            valueType="text"
-                            strongLabel
-                        />
-                    )}
-                    {unOrOtherActorDefined && (
-                        <BlockTextOutput
-                            label={strings.unOrOtherActorsLabel}
-                            value={un_or_other_actor}
-                            valueType="text"
-                            strongLabel
-                        />
-                    )}
-                    {majorCoordinationMechanismDefined && (
-                        <TextOutput
-                            className={styles.otherActionsMajorCoordinationMechanism}
-                            label={strings.majorCoordinationMechanismLabel}
-                            value={major_coordination_mechanism}
-                            valueType="text"
-                            strongLabel
-                            withoutLabelColon
-                        />
-                    )}
-                </Container>
+                <PrintSection heading={strings.otherActionsHeading}>
+                    <PrintGrid columns={[1, 2]}>
+                        {governmentRequestedAssistanceDefined && (
+                            <PrintDataDisplay
+                                label={strings.governmentRequestedAssistanceLabel}
+                                value={government_requested_assistance}
+                                valueType="boolean"
+                                layout="cells"
+                                variant="strong-label"
+                            />
+                        )}
+                        {nationalAuthoritiesDefined && (
+                            <PrintDataDisplay
+                                label={strings.nationalAuthoritiesLabel}
+                                value={national_authorities}
+                                valueType="text"
+                                layout="cells"
+                                variant="strong-label"
+                            />
+                        )}
+                        {unOrOtherActorDefined && (
+                            <PrintDataDisplay
+                                label={strings.unOrOtherActorsLabel}
+                                value={un_or_other_actor}
+                                valueType="text"
+                                layout="cells"
+                                variant="strong-label"
+                            />
+                        )}
+                        {majorCoordinationMechanismDefined && (
+                            <PrintDataDisplay
+                                label={strings.majorCoordinationMechanismLabel}
+                                value={major_coordination_mechanism}
+                                valueType="text"
+                                variant="strong-label"
+                                withoutLabelColon
+                                span={2}
+                                spacing="xs"
+                            />
+                        )}
+                    </PrintGrid>
+                </PrintSection>
             )}
             {showNeedsIdentifiedSection && (
-                <>
-                    <Heading level={2}>
-                        {strings.needsIdentifiedSectionHeading}
-                    </Heading>
+                <PrintSection heading={strings.needsIdentifiedSectionHeading}>
                     {needsIdentifiedDefined && needsIdentified?.map(
                         (identifiedNeed) => (
                             <Fragment key={identifiedNeed.id}>
-                                <Heading className={styles.needsIdentifiedHeading}>
-                                    <img
-                                        className={styles.icon}
-                                        src={identifiedNeed.image_url}
-                                        alt=""
-                                    />
+                                <PrintHeading
+                                    icon={(
+                                        <img
+                                            src={identifiedNeed.image_url}
+                                            alt=""
+                                        />
+                                    )}
+                                >
                                     {identifiedNeed.title_display}
-                                </Heading>
-                                <DescriptionText className={styles.needsIdentifiedDescription}>
-                                    {identifiedNeed.description}
-                                </DescriptionText>
+                                </PrintHeading>
+                                <PrintSection>
+                                    <PrintDescription value={identifiedNeed.description} />
+                                </PrintSection>
                             </Fragment>
                         ),
                     )}
                     {identifiedGapsDefined && (
-                        <Container heading={strings.identifiedGapsHeading}>
-                            <DescriptionText>
-                                {identified_gaps}
-                            </DescriptionText>
-                        </Container>
+                        <PrintSection heading={strings.identifiedGapsHeading}>
+                            <PrintDescription value={identified_gaps} />
+                        </PrintSection>
                     )}
                     {assessmentReportDefined && (
-                        <Container>
-                            <Link href={assessment_report_details?.file}>
+                        <PrintSection>
+                            <PrintLink href={assessment_report_details?.file}>
                                 {strings.drefAssessmentReportLink}
-                            </Link>
-                        </Container>
+                            </PrintLink>
+                        </PrintSection>
                     )}
-                </>
+                </PrintSection>
             )}
             {showOperationStrategySection && (
-                <>
-                    <Heading level={2}>
-                        {strings.operationalStrategySectionHeading}
-                    </Heading>
+                <PrintSection heading={strings.operationalStrategySectionHeading}>
                     {operationObjectiveDefined && (
-                        <Container
-                            heading={strings.overallObjectiveHeading}
-                        >
-                            <DescriptionText>
-                                {operation_objective}
-                            </DescriptionText>
-                        </Container>
+                        <PrintSection heading={strings.overallObjectiveHeading}>
+                            <PrintDescription value={operation_objective} />
+                        </PrintSection>
                     )}
                     {responseStrategyDefined && (
-                        <Container
-                            heading={strings.operationStrategyHeading}
-                        >
-                            <DescriptionText>
-                                {response_strategy}
-                            </DescriptionText>
-                        </Container>
+                        <PrintSection heading={strings.operationStrategyHeading}>
+                            <PrintDescription value={response_strategy} />
+                        </PrintSection>
                     )}
-                </>
+                </PrintSection>
             )}
             {showTargetingStrategySection && (
-                <>
-                    <Heading level={2}>
-                        {strings.targetingStrategySectionHeading}
-                    </Heading>
+                <PrintSection heading={strings.targetingStrategySectionHeading}>
                     {targetingStrategySupportingDocumentDefined && (
-                        <Container>
-                            <Link
-                                href={targeting_strategy_support_file_details?.file}
-                            >
+                        <PrintSection>
+                            <PrintLink href={targeting_strategy_support_file_details?.file}>
                                 {strings.targetingStrategySupportingDocument}
-                            </Link>
-                        </Container>
+                            </PrintLink>
+                        </PrintSection>
                     )}
                     {peopleAssistedDefined && (
-                        <Container
-                            heading={strings.peopleAssistedHeading}
-                        >
-                            <DescriptionText>
-                                {people_assisted}
-                            </DescriptionText>
-                        </Container>
+                        <PrintSection heading={strings.peopleAssistedHeading}>
+                            <PrintDescription value={people_assisted} />
+                        </PrintSection>
                     )}
                     {selectionCriteriaDefined && (
-                        <Container
-                            heading={strings.selectionCriteriaHeading}
-                        >
-                            <DescriptionText>
-                                {selection_criteria}
-                            </DescriptionText>
-                        </Container>
+                        <PrintSection heading={strings.selectionCriteriaHeading}>
+                            <PrintDescription value={selection_criteria} />
+                        </PrintSection>
                     )}
-                </>
+                </PrintSection>
             )}
             {(type_of_dref !== DREF_TYPE_IMMINENT || !is_dref_imminent_v2) && (
-                <Container
-                    heading={strings.targetPopulationSectionHeading}
-                    headingLevel={2}
-                    childrenContainerClassName={styles.targetPopulationContent}
-                >
-                    {type_of_dref !== DREF_TYPE_ASSESSMENT && (
-                        <BlockTextOutput
-                            label={strings.womenLabel}
-                            value={women}
+                <PrintSection heading={strings.targetPopulationSectionHeading}>
+                    <PrintGrid
+                        columns={[2, 1, 2, 1]}
+                        withoutPageBreak
+                    >
+                        {type_of_dref !== DREF_TYPE_ASSESSMENT && (
+                            <PrintDataDisplay
+                                label={strings.womenLabel}
+                                value={women}
+                                valueType="number"
+                                layout="cells"
+                                variant="strong-value"
+                            />
+                        )}
+                        <PrintDataDisplay
+                            label={strings.ruralLabel}
+                            value={people_per_local}
                             valueType="number"
-                            strongValue
+                            formatOptions={{ suffix: '%' }}
+                            layout="cells"
+                            variant="strong-value"
                         />
-                    )}
-                    <BlockTextOutput
-                        label={strings.ruralLabel}
-                        value={people_per_local}
-                        valueType="number"
-                        suffix="%"
-                        strongValue
-                    />
-                    {type_of_dref !== DREF_TYPE_ASSESSMENT && (
-                        <BlockTextOutput
-                            label={strings.girlsLabel}
-                            value={girls}
+                        {type_of_dref !== DREF_TYPE_ASSESSMENT && (
+                            <PrintDataDisplay
+                                label={strings.girlsLabel}
+                                value={girls}
+                                valueType="number"
+                                layout="cells"
+                                variant="strong-value"
+                            />
+                        )}
+                        <PrintDataDisplay
+                            label={strings.urbanLabel}
+                            value={people_per_urban}
                             valueType="number"
-                            strongValue
+                            formatOptions={{ suffix: '%' }}
+                            layout="cells"
+                            variant="strong-value"
                         />
-                    )}
-                    <BlockTextOutput
-                        label={strings.urbanLabel}
-                        value={people_per_urban}
-                        suffix="%"
-                        valueType="number"
-                        strongValue
-                    />
-                    {type_of_dref !== DREF_TYPE_ASSESSMENT && (
-                        <BlockTextOutput
-                            label={strings.menLabel}
-                            value={men}
+                        {type_of_dref !== DREF_TYPE_ASSESSMENT && (
+                            <PrintDataDisplay
+                                label={strings.menLabel}
+                                value={men}
+                                valueType="number"
+                                layout="cells"
+                                variant="strong-value"
+                            />
+                        )}
+                        <PrintDataDisplay
+                            label={strings.peopleWithDisabilitiesLabel}
+                            value={disability_people_per}
                             valueType="number"
-                            strongValue
+                            formatOptions={{ suffix: '%' }}
+                            layout="cells"
+                            variant="strong-value"
                         />
-                    )}
-                    <BlockTextOutput
-                        className={styles.disabilitiesPopulation}
-                        label={strings.peopleWithDisabilitiesLabel}
-                        value={disability_people_per}
-                        suffix="%"
-                        valueType="number"
-                        strongValue
-                    />
-                    {type_of_dref !== DREF_TYPE_ASSESSMENT && (
-                        <BlockTextOutput
-                            label={strings.boysLabel}
-                            value={boys}
+                        {type_of_dref !== DREF_TYPE_ASSESSMENT && (
+                            <PrintDataDisplay
+                                label={strings.boysLabel}
+                                value={boys}
+                                valueType="number"
+                                layout="cells"
+                                variant="strong-value"
+                            />
+                        )}
+                        <PrintCell span={2} />
+                        <PrintDataDisplay
+                            label={strings.targetedPopulationLabel}
+                            value={total_targeted_population}
                             valueType="number"
-                            strongValue
+                            layout="cells"
+                            variant="brand-value"
+                            span={4}
                         />
-                    )}
-                    <div className={styles.emptyBlock} />
-                    <BlockTextOutput
-                        label={strings.targetedPopulationLabel}
-                        value={total_targeted_population}
-                        valueClassName={styles.totalTargetedPopulationValue}
-                        valueType="number"
-                        strongValue
-                    />
-                </Container>
+                    </PrintGrid>
+                </PrintSection>
             )}
             {showRiskAndSecuritySection && (
-                <Container
-                    childrenContainerClassName={styles.riskAndSecuritySection}
-                    heading={strings.riskAndSecuritySectionHeading}
-                    headingLevel={2}
-                >
-                    {hasAntiFraudPolicy && (
-                        <BlockTextOutput
-                            label={strings.hasAntiFraudPolicy}
-                            value={has_anti_fraud_corruption_policy}
-                            valueType="boolean"
-                            strongValue
-                        />
-                    )}
-                    {hasSexualAbusePolicy && (
-                        <BlockTextOutput
-                            label={strings.hasSexualAbusePolicy}
-                            value={has_sexual_abuse_policy}
-                            valueType="boolean"
-                            strongValue
-                        />
-                    )}
-                    {hasChildProtectionPolicy && (
-                        <BlockTextOutput
-                            label={strings.hasChildProtectionPolicy}
-                            value={has_child_protection_policy}
-                            valueType="boolean"
-                            strongValue
-                        />
-                    )}
-                    {hasWhistleblowerProtectionPolicy && (
-                        <BlockTextOutput
-                            label={strings.hasWhistleblowerProtectionPolicy}
-                            value={has_whistleblower_protection_policy}
-                            valueType="boolean"
-                            strongValue
-                        />
-                    )}
-                    {hasAntiSexualHarassmentPolicy && (
-                        <BlockTextOutput
-                            label={strings.hasAntiSexualHarassmentPolicy}
-                            value={has_anti_sexual_harassment_policy}
-                            valueType="boolean"
-                            strongValue
-                        />
-                    )}
-                    {riskSecurityDefined && (
-                        <>
-                            <div className={styles.potentialRisksHeading}>
-                                {strings.riskSecurityHeading}
-                            </div>
-                            <div className={styles.riskTitle}>
-                                {strings.drefApplicationExportRisk}
-                            </div>
-                            <div className={styles.mitigationTitle}>
-                                {strings.drefApplicationExportMitigation}
-                            </div>
-                            {risk_security?.map(
-                                (riskSecurity) => (
-                                    <Fragment key={riskSecurity.id}>
-                                        <DescriptionText className={styles.risk}>
-                                            {riskSecurity.risk}
-                                        </DescriptionText>
-                                        <DescriptionText className={styles.mitigation}>
-                                            {riskSecurity.mitigation}
-                                        </DescriptionText>
-                                    </Fragment>
-                                ),
-                            )}
-                        </>
-                    )}
-                    {riskSecurityConcernDefined && (
-                        <TextOutput
-                            className={styles.riskSecurityConcern}
-                            label={strings.safetyConcernHeading}
-                            value={risk_security_concern}
-                            valueType="text"
-                            strongLabel
-                        />
-                    )}
-                    {hasChildrenSafeguardingDefined && (
-                        <BlockTextOutput
-                            label={strings.hasChildRiskCompleted}
-                            value={has_child_safeguarding_risk_analysis_assessment}
-                            valueType="boolean"
-                            strongValue
-                        />
-                    )}
-                </Container>
+                <PrintSection heading={strings.riskAndSecuritySectionHeading}>
+                    <PrintGrid columns={2}>
+                        {hasAntiFraudPolicy && (
+                            <PrintDataDisplay
+                                label={strings.hasAntiFraudPolicy}
+                                value={has_anti_fraud_corruption_policy}
+                                valueType="boolean"
+                                layout="cells"
+                                variant="strong-value"
+                            />
+                        )}
+                        {hasSexualAbusePolicy && (
+                            <PrintDataDisplay
+                                label={strings.hasSexualAbusePolicy}
+                                value={has_sexual_abuse_policy}
+                                valueType="boolean"
+                                layout="cells"
+                                variant="strong-value"
+                            />
+                        )}
+                        {hasChildProtectionPolicy && (
+                            <PrintDataDisplay
+                                label={strings.hasChildProtectionPolicy}
+                                value={has_child_protection_policy}
+                                valueType="boolean"
+                                layout="cells"
+                                variant="strong-value"
+                            />
+                        )}
+                        {hasWhistleblowerProtectionPolicy && (
+                            <PrintDataDisplay
+                                label={strings.hasWhistleblowerProtectionPolicy}
+                                value={has_whistleblower_protection_policy}
+                                valueType="boolean"
+                                layout="cells"
+                                variant="strong-value"
+                            />
+                        )}
+                        {hasAntiSexualHarassmentPolicy && (
+                            <PrintDataDisplay
+                                label={strings.hasAntiSexualHarassmentPolicy}
+                                value={has_anti_sexual_harassment_policy}
+                                valueType="boolean"
+                                layout="cells"
+                                variant="strong-value"
+                            />
+                        )}
+                        {riskSecurityDefined && (
+                            <>
+                                <PrintCell
+                                    span={2}
+                                    variant="strong"
+                                    spacing={{ block: 'sm', inline: 'xs' }}
+                                >
+                                    {strings.riskSecurityHeading}
+                                </PrintCell>
+                                <PrintCell>
+                                    <Text variant="strong">
+                                        {strings.drefApplicationExportRisk}
+                                    </Text>
+                                </PrintCell>
+                                <PrintCell>
+                                    <Text variant="strong">
+                                        {strings.drefApplicationExportMitigation}
+                                    </Text>
+                                </PrintCell>
+                                {risk_security?.map(
+                                    (riskSecurity) => (
+                                        <Fragment key={riskSecurity.id}>
+                                            <PrintDescription value={riskSecurity.risk} />
+                                            <PrintDescription value={riskSecurity.mitigation} />
+                                        </Fragment>
+                                    ),
+                                )}
+                            </>
+                        )}
+                        {riskSecurityConcernDefined && (
+                            <PrintDataDisplay
+                                label={strings.safetyConcernHeading}
+                                value={risk_security_concern}
+                                valueType="text"
+                                variant="strong-label"
+                                span={2}
+                                spacing={{ block: 'sm', inline: 'xs' }}
+                            />
+                        )}
+                        {hasChildrenSafeguardingDefined && (
+                            <PrintDataDisplay
+                                label={strings.hasChildRiskCompleted}
+                                value={has_child_safeguarding_risk_analysis_assessment}
+                                valueType="boolean"
+                                layout="cells"
+                                variant="strong-value"
+                            />
+                        )}
+                    </PrintGrid>
+                </PrintSection>
             )}
             {plannedInterventionDefined && (
-                <>
-                    <Heading level={2}>
-                        {strings.plannedInterventionSectionHeading}
-                    </Heading>
+                <PrintSection heading={strings.plannedInterventionSectionHeading}>
                     {plannedInterventions?.map((plannedIntervention) => (
-                        <Fragment key={plannedIntervention.id}>
-                            <Heading className={styles.plannedInterventionHeading}>
+                        <PrintSection
+                            key={plannedIntervention.id}
+                            heading={plannedIntervention.title_display}
+                            icon={(
                                 <img
-                                    className={styles.icon}
                                     src={plannedIntervention.image_url}
                                     alt={strings.plannedInterventionAltText}
                                 />
-                                {plannedIntervention.title_display}
-                            </Heading>
-                            <Container>
-                                <TextOutput
+                            )}
+                        >
+                            <PrintSection>
+                                <PrintDataDisplay
                                     label={strings.budgetLabel}
                                     value={plannedIntervention.budget}
                                     valueType="number"
-                                    prefix={strings.chfPrefix}
-                                    strongLabel
+                                    formatOptions={{ prefix: strings.chfPrefix }}
+                                    variant="strong-label"
                                 />
-                                <TextOutput
+                                <PrintDataDisplay
                                     label={strings.targetedPersonsLabel}
                                     value={plannedIntervention.person_targeted}
                                     valueType="number"
-                                    strongLabel
+                                    variant="strong-label"
                                 />
-                            </Container>
-                            <Container
+                            </PrintSection>
+                            <PrintSection
                                 heading={strings.indicatorsHeading}
                                 headingLevel={5}
-                                childrenContainerClassName={
-                                    styles.plannedInterventionIndicators
-                                }
                             >
-                                <div className={styles.titleLabel}>
-                                    {strings.indicatorTitleLabel}
-                                </div>
-                                <div className={styles.targetLabel}>
-                                    {strings.indicatorTargetLabel}
-                                </div>
-                                {plannedIntervention.indicators?.map(
-                                    (indicator) => (
-                                        <BlockTextOutput
-                                            key={indicator.id}
-                                            label={indicator.title}
-                                            value={indicator.target}
-                                            valueType="number"
-                                        />
-                                    ),
-                                )}
-                            </Container>
-                            <Container
+                                <PrintGrid
+                                    columns={[5, 3]}
+                                    withThinGap
+                                >
+                                    <PrintCell variant="heading">
+                                        {strings.indicatorTitleLabel}
+                                    </PrintCell>
+                                    <PrintCell variant="heading">
+                                        {strings.indicatorTargetLabel}
+                                    </PrintCell>
+                                    {plannedIntervention.indicators?.map(
+                                        (indicator) => (
+                                            <PrintDataDisplay
+                                                key={indicator.id}
+                                                label={indicator.title}
+                                                value={indicator.target}
+                                                valueType="number"
+                                                layout="cells"
+                                            />
+                                        ),
+                                    )}
+                                </PrintGrid>
+                            </PrintSection>
+                            <PrintSection
                                 heading={strings.priorityActionsHeading}
                                 headingLevel={5}
                             >
-                                <DescriptionText>
-                                    {plannedIntervention.description}
-                                </DescriptionText>
-                            </Container>
-                        </Fragment>
+                                <PrintDescription value={plannedIntervention.description} />
+                            </PrintSection>
+                        </PrintSection>
                     ))}
-                </>
+                </PrintSection>
             )}
             {showAboutSupportServicesSection && (
-                <>
-                    <Heading level={2}>
-                        {(type_of_dref === DREF_TYPE_IMMINENT && is_dref_imminent_v2)
-                            ? strings.plan
-                            : strings.aboutSupportServicesSectionHeading}
-                    </Heading>
+                <PrintSection
+                    heading={(type_of_dref === DREF_TYPE_IMMINENT && is_dref_imminent_v2)
+                        ? strings.plan
+                        : strings.aboutSupportServicesSectionHeading}
+                >
                     {humanResourceDefined && (
-                        <Container heading={strings.humanResourcesHeading}>
-                            <DescriptionText>
-                                {human_resource}
-                            </DescriptionText>
-                        </Container>
+                        <PrintSection heading={strings.humanResourcesHeading}>
+                            <PrintDescription value={human_resource} />
+                        </PrintSection>
                     )}
                     {isVolunteerTeamDiverseDefined && (
-                        <Container heading={strings.isVolunteerTeamDiverseHeading}>
-                            <DescriptionText>
-                                {is_volunteer_team_diverse}
-                            </DescriptionText>
-                        </Container>
+                        <PrintSection heading={strings.isVolunteerTeamDiverseHeading}>
+                            <PrintDescription value={is_volunteer_team_diverse} />
+                        </PrintSection>
                     )}
                     {surgePersonnelDeployedDefined && (
-                        <Container heading={strings.surgePersonnelDeployedHeading}>
-                            <DescriptionText>
-                                {is_surge_personnel_deployed
+                        <PrintSection heading={strings.surgePersonnelDeployedHeading}>
+                            <PrintDescription
+                                value={is_surge_personnel_deployed
                                     ? strings.yes : strings.no}
-                            </DescriptionText>
-                            <DescriptionText>
-                                {surge_personnel_deployed}
-                            </DescriptionText>
-                        </Container>
+                            />
+                            <PrintDescription value={surge_personnel_deployed} />
+                        </PrintSection>
                     )}
                     {humanitarianImpactsDefined && (
-                        <Container heading={strings.humanitarianImpactsHeading}>
-                            <DescriptionText>
-                                {addressed_humanitarian_impacts}
-                            </DescriptionText>
-                        </Container>
+                        <PrintSection heading={strings.humanitarianImpactsHeading}>
+                            <PrintDescription value={addressed_humanitarian_impacts} />
+                        </PrintSection>
                     )}
                     {contingencyPlanDocument && (
-                        <Container>
-                            <Link href={contingency_plans_supporting_document_details?.file}>
+                        <PrintSection>
+                            <PrintLink href={contingency_plans_supporting_document_details?.file}>
                                 {strings.contingencyPlanDocument}
-                            </Link>
-                        </Container>
+                            </PrintLink>
+                        </PrintSection>
                     )}
                     {logisticCapacityOfNsDefined && (
-                        <Container heading={strings.logisticCapacityHeading}>
-                            <DescriptionText>
-                                {logistic_capacity_of_ns}
-                            </DescriptionText>
-                        </Container>
+                        <PrintSection heading={strings.logisticCapacityHeading}>
+                            <PrintDescription value={logistic_capacity_of_ns} />
+                        </PrintSection>
                     )}
                     {pmerDefined && (
-                        <Container heading={strings.pmerHeading}>
-                            <DescriptionText>
-                                {pmer}
-                            </DescriptionText>
-                        </Container>
+                        <PrintSection heading={strings.pmerHeading}>
+                            <PrintDescription value={pmer} />
+                        </PrintSection>
                     )}
                     {communicationDefined && (
-                        <Container heading={strings.communicationHeading}>
-                            <DescriptionText>
-                                {communication}
-                            </DescriptionText>
-                        </Container>
+                        <PrintSection heading={strings.communicationHeading}>
+                            <PrintDescription value={communication} />
+                        </PrintSection>
                     )}
-                </>
+                </PrintSection>
             )}
             {showProposedActions && (
-                <Container
+                <PrintSection
                     heading={strings.proposedActions}
                     headingLevel={3}
-                    childrenContainerClassName={styles.proposedActions}
                 >
-                    <div className={styles.actionTitleLabel} />
-                    <div className={styles.actionTitleLabel}>
-                        {strings.proposedActionsSector}
-                    </div>
-                    <div className={styles.actionTitleLabel}>
-                        {strings.proposedActionsActivities}
-                    </div>
-                    <div className={styles.actionTitleLabel}>
-                        {strings.priorityActionsBudget}
-                    </div>
-                    {/* NOTE: cells don't span rows as Chrome doesn't grow spanning */}
-                    {/* items when a row is pushed to the next page while printing */}
-                    {groupedProposedActions.map((proposedAction) => (
-                        <Fragment key={proposedAction.key}>
-                            {proposedAction.actions.map((action, actionIndex) => (
-                                <Fragment key={action.id}>
-                                    {action.activities.map((activity, i) => (
-                                        <Fragment key={activity.id}>
-                                            {actionIndex === 0 && i === 0 ? (
-                                                <div className={styles.proposedAction}>
-                                                    <img
-                                                        className={styles.icon}
-                                                        src={proposedAction.icon}
-                                                        alt=""
-                                                    />
-                                                    <div className={styles.title}>
+                    <PrintGrid
+                        columns={[3, 3, 6, 2]}
+                        spacing="sm"
+                        withGapAbove
+                    >
+                        <PrintCell variant="heading" />
+                        <PrintCell variant="heading">
+                            {strings.proposedActionsSector}
+                        </PrintCell>
+                        <PrintCell variant="heading">
+                            {strings.proposedActionsActivities}
+                        </PrintCell>
+                        <PrintCell variant="heading">
+                            {strings.priorityActionsBudget}
+                        </PrintCell>
+                        {groupedProposedActions.map((proposedAction) => (
+                            <Fragment key={proposedAction.key}>
+                                {proposedAction.actions.map((action, actionIndex) => (
+                                    <Fragment key={action.id}>
+                                        {action.activities.map((activity, i) => (
+                                            <Fragment key={activity.id}>
+                                                {actionIndex === 0 && i === 0 ? (
+                                                    <PrintCell
+                                                        icon={(
+                                                            <img
+                                                                src={proposedAction.icon}
+                                                                alt=""
+                                                            />
+                                                        )}
+                                                    >
                                                         {proposedAction.title}
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <div
-                                                    className={_cs(
-                                                        styles.proposedAction,
-                                                        styles.continued,
-                                                    )}
+                                                    </PrintCell>
+                                                ) : (
+                                                    <PrintCell withoutGapAbove />
+                                                )}
+                                                <PrintDataDisplay
+                                                    value={getPrimarySectorLabel(activity.sector)}
                                                 />
-                                            )}
-                                            <SelectOutput
-                                                className={styles.sector}
-                                                options={primarySectorOptions}
-                                                label={undefined}
-                                                labelSelector={primarySectoryLabelSelector}
-                                                keySelector={primarySectoryKeySelector}
-                                                value={activity.sector}
-                                            />
-                                            <div className={styles.activity}>
-                                                {activity.activity}
-                                            </div>
-                                            {i === 0 ? (
-                                                <div className={styles.budget}>
-                                                    <NumberOutput
+                                                <PrintCell>
+                                                    {activity.activity}
+                                                </PrintCell>
+                                                {i === 0 ? (
+                                                    <PrintDataDisplay
                                                         value={action.total_budget}
-                                                        prefix={strings.chfPrefix}
+                                                        valueType="number"
+                                                        formatOptions={{
+                                                            prefix: strings.chfPrefix,
+                                                        }}
                                                     />
-                                                </div>
-                                            ) : (
-                                                <div
-                                                    className={_cs(
-                                                        styles.budget,
-                                                        styles.continued,
-                                                    )}
-                                                />
-                                            )}
-                                        </Fragment>
-                                    ))}
-                                </Fragment>
-                            ))}
-                        </Fragment>
-                    ))}
-                    <div className={styles.costLabel}>
-                        {strings.priorityActionsSubTotal}
-                    </div>
-                    <NumberOutput
-                        className={styles.costValue}
-                        value={sub_total_cost}
-                        prefix={strings.chfPrefix}
-                    />
-                    {isDefined(surge_deployment_cost) && (
-                        <>
-                            <div className={styles.costLabel}>
-                                {strings.priorityActionsSurgeDeployment}
-                            </div>
-                            <NumberOutput
-                                className={styles.costValue}
-                                value={surge_deployment_cost}
-                                prefix={strings.chfPrefix}
-                            />
-                        </>
-                    )}
-                    <div className={styles.costLabel}>
-                        {strings.priorityActionsIndirectCost}
-                    </div>
-                    <NumberOutput
-                        className={styles.costValue}
-                        value={indirect_cost}
-                        prefix={strings.chfPrefix}
-                    />
-                    <div className={styles.costLabel}>
-                        {strings.priorityActionsTotal}
-                    </div>
-                    <NumberOutput
-                        className={styles.costValue}
-                        value={total_cost}
-                        prefix={strings.chfPrefix}
-                    />
-                </Container>
+                                                ) : (
+                                                    <PrintCell withoutGapAbove />
+                                                )}
+                                            </Fragment>
+                                        ))}
+                                    </Fragment>
+                                ))}
+                            </Fragment>
+                        ))}
+                        <PrintCell
+                            span={3}
+                            textAlign="end"
+                        >
+                            <Text variant="strong">
+                                {strings.priorityActionsSubTotal}
+                            </Text>
+                        </PrintCell>
+                        <PrintDataDisplay
+                            value={sub_total_cost}
+                            valueType="number"
+                            formatOptions={{ prefix: strings.chfPrefix }}
+                        />
+                        {isDefined(surge_deployment_cost) && (
+                            <>
+                                <PrintCell
+                                    span={3}
+                                    textAlign="end"
+                                >
+                                    <Text variant="strong">
+                                        {strings.priorityActionsSurgeDeployment}
+                                    </Text>
+                                </PrintCell>
+                                <PrintDataDisplay
+                                    value={surge_deployment_cost}
+                                    valueType="number"
+                                    formatOptions={{ prefix: strings.chfPrefix }}
+                                />
+                            </>
+                        )}
+                        <PrintCell
+                            span={3}
+                            textAlign="end"
+                        >
+                            <Text variant="strong">
+                                {strings.priorityActionsIndirectCost}
+                            </Text>
+                        </PrintCell>
+                        <PrintDataDisplay
+                            value={indirect_cost}
+                            valueType="number"
+                            formatOptions={{ prefix: strings.chfPrefix }}
+                        />
+                        <PrintCell
+                            span={3}
+                            textAlign="end"
+                        >
+                            <Text variant="strong">
+                                {strings.priorityActionsTotal}
+                            </Text>
+                        </PrintCell>
+                        <PrintDataDisplay
+                            value={total_cost}
+                            valueType="number"
+                            formatOptions={{ prefix: strings.chfPrefix }}
+                        />
+                    </PrintGrid>
+                </PrintSection>
             )}
             {showBudgetOverview && (
-                <>
-                    <div className={styles.pageBreak} />
-                    <Container
-                        heading={strings.budgetOverSectionHeading}
-                        headingLevel={2}
-                    >
-                        <Image
-                            imgElementClassName={styles.budgetFilePreview}
+                <PrintSection
+                    heading={strings.budgetOverSectionHeading}
+                    breakBefore
+                >
+                    <PrintSection>
+                        <PrintImage
                             src={budget_file_preview}
+                            alt=""
+                            size="page"
                         />
-                    </Container>
-                    <Container>
-                        <Link href={budget_file_details?.file}>
+                    </PrintSection>
+                    <PrintSection>
+                        <PrintLink href={budget_file_details?.file}>
                             {strings.drefExportDownloadBudget}
-                        </Link>
-                    </Container>
-                </>
+                        </PrintLink>
+                    </PrintSection>
+                </PrintSection>
             )}
             {showContactsSection && (
-                <>
-                    <div className={styles.pageBreak} />
-                    <Heading level={2}>
-                        {strings.contactInformationSectionHeading}
-                    </Heading>
-                    <Container>
-                        {strings.contactInformationSectionDescription}
-                    </Container>
-                    <Container childrenContainerClassName={styles.contactList}>
-                        {nsContactDefined && (
-                            <TextOutput
-                                labelClassName={styles.contactPersonLabel}
-                                label={strings.nsContactHeading}
-                                value={nsContactText}
-                                strongLabel
-                            />
-                        )}
-                        {appealManagerContactDefined && (
-                            <TextOutput
-                                labelClassName={styles.contactPersonLabel}
-                                label={strings.appealManagerContactHeading}
-                                value={appealManagerContactText}
-                                strongLabel
-                            />
-                        )}
-                        {projectManagerContactDefined && (
-                            <TextOutput
-                                labelClassName={styles.contactPersonLabel}
-                                label={strings.projectManagerContactHeading}
-                                value={projectManagerContactText}
-                                strongLabel
-                            />
-                        )}
-                        {focalPointContactDefined && (
-                            <TextOutput
-                                labelClassName={styles.contactPersonLabel}
-                                label={strings.focalPointContactHeading}
-                                value={focalPointContactText}
-                                strongLabel
-                            />
-                        )}
-                        {mediaContactDefined && (
-                            <TextOutput
-                                labelClassName={styles.contactPersonLabel}
-                                label={strings.mediaContactHeading}
-                                value={mediaContactText}
-                                strongLabel
-                            />
-                        )}
-                        {nationalSocietyIntegrityContactDefined && (
-                            <TextOutput
-                                labelClassName={styles.contactPersonLabel}
-                                label={strings.nationalSocietyIntegrityHeading}
-                                value={nationalSocietyIntegrityContactText}
-                                strongLabel
-                            />
-                        )}
-                        {nationalSocietyHotlineDefined && (
-                            <TextOutput
-                                labelClassName={styles.contactPersonLabel}
-                                label={strings.nationalSocietyHotlineHeading}
-                                value={national_society_hotline_phone_number}
-                                strongLabel
-                            />
-                        )}
-                    </Container>
-                    <Link href="/emergencies">
+                <PrintSection
+                    heading={strings.contactInformationSectionHeading}
+                    breakBefore
+                >
+                    <PrintSection>
+                        <PrintDescription value={strings.contactInformationSectionDescription} />
+                    </PrintSection>
+                    <PrintSection>
+                        <PrintGrid
+                            columns={1}
+                            variant="plain"
+                            spacing="xs"
+                        >
+                            {nsContactDefined && (
+                                <PrintDataDisplay
+                                    label={strings.nsContactHeading}
+                                    value={nsContactText}
+                                    variant="brand-label"
+                                />
+                            )}
+                            {appealManagerContactDefined && (
+                                <PrintDataDisplay
+                                    label={strings.appealManagerContactHeading}
+                                    value={appealManagerContactText}
+                                    variant="brand-label"
+                                />
+                            )}
+                            {projectManagerContactDefined && (
+                                <PrintDataDisplay
+                                    label={strings.projectManagerContactHeading}
+                                    value={projectManagerContactText}
+                                    variant="brand-label"
+                                />
+                            )}
+                            {focalPointContactDefined && (
+                                <PrintDataDisplay
+                                    label={strings.focalPointContactHeading}
+                                    value={focalPointContactText}
+                                    variant="brand-label"
+                                />
+                            )}
+                            {mediaContactDefined && (
+                                <PrintDataDisplay
+                                    label={strings.mediaContactHeading}
+                                    value={mediaContactText}
+                                    variant="brand-label"
+                                />
+                            )}
+                            {nationalSocietyIntegrityContactDefined && (
+                                <PrintDataDisplay
+                                    label={strings.nationalSocietyIntegrityHeading}
+                                    value={nationalSocietyIntegrityContactText}
+                                    variant="brand-label"
+                                />
+                            )}
+                            {nationalSocietyHotlineDefined && (
+                                <PrintDataDisplay
+                                    label={strings.nationalSocietyHotlineHeading}
+                                    value={national_society_hotline_phone_number}
+                                    variant="brand-label"
+                                />
+                            )}
+                        </PrintGrid>
+                    </PrintSection>
+                    <PrintLink href="/emergencies">
                         {strings.drefExportReference}
-                    </Link>
-                </>
+                    </PrintLink>
+                </PrintSection>
             )}
-            {pgaExport && (
-                <>
-                    <div className={styles.pageBreak} />
-                    <PgaExport />
-                </>
-            )}
-            {previewReady && <div id="pdf-preview-ready" />}
-        </div>
+            {pgaExport && <PgaExport />}
+        </PrintPage>
     );
 }
 

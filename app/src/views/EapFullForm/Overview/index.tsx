@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
@@ -7,6 +8,7 @@ import {
     FormSection,
     ListView,
     RepeatableList,
+    TabPage,
     Text,
     TextArea,
     TextInput,
@@ -29,7 +31,6 @@ import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectI
 import EapMonthYearInput from '#components/next/domain/EapMonthYearInput';
 import ImageWithCaptionInput from '#components/next/domain/ImageWithCaptionInput';
 import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
-import TabPage from '#components/TabPage';
 import {
     DISASTER_TYPE_EPIDEMIC,
     DISASTER_TYPE_OTHER,
@@ -49,13 +50,11 @@ interface Props {
     value: PartialEapFullFormType;
     setFieldValue: (...entries: EntriesAsList<PartialEapFullFormType>) => void;
     error: Error<PartialEapFullFormType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<
         React.SetStateAction<Record<number, string>>
     >;
     eapRegistrationDetail?: EapRegisterRequestDetails;
-    readOnly?: boolean;
 }
 
 function Overview(props: Props) {
@@ -63,11 +62,9 @@ function Overview(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
         eapRegistrationDetail,
-        readOnly,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -79,7 +76,10 @@ function Overview(props: Props) {
     );
 
     // NOTE: We dont want some fields to have onChange functionality
-    const noop = () => { };
+    const noop = useCallback(
+        () => { },
+        [],
+    );
 
     const isEpidemicDisasterType = eapRegistrationDetail
         ?.disaster_type === DISASTER_TYPE_EPIDEMIC;
@@ -90,8 +90,7 @@ function Overview(props: Props) {
 
     return (
         <TabPage
-            spacingOffset={-2}
-            headerAction={(
+            actions={(
                 <SectionQualityCriteria
                     heading={strings.overviewSectionHeading}
                     content={(
@@ -108,8 +107,6 @@ function Overview(props: Props) {
         >
             <FormSection
                 heading={strings.overviewHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.nationalSociety}
@@ -227,8 +224,6 @@ function Overview(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.formContacts}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <ContactFieldGroup
                     heading={strings.nSContact}
@@ -272,14 +267,15 @@ function Overview(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.stakeholderHeader}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.workWithGovernmentTitle}
                     description={strings.workWithGovernmentDescription}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Text variant="strong">{strings.overviewExplanatoryNoteLabel}</Text>
                             <Description>{strings.workExplanatoryNote}</Description>
                         </ListView>
@@ -318,11 +314,17 @@ function Overview(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.overviewExplanatoryNoteLabel}</Text>
                                 <Description>{strings.actorsExplanatoryNote}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.overviewRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>

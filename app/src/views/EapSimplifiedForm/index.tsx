@@ -758,7 +758,7 @@ export function Component() {
                         </Link>
                     )
                 }
-                navigation={simplifiedEapFormAccess && (
+                headerTabs={simplifiedEapFormAccess && (
                     <TabList elementRef={tabListRef}>
                         <Tab
                             name="overview"
@@ -810,7 +810,10 @@ export function Component() {
                         status="negative"
                         heading={strings.formLoadErrorTitle}
                         description={(
-                            <ListView layout="block" spacing="sm">
+                            <ListView
+                                layout="block"
+                                spacing="sm"
+                            >
                                 {simplifiedEapResponseError?.value.messageForNotification}
                                 {strings.formLoadErrorHelpText}
                             </ListView>
@@ -823,11 +826,9 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
                                 eapRegistrationDetail={eapRegistrationResponse}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="riskAnalysis">
@@ -835,10 +836,8 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="earlyAction">
@@ -846,9 +845,7 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 eapRegistrationDetail={eapRegistrationResponse}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="plannedOperations">
@@ -856,8 +853,6 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
-                                readOnly={readOnly}
                                 sectorApCodeOption={apCodeOptions?.sector_ap_codes}
                             />
                         </TabPanel>
@@ -866,8 +861,6 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
-                                readOnly={readOnly}
                                 approachApCodeOption={apCodeOptions?.approach_ap_codes}
                             />
                         </TabPanel>
@@ -877,16 +870,17 @@ export function Component() {
                                 setValue={setValue}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
-                                readOnly={readOnly}
                                 isRevision={isRevision}
                             />
                         </TabPanel>
                         <InlineView
                             after={isEditable && simplifiedEapFormAccess && (
-                                <Button name={undefined} onClick={handleSave}>
+                                <Button
+                                    name={undefined}
+                                    onClick={handleSave}
+                                >
                                     {strings.saveButtonLabel}
                                 </Button>
                             )}
@@ -901,6 +895,9 @@ export function Component() {
                                 </Button>
                                 {isDefined(nextStep) ? (
                                     <Button
+                                        // NOTE: its own element, so the focus does not pass to the
+                                        // submit button that replaces it
+                                        key="continue"
                                         name={nextStep ?? activeTab}
                                         onClick={handleTabChange}
                                     >
@@ -908,6 +905,7 @@ export function Component() {
                                     </Button>
                                 ) : (
                                     <Button
+                                        key="submit"
                                         name={undefined}
                                         onClick={handleRequestForApprovalButtonClick}
                                         disabled={readOnly}

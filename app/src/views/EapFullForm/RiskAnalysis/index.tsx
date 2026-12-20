@@ -5,6 +5,7 @@ import {
     FormSection,
     ListView,
     RepeatableList,
+    TabPage,
     Text,
     TextArea,
     useRepeatableList,
@@ -19,7 +20,6 @@ import {
 import GoMultiFileInput from '#components/next/domain/GoMultiFileInput';
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
 import SourceInformationInput from '#components/next/domain/SourceInformationInput';
-import TabPage from '#components/TabPage';
 import { EAP_ACCEPTED_FILE_FORMATS } from '#utils/constants';
 
 import { wordLimits } from '../common';
@@ -33,12 +33,10 @@ interface Props {
     value: PartialEapFullFormType;
     setFieldValue: (...entries: EntriesAsList<PartialEapFullFormType>) => void;
     error: Error<PartialEapFullFormType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<
         React.SetStateAction<Record<number, string>>
     >;
-    readOnly?: boolean;
 }
 
 function RiskAnalysis(props: Props) {
@@ -46,10 +44,8 @@ function RiskAnalysis(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
-        readOnly,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -73,12 +69,15 @@ function RiskAnalysis(props: Props) {
 
     return (
         <TabPage
-            headerAction={(
+            actions={(
                 <SectionQualityCriteria
                     heading={strings.riskAnalysisSectionHeading}
                     content={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.riskSectionCriteriaIntroduction1}
                                 </Text>
@@ -88,14 +87,20 @@ function RiskAnalysis(props: Props) {
                                 <Description>{strings.riskSectionCriteriaComment14}</Description>
                                 <Description>{strings.riskSectionCriteriaComment15}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.riskSectionCriteriaIntroduction2}
                                 </Text>
                                 <Description>{strings.riskSectionCriteriaComment21}</Description>
                                 <Description>{strings.riskSectionCriteriaComment22}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.riskSectionCriteriaIntroduction3}
                                 </Text>
@@ -103,7 +108,10 @@ function RiskAnalysis(props: Props) {
                                 <Description>{strings.riskSectionCriteriaComment32}</Description>
                                 <Description>{strings.riskSectionCriteriaComment33}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.riskSectionCriteriaIntroduction4}
                                 </Text>
@@ -111,13 +119,19 @@ function RiskAnalysis(props: Props) {
                                 <Description>{strings.riskSectionCriteriaComment42}</Description>
                                 <Description>{strings.riskSectionCriteriaComment43}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.riskSectionCriteriaIntroduction5}
                                 </Text>
                                 <Description>{strings.riskSectionCriteriaComment5}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.riskSectionCriteriaIntroduction6}
                                 </Text>
@@ -141,8 +155,6 @@ function RiskAnalysis(props: Props) {
         >
             <FormSection
                 heading={strings.riskAnalysisHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.hazardSelectionTitle}
@@ -156,11 +168,17 @@ function RiskAnalysis(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.riskExplanatoryNoteLabel}</Text>
                                 <Description>{strings.hazardSelectionExplanatoryNote}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.riskRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -215,11 +233,17 @@ function RiskAnalysis(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.riskExplanatoryNoteLabel}</Text>
                                 <Description>{strings.exposeElementExplanatoryNote}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.riskRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -263,7 +287,10 @@ function RiskAnalysis(props: Props) {
                     heading={strings.prioritisedImpactTitle}
                     description={strings.prioritisedImpactDescription}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Text variant="strong">{strings.riskExplanatoryNoteLabel}</Text>
                             <Description>{strings.prioritisedImpactExplanatoryNote}</Description>
                         </ListView>

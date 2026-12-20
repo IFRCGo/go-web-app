@@ -5,6 +5,7 @@ import {
     FormSection,
     ListView,
     RepeatableList,
+    TabPage,
     Text,
     TextArea,
     useRepeatableList,
@@ -18,7 +19,6 @@ import {
 
 import GoMultiFileInput from '#components/next/domain/GoMultiFileInput';
 import SourceInformationInput from '#components/next/domain/SourceInformationInput';
-import TabPage from '#components/TabPage';
 import { EAP_ACCEPTED_FILE_FORMATS } from '#utils/constants';
 
 import { wordLimits } from '../common';
@@ -31,12 +31,10 @@ interface Props {
     value: PartialEapFullFormType;
     setFieldValue: (...entries: EntriesAsList<PartialEapFullFormType>) => void;
     error: Error<PartialEapFullFormType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<
         React.SetStateAction<Record<number, string>>
     >;
-    readOnly?: boolean;
 }
 
 function NationalSocietyCapacity(props: Props) {
@@ -44,10 +42,8 @@ function NationalSocietyCapacity(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
-        readOnly,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -62,19 +58,25 @@ function NationalSocietyCapacity(props: Props) {
 
     return (
         <TabPage
-            headerAction={(
+            actions={(
                 <SectionQualityCriteria
                     heading={strings.capacitySectionHeading}
                     content={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.capacityCriteriaIntroduction11}
                                 </Text>
                                 <Description>{strings.capacityCriteriaComment1}</Description>
                                 <Description>{strings.capacityCriteriaComment2}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.capacityCriteriaIntroduction12}
                                 </Text>
@@ -88,8 +90,6 @@ function NationalSocietyCapacity(props: Props) {
             <FormSection
                 heading={strings.capacityHeading}
                 info={<Description>{strings.capacityHeadingTooltip}</Description>}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.capacityOperationalTitle}
@@ -131,11 +131,17 @@ function NationalSocietyCapacity(props: Props) {
                     description={strings.capacityFinancialDescription}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.capacityExplanatoryNoteLabel}</Text>
                                 <Description>{strings.capacityExplanatoryNote}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.capacityRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>

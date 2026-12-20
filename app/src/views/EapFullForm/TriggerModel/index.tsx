@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Description,
@@ -7,6 +8,7 @@ import {
     NumberInput,
     RepeatableList,
     SelectInput,
+    TabPage,
     Text,
     TextArea,
     useRepeatableList,
@@ -27,7 +29,6 @@ import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
 import SourceInformationInput from '#components/next/domain/SourceInformationInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import { type components } from '#generated/types';
 import useCountryHasAdmin2 from '#hooks/domain/useCountryHasAdmin2';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -53,13 +54,11 @@ interface Props {
     value: PartialEapFullFormType;
     setFieldValue: (...entries: EntriesAsList<PartialEapFullFormType>) => void;
     error: Error<PartialEapFullFormType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<
         React.SetStateAction<Record<number, string>>
     >;
     eapRegistrationDetail?: GoApiResponse<'/api/v2/eap-registration/{id}/'>;
-    readOnly?: boolean;
 }
 
 function TriggerModel(props: Props) {
@@ -67,11 +66,9 @@ function TriggerModel(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
         eapRegistrationDetail,
-        readOnly,
     } = props;
 
     const error = getErrorObject(formError);
@@ -107,32 +104,35 @@ function TriggerModel(props: Props) {
 
     // NOTE: the early action activities are timed in the lead time unit, so
     // a new unit clears the activity times set in another one
-    const handleLeadTimeframeUnitChange = (newValue: TimeframeOption['key'] | undefined) => {
-        setFieldValue(newValue, 'lead_timeframe_unit');
-        setFieldValue(
-            (oldValue: PartialEapFullFormType['planned_operations']) => (
-                oldValue?.map((operation) => ({
-                    ...operation,
-                    early_action_activities: operation.early_action_activities?.map(
-                        (activity) => (
-                            activity.timeframe === newValue
-                                ? activity
-                                : {
-                                    ...activity,
-                                    timeframe: newValue,
-                                    time_value: undefined,
-                                }
+    const handleLeadTimeframeUnitChange = useCallback(
+        (newValue: TimeframeOption['key'] | undefined) => {
+            setFieldValue(newValue, 'lead_timeframe_unit');
+            setFieldValue(
+                (oldValue: PartialEapFullFormType['planned_operations']) => (
+                    oldValue?.map((operation) => ({
+                        ...operation,
+                        early_action_activities: operation.early_action_activities?.map(
+                            (activity) => (
+                                activity.timeframe === newValue
+                                    ? activity
+                                    : {
+                                        ...activity,
+                                        timeframe: newValue,
+                                        time_value: undefined,
+                                    }
+                            ),
                         ),
-                    ),
-                }))
-            ),
-            'planned_operations',
-        );
-    };
+                    }))
+                ),
+                'planned_operations',
+            );
+        },
+        [setFieldValue],
+    );
 
     return (
         <TabPage
-            headerAction={(
+            actions={(
                 <SectionQualityCriteria
                     heading={strings.triggerSectionHeading}
                     content={(
@@ -140,7 +140,10 @@ function TriggerModel(props: Props) {
                             <Text variant="strong">
                                 {strings.triggerSectionCriteriaIntroduction1}
                             </Text>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.triggerSectionCriteriaComment11}
                                 </Description>
@@ -160,7 +163,10 @@ function TriggerModel(props: Props) {
                             <Text variant="strong">
                                 {strings.triggerSectionCriteriaIntroduction2}
                             </Text>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.triggerSectionCriteriaComment21}
                                 </Description>
@@ -171,7 +177,10 @@ function TriggerModel(props: Props) {
                             <Text variant="strong">
                                 {strings.triggerSectionCriteriaIntroduction3}
                             </Text>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.triggerSectionCriteriaComment31}
                                 </Description>
@@ -185,7 +194,10 @@ function TriggerModel(props: Props) {
                             <Text variant="strong">
                                 {strings.triggerSectionCriteriaIntroduction4}
                             </Text>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.triggerSectionCriteriaComment41}
                                 </Description>
@@ -202,7 +214,10 @@ function TriggerModel(props: Props) {
                             <Description>
                                 {strings.triggerSectionCriteriaComment5}
                             </Description>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.triggerSectionCriteriaIntroduction6}
                                 </Text>
@@ -214,7 +229,10 @@ function TriggerModel(props: Props) {
                                     </ol>
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.triggerSectionCriteriaComment61}
                                 </Description>
@@ -243,14 +261,15 @@ function TriggerModel(props: Props) {
                         {strings.triggerModelTooltipDescription}
                     </Description>
                 )}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.triggerStatementTitle}
                     description={strings.triggerStatementDescription}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Text variant="strong">{strings.triggerExplanatoryNoteLabel}</Text>
                             <Description>{strings.triggerStatementExplanatoryNote}</Description>
                         </ListView>
@@ -316,11 +335,17 @@ function TriggerModel(props: Props) {
                     description={strings.forecastSelectionDescription}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.triggerExplanatoryNoteLabel}</Text>
                                 <Description>{strings.forecastExplanatoryNote}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.triggerRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -395,13 +420,19 @@ function TriggerModel(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.triggerExplanatoryNoteLabel}</Text>
                                 <Description>
                                     {strings.definitionJustificationExplanatoryNote}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.triggerRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -451,13 +482,19 @@ function TriggerModel(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.triggerExplanatoryNoteLabel}</Text>
                                 <Description>
                                     {strings.identificationInterventionExplanatoryNote}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.triggerRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>

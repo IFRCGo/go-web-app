@@ -1,9 +1,11 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DateInput,
     FieldGroup,
     FormSection,
     NumberInput,
+    TabPage,
     TextInput,
 } from '@ifrc-go/ui/next';
 import {
@@ -20,7 +22,6 @@ import {
 
 import ContactFieldGroup from '#components/next/domain/ContactFieldGroup';
 import GlideCodesInput from '#components/next/domain/GlideCodesInput';
-import TabPage from '#components/TabPage';
 
 import { TYPE_LOAN } from '../common';
 import { type PartialOpsUpdate } from '../schema';
@@ -54,40 +55,47 @@ function Submission(props: Props) {
 
     const isLoan = value.type_of_dref === TYPE_LOAN;
 
-    const handleTotalOperationTimeframeChange = (
-        val: number | undefined,
-        name: 'total_operation_timeframe',
-    ) => {
-        setFieldValue(val, name);
-        const endDate = addNumMonthsToDate(
-            value.new_operational_start_date,
-            val,
-        );
-        if (isDefined(endDate)) {
-            setFieldValue(encodeDate(endDate), 'new_operational_end_date');
-        }
-    };
+    const handleTotalOperationTimeframeChange = useCallback(
+        (
+            val: number | undefined,
+            name: 'total_operation_timeframe',
+        ) => {
+            setFieldValue(val, name);
+            const endDate = addNumMonthsToDate(
+                value.new_operational_start_date,
+                val,
+            );
+            if (isDefined(endDate)) {
+                setFieldValue(encodeDate(endDate), 'new_operational_end_date');
+            }
+        },
+        [setFieldValue, value],
+    );
 
-    const handleNewOperationalStartDate = (
-        val: string | undefined,
-        name: 'new_operational_start_date',
-    ) => {
-        setFieldValue(val, name);
-        const endDate = addNumMonthsToDate(
-            val,
-            value.total_operation_timeframe,
-        );
-        if (isDefined(endDate)) {
-            setFieldValue(encodeDate(endDate), 'new_operational_end_date');
-        }
-    };
+    const handleNewOperationalStartDate = useCallback(
+        (
+            val: string | undefined,
+            name: 'new_operational_start_date',
+        ) => {
+            setFieldValue(val, name);
+            const endDate = addNumMonthsToDate(
+                val,
+                value.total_operation_timeframe,
+            );
+            if (isDefined(endDate)) {
+                setFieldValue(encodeDate(endDate), 'new_operational_end_date');
+            }
+        },
+        [setFieldValue, value],
+    );
 
     return (
-        <TabPage>
+        <TabPage
+            disabled={disabled}
+            readOnly={readOnly}
+        >
             <FormSection
                 heading={strings.drefFormOperationalTimeframes}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup layoutOptions={{ numPreferredColumns: 3 }}>
                     {!isLoan && (
@@ -158,8 +166,6 @@ function Submission(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.drefFormTrackingData}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormAppealCode}

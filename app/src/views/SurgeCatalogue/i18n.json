@@ -1,6 +1,7 @@
 {
     "namespace": "surgeCatalogue",
     "strings": {
+        "catalogueNavigationLabel": "Surge catalogue sections",
         "catalogueServiceOverview": "Catalogue",
         "catalogueEmergency": "Emergency Needs Assessment",
         "catalogueAdministration": "Administration",

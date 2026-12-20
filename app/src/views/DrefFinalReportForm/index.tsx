@@ -11,7 +11,6 @@ import {
     useTranslation,
 } from '@ifrc-go/ui/hooks';
 import {
-    Alert,
     Button,
     ListView,
     Message,
@@ -30,8 +29,6 @@ import {
     randomString,
 } from '@togglecorp/fujs';
 import {
-    analyzeErrors,
-    getErrorString,
     removeNull,
     useForm,
 } from '@togglecorp/toggle-form';
@@ -40,6 +37,7 @@ import DrefExportModal from '#components/domain/DrefExportModal';
 import { type DistrictItem } from '#components/next/domain/DistrictSearchSelectInput';
 import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
 import LanguageMismatchMessage from '#components/next/domain/LanguageMismatchMessage';
+import FormErrorAlert from '#components/next/FormErrorAlert';
 import Link from '#components/next/Link';
 import Page from '#components/next/Page';
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
@@ -320,9 +318,12 @@ export function Component() {
         } : undefined,
     });
 
-    const sourcePlannedInterventionIds = (
-        isDefined(sourceOpsUpdateId) ? sourceOpsUpdateResponse : drefResponse
-    )?.planned_interventions?.map((intervention) => intervention.id).filter(isDefined);
+    const sourcePlannedInterventionIds = useMemo(
+        () => (
+            isDefined(sourceOpsUpdateId) ? sourceOpsUpdateResponse : drefResponse
+        )?.planned_interventions?.map((intervention) => intervention.id).filter(isDefined),
+        [sourceOpsUpdateId, sourceOpsUpdateResponse, drefResponse],
+    );
 
     const {
         pending: updateFinalReportPending,
@@ -472,9 +473,6 @@ export function Component() {
     const shouldHideForm = fetchingFinalReport
         || isDefined(finalReportResponseError);
 
-    const formErrorMessage = getErrorString(formError)
-        ?? (analyzeErrors(formError) ? strings.formErrorFallbackMessage : undefined);
-
     const tabNameMap: Record<TabKeys, string> = {
         overview: strings.formTabOverviewLabel,
         eventDetail: finalReportResponse?.type_of_dref === DREF_TYPE_IMMINENT
@@ -536,7 +534,7 @@ export function Component() {
                         </Button>
                     </>
                 )}
-                navigation={!shouldHideForm && (
+                headerTabs={!shouldHideForm && (
                     <TabList elementRef={tabListRef}>
                         {tabKeyList.map((tabKey, i) => (
                             <Tab
@@ -573,14 +571,7 @@ export function Component() {
                 )}
                 {!shouldHideForm && (
                     <>
-                        {isDefined(formErrorMessage) && (
-                            <Alert
-                                name="form-error"
-                                status="negative"
-                                heading={formErrorMessage}
-                                withoutCloseButton
-                            />
-                        )}
+                        <FormErrorAlert error={formError} />
                         <TabPanel name="overview">
                             <Overview
                                 value={value}
@@ -651,6 +642,9 @@ export function Component() {
                             </Button>
                             {isDefined(nextStep) ? (
                                 <Button
+                                    // NOTE: its own element, so the focus does not pass to the
+                                    // submit button that replaces it
+                                    key="continue"
                                     name={nextStep ?? activeTab}
                                     onClick={handleTabChange}
                                 >
@@ -658,6 +652,7 @@ export function Component() {
                                 </Button>
                             ) : (
                                 <Button
+                                    key="submit"
                                     name={undefined}
                                     onClick={handleFormSubmit}
                                     disabled={disabled || readOnly}

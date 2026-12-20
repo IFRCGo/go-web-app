@@ -1,7 +1,7 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Section } from '@ifrc-go/ui/next';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
 
 import i18n from './i18n.json';
 
@@ -12,10 +12,10 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.iMRolesTitle}
-            goBackFallbackLink="surgeCatalogueInformationManagement"
+            backLinkTo="surgeCatalogueInformationManagement"
             description={strings.iMRolesDetail}
         >
-            <SurgeContentContainer
+            <Section
                 heading={strings.iMRolesSituationalTitle}
             >
                 <ul>
@@ -24,8 +24,8 @@ export function Component() {
                     <li>{strings.iMRolesSituationalItemThree}</li>
                     <li>{strings.iMRolesSituationalItemFour}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </Section>
+            <Section
                 heading={strings.iMRolesDataCollectionTitle}
             >
                 <ul>
@@ -34,8 +34,8 @@ export function Component() {
                     <li>{strings.iMRolesDataCollectionItemThree}</li>
                     <li>{strings.iMRolesDataCollectionItemFour}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </Section>
+            <Section
                 heading={strings.iMResponsibleDataTitle}
             >
                 <ul>
@@ -44,8 +44,8 @@ export function Component() {
                     <li>{strings.iMResponsibleDataItemThree}</li>
                     <li>{strings.iMResponsibleDataItemFour}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </Section>
+            <Section
                 heading={strings.iMCoordinationTitle}
             >
                 <ul>
@@ -54,7 +54,7 @@ export function Component() {
                     <li>{strings.iMCoordinationItemThree}</li>
                     <li>{strings.iMCoordinationItemFour}</li>
                 </ul>
-            </SurgeContentContainer>
+            </Section>
         </SurgeCatalogueContainer>
     );
 }

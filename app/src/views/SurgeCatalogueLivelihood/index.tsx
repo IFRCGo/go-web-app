@@ -1,8 +1,9 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import CatalogueInfoCard, { type LinkData } from '#components/CatalogueInfoCard';
-import SurgeCardContainer from '#components/domain/SurgeCardContainer';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
+import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -10,167 +11,178 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const roleProfiles: LinkData[] = [
-        {
-            title: strings.catalogueLivelihoodCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EfES4Wzw9FhMuuheDrmLAgUB6hOMdb4Q_PxRvZNHI4PS9g',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.catalogueLivelihoodOfficer,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ed_cp5Q9QVhBvX4Z2Awb0tYBirpsEI4ApLByl_X3HBX8eA',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const roleProfiles = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EfES4Wzw9FhMuuheDrmLAgUB6hOMdb4Q_PxRvZNHI4PS9g',
+            },
+            {
+                label: strings.catalogueLivelihoodOfficer,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ed_cp5Q9QVhBvX4Z2Awb0tYBirpsEI4ApLByl_X3HBX8eA',
+            },
+        ]),
+        [strings],
+    );
 
-    const emergencyResponseData: LinkData[] = [
-        {
-            title: strings.catalogueLivelihoodLearnMore,
-            to: 'surgeCatalogueLivelihoodServices',
-            withLinkIcon: true,
-        },
-    ];
+    const emergencyResponseData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                to: 'surgeCatalogueLivelihoodServices',
+            },
+        ]),
+        [strings],
+    );
 
-    const resourceCenterData: LinkData[] = [
-        {
-            title: strings.catalogueLivelihoodLearnMore,
-            href: 'https://www.livelihoodscentre.org/',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const resourceCenterData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                href: 'https://www.livelihoodscentre.org/',
+            },
+        ]),
+        [strings],
+    );
 
-    const toolboxData: LinkData[] = [
-        {
-            title: strings.catalogueLivelihoodLearnMore,
-            href: 'https://www.livelihoodscentre.org/toolbox-intro/',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const toolboxData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                href: 'https://www.livelihoodscentre.org/toolbox-intro/',
+            },
+        ]),
+        [strings],
+    );
 
-    const indicatorData: LinkData[] = [
-        {
-            title: strings.catalogueLivelihoodLearnMore,
-            href: 'https://www.livelihoodscentre.org/indi/',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const indicatorData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                href: 'https://www.livelihoodscentre.org/indi/',
+            },
+        ]),
+        [strings],
+    );
 
-    const householdData: LinkData[] = [
-        {
-            title: strings.catalogueLivelihoodLearnMore,
-            href: 'https://www.livelihoodscentre.org/documents/20720/100145/HES_Guidelines+3.0+(2014)/92cb5220-9278-4cd2-9fa7-1f5af063f3b7/',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const householdData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                href: 'https://www.livelihoodscentre.org/documents/20720/100145/HES_Guidelines+3.0+(2014)/92cb5220-9278-4cd2-9fa7-1f5af063f3b7/',
+            },
+        ]),
+        [strings],
+    );
 
-    const guidelinesData: LinkData[] = [
-        {
-            title: strings.catalogueLivelihoodLearnMore,
-            href: 'https://www.livelihoodscentre.org/documents/20720/100145/IFRC+Livelihoods+Guidelines_EN.PDF/9d230644-9b02-4249-8252-0d37e79ad346',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const guidelinesData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                href: 'https://www.livelihoodscentre.org/documents/20720/100145/IFRC+Livelihoods+Guidelines_EN.PDF/9d230644-9b02-4249-8252-0d37e79ad346',
+            },
+        ]),
+        [strings],
+    );
 
-    const foodSecurityData: LinkData[] = [
-        {
-            title: strings.catalogueLivelihoodLearnMore,
-            href: 'https://www.ifrc.org/Global/global-fsa-guidelines-en.pdf',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const foodSecurityData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                href: 'https://www.ifrc.org/Global/global-fsa-guidelines-en.pdf',
+            },
+        ]),
+        [strings],
+    );
 
-    const centerData: LinkData[] = [
-        {
-            title: strings.catalogueLivelihoodLearnMore,
-            href: 'https://www.livelihoodscentre.org/list-training',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const centerData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                href: 'https://www.livelihoodscentre.org/list-training',
+            },
+        ]),
+        [strings],
+    );
 
-    const frameworkData: LinkData[] = [
-        {
-            title: strings.technicalCompetencyFrameworkItemTitle,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ETttjfpzsjdDrxWaSf7hP3ABQ4zRPhN1zDrNWS5drKTNJw',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const frameworkData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.technicalCompetencyFrameworkItemTitle,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ETttjfpzsjdDrxWaSf7hP3ABQ4zRPhN1zDrNWS5drKTNJw',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer
             heading={strings.catalogueLivelihoodTitle}
             description={strings.catalogueLivelihoodDetail}
         >
-            <SurgeCardContainer
-                heading={strings.catalogueLivelihoodRoleHeading}
+            <SurgeCatalogueSection
+                type="rapidResponsePersonnel"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.catalogueLivelihoodRoleTitle}
-                    data={roleProfiles}
+                    type="roleProfiles"
+                    links={roleProfiles}
                 />
                 <CatalogueInfoCard
-                    title={strings.technicalCompetencyFramework}
-                    data={frameworkData}
-                    description={strings.technicalCompetencyFrameworkDetails}
+                    type="technicalCompetencyFramework"
+                    links={frameworkData}
                 />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.catalogueLivelihoodServicesHeading}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="services"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.catalogueLivelihoodServicesRapidResponse}
-                    data={emergencyResponseData}
+                    type="rapidResponse"
+                    links={emergencyResponseData}
                     description={strings.catalogueLivelihoodServicesTitle}
                 />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.catalogueAdditionalResources}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="additionalResources"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.catalogueIFRCLivelihoodsResourceCenter}
-                    data={resourceCenterData}
+                    heading={strings.catalogueIFRCLivelihoodsResourceCenter}
+                    links={resourceCenterData}
                     description={strings.catalogueIFRCLivelihoodsResourceCenterDescription}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueLivelihoodsToolbox}
-                    data={toolboxData}
+                    heading={strings.catalogueLivelihoodsToolbox}
+                    links={toolboxData}
                     description={strings.catalogueLivelihoodsToolboxDescription}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueLivelihoodsIndicators}
-                    data={indicatorData}
+                    heading={strings.catalogueLivelihoodsIndicators}
+                    links={indicatorData}
                     description={strings.catalogueLivelihoodsIndicatorsDescription}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueHouseholdEconomicsSecurity}
-                    data={householdData}
+                    heading={strings.catalogueHouseholdEconomicsSecurity}
+                    links={householdData}
                     description={strings.catalogueHouseholdEconomicsSecurityDescription}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueLivelihoodsGuidelines}
-                    data={guidelinesData}
+                    heading={strings.catalogueLivelihoodsGuidelines}
+                    links={guidelinesData}
                     description={strings.catalogueLivelihoodsGuidelinesDescription}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueLivelihoodsFoodSecurity}
-                    data={foodSecurityData}
+                    heading={strings.catalogueLivelihoodsFoodSecurity}
+                    links={foodSecurityData}
                     description={strings.catalogueLivelihoodsFoodSecurityDescription}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueLivelihoodsResource}
-                    data={centerData}
+                    heading={strings.catalogueLivelihoodsResource}
+                    links={centerData}
                     description={strings.catalogueLivelihoodsResourceDescription}
                 />
-            </SurgeCardContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

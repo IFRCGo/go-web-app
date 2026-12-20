@@ -1,13 +1,12 @@
-import { useMemo } from 'react';
 import {
     CheckboxCircleLineIcon,
     CloseCircleLineIcon,
 } from '@ifrc-go/icons';
 import {
-    Label,
     ListView,
-} from '@ifrc-go/ui';
-import { isDefined } from '@togglecorp/fujs';
+    Text,
+    type TextProps,
+} from '@ifrc-go/ui/next';
 
 import {
     ERU_READINESS_CAN_CONTRIBUTE,
@@ -15,11 +14,22 @@ import {
     ERU_READINESS_READY,
 } from '#utils/constants';
 
-import styles from './styles.module.css';
-
 interface Props {
     readinessType: number | undefined;
     label?: React.ReactNode;
+}
+
+function getReadinessIconLook(readinessType: number | undefined): Pick<TextProps, 'status' | 'variant'> {
+    if (readinessType === ERU_READINESS_NO_CAPACITY) {
+        return { status: 'negative' };
+    }
+    if (readinessType === ERU_READINESS_CAN_CONTRIBUTE) {
+        return { status: 'warning' };
+    }
+    if (readinessType === ERU_READINESS_READY) {
+        return { status: 'positive' };
+    }
+    return { variant: 'light' };
 }
 
 function ReadinessIcon(props: Props) {
@@ -28,31 +38,25 @@ function ReadinessIcon(props: Props) {
         label,
     } = props;
 
-    const icon = useMemo(() => {
-        if (readinessType === ERU_READINESS_NO_CAPACITY) {
-            return <CloseCircleLineIcon className={styles.redIcon} />;
-        }
-        if (readinessType === ERU_READINESS_CAN_CONTRIBUTE) {
-            return <CheckboxCircleLineIcon className={styles.yellowIcon} />;
-        }
-        if (readinessType === ERU_READINESS_READY) {
-            return <CheckboxCircleLineIcon className={styles.greenIcon} />;
-        }
-        return <CheckboxCircleLineIcon className={styles.grayIcon} />;
-    }, [readinessType]);
+    const { status, variant } = getReadinessIconLook(readinessType);
 
     return (
         <ListView
             layout="block"
-            className={styles.readinessIcon}
             spacing="none"
         >
-            <div className={styles.icon}>
-                {icon}
-            </div>
-            <Label>
-                {isDefined(label) && label}
-            </Label>
+            <Text
+                status={status}
+                variant={variant}
+                textSize="2xl"
+            >
+                {readinessType === ERU_READINESS_NO_CAPACITY
+                    ? <CloseCircleLineIcon />
+                    : <CheckboxCircleLineIcon />}
+            </Text>
+            <Text>
+                {label}
+            </Text>
         </ListView>
     );
 }

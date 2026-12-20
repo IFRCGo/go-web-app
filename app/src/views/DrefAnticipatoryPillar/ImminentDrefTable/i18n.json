@@ -7,7 +7,6 @@
         "imminentOperation": "Operation",
         "imminentDisasterType": "Disaster Type",
         "imminentCountry": "Country",
-        "imminentFilterSearchPlaceholder": "Search",
         "imminentFilterAllYears": "All Years",
         "imminentFilterYearLabel": "Year"
     }

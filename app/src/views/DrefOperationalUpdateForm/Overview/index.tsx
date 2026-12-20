@@ -1,6 +1,7 @@
 import {
     type Dispatch,
     type SetStateAction,
+    useCallback,
     useState,
 } from 'react';
 import {
@@ -23,6 +24,7 @@ import {
     ListView,
     NumberInput,
     SelectInput,
+    TabPage,
     Tag,
     TextInput,
 } from '@ifrc-go/ui/next';
@@ -45,7 +47,6 @@ import DistrictSearchSelectInput, { type DistrictItem } from '#components/next/d
 import ImageWithCaptionInput from '#components/next/domain/ImageWithCaptionInput';
 import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import useCountry from '#hooks/domain/useCountry';
 import useDisasterType from '#hooks/domain/useDisasterType';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -151,36 +152,48 @@ function Overview(props: Props) {
         && showChangeDrefTypeDialog
         && value?.type_of_dref === TYPE_ASSESSMENT;
 
-    const handleNSChange = (nationalSociety: number | undefined) => {
-        setFieldValue(nationalSociety, 'national_society');
-        if (nationalSociety) {
-            setFieldValue(nationalSociety, 'country');
+    const handleNSChange = useCallback(
+        (nationalSociety: number | undefined) => {
+            setFieldValue(nationalSociety, 'national_society');
+            if (nationalSociety) {
+                setFieldValue(nationalSociety, 'country');
+                setFieldValue(undefined, 'district');
+            }
+        },
+        [setFieldValue],
+    );
+
+    const handleCountryChange = useCallback(
+        (val: number | undefined, name: 'country') => {
+            setFieldValue(val, name);
             setFieldValue(undefined, 'district');
-        }
-    };
+        },
+        [setFieldValue],
+    );
 
-    const handleCountryChange = (val: number | undefined, name: 'country') => {
-        setFieldValue(val, name);
-        setFieldValue(undefined, 'district');
-    };
+    const handleChangeToResponse = useCallback(
+        () => {
+            setFieldValue(TYPE_RESPONSE, 'type_of_dref');
+            setShowChangeDrefTypeDialogFalse();
+        },
+        [setFieldValue, setShowChangeDrefTypeDialogFalse],
+    );
 
-    const handleChangeToResponse = () => {
-        setFieldValue(TYPE_RESPONSE, 'type_of_dref');
-        setShowChangeDrefTypeDialogFalse();
-    };
+    const handleGenerateTitleButtonClick = useCallback(
+        () => {
+            const countryName = countryOptions?.find(
+                (country) => country.id === value?.country,
+            )?.name || '{Country}';
+            const disasterName = disasterTypes?.find(
+                (disasterType) => disasterType.id === value?.disaster_type,
+            )?.name || '{Disaster}';
+            const currentYear = new Date().getFullYear();
 
-    const handleGenerateTitleButtonClick = () => {
-        const countryName = countryOptions?.find(
-            (country) => country.id === value?.country,
-        )?.name || '{Country}';
-        const disasterName = disasterTypes?.find(
-            (disasterType) => disasterType.id === value?.disaster_type,
-        )?.name || '{Disaster}';
-        const currentYear = new Date().getFullYear();
-
-        const title = `${countryName} ${disasterName} ${currentYear}`;
-        setFieldValue(title, 'title');
-    };
+            const title = `${countryName} ${disasterName} ${currentYear}`;
+            setFieldValue(title, 'title');
+        },
+        [countryOptions, value, disasterTypes, setFieldValue],
+    );
 
     const {
         retrigger: getDrefUsers,
@@ -198,10 +211,13 @@ function Overview(props: Props) {
         setFalse: setShowShareModalFalse,
     }] = useBooleanState(false);
 
-    const handleUserShareSuccess = () => {
-        setShowShareModalFalse();
-        getDrefUsers();
-    };
+    const handleUserShareSuccess = useCallback(
+        () => {
+            setShowShareModalFalse();
+            getDrefUsers();
+        },
+        [setShowShareModalFalse, getDrefUsers],
+    );
 
     const error = getErrorObject(formError);
 
@@ -234,7 +250,10 @@ function Overview(props: Props) {
                     )}
                 >
                     {drefUsers.length > 0 ? (
-                        <ListView spacing="sm" layoutOptions={{ wrap: true }}>
+                        <ListView
+                            spacing="sm"
+                            layoutOptions={{ wrap: true }}
+                        >
                             {drefUsers.map((user) => (
                                 <Tag
                                     key={user.id}

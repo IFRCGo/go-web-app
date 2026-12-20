@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useMemo,
+    useState,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
@@ -7,6 +11,7 @@ import {
     FormSection,
     InlineView,
     SelectInput,
+    TabPage,
     TextArea,
     useRepeatableList,
 } from '@ifrc-go/ui/next';
@@ -23,7 +28,6 @@ import {
 } from '@togglecorp/toggle-form';
 
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
-import TabPage from '#components/TabPage';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import { type GoApiResponse } from '#utils/restRequest';
 
@@ -79,13 +83,19 @@ function Actions(props: Props) {
     const needs = useRepeatableList('needs_identified', value.needs_identified, setFieldValue);
     const needsError = getErrorObject(error?.needs_identified);
 
-    const handleNeedAddButtonClick = (title: NeedOption['key'] | undefined) => {
-        needs.add({ title });
-        setSelectedNeed(undefined);
-    };
+    const handleNeedAddButtonClick = useCallback(
+        (title: NeedOption['key'] | undefined) => {
+            needs.add({ title });
+            setSelectedNeed(undefined);
+        },
+        [needs, setSelectedNeed],
+    );
 
-    const filteredNeedOptions = needOptions?.filter(
-        (need) => !value.needs_identified?.some(({ title }) => title === need.key),
+    const filteredNeedOptions = useMemo(
+        () => needOptions?.filter(
+            (need) => !value.needs_identified?.some(({ title }) => title === need.key),
+        ),
+        [needOptions, value],
     );
 
     const needsIdentifiedTitleDisplayMap = listToMap(
@@ -97,11 +107,12 @@ function Actions(props: Props) {
     const isImminent = value?.type_of_dref === TYPE_IMMINENT;
 
     return (
-        <TabPage>
+        <TabPage
+            disabled={disabled}
+            readOnly={readOnly}
+        >
             <FormSection
                 heading={strings.ifrcNetworkActionsHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormIfrc}
@@ -130,8 +141,6 @@ function Actions(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.icrcActionsHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormIcrc}
@@ -148,8 +157,6 @@ function Actions(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.drefFormNationalOtherActors}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup heading={strings.drefFormInternationalAssistance}>
                     <BooleanInput
@@ -209,8 +216,6 @@ function Actions(props: Props) {
                     heading={isImminent
                         ? strings.drefFormImminentNeedsIdentified
                         : strings.drefFormNeedsIdentified}
-                    disabled={disabled}
-                    readOnly={readOnly}
                 >
                     {!isImminent && (
                         <FieldGroup>

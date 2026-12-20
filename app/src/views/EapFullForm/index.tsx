@@ -169,7 +169,10 @@ export function Component() {
 
     const currentFullEap = selectedFullEap ?? latestFullEap;
     const currentFullEapId = currentFullEap?.id;
-    const getIsSubmission = () => shouldSubmitRef.current;
+    const getIsSubmission = useCallback(
+        () => shouldSubmitRef.current,
+        [shouldSubmitRef],
+    );
 
     const isLocked = currentFullEap?.is_locked;
     const isRevision = eapDetailResponse?.status === EAP_STATUS_NS_ADDRESSING_COMMENTS
@@ -913,7 +916,11 @@ export function Component() {
     );
 
     return (
-        <Tabs value={activeTab} onChange={setActiveTab} variant="step">
+        <Tabs
+            value={activeTab}
+            onChange={setActiveTab}
+            variant="step"
+        >
             <Page
                 heading={resolveToString(
                     strings.mainHeading,
@@ -967,7 +974,7 @@ export function Component() {
                         </Link>
                     )
                 }
-                navigation={fullEapFormAccess && (
+                headerTabs={fullEapFormAccess && (
                     <TabList elementRef={tabListRef}>
                         <Tab
                             name="overview"
@@ -1033,7 +1040,10 @@ export function Component() {
                         status="negative"
                         heading={strings.formLoadErrorTitle}
                         description={(
-                            <ListView layout="block" spacing="sm">
+                            <ListView
+                                layout="block"
+                                spacing="sm"
+                            >
                                 {fullEapResponseError?.value.messageForNotification}
                                 {strings.formLoadErrorHelpText}
                             </ListView>
@@ -1046,11 +1056,9 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
                                 eapRegistrationDetail={eapDetailResponse}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="riskAnalysis">
@@ -1058,10 +1066,8 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="triggerModel">
@@ -1069,11 +1075,9 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
                                 eapRegistrationDetail={eapDetailResponse}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="selectionActions">
@@ -1081,10 +1085,8 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="eapActivation">
@@ -1092,10 +1094,8 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="meal">
@@ -1103,10 +1103,8 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="nationalSocietyCapacity">
@@ -1114,10 +1112,8 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="financeLogistics">
@@ -1126,16 +1122,17 @@ export function Component() {
                                 setFieldValue={setFieldValue}
                                 setValue={setValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
-                                readOnly={readOnly}
                                 isRevision={isRevision}
                             />
                         </TabPanel>
                         <InlineView
                             after={isEditable && fullEapFormAccess && (
-                                <Button name={undefined} onClick={handleSave}>
+                                <Button
+                                    name={undefined}
+                                    onClick={handleSave}
+                                >
                                     {strings.saveButton}
                                 </Button>
                             )}
@@ -1150,6 +1147,9 @@ export function Component() {
                                 </Button>
                                 {isDefined(nextStep) ? (
                                     <Button
+                                        // NOTE: its own element, so the focus does not pass to the
+                                        // submit button that replaces it
+                                        key="continue"
                                         name={nextStep ?? activeTab}
                                         onClick={handleTabChange}
                                     >
@@ -1157,6 +1157,7 @@ export function Component() {
                                     </Button>
                                 ) : (
                                     <Button
+                                        key="submit"
                                         name={undefined}
                                         onClick={handleRequestForApprovalButtonClick}
                                         disabled={readOnly}

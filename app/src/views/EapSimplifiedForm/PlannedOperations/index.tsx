@@ -7,6 +7,7 @@ import {
     FormSection,
     Heading,
     ListView,
+    TabPage,
     Text,
 } from '@ifrc-go/ui/next';
 import { stringValueSelector } from '@ifrc-go/ui/utils';
@@ -22,7 +23,6 @@ import {
     useFormArray,
 } from '@togglecorp/toggle-form';
 
-import TabPage from '#components/TabPage';
 import { type components } from '#generated/types';
 import useChecklistFormArray from '#hooks/domain/useChecklistFormArray';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -55,9 +55,7 @@ function createOperation(sector: EapSector) {
 interface Props {
     value: PartialSimplifiedEapType;
     error: Error<PartialSimplifiedEapType> | undefined;
-    disabled?: boolean;
     setFieldValue: (...entries: EntriesAsList<PartialSimplifiedEapType>) => void;
-    readOnly?: boolean;
     sectorApCodeOption?: EapSectorApCodeOption;
 }
 
@@ -65,9 +63,7 @@ function PlannedOperations(props: Props) {
     const {
         value,
         error: formError,
-        disabled,
         setFieldValue,
-        readOnly,
         sectorApCodeOption,
     } = props;
 
@@ -108,13 +104,16 @@ function PlannedOperations(props: Props) {
 
     return (
         <TabPage
-            headerAction={(
+            actions={(
                 <GuidanceSeap
                     heading={strings.plannedSectionHeading}
                     content={(
                         <ListView layout="block">
                             <Heading>{strings.eapPlannedSectionHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.plannedSectionCriteriaIntroduction1}
                                 </Text>
@@ -122,7 +121,10 @@ function PlannedOperations(props: Props) {
                                 <Description>{strings.plannedSectionCriteriaComment12}</Description>
                                 <Description>{strings.plannedSectionCriteriaComment13}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.plannedSectionCriteriaIntroduction2}
                                 </Text>
@@ -132,7 +134,10 @@ function PlannedOperations(props: Props) {
                                 <Description>{strings.plannedSectionCriteriaComment24}</Description>
                             </ListView>
                             <Heading>{strings.monitoringSectionCriteriaHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.plannedSectionCriteriaIntroduction3}
                                 </Text>
@@ -146,8 +151,6 @@ function PlannedOperations(props: Props) {
         >
             <FormSection
                 heading={strings.plannedOperationsTitle}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.plannedOperationsTitle}

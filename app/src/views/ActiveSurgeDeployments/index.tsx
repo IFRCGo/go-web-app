@@ -1,4 +1,4 @@
-import TabPage from '#components/TabPage';
+import { TabPage } from '@ifrc-go/ui/next';
 
 import ActiveRapidResponseTable from './ActiveRapidResponseTable';
 import ActiveSurgeSupport from './ActiveSurgeSupport';

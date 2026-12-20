@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useMemo,
+    useState,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
@@ -11,6 +15,7 @@ import {
     NumberInput,
     RepeatableList,
     SelectInput,
+    TabPage,
     TextArea,
     useRepeatableList,
 } from '@ifrc-go/ui/next';
@@ -34,7 +39,6 @@ import {
 
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import {
     DREF_ERF_URL,
@@ -114,55 +118,64 @@ function Operation(props: Props) {
 
     const proposedActionsError = getErrorObject(error?.proposed_action);
 
-    const handleInterventionAddButtonClick = (
-        title: PlannedInterventionOption['key'] | undefined,
-    ) => {
-        interventions.add({ title });
-        setSelectedIntervention(undefined);
-    };
+    const handleInterventionAddButtonClick = useCallback(
+        (
+            title: PlannedInterventionOption['key'] | undefined,
+        ) => {
+            interventions.add({ title });
+            setSelectedIntervention(undefined);
+        },
+        [interventions, setSelectedIntervention],
+    );
 
-    const onPopulationChange = (
-        val: number | undefined,
-        name: 'assisted_num_of_women' | 'assisted_num_of_men' | 'assisted_num_of_girls_under_18' | 'assisted_num_of_boys_under_18',
-    ) => {
-        setValue(
-            (oldValue: PartialFinalReport | undefined) => {
-                const newValue = {
-                    ...oldValue,
-                    [name]: val,
-                };
-                return {
-                    ...newValue,
-                    num_assisted: calculateTotalAssistedPopulation(newValue),
-                };
-            },
-        );
-    };
+    const onPopulationChange = useCallback(
+        (
+            val: number | undefined,
+            name: 'assisted_num_of_women' | 'assisted_num_of_men' | 'assisted_num_of_girls_under_18' | 'assisted_num_of_boys_under_18',
+        ) => {
+            setValue(
+                (oldValue: PartialFinalReport | undefined) => {
+                    const newValue = {
+                        ...oldValue,
+                        [name]: val,
+                    };
+                    return {
+                        ...newValue,
+                        num_assisted: calculateTotalAssistedPopulation(newValue),
+                    };
+                },
+            );
+        },
+        [setValue],
+    );
 
     // NOTE: the budgets of the proposed actions make the sub-total, and with it the total
-    const handleProposedActionChange = (
-        clientId: string,
-        proposedAction: ProposedActionsFormFields,
-    ) => {
-        setValue((oldValue) => {
-            const proposedActions = oldValue.proposed_action?.map(
-                (action) => (action.client_id === clientId ? proposedAction : action),
-            );
-            const subTotal = sumSafe(
-                proposedActions?.map((action) => action.total_budget) ?? [],
-            ) ?? 0;
-            return {
-                ...oldValue,
-                proposed_action: proposedActions,
-                sub_total_cost: subTotal,
-                total_cost: sumSafe([
-                    subTotal,
-                    oldValue.surge_deployment_cost,
-                    oldValue.indirect_cost,
-                ]),
-            };
-        }, true);
-    };
+    const handleProposedActionChange = useCallback(
+        (
+            clientId: string,
+            proposedAction: ProposedActionsFormFields,
+        ) => {
+            setValue((oldValue) => {
+                const proposedActions = oldValue.proposed_action?.map(
+                    (action) => (action.client_id === clientId ? proposedAction : action),
+                );
+                const subTotal = sumSafe(
+                    proposedActions?.map((action) => action.total_budget) ?? [],
+                ) ?? 0;
+                return {
+                    ...oldValue,
+                    proposed_action: proposedActions,
+                    sub_total_cost: subTotal,
+                    total_cost: sumSafe([
+                        subTotal,
+                        oldValue.surge_deployment_cost,
+                        oldValue.indirect_cost,
+                    ]),
+                };
+            }, true);
+        },
+        [setValue],
+    );
 
     const isImminent = value?.type_of_dref === TYPE_IMMINENT;
     const isAssessment = value?.type_of_dref === TYPE_ASSESSMENT;
@@ -178,10 +191,13 @@ function Operation(props: Props) {
     const hasSurgeDeploymentCost = isDefined(value.surge_deployment_cost)
         && value.surge_deployment_cost !== 0;
 
-    const filteredInterventionOptions = plannedInterventionOptions?.filter(
-        (option) => !value.planned_interventions?.some(
-            (intervention) => intervention.title === option.key,
+    const filteredInterventionOptions = useMemo(
+        () => plannedInterventionOptions?.filter(
+            (option) => !value.planned_interventions?.some(
+                (intervention) => intervention.title === option.key,
+            ),
         ),
+        [plannedInterventionOptions, value],
     );
 
     const interventionTitleMap = listToMap(
@@ -195,12 +211,13 @@ function Operation(props: Props) {
         : strings.finalReportFinancialReportVariances;
 
     return (
-        <TabPage>
+        <TabPage
+            disabled={disabled}
+            readOnly={readOnly}
+        >
             {!isImminent && (
                 <FormSection
                     heading={strings.drefFormObjectiveAndStrategy}
-                    disabled={disabled}
-                    readOnly={readOnly}
                 >
                     <FieldGroup
                         heading={strings.drefFormObjectiveOperation}
@@ -246,8 +263,6 @@ function Operation(props: Props) {
             {!isImminent && (
                 <FormSection
                     heading={strings.drefFormTargetingStrategy}
-                    disabled={disabled}
-                    readOnly={readOnly}
                 >
                     <FieldGroup
                         heading={strings.drefFormPeopleAssistedThroughOperation}
@@ -305,8 +320,6 @@ function Operation(props: Props) {
                         {strings.drefFinalReportTotalTargeted}
                     </Description>
                 )}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormTargetedPopulation}
@@ -421,8 +434,6 @@ function Operation(props: Props) {
             {!isImminent && (
                 <FormSection
                     heading={strings.drefFormRiskSecurity}
-                    disabled={disabled}
-                    readOnly={readOnly}
                 >
                     <FieldGroup heading={strings.drefFormRiskDoesNSHaveAntiFraudPolicy}>
                         <BooleanInput
@@ -559,7 +570,10 @@ function Operation(props: Props) {
                                 <p>
                                     {strings.drefFormRiskSecurityHasChildRiskCompletedDescription}
                                 </p>
-                                <ListView layout="block" spacing="xs">
+                                <ListView
+                                    layout="block"
+                                    spacing="xs"
+                                >
                                     <Link
                                         href="https://www.ifrc.org/document/child-safeguarding-policy"
                                         variant="underline"
@@ -593,8 +607,6 @@ function Operation(props: Props) {
             {isImminent && (
                 <FormSection
                     heading={strings.drefFormProposedActions}
-                    disabled={disabled}
-                    readOnly={readOnly}
                 >
                     {isDefined(getErrorString(error?.proposed_action)) && (
                         <Description status="negative">
@@ -615,7 +627,10 @@ function Operation(props: Props) {
                         <Description status="warning">
                             {strings.drefFormProposedActionSelectBudgetNote}
                         </Description>
-                        <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+                        <ListView
+                            layout="grid"
+                            layoutOptions={{ numPreferredColumns: 2 }}
+                        >
                             <NumberInput
                                 name="sub_total_cost"
                                 label={strings.drefFormProposedActionSubTotal}
@@ -661,8 +676,6 @@ function Operation(props: Props) {
             {isImminent && (
                 <FormSection
                     heading={strings.drefFormActionTaken}
-                    disabled={disabled}
-                    readOnly={readOnly}
                 >
                     <FieldGroup
                         heading={strings.drefFinalReportMitigationEfforts}
@@ -690,8 +703,6 @@ function Operation(props: Props) {
             {!isImminent && (
                 <FormSection
                     heading={strings.drefFormPlannedIntervention}
-                    disabled={disabled}
-                    readOnly={readOnly}
                 >
                     <FieldGroup
                         heading={strings.finalReportTotalAllocation}
@@ -775,8 +786,6 @@ function Operation(props: Props) {
             )}
             <FormSection
                 heading={strings.finalReportFinancialReport}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup>
                     <GoSingleFileInput

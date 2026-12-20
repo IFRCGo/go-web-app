@@ -1,9 +1,11 @@
-import { Image } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Image,
+    Section,
+} from '@ifrc-go/ui/next';
 
 import responsibleOperationImage from '#assets/images/surge-im-support-responsible-operation.jpg';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
 
 import i18n from './i18n.json';
 
@@ -14,10 +16,10 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.iMSupportTitle}
-            goBackFallbackLink="surgeCatalogueInformationManagement"
+            backLinkTo="surgeCatalogueInformationManagement"
         >
             <div>{strings.iMSupportDetail}</div>
-            <SurgeContentContainer
+            <Section
                 heading={strings.iMSituational}
             >
                 <ul>
@@ -28,8 +30,8 @@ export function Component() {
                     <li>{strings.iMSituationalItemFive}</li>
                     <li>{strings.iMSituationalItemSix}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </Section>
+            <Section
                 heading={strings.iMCoordination}
             >
                 <ul>
@@ -40,8 +42,8 @@ export function Component() {
                     <li>{strings.iMCoordinationItemFive}</li>
                     <li>{strings.iMCoordinationItemSix}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </Section>
+            <Section
                 heading={strings.iMResponsible}
             >
                 <ul>
@@ -53,7 +55,7 @@ export function Component() {
                     src={responsibleOperationImage}
                     alt={strings.iMResponsibleImageAlt}
                 />
-            </SurgeContentContainer>
+            </Section>
         </SurgeCatalogueContainer>
     );
 }

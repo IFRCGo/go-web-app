@@ -1,9 +1,11 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DateInput,
     FieldGroup,
     FormSection,
     NumberInput,
+    TabPage,
     TextInput,
 } from '@ifrc-go/ui/next';
 import {
@@ -22,7 +24,6 @@ import {
 
 import ContactFieldGroup from '#components/next/domain/ContactFieldGroup';
 import GlideCodesInput from '#components/next/domain/GlideCodesInput';
-import TabPage from '#components/TabPage';
 
 import {
     TYPE_IMMINENT,
@@ -58,66 +59,76 @@ function Submission(props: Props) {
     const isImminent = value?.type_of_dref === TYPE_IMMINENT;
     const isLoan = value?.type_of_dref === TYPE_LOAN;
 
-    const handleOperationTimeframeChange = (
-        val: number | undefined,
-        name: 'operation_timeframe',
-    ) => {
-        setFieldValue(val, name);
-        const endDate = addNumMonthsToDate(
-            value.date_of_approval,
-            val,
-        );
-        if (isDefined(endDate)) {
-            setFieldValue(encodeDate(endDate), 'end_date');
-        }
-    };
-
-    const handleImminentOperationTimeframeChange = (
-        val: number | undefined,
-        name: 'operation_timeframe_imminent',
-    ) => {
-        setFieldValue(val, name);
-        const endDate = ceilToEndOfMonth(
-            addNumDaysToDate(
+    const handleOperationTimeframeChange = useCallback(
+        (
+            val: number | undefined,
+            name: 'operation_timeframe',
+        ) => {
+            setFieldValue(val, name);
+            const endDate = addNumMonthsToDate(
                 value.date_of_approval,
                 val,
-            ),
-        );
-        if (isDefined(endDate)) {
-            setFieldValue(encodeDate(endDate), 'end_date');
-        }
-    };
+            );
+            if (isDefined(endDate)) {
+                setFieldValue(encodeDate(endDate), 'end_date');
+            }
+        },
+        [setFieldValue, value],
+    );
 
-    const handleDateOfApproval = (val: string | undefined, name: 'date_of_approval') => {
-        setFieldValue(val, name);
-        if (value.type_of_dref === TYPE_IMMINENT) {
+    const handleImminentOperationTimeframeChange = useCallback(
+        (
+            val: number | undefined,
+            name: 'operation_timeframe_imminent',
+        ) => {
+            setFieldValue(val, name);
             const endDate = ceilToEndOfMonth(
                 addNumDaysToDate(
+                    value.date_of_approval,
                     val,
-                    value.operation_timeframe_imminent,
                 ),
             );
+            if (isDefined(endDate)) {
+                setFieldValue(encodeDate(endDate), 'end_date');
+            }
+        },
+        [setFieldValue, value],
+    );
 
-            if (isDefined(endDate)) {
-                setFieldValue(encodeDate(endDate), 'end_date');
+    const handleDateOfApproval = useCallback(
+        (val: string | undefined, name: 'date_of_approval') => {
+            setFieldValue(val, name);
+            if (value.type_of_dref === TYPE_IMMINENT) {
+                const endDate = ceilToEndOfMonth(
+                    addNumDaysToDate(
+                        val,
+                        value.operation_timeframe_imminent,
+                    ),
+                );
+
+                if (isDefined(endDate)) {
+                    setFieldValue(encodeDate(endDate), 'end_date');
+                }
+            } else {
+                const endDate = addNumMonthsToDate(
+                    val,
+                    value.operation_timeframe,
+                );
+                if (isDefined(endDate)) {
+                    setFieldValue(encodeDate(endDate), 'end_date');
+                }
             }
-        } else {
-            const endDate = addNumMonthsToDate(
-                val,
-                value.operation_timeframe,
-            );
-            if (isDefined(endDate)) {
-                setFieldValue(encodeDate(endDate), 'end_date');
-            }
-        }
-    };
+        },
+        [setFieldValue, value],
+    );
 
     return (
-        <TabPage>
+        <TabPage
+            disabled={disabled}
+            readOnly={readOnly}
+        >
             <FormSection
                 heading={strings.drefFormOperationalTimeframes}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup layoutOptions={{ numPreferredColumns: 3 }}>
                     <DateInput
@@ -189,8 +200,6 @@ function Submission(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.drefFormTrackingData}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormAppealCode}

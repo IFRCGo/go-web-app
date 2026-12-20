@@ -1,10 +1,11 @@
-import { Image } from '@ifrc-go/ui';
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Image } from '@ifrc-go/ui/next';
 
 import pyramidImage from '#assets/images/surge-im-pyramid.png';
-import CatalogueInfoCard, { type LinkData } from '#components/CatalogueInfoCard';
-import SurgeCardContainer from '#components/domain/SurgeCardContainer';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
+import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -12,123 +13,131 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const simsLink: LinkData[] = [
-        {
-            title: strings.catalogueIMServicesSimsLink,
-            href: 'https://rcrcsims.org/',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const simsLink = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueIMServicesSimsLink,
+                href: 'https://rcrcsims.org/',
+            },
+        ]),
+        [strings],
+    );
 
-    const userLibraryLink: LinkData[] = [
-        {
-            title: strings.catalogueIMUserLibraryLink,
-            href: 'https://go-user-library.ifrc.org/',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const userLibraryLink = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueIMUserLibraryLink,
+                href: 'https://go-user-library.ifrc.org/',
+            },
+        ]),
+        [strings],
+    );
 
-    const koboToolboxLink: LinkData[] = [
-        {
-            title: strings.catalogueIMIFRCToolboxLink,
-            href: 'https://www.ifrc.org/ifrc-kobo',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const koboToolboxLink = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueIMIFRCToolboxLink,
+                href: 'https://www.ifrc.org/ifrc-kobo',
+            },
+        ]),
+        [strings],
+    );
 
-    const deepLink: LinkData[] = [
-        {
-            title: strings.catalogueIMDEEPLink,
-            href: 'https://deephelp.zendesk.com/auth/v2/login/signin?return_to=https%3A%2F%2Fdeephelp.zendesk.com%2Fhc%2Fen-us%2Farticles%2F360041904812-4-DEEP-Using-the-DEEP-Platform-&theme=hc&locale=en-us&brand_id=360000501911&auth_origin=360000501911%2Cfalse%2Ctrue/',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const deepLink = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueIMDEEPLink,
+                href: 'https://deephelp.zendesk.com/auth/v2/login/signin?return_to=https%3A%2F%2Fdeephelp.zendesk.com%2Fhc%2Fen-us%2Farticles%2F360041904812-4-DEEP-Using-the-DEEP-Platform-&theme=hc&locale=en-us&brand_id=360000501911&auth_origin=360000501911%2Cfalse%2Ctrue/',
+            },
+        ]),
+        [strings],
+    );
 
-    const roleProfiles: LinkData[] = [
-        {
-            title: strings.catalogueIMCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ea_YRhCI_IJHkhISEh5zH2YBCUtMAdWUqiC8JH7g1Jj8AQ',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.catalogueIMHumanitarianInformation,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EYUNi8qR395Oq3Ng3SHbsXMBUbS4XdfVw03tECGEb828Nw',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.catalogueIMPrimaryData,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EdB7tgvjH5dApy5PcFNZcx0BzGKQJfS2nP-L3CFKRdr5Ow',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.catalogueIMMapping,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ER92aBZKBpxHrH61MJf4hLEBxwEnqzfqjLVR7cscPlxDKA',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const roleProfiles = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueIMCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ea_YRhCI_IJHkhISEh5zH2YBCUtMAdWUqiC8JH7g1Jj8AQ',
+            },
+            {
+                label: strings.catalogueIMHumanitarianInformation,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EYUNi8qR395Oq3Ng3SHbsXMBUbS4XdfVw03tECGEb828Nw',
+            },
+            {
+                label: strings.catalogueIMPrimaryData,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EdB7tgvjH5dApy5PcFNZcx0BzGKQJfS2nP-L3CFKRdr5Ow',
+            },
+            {
+                label: strings.catalogueIMMapping,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ER92aBZKBpxHrH61MJf4hLEBxwEnqzfqjLVR7cscPlxDKA',
+            },
+        ]),
+        [strings],
+    );
 
-    const frameworkData: LinkData[] = [
-        {
-            title: strings.catalogueIMIM,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EgH4I6LxIMBFtkWGT8ROqegBc1rVqsgiPkxvVy_a-8qKZw',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.catalogueIMAssessment,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EbmgwMFvUHtFkkc26GZhAo0BIuwI2UWSkrFyehAq7ZfT6g',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const frameworkData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueIMIM,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EgH4I6LxIMBFtkWGT8ROqegBc1rVqsgiPkxvVy_a-8qKZw',
+            },
+            {
+                label: strings.catalogueIMAssessment,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EbmgwMFvUHtFkkc26GZhAo0BIuwI2UWSkrFyehAq7ZfT6g',
+            },
+        ]),
+        [strings],
+    );
 
-    const satelliteData: LinkData[] = [
-        {
-            title: strings.learnMore,
-            to: 'surgeCatalogueInformationManagementSatelliteImagery',
-            withLinkIcon: true,
-        },
-    ];
+    const satelliteData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.learnMore,
+                to: 'surgeCatalogueInformationManagementSatelliteImagery',
+            },
+        ]),
+        [strings],
+    );
 
-    const roleData: LinkData[] = [
-        {
-            title: strings.learnMore,
-            to: 'surgeCatalogueInformationManagementRolesResponsibility',
-            withLinkIcon: true,
-        },
-    ];
+    const roleData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.learnMore,
+                to: 'surgeCatalogueInformationManagementRolesResponsibility',
+            },
+        ]),
+        [strings],
+    );
 
-    const ifrcRegionalData: LinkData[] = [
-        {
-            title: strings.learnMore,
-            to: 'surgeCatalogueInformationManagementRegionalOfficeSupport',
-            withLinkIcon: true,
-        },
-    ];
+    const ifrcRegionalData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.learnMore,
+                to: 'surgeCatalogueInformationManagementRegionalOfficeSupport',
+            },
+        ]),
+        [strings],
+    );
 
-    const ifrcGenevaData: LinkData[] = [
-        {
-            title: strings.learnMore,
-            to: 'surgeCatalogueInformationManagementGenevaSupport',
-            withLinkIcon: true,
-        },
-    ];
+    const ifrcGenevaData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.learnMore,
+                to: 'surgeCatalogueInformationManagementGenevaSupport',
+            },
+        ]),
+        [strings],
+    );
 
-    const compositionData: LinkData[] = [
-        {
-            title: strings.learnMore,
-            to: 'surgeCatalogueInformationManagementComposition',
-            withLinkIcon: true,
-        },
-    ];
+    const compositionData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.learnMore,
+                to: 'surgeCatalogueInformationManagementComposition',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer
@@ -146,72 +155,74 @@ export function Component() {
                 </>
             )}
         >
-            <SurgeCardContainer
-                heading={strings.catalogueIMRapidResponsePersonnel}
+            <SurgeCatalogueSection
+                type="rapidResponsePersonnel"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.catalogueIMRoleProfile}
-                    data={roleProfiles}
+                    type="roleProfiles"
+                    links={roleProfiles}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueIMTechnical}
-                    data={frameworkData}
-                    description={strings.catalogueIMTechnicalDescription}
+                    type="technicalCompetencyFramework"
+                    links={frameworkData}
                 />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.catalogueIMServicesTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="services"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.catalogueIMServicesSims}
-                    data={simsLink}
+                    heading={strings.catalogueIMServicesSims}
+                    links={simsLink}
                     description={strings.catalogueIMServicesDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueIMServicesSatelliteImagery}
-                    data={satelliteData}
+                    heading={strings.catalogueIMServicesSatelliteImagery}
+                    links={satelliteData}
                     description={strings.catalogueIMServicesSatelliteImageryDescription}
                 />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.catalogueIMAdditionalResourcesTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="additionalResources"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.catalogueIMRole}
-                    data={roleData}
+                    heading={strings.catalogueIMRole}
+                    links={roleData}
                     description={strings.catalogueIMRoleDescription}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueIMRegionalOffice}
-                    data={ifrcRegionalData}
+                    heading={strings.catalogueIMRegionalOffice}
+                    links={ifrcRegionalData}
                     description={strings.catalogueIMRegionalOfficeDescription}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueIMIFRCGeneva}
-                    data={ifrcGenevaData}
+                    heading={strings.catalogueIMIFRCGeneva}
+                    links={ifrcGenevaData}
                     description={strings.catalogueIMIFRCGenevaDescription}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueIMComposition}
-                    data={compositionData}
+                    heading={strings.catalogueIMComposition}
+                    links={compositionData}
                     description={strings.catalogueIMCompositionDescription}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueIMUserLibrary}
-                    data={userLibraryLink}
+                    heading={strings.catalogueIMUserLibrary}
+                    links={userLibraryLink}
                     description={strings.catalogueIMUserLibraryDescription}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueIMIFRCToolbox}
-                    data={koboToolboxLink}
+                    heading={strings.catalogueIMIFRCToolbox}
+                    links={koboToolboxLink}
                     description={strings.catalogueIMIFRCToolboxDescription}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueIMDEEP}
-                    data={deepLink}
+                    heading={strings.catalogueIMDEEP}
+                    links={deepLink}
                     description={strings.catalogueIMDeepDescription}
                 />
-            </SurgeCardContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

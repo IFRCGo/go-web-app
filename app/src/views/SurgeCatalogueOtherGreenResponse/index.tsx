@@ -1,9 +1,9 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -15,14 +15,14 @@ export function Component() {
         <SurgeCatalogueContainer
             heading={strings.greenResponseHeading}
         >
-            <SurgeContentContainer
-                heading={strings.otherOverview}
+            <SurgeCatalogueSection
+                type="overview"
             >
                 <div>{strings.otherOverviewDetailOne}</div>
                 <div>{strings.otherOverviewDetailTwo}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.rapidResponse}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="roleProfile"
             >
                 <div>
                     {resolveToComponent(
@@ -31,8 +31,6 @@ export function Component() {
                             link: (
                                 <Link
                                     href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EU67oavNUyVKocifjDl__VUBnh16k2SxzF_AiPUWJJGF_g"
-                                    external
-                                    withLinkIcon
                                 >
                                     {strings.otherLink}
                                 </Link>
@@ -40,7 +38,7 @@ export function Component() {
                         },
                     )}
                 </div>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

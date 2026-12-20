@@ -7,6 +7,7 @@ import {
     FormSection,
     ListView,
     RepeatableList,
+    TabPage,
     Text,
     TextArea,
     useRepeatableList,
@@ -32,7 +33,6 @@ import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
 import SourceInformationInput from '#components/next/domain/SourceInformationInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import { type components } from '#generated/types';
 import useChecklistFormArray from '#hooks/domain/useChecklistFormArray';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -90,12 +90,10 @@ interface Props {
     value: PartialEapFullFormType;
     setFieldValue: (...entries: EntriesAsList<PartialEapFullFormType>) => void;
     error: Error<PartialEapFullFormType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<
         React.SetStateAction<Record<number, string>>
     >;
-    readOnly?: boolean;
 }
 
 function SelectionActions(props: Props) {
@@ -103,10 +101,8 @@ function SelectionActions(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
-        readOnly,
     } = props;
 
     const error = getErrorObject(formError);
@@ -195,8 +191,7 @@ function SelectionActions(props: Props) {
 
     return (
         <TabPage
-            spacingOffset={-2}
-            headerAction={(
+            actions={(
                 <SectionQualityCriteria
                     heading={strings.actionsStatementSectionHeading}
                     content={(
@@ -222,7 +217,10 @@ function SelectionActions(props: Props) {
                             <Text variant="strong">
                                 {strings.actionsSectionCriteriaIntroduction2}
                             </Text>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.actionsSectionCriteriaComment21}
                                 </Description>
@@ -233,7 +231,10 @@ function SelectionActions(props: Props) {
                             <Text variant="strong">
                                 {strings.actionsSectionCriteriaIntroduction3}
                             </Text>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.actionsSectionCriteriaComment31}
                                 </Description>
@@ -241,7 +242,10 @@ function SelectionActions(props: Props) {
                                     {strings.actionsSectionCriteriaComment32}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.actionsSectionCriteriaIntroduction41}
                                 </Text>
@@ -252,7 +256,10 @@ function SelectionActions(props: Props) {
                             <Description>
                                 {strings.actionsSectionCriteriaComment4}
                             </Description>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.actionsSectionCriteriaIntroduction51}
                                 </Text>
@@ -274,8 +281,6 @@ function SelectionActions(props: Props) {
             <FormSection
                 heading={strings.selectionActionsHeading}
                 info={<Description>{strings.selectionActionsTooltipDescription}</Description>}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.selectionProcessTitle}
@@ -290,13 +295,19 @@ function SelectionActions(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.selectionActionExplanatoryNoteLabel}
                                 </Text>
                                 <Description>{strings.selectionProcessExplanatoryNote}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.selectionActionRequiredPointsLabel}
                                 </Text>
@@ -385,7 +396,10 @@ function SelectionActions(props: Props) {
                     heading={strings.evidenceBaseTitle}
                     description={strings.evidenceBaseDescription}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Text variant="strong">
                                 {strings.selectionActionExplanatoryNoteLabel}
                             </Text>
@@ -448,8 +462,6 @@ function SelectionActions(props: Props) {
             <FormSection
                 heading={strings.selectionActionPlannedOperationHeading}
                 description={strings.selectionActionPlannedOperationHeadingDescription}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.plannedOperationTitle}
@@ -517,7 +529,10 @@ function SelectionActions(props: Props) {
                     heading={strings.useFulnessActionsTitle}
                     description={strings.useFulnessActionsDescription}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Text variant="strong">
                                 {strings.selectionActionExplanatoryNoteLabel}
                             </Text>
@@ -540,13 +555,19 @@ function SelectionActions(props: Props) {
                     description={strings.feasibilityDescription}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.selectionActionExplanatoryNoteLabel}
                                 </Text>
                                 <Description>{strings.feasibilityExplanatoryNote}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.selectionActionRequiredPointsLabel}
                                 </Text>

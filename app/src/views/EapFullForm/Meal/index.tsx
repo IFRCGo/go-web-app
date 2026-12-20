@@ -5,6 +5,7 @@ import {
     FormSection,
     ListView,
     RepeatableList,
+    TabPage,
     Text,
     TextArea,
     useRepeatableList,
@@ -18,7 +19,6 @@ import {
 
 import GoMultiFileInput from '#components/next/domain/GoMultiFileInput';
 import SourceInformationInput from '#components/next/domain/SourceInformationInput';
-import TabPage from '#components/TabPage';
 import { EAP_ACCEPTED_FILE_FORMATS } from '#utils/constants';
 
 import { wordLimits } from '../common';
@@ -31,10 +31,8 @@ interface Props {
     value: PartialEapFullFormType;
     setFieldValue: (...entries: EntriesAsList<PartialEapFullFormType>) => void;
     error: Error<PartialEapFullFormType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<React.SetStateAction<Record<number, string>>>;
-    readOnly?: boolean;
 }
 
 function Meal(props: Props) {
@@ -42,10 +40,8 @@ function Meal(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
-        readOnly,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -60,12 +56,15 @@ function Meal(props: Props) {
 
     return (
         <TabPage
-            headerAction={(
+            actions={(
                 <SectionQualityCriteria
                     heading={strings.mealSectionHeading}
                     content={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.mealCriteriaIntroduction1}</Text>
                                 <Description>
                                     <ol>
@@ -102,8 +101,6 @@ function Meal(props: Props) {
         >
             <FormSection
                 heading={strings.mealHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.mealTitle}
@@ -123,11 +120,17 @@ function Meal(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.mealExplanatoryNoteLabel}</Text>
                                 <Description>{strings.mealExplanatoryNote}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.mealRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>

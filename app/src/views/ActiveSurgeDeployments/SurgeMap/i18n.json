@@ -16,12 +16,10 @@
         "disasterTypePlaceholder": "All Disaster Types",
         "surgeMechanismsLabel": "Surge Mechanism",
         "surgeMechanismsPlaceholder": "All Surge Mechanisms",
-        "clearFilters": "Clear Filters",
         "emergencyResponseUnit": "Emergency Response Unit",
         "rapidResponsePersonnel": "Rapid Response Personnel",
         "eruType": "ERU Type(s)",
         "deployingNS": "Deploying NS",
         "roleProfile": "Role Profile(s)"
-
     }
 }

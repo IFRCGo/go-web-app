@@ -6,6 +6,7 @@ import {
     FormSection,
     NumberInput,
     RepeatableList,
+    TabPage,
     TextArea,
     useRepeatableList,
 } from '@ifrc-go/ui/next';
@@ -19,7 +20,6 @@ import {
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
 import SourceInformationInput from '#components/next/domain/SourceInformationInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import { DREF_ERF_URL } from '#utils/domain/dref';
 
 import {
@@ -86,12 +86,13 @@ function EventDetail(props: Props) {
         .drefOperationalUpdateSummaryAreYouChangingGeographicalLocation;
 
     return (
-        <TabPage>
+        <TabPage
+            disabled={disabled}
+            readOnly={readOnly}
+        >
             {!isLoan && (
                 <FormSection
                     heading={strings.drefOperationalUpdateSummaryChangeHeading}
-                    disabled={disabled}
-                    readOnly={readOnly}
                 >
                     <FieldGroup
                         heading={strings.drefOperationalUpdateSummaryAreYouChangingTimeFrame}
@@ -194,8 +195,6 @@ function EventDetail(props: Props) {
             )}
             <FormSection
                 heading={strings.drefFormDescriptionEvent}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 {isImminent ? (
                     <FieldGroup heading={strings.drefFormApproximateDateOfImpact}>

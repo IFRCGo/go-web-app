@@ -1,16 +1,18 @@
 import { useMemo } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    InputSection,
+    FieldGroup,
+    FormSection,
     ListView,
     RadioInput,
     TextArea,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { stringValueSelector } from '@ifrc-go/ui/utils';
 import { randomString } from '@togglecorp/fujs';
 import {
     type ArrayError,
     getErrorObject,
+    getErrorString,
     type SetValueArg,
     useFormObject,
 } from '@togglecorp/toggle-form';
@@ -76,68 +78,71 @@ function EruInputItem(props: Props) {
     ), [eruTypeOptions, value.type]);
 
     return (
-        <InputSection
-            title={title}
-            numPreferredColumns={2}
-            withFullWidthContent
-        >
-            <ListView>
-                <RadioInput
-                    label={strings.eruEquipmentReadiness}
-                    name="equipment_readiness"
-                    value={value.equipment_readiness}
-                    onChange={onFieldChange}
-                    options={deployments_eru_readiness_status}
-                    keySelector={readinessKeySelector}
-                    labelSelector={stringValueSelector}
-                    error={error?.equipment_readiness}
-                    radioListLayout="block"
-                />
-                <RadioInput
-                    label={strings.eruPeopleReadiness}
-                    name="people_readiness"
-                    value={value.people_readiness}
-                    onChange={onFieldChange}
-                    options={deployments_eru_readiness_status}
-                    keySelector={readinessKeySelector}
-                    labelSelector={stringValueSelector}
-                    error={error?.people_readiness}
-                    radioListLayout="block"
-                />
-                <RadioInput
-                    label={strings.eruFundingReadiness}
-                    name="funding_readiness"
-                    value={value.funding_readiness}
-                    onChange={onFieldChange}
-                    options={deployments_eru_readiness_status}
-                    keySelector={readinessKeySelector}
-                    labelSelector={stringValueSelector}
-                    error={error?.funding_readiness}
-                    radioListLayout="block"
-                />
-            </ListView>
-            <ListView
-                layout="block"
+        <FormSection heading={title}>
+            <FieldGroup
+                withFullWidth
+                layoutOptions={{ numPreferredColumns: 2 }}
             >
-                <TextArea
-                    label={strings.eruComments}
-                    name="comment"
-                    value={value?.comment}
-                    onChange={onFieldChange}
-                    error={error?.comment}
-                />
-                <RadioInput
-                    name="ns_contribution"
-                    value={value?.ns_contribution}
-                    onChange={onFieldChange}
-                    options={nsContributionOptions}
-                    keySelector={contributionKeySelector}
-                    labelSelector={stringValueSelector}
-                    error={error?.ns_contribution}
-                    radioListLayout="block"
-                />
-            </ListView>
-        </InputSection>
+                <ListView
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 3 }}
+                >
+                    <RadioInput
+                        label={strings.eruEquipmentReadiness}
+                        name="equipment_readiness"
+                        value={value.equipment_readiness}
+                        onChange={onFieldChange}
+                        options={deployments_eru_readiness_status}
+                        keySelector={readinessKeySelector}
+                        labelSelector={stringValueSelector}
+                        error={getErrorString(error?.equipment_readiness)}
+                        layout="block"
+                    />
+                    <RadioInput
+                        label={strings.eruPeopleReadiness}
+                        name="people_readiness"
+                        value={value.people_readiness}
+                        onChange={onFieldChange}
+                        options={deployments_eru_readiness_status}
+                        keySelector={readinessKeySelector}
+                        labelSelector={stringValueSelector}
+                        error={getErrorString(error?.people_readiness)}
+                        layout="block"
+                    />
+                    <RadioInput
+                        label={strings.eruFundingReadiness}
+                        name="funding_readiness"
+                        value={value.funding_readiness}
+                        onChange={onFieldChange}
+                        options={deployments_eru_readiness_status}
+                        keySelector={readinessKeySelector}
+                        labelSelector={stringValueSelector}
+                        error={getErrorString(error?.funding_readiness)}
+                        layout="block"
+                    />
+                </ListView>
+                <ListView layout="block">
+                    <TextArea
+                        label={strings.eruComments}
+                        name="comment"
+                        value={value?.comment}
+                        onChange={onFieldChange}
+                        error={getErrorString(error?.comment)}
+                    />
+                    <RadioInput
+                        ariaLabel={strings.eruNsContribution}
+                        name="ns_contribution"
+                        value={value?.ns_contribution}
+                        onChange={onFieldChange}
+                        options={nsContributionOptions}
+                        keySelector={contributionKeySelector}
+                        labelSelector={stringValueSelector}
+                        error={getErrorString(error?.ns_contribution)}
+                        layout="block"
+                    />
+                </ListView>
+            </FieldGroup>
+        </FormSection>
     );
 }
 

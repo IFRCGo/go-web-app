@@ -1,8 +1,8 @@
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -13,10 +13,10 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.healthPSSTitle}
-            goBackFallbackLink="surgeCatalogueHealth"
+            backLinkTo="surgeCatalogueHealth"
         >
-            <SurgeContentContainer
-                heading={strings.healthPSSCapacityTitle}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.healthPSSCapacityDetailOne}</div>
                 <div>{strings.healthPSSCapacityDetailTwo}</div>
@@ -29,29 +29,27 @@ export function Component() {
                     <li>{strings.healthPSSCapacityListSix}</li>
                     <li>{strings.healthPSSCapacityListSeven}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthPSSDesignedForTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.healthPSSDesignedForDetailOne}</div>
                 <div>{strings.healthPSSDesignedForDetailTwo}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthPSSPersonnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.healthPSSPersonnelTotalValue}
-                    label={strings.healthPSSPersonnelTotalLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.healthPSSPersonnelCompositionValue}
-                    label={strings.healthPSSPersonnelCompositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthPSSStandardComponentsLabel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <div>{strings.healthPSSStandardComponentsDetailOne}</div>
                 <ul>
@@ -59,21 +57,21 @@ export function Component() {
                     <li>{strings.healthPSSStandardComponentsItemTwo}</li>
                 </ul>
                 <div>{strings.healthPSSStandardComponentsDetailTwo}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthPSSSpecificationsTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.healthPSSSpecificationsNsValue}
-                    label={strings.healthPSSSpecificationsNsLabel}
                 />
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
 
-            <SurgeContentContainer
-                heading={strings.healthPSSAdditionalResources}
+            <SurgeCatalogueSection
+                type="additionalResources"
             >
                 {strings.healthPSSAdditionalResourcesLink}
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

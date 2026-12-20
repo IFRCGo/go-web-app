@@ -1,7 +1,5 @@
 .rapid-response-deployments {
     .table {
-        min-height: 5rem;
-
         .name {
             width: 0%;
             min-width: 12rem;

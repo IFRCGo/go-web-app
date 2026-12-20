@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DataDisplay,
@@ -7,6 +8,7 @@ import {
     Heading,
     ListView,
     NumberInput,
+    TabPage,
     Text,
     TextArea,
 } from '@ifrc-go/ui/next';
@@ -24,7 +26,6 @@ import {
 
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import { useRequest } from '#utils/restRequest';
 
 import { wordLimits } from '../common';
@@ -40,10 +41,8 @@ interface Props {
     setValue: (value: SetBaseValueArg<PartialSimplifiedEapType>) => void;
     setFieldValue: (...entries: EntriesAsList<PartialSimplifiedEapType>) => void;
     error: Error<PartialSimplifiedEapType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<React.SetStateAction<Record<number, string>>>;
-    readOnly?: boolean;
     isRevision?: boolean;
 }
 
@@ -53,10 +52,8 @@ function DeliveryAndBudget(props: Props) {
         setFieldValue,
         setValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
-        readOnly,
         isRevision,
     } = props;
 
@@ -73,37 +70,42 @@ function DeliveryAndBudget(props: Props) {
         },
     });
 
-    const setBudgetValue = (budgetValue: number | undefined, name: BudgetFieldName) => {
-        setValue((prevValue) => {
-            const newBudgetValue = {
-                readiness_budget: prevValue.readiness_budget,
-                pre_positioning_budget: prevValue.pre_positioning_budget,
-                early_action_budget: prevValue.early_action_budget,
-                [name]: budgetValue,
-            };
+    const setBudgetValue = useCallback(
+        (budgetValue: number | undefined, name: BudgetFieldName) => {
+            setValue((prevValue) => {
+                const newBudgetValue = {
+                    readiness_budget: prevValue.readiness_budget,
+                    pre_positioning_budget: prevValue.pre_positioning_budget,
+                    early_action_budget: prevValue.early_action_budget,
+                    [name]: budgetValue,
+                };
 
-            return {
-                ...prevValue,
-                [name]: budgetValue,
-                total_budget: sumSafe([
-                    newBudgetValue.readiness_budget,
-                    newBudgetValue.pre_positioning_budget,
-                    newBudgetValue.early_action_budget,
-                ]),
-            };
-        });
-    };
+                return {
+                    ...prevValue,
+                    [name]: budgetValue,
+                    total_budget: sumSafe([
+                        newBudgetValue.readiness_budget,
+                        newBudgetValue.pre_positioning_budget,
+                        newBudgetValue.early_action_budget,
+                    ]),
+                };
+            });
+        },
+        [setValue],
+    );
 
     return (
         <TabPage
-            spacingOffset={-2}
-            headerAction={(
+            actions={(
                 <GuidanceSeap
                     heading={strings.deliverSectionHeading}
                     content={(
                         <ListView layout="block">
                             <Heading>{strings.nationalSocietySectionHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.deliverSectionCriteriaIntroduction1}
                                 </Text>
@@ -111,7 +113,10 @@ function DeliveryAndBudget(props: Props) {
                                 <Description>{strings.deliverSectionCriteriaComment12}</Description>
                             </ListView>
                             <Heading>{strings.budgetHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.deliverSectionCriteriaIntroduction2}
                                 </Text>
@@ -119,14 +124,20 @@ function DeliveryAndBudget(props: Props) {
                                 <Description>{strings.deliverSectionCriteriaComment22}</Description>
                                 <Description>{strings.deliverSectionCriteriaComment23}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.deliverSectionCriteriaIntroduction3}
                                 </Text>
                                 <Description>{strings.deliverSectionCriteriaComment3}</Description>
                             </ListView>
                             <Heading>{strings.coordinationSectionCriteriaHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.deliverSectionCriteriaIntroduction4}
                                 </Text>
@@ -141,8 +152,6 @@ function DeliveryAndBudget(props: Props) {
         >
             <FormSection
                 heading={strings.deliverHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.deliverEarlyActions}
@@ -167,7 +176,10 @@ function DeliveryAndBudget(props: Props) {
                             <Description>
                                 {strings.deliverInvolvedTooltipDescriptionOne}
                             </Description>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.deliverInvolvedTooltipDescriptionTwo}
                                 </Text>
@@ -212,7 +224,10 @@ function DeliveryAndBudget(props: Props) {
             <FormSection
                 heading={strings.budgetHeading}
                 info={(
-                    <ListView layout="block" spacing="xs">
+                    <ListView
+                        layout="block"
+                        spacing="xs"
+                    >
                         <Description>
                             {resolveToComponent(
                                 strings.deliverTotalBudgetTooltipDescription,
@@ -240,8 +255,6 @@ function DeliveryAndBudget(props: Props) {
                         </Description>
                     </ListView>
                 )}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.deliverTotalBudget}
@@ -257,7 +270,10 @@ function DeliveryAndBudget(props: Props) {
                         formatOptions={{ suffix: ' CHF' }}
                         surface="contrast"
                     />
-                    <ListView layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
+                    <ListView
+                        layout="grid"
+                        layoutOptions={{ numPreferredColumns: 3 }}
+                    >
                         <NumberInput
                             name="readiness_budget"
                             label={strings.deliverReadinessLabel}

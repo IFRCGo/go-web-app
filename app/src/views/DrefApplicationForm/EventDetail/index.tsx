@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
@@ -6,6 +7,7 @@ import {
     FormSection,
     NumberInput,
     RepeatableList,
+    TabPage,
     TextArea,
     TextInput,
     useRepeatableList,
@@ -22,7 +24,6 @@ import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
 import SourceInformationInput from '#components/next/domain/SourceInformationInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import { DREF_ERF_URL } from '#utils/domain/dref';
 
 import {
@@ -77,31 +78,43 @@ function EventDetail(props: Props) {
         && value.did_it_affect_same_population
         && value.did_it_affect_same_area;
 
-    const handleDidItAffectSafeAreaChange = (newValue: boolean | undefined) => {
-        setFieldValue(newValue, 'did_it_affect_same_area');
-        setFieldValue(undefined, 'did_it_affect_same_population');
-        setFieldValue(undefined, 'did_ns_respond');
-        setFieldValue(undefined, 'did_ns_request_fund');
-        setFieldValue(undefined, 'ns_request_text');
-    };
+    const handleDidItAffectSafeAreaChange = useCallback(
+        (newValue: boolean | undefined) => {
+            setFieldValue(newValue, 'did_it_affect_same_area');
+            setFieldValue(undefined, 'did_it_affect_same_population');
+            setFieldValue(undefined, 'did_ns_respond');
+            setFieldValue(undefined, 'did_ns_request_fund');
+            setFieldValue(undefined, 'ns_request_text');
+        },
+        [setFieldValue],
+    );
 
-    const handleDidItAffectSamePopulationChange = (newValue: boolean | undefined) => {
-        setFieldValue(newValue, 'did_it_affect_same_population');
-        setFieldValue(undefined, 'did_ns_respond');
-        setFieldValue(undefined, 'did_ns_request_fund');
-        setFieldValue(undefined, 'ns_request_text');
-    };
+    const handleDidItAffectSamePopulationChange = useCallback(
+        (newValue: boolean | undefined) => {
+            setFieldValue(newValue, 'did_it_affect_same_population');
+            setFieldValue(undefined, 'did_ns_respond');
+            setFieldValue(undefined, 'did_ns_request_fund');
+            setFieldValue(undefined, 'ns_request_text');
+        },
+        [setFieldValue],
+    );
 
-    const handleDidNsRespondChange = (newValue: boolean | undefined) => {
-        setFieldValue(newValue, 'did_ns_respond');
-        setFieldValue(undefined, 'did_ns_request_fund');
-        setFieldValue(undefined, 'ns_request_text');
-    };
+    const handleDidNsRespondChange = useCallback(
+        (newValue: boolean | undefined) => {
+            setFieldValue(newValue, 'did_ns_respond');
+            setFieldValue(undefined, 'did_ns_request_fund');
+            setFieldValue(undefined, 'ns_request_text');
+        },
+        [setFieldValue],
+    );
 
-    const handleDidNsRequestFundChange = (newValue: boolean | undefined) => {
-        setFieldValue(newValue, 'did_ns_request_fund');
-        setFieldValue(undefined, 'ns_request_text');
-    };
+    const handleDidNsRequestFundChange = useCallback(
+        (newValue: boolean | undefined) => {
+            setFieldValue(newValue, 'did_ns_request_fund');
+            setFieldValue(undefined, 'ns_request_text');
+        },
+        [setFieldValue],
+    );
 
     const sourceInformationInput = (
         <FieldGroup
@@ -127,7 +140,10 @@ function EventDetail(props: Props) {
     );
 
     return (
-        <TabPage>
+        <TabPage
+            disabled={disabled}
+            readOnly={readOnly}
+        >
             {value.type_of_dref === TYPE_RESPONSE && (
                 <FormSection
                     heading={strings.drefFormPreviousOperations}
@@ -145,8 +161,6 @@ function EventDetail(props: Props) {
                             ),
                         },
                     )}
-                    disabled={disabled}
-                    readOnly={readOnly}
                 >
                     <FieldGroup heading={strings.drefFormAffectSameArea}>
                         <BooleanInput
@@ -245,8 +259,6 @@ function EventDetail(props: Props) {
             )}
             <FormSection
                 heading={strings.drefFormDescriptionEvent}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 {!isImminent && (
                     <FieldGroup

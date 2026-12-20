@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useMemo,
+    useState,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
@@ -8,6 +12,7 @@ import {
     FormSection,
     InlineView,
     SelectInput,
+    TabPage,
     TextArea,
     useRepeatableList,
 } from '@ifrc-go/ui/next';
@@ -24,7 +29,6 @@ import {
 } from '@togglecorp/toggle-form';
 
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
-import TabPage from '#components/TabPage';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import { type GoApiResponse } from '#utils/restRequest';
 
@@ -94,23 +98,35 @@ function Actions(props: Props) {
     );
     const nsActionsError = getErrorObject(error?.national_society_actions);
 
-    const handleNeedAddButtonClick = (title: NeedOption['key'] | undefined) => {
-        needs.add({ title });
-        setSelectedNeed(undefined);
-    };
-
-    const handleNsActionAddButtonClick = (title: NsActionOption['key'] | undefined) => {
-        nsActions.add({ title });
-        setSelectedNsAction(undefined);
-    };
-
-    const filteredNeedOptions = needOptions?.filter(
-        (need) => !value.needs_identified?.some(({ title }) => title === need.key),
+    const handleNeedAddButtonClick = useCallback(
+        (title: NeedOption['key'] | undefined) => {
+            needs.add({ title });
+            setSelectedNeed(undefined);
+        },
+        [needs, setSelectedNeed],
     );
-    const filteredNsActionOptions = nsActionOptions?.filter(
-        (nsAction) => !value.national_society_actions?.some(
-            ({ title }) => title === nsAction.key,
+
+    const handleNsActionAddButtonClick = useCallback(
+        (title: NsActionOption['key'] | undefined) => {
+            nsActions.add({ title });
+            setSelectedNsAction(undefined);
+        },
+        [nsActions, setSelectedNsAction],
+    );
+
+    const filteredNeedOptions = useMemo(
+        () => needOptions?.filter(
+            (need) => !value.needs_identified?.some(({ title }) => title === need.key),
         ),
+        [needOptions, value],
+    );
+    const filteredNsActionOptions = useMemo(
+        () => nsActionOptions?.filter(
+            (nsAction) => !value.national_society_actions?.some(
+                ({ title }) => title === nsAction.key,
+            ),
+        ),
+        [nsActionOptions, value],
     );
 
     const needsIdentifiedTitleDisplayMap = listToMap(
@@ -125,12 +141,13 @@ function Actions(props: Props) {
     );
 
     return (
-        <TabPage>
+        <TabPage
+            disabled={disabled}
+            readOnly={readOnly}
+        >
             <FormSection
                 heading={strings.drefFormNationalSocietiesActions}
                 description={strings.drefFormNationalSocietiesActionsDescription}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup heading={strings.drefFormDidNationalSocietyStartedSlow}>
                     <BooleanInput
@@ -196,8 +213,6 @@ function Actions(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.ifrcNetworkActionsHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormIfrc}
@@ -226,8 +241,6 @@ function Actions(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.icrcActionsHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormIcrc}
@@ -244,8 +257,6 @@ function Actions(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.drefFormNationalOtherActors}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup heading={strings.drefFormInternationalAssistance}>
                     <BooleanInput
@@ -303,8 +314,6 @@ function Actions(props: Props) {
             {value?.type_of_dref !== TYPE_ASSESSMENT && (
                 <FormSection
                     heading={strings.drefFormNeedsIdentified}
-                    disabled={disabled}
-                    readOnly={readOnly}
                 >
                     {value?.type_of_dref !== TYPE_IMMINENT && (
                         <FieldGroup>

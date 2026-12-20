@@ -1,7 +1,7 @@
 import {
-    Container,
     ListView,
-} from '@ifrc-go/ui';
+    Section,
+} from '@ifrc-go/ui/next';
 
 import ReadinessIconList from '../ReadinessIconList';
 
@@ -21,16 +21,16 @@ function EruReadinessList(props: Props) {
     } = props;
 
     return (
-        <Container
+        <Section
             heading={heading}
-            headingLevel={6}
-            withDarkBackground
-            withPadding
+            surface="contrast"
         >
             <ListView
                 layout="grid"
-                minGridColumnSize="6rem"
-                numPreferredGridColumns={3}
+                layoutOptions={{
+                    numPreferredColumns: 3,
+                    minColumnSize: 'xs',
+                }}
             >
                 <ReadinessIconList
                     fundingReadiness={fundingReadiness}
@@ -38,7 +38,7 @@ function EruReadinessList(props: Props) {
                     peopleReadiness={peopleReadiness}
                 />
             </ListView>
-        </Container>
+        </Section>
     );
 }
 

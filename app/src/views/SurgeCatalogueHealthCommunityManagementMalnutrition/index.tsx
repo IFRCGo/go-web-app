@@ -1,8 +1,9 @@
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Section } from '@ifrc-go/ui/next';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -13,32 +14,31 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.healthCCMMTitle}
-            goBackFallbackLink="surgeCatalogueHealth"
+            backLinkTo="surgeCatalogueHealth"
         >
-            <SurgeContentContainer
-                heading={strings.healthCCMMCapacityTitle}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.healthCCMMCapacityDetail}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthCCMMEmergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.healthCCMMEmergencyServicesDetail}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </SurgeCatalogueSection>
+            <Section
                 heading={strings.healthCCMMDesignedFor}
             >
                 <div>{strings.healthCCMMDesignedForDetail}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthCCMMDesignedSpecification}
+            </Section>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.healthCCMMNsValue}
-                    label={strings.healthCCMMNsLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

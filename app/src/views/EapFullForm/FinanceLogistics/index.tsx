@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DataDisplay,
@@ -6,6 +7,7 @@ import {
     FormSection,
     ListView,
     NumberInput,
+    TabPage,
     Text,
     TextArea,
 } from '@ifrc-go/ui/next';
@@ -20,7 +22,6 @@ import {
 
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import { useRequest } from '#utils/restRequest';
 
 import { wordLimits } from '../common';
@@ -36,12 +37,10 @@ interface Props {
     setFieldValue: (...entries: EntriesAsList<PartialEapFullFormType>) => void;
     setValue: (value: SetBaseValueArg<PartialEapFullFormType>) => void;
     error: Error<PartialEapFullFormType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<
         React.SetStateAction<Record<number, string>>
     >;
-    readOnly?: boolean;
     isRevision?: boolean;
 }
 
@@ -51,10 +50,8 @@ function FinanceLogistics(props: Props) {
         setFieldValue,
         setValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
-        readOnly,
         isRevision,
     } = props;
 
@@ -68,45 +65,56 @@ function FinanceLogistics(props: Props) {
         },
     });
 
-    const setBudgetValue = (budgetValue: number | undefined, name: BudgetFieldName) => {
-        setValue((prevValue) => {
-            const newBudgetValue = {
-                readiness_budget: prevValue.readiness_budget,
-                pre_positioning_budget: prevValue.pre_positioning_budget,
-                early_action_budget: prevValue.early_action_budget,
-                [name]: budgetValue,
-            };
+    const setBudgetValue = useCallback(
+        (budgetValue: number | undefined, name: BudgetFieldName) => {
+            setValue((prevValue) => {
+                const newBudgetValue = {
+                    readiness_budget: prevValue.readiness_budget,
+                    pre_positioning_budget: prevValue.pre_positioning_budget,
+                    early_action_budget: prevValue.early_action_budget,
+                    [name]: budgetValue,
+                };
 
-            return {
-                ...prevValue,
-                [name]: budgetValue,
-                total_budget: sumSafe([
-                    newBudgetValue.readiness_budget,
-                    newBudgetValue.pre_positioning_budget,
-                    newBudgetValue.early_action_budget,
-                ]),
-            };
-        });
-    };
+                return {
+                    ...prevValue,
+                    [name]: budgetValue,
+                    total_budget: sumSafe([
+                        newBudgetValue.readiness_budget,
+                        newBudgetValue.pre_positioning_budget,
+                        newBudgetValue.early_action_budget,
+                    ]),
+                };
+            });
+        },
+        [setValue],
+    );
 
     return (
         <TabPage
-            spacingOffset={-6}
-            headerAction={(
+            actions={(
                 <SectionQualityCriteria
                     heading={strings.financeSectionHeading}
                     content={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeCriteriaIntroduction11}</Text>
                                 <Text>{strings.financeCriteriaIntroduction12}</Text>
                                 <Description>{strings.financeCriteriaComment1}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeCriteriaIntroduction2}</Text>
                                 <Description>{strings.financeCriteriaComment2}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeCriteriaIntroduction31}</Text>
                                 <Text>{strings.financeCriteriaIntroduction32}</Text>
                                 <Description>{strings.financeCriteriaComment3}</Description>
@@ -118,8 +126,6 @@ function FinanceLogistics(props: Props) {
         >
             <FormSection
                 heading={strings.financeHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.financeBudgetTitle}
@@ -132,7 +138,10 @@ function FinanceLogistics(props: Props) {
                         </ul>
                     )}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Text variant="strong">{strings.financeExplanatoryNoteLabel}</Text>
                             <Description>{strings.financeExplanatoryNote}</Description>
                         </ListView>
@@ -157,7 +166,10 @@ function FinanceLogistics(props: Props) {
                 <FieldGroup
                     heading={strings.financeBudgetDetails}
                     description={(
-                        <Link href={templateUrl?.url} variant="underline">
+                        <Link
+                            href={templateUrl?.url}
+                            variant="underline"
+                        >
                             {strings.financeDownloadDescription}
                         </Link>
                     )}
@@ -188,13 +200,19 @@ function FinanceLogistics(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeExplanatoryNoteLabel}</Text>
                                 <Description>
                                     {strings.financeReadinessCostExplanatoryNote}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -235,13 +253,19 @@ function FinanceLogistics(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeExplanatoryNoteLabel}</Text>
                                 <Description>
                                     {strings.financePrePositioningExplanatoryNote}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -284,13 +308,19 @@ function FinanceLogistics(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeExplanatoryNoteLabel}</Text>
                                 <Description>
                                     {strings.financeEarlyActionCostExplanatoryNote}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -325,14 +355,15 @@ function FinanceLogistics(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.financeEapEndorsementHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.financeEapEndorsementTitle}
                     description={strings.financeEapEndorsementDescription}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Text variant="strong">{strings.financeExplanatoryNoteLabel}</Text>
                             <Description>
                                 {strings.financeEapEndorsementExplanatoryNote}
@@ -352,10 +383,7 @@ function FinanceLogistics(props: Props) {
                 </FieldGroup>
             </FormSection>
             {isRevision && (
-                <FormSection
-                    disabled={disabled}
-                    readOnly={readOnly}
-                >
+                <FormSection>
                     <FieldGroup
                         heading={strings.updatedChecklistTitle}
                         description={strings.updatedChecklistDescription}
