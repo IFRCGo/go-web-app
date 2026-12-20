@@ -2,7 +2,6 @@
     "namespace": "drefOperationalUpdateExport",
     "strings": {
         "exportTitle": "DREF Operational Update",
-        "imageLogoIFRCAlt": "IFRC",
         "appealLabel": "Appeal",
         "hazardLabel": "Hazard",
         "drefExportDownloadBudget": "Click here to download the budget file",

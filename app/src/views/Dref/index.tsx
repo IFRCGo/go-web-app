@@ -10,6 +10,7 @@ import {
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Breadcrumbs,
+    ListView,
     NavigationTabList,
 } from '@ifrc-go/ui/next';
 import { isDefined } from '@togglecorp/fujs';
@@ -69,14 +70,19 @@ export function Component() {
                     {strings.drefHeading}
                 </Breadcrumbs>
             )}
-            description={strings.drefDescription}
-            actions={(
-                <DrefDecisionTreeButton
-                    // Remount on each navbar request so the modal reopens.
-                    key={treeRequestKey}
-                    variant="secondary"
-                    initiallyOpen={isDefined(treeRequestKey)}
-                />
+            description={(
+                <ListView
+                    layout="block"
+                    layoutOptions={{ align: 'center' }}
+                >
+                    {strings.drefDescription}
+                    <DrefDecisionTreeButton
+                        // Remount on each navbar request so the modal reopens.
+                        key={treeRequestKey}
+                        variant="secondary"
+                        initiallyOpen={isDefined(treeRequestKey)}
+                    />
+                </ListView>
             )}
             navigation={(
                 <NavigationTabList ariaLabel={strings.drefNavigationLabel}>

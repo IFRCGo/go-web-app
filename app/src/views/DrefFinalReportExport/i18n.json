@@ -1,7 +1,6 @@
 {
     "namespace": "drefFinalReportExport",
     "strings": {
-        "imageLogoIFRCAlt": "IFRC",
         "exportTitle": "DREF Final Report",
         "imminentExportTitle": "Imminent DREF Final Report",
         "drefExportReference": "Click here for reference",

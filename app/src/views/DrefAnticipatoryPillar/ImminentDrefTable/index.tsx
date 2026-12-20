@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { SearchLineIcon } from '@ifrc-go/icons';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
@@ -7,7 +6,6 @@ import {
     Section,
     SelectInput,
     Table,
-    TextInput,
 } from '@ifrc-go/ui/next';
 import {
     numericIdSelector,
@@ -158,16 +156,10 @@ function ImminentDrefTable() {
         <Section
             heading={strings.imminentTableHeading}
             filterBar={(
-                <FilterBar>
-                    <TextInput
-                        name="search"
-                        ariaLabel={strings.imminentFilterSearchPlaceholder}
-                        placeholder={strings.imminentFilterSearchPlaceholder}
-                        type="search"
-                        value={rawFilter.search}
-                        onChange={setFilterField}
-                        before={<SearchLineIcon />}
-                    />
+                <FilterBar
+                    searchText={rawFilter.search}
+                    onSearchTextChange={(value) => setFilterField(value, 'search')}
+                >
                     <SelectInput
                         name="year"
                         ariaLabel={strings.imminentFilterYearLabel}

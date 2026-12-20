@@ -6,6 +6,7 @@ import {
     FormSection,
     ListView,
     NumberInput,
+    TabPage,
     Text,
     TextArea,
 } from '@ifrc-go/ui/next';
@@ -20,7 +21,6 @@ import {
 
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import { useRequest } from '#utils/restRequest';
 
 import { wordLimits } from '../common';
@@ -36,12 +36,10 @@ interface Props {
     setFieldValue: (...entries: EntriesAsList<PartialEapFullFormType>) => void;
     setValue: (value: SetBaseValueArg<PartialEapFullFormType>) => void;
     error: Error<PartialEapFullFormType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<
         React.SetStateAction<Record<number, string>>
     >;
-    readOnly?: boolean;
     isRevision?: boolean;
 }
 
@@ -51,10 +49,8 @@ function FinanceLogistics(props: Props) {
         setFieldValue,
         setValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
-        readOnly,
         isRevision,
     } = props;
 
@@ -91,8 +87,7 @@ function FinanceLogistics(props: Props) {
 
     return (
         <TabPage
-            spacingOffset={-6}
-            headerAction={(
+            actions={(
                 <SectionQualityCriteria
                     heading={strings.financeSectionHeading}
                     content={(
@@ -118,8 +113,6 @@ function FinanceLogistics(props: Props) {
         >
             <FormSection
                 heading={strings.financeHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.financeBudgetTitle}
@@ -325,8 +318,6 @@ function FinanceLogistics(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.financeEapEndorsementHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.financeEapEndorsementTitle}
@@ -352,10 +343,7 @@ function FinanceLogistics(props: Props) {
                 </FieldGroup>
             </FormSection>
             {isRevision && (
-                <FormSection
-                    disabled={disabled}
-                    readOnly={readOnly}
-                >
+                <FormSection>
                     <FieldGroup
                         heading={strings.updatedChecklistTitle}
                         description={strings.updatedChecklistDescription}

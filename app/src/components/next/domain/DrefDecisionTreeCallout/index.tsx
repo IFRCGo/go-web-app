@@ -1,5 +1,5 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { Section } from '@ifrc-go/ui/next';
+import { Card } from '@ifrc-go/ui/next';
 
 import DrefDecisionTreeButton from '../DrefDecisionTreeButton';
 
@@ -10,13 +10,14 @@ function DrefDecisionTreeCallout() {
     const strings = useTranslation(i18n);
 
     return (
-        <Section
+        <Card
             heading={strings.drefDecisionTreeCalloutHeading}
             actions={<DrefDecisionTreeButton />}
-            surface="dark"
+            withoutHeaderBorder
+            withCenteredContent
         >
             {strings.drefDecisionTreeCalloutDescription}
-        </Section>
+        </Card>
     );
 }
 

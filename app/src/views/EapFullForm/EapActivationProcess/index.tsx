@@ -6,6 +6,7 @@ import {
     ListView,
     NumberInput,
     RepeatableList,
+    TabPage,
     Text,
     TextArea,
     useRepeatableList,
@@ -20,7 +21,6 @@ import {
 import GoMultiFileInput from '#components/next/domain/GoMultiFileInput';
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
 import SourceInformationInput from '#components/next/domain/SourceInformationInput';
-import TabPage from '#components/TabPage';
 import { EAP_ACCEPTED_FILE_FORMATS } from '#utils/constants';
 
 import { wordLimits } from '../common';
@@ -33,12 +33,10 @@ interface Props {
     value: PartialEapFullFormType;
     setFieldValue: (...entries: EntriesAsList<PartialEapFullFormType>) => void;
     error: Error<PartialEapFullFormType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<
         React.SetStateAction<Record<number, string>>
     >;
-    readOnly?: boolean;
 }
 
 function EapActivationProcess(props: Props) {
@@ -46,10 +44,8 @@ function EapActivationProcess(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
-        readOnly,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -64,7 +60,7 @@ function EapActivationProcess(props: Props) {
 
     return (
         <TabPage
-            headerAction={(
+            actions={(
                 <SectionQualityCriteria
                     heading={strings.activationSectionHeading}
                     content={(
@@ -119,8 +115,6 @@ function EapActivationProcess(props: Props) {
             <FormSection
                 heading={strings.activationProcessHeading}
                 info={<Description>{strings.activationProcessTooltip}</Description>}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.activationProcessTitle}

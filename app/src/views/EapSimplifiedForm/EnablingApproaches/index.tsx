@@ -7,6 +7,7 @@ import {
     FormSection,
     Heading,
     ListView,
+    TabPage,
     Text,
 } from '@ifrc-go/ui/next';
 import { stringValueSelector } from '@ifrc-go/ui/utils';
@@ -22,7 +23,6 @@ import {
     useFormArray,
 } from '@togglecorp/toggle-form';
 
-import TabPage from '#components/TabPage';
 import { type components } from '#generated/types';
 import useChecklistFormArray from '#hooks/domain/useChecklistFormArray';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -55,9 +55,7 @@ function createApproach(approach: EapApproach) {
 interface Props {
     value: PartialSimplifiedEapType;
     error: Error<PartialSimplifiedEapType> | undefined;
-    disabled?: boolean;
     setFieldValue: (...entries: EntriesAsList<PartialSimplifiedEapType>) => void;
-    readOnly?: boolean;
     approachApCodeOption?: EapApproachApCodeOption;
 }
 
@@ -65,9 +63,7 @@ function EnablingApproaches(props: Props) {
     const {
         value,
         error: formError,
-        disabled,
         setFieldValue,
-        readOnly,
         approachApCodeOption,
     } = props;
 
@@ -109,7 +105,7 @@ function EnablingApproaches(props: Props) {
 
     return (
         <TabPage
-            headerAction={(
+            actions={(
                 <GuidanceSeap
                     heading={strings.enablingSectionHeading}
                     content={(
@@ -165,8 +161,6 @@ function EnablingApproaches(props: Props) {
         >
             <FormSection
                 heading={strings.enablingApproachesTitle}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.enablingApproachesTitle}

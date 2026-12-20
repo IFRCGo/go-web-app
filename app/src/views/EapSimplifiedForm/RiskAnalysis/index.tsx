@@ -6,6 +6,7 @@ import {
     Heading,
     ListView,
     RepeatableList,
+    TabPage,
     Text,
     TextArea,
     useRepeatableList,
@@ -20,7 +21,6 @@ import {
 
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import { EAP_ACCEPTED_FILE_FORMATS } from '#utils/constants';
 
 import { wordLimits } from '../common';
@@ -35,10 +35,8 @@ interface Props {
     value: PartialSimplifiedEapType;
     setFieldValue: (...entries: EntriesAsList<PartialSimplifiedEapType>) => void;
     error: Error<PartialSimplifiedEapType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<React.SetStateAction<Record<number, string>>>;
-    readOnly?: boolean;
 }
 
 function RiskAnalysis(props: Props) {
@@ -46,10 +44,8 @@ function RiskAnalysis(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
-        readOnly,
     } = props;
 
     const error = getErrorObject(formError);
@@ -71,8 +67,7 @@ function RiskAnalysis(props: Props) {
 
     return (
         <TabPage
-            spacingOffset={-2}
-            headerAction={(
+            actions={(
                 <GuidanceSeap
                     heading={strings.riskSectionHeading}
                     content={(
@@ -140,8 +135,6 @@ function RiskAnalysis(props: Props) {
         >
             <FormSection
                 heading={strings.riskHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.historicalImpact}
@@ -256,8 +249,6 @@ function RiskAnalysis(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.earlyActionSelection}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.selectedEarlyAction}

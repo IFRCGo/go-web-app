@@ -7,6 +7,7 @@ import {
     NumberInput,
     RepeatableList,
     SelectInput,
+    TabPage,
     Text,
     TextArea,
     useRepeatableList,
@@ -27,7 +28,6 @@ import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
 import SourceInformationInput from '#components/next/domain/SourceInformationInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import { type components } from '#generated/types';
 import useCountryHasAdmin2 from '#hooks/domain/useCountryHasAdmin2';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -53,13 +53,11 @@ interface Props {
     value: PartialEapFullFormType;
     setFieldValue: (...entries: EntriesAsList<PartialEapFullFormType>) => void;
     error: Error<PartialEapFullFormType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<
         React.SetStateAction<Record<number, string>>
     >;
     eapRegistrationDetail?: GoApiResponse<'/api/v2/eap-registration/{id}/'>;
-    readOnly?: boolean;
 }
 
 function TriggerModel(props: Props) {
@@ -67,11 +65,9 @@ function TriggerModel(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
         eapRegistrationDetail,
-        readOnly,
     } = props;
 
     const error = getErrorObject(formError);
@@ -132,7 +128,7 @@ function TriggerModel(props: Props) {
 
     return (
         <TabPage
-            headerAction={(
+            actions={(
                 <SectionQualityCriteria
                     heading={strings.triggerSectionHeading}
                     content={(
@@ -243,8 +239,6 @@ function TriggerModel(props: Props) {
                         {strings.triggerModelTooltipDescription}
                     </Description>
                 )}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.triggerStatementTitle}

@@ -5,6 +5,7 @@ import {
     FormSection,
     NumberInput,
     RepeatableList,
+    TabPage,
     TextArea,
     useRepeatableList,
 } from '@ifrc-go/ui/next';
@@ -18,7 +19,6 @@ import {
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
 import SourceInformationInput from '#components/next/domain/SourceInformationInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import { DREF_ERF_URL } from '#utils/domain/dref';
 
 import {
@@ -76,11 +76,12 @@ function EventDetail(props: Props) {
         : strings.drefFormScopeAndScaleEvent;
 
     return (
-        <TabPage>
+        <TabPage
+            disabled={disabled}
+            readOnly={readOnly}
+        >
             <FormSection
                 heading={strings.drefFormDescriptionEvent}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 {!isImminent && (
                     <FieldGroup heading={eventDateLabel}>

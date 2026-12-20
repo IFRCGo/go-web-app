@@ -23,6 +23,7 @@ import {
     ListView,
     NumberInput,
     SelectInput,
+    TabPage,
     Tag,
     TextInput,
 } from '@ifrc-go/ui/next';
@@ -45,7 +46,6 @@ import DistrictSearchSelectInput, { type DistrictItem } from '#components/next/d
 import ImageWithCaptionInput from '#components/next/domain/ImageWithCaptionInput';
 import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import useCountry from '#hooks/domain/useCountry';
 import useDisasterType from '#hooks/domain/useDisasterType';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';

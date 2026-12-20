@@ -14,7 +14,6 @@ import {
     useTranslation,
 } from '@ifrc-go/ui/hooks';
 import {
-    Alert,
     Button,
     ListView,
     Message,
@@ -33,8 +32,6 @@ import {
     randomString,
 } from '@togglecorp/fujs';
 import {
-    analyzeErrors,
-    getErrorString,
     removeNull,
     useForm,
 } from '@togglecorp/toggle-form';
@@ -44,6 +41,7 @@ import { type DistrictItem } from '#components/next/domain/DistrictSearchSelectI
 import { type EventItem as EventSearchItem } from '#components/next/domain/EventSearchSelectInput';
 import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
 import LanguageMismatchMessage from '#components/next/domain/LanguageMismatchMessage';
+import FormErrorAlert from '#components/next/FormErrorAlert';
 import Link from '#components/next/Link';
 import Page from '#components/next/Page';
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
@@ -702,9 +700,6 @@ export function Component() {
     const shouldHideForm = fetchingDref
         || isDefined(drefResponseError);
 
-    const formErrorMessage = getErrorString(formError)
-        ?? (analyzeErrors(formError) ? strings.formErrorFallbackMessage : undefined);
-
     type Tab = {
         key: DrefTabKey;
         label: string;
@@ -801,7 +796,7 @@ export function Component() {
                         </Button>
                     </>
                 )}
-                navigation={!shouldHideForm && (
+                headerTabs={!shouldHideForm && (
                     <TabList elementRef={tabListRef}>
                         {tabs.map((tab, i) => (
                             <Tab
@@ -837,14 +832,7 @@ export function Component() {
                 )}
                 {!shouldHideForm && (
                     <>
-                        {isDefined(formErrorMessage) && (
-                            <Alert
-                                name="form-error"
-                                status="negative"
-                                heading={formErrorMessage}
-                                withoutCloseButton
-                            />
-                        )}
+                        <FormErrorAlert error={formError} />
                         <TabPanel name="overview">
                             <Overview
                                 value={value}

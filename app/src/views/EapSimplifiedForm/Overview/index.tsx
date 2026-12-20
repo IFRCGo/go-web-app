@@ -6,6 +6,7 @@ import {
     FormSection,
     ListView,
     NumberInput,
+    TabPage,
     Text,
     TextInput,
 } from '@ifrc-go/ui/next';
@@ -21,7 +22,6 @@ import CountrySelectInput from '#components/next/domain/CountrySelectInput';
 import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
 import ImageWithCaptionInput from '#components/next/domain/ImageWithCaptionInput';
 import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
-import TabPage from '#components/TabPage';
 import {
     DISASTER_TYPE_EPIDEMIC,
     DISASTER_TYPE_OTHER,
@@ -39,11 +39,9 @@ interface Props {
     value: PartialSimplifiedEapType;
     setFieldValue: (...entries: EntriesAsList<PartialSimplifiedEapType>) => void;
     error: Error<PartialSimplifiedEapType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<React.SetStateAction<Record<number, string>>>;
     eapRegistrationDetail?: EapRegistrationDetails;
-    readOnly?: boolean;
 }
 
 function Overview(props: Props) {
@@ -51,11 +49,9 @@ function Overview(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
         eapRegistrationDetail,
-        readOnly,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -70,8 +66,7 @@ function Overview(props: Props) {
 
     return (
         <TabPage
-            spacingOffset={-2}
-            headerAction={(
+            actions={(
                 <GuidanceSeap
                     heading={strings.overviewSectionHeading}
                     content={(
@@ -99,8 +94,6 @@ function Overview(props: Props) {
         >
             <FormSection
                 heading={strings.detailsHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.nationalSociety}
@@ -208,8 +201,6 @@ function Overview(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.contacts}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <ContactFieldGroup
                     heading={strings.nSContact}
