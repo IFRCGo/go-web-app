@@ -1,9 +1,8 @@
-import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -11,51 +10,42 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = useMemo(
-        () => ([
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_01.jpg',
-                caption: strings.basecampEruSmallImageOne,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_02.jpg',
-                caption: strings.basecampEruSmallImageTwo,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_03.jpg',
-                caption: strings.basecampEruSmallImageThree,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_04.jpg',
-                caption: strings.basecampEruSmallImageFour,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_05.jpg',
-                caption: strings.basecampEruSmallImageFive,
-            },
-        ]),
-        [
-            strings.basecampEruSmallImageOne,
-            strings.basecampEruSmallImageTwo,
-            strings.basecampEruSmallImageThree,
-            strings.basecampEruSmallImageFour,
-            strings.basecampEruSmallImageFive,
-        ],
-    );
+    const imageList = [
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_01.jpg',
+            caption: strings.basecampEruSmallImageOne,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_02.jpg',
+            caption: strings.basecampEruSmallImageTwo,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_03.jpg',
+            caption: strings.basecampEruSmallImageThree,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_04.jpg',
+            caption: strings.basecampEruSmallImageFour,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_05.jpg',
+            caption: strings.basecampEruSmallImageFive,
+        },
+    ];
 
     return (
         <SurgeCatalogueContainer
             heading={strings.basecampEruSmallTitle}
-            goBackFallbackLink="surgeCatalogueBasecamp"
+            backLinkTo="surgeCatalogueBasecamp"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.capacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.capacityDetailsSectionOne}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <ul>
                     <li>{strings.basecampEruEmergencyListItemOne}</li>
@@ -65,9 +55,9 @@ export function Component() {
                     <li>{strings.basecampEruEmergencyListItemFive}</li>
                     <li>{strings.basecampEruEmergencyListItemSix}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.designedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <ul>
                     <li>{strings.designedForDetailsSectionOne}</li>
@@ -75,18 +65,17 @@ export function Component() {
                     <li>{strings.designedForDetailsSectionThree}</li>
                     <li>{strings.designedForDetailsSectionFour}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.personnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.totalPersonnelValue}
-                    label={strings.totalPersonnelLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.standardComponents}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <ul>
                     <li>{strings.basecampEruComponentListItemOne}</li>
@@ -98,31 +87,27 @@ export function Component() {
                     <li>{strings.basecampEruComponentListItemSeven}</li>
                     <li>{strings.basecampEruComponentListItemEight}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.specifications}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="weight"
                     value={strings.specificationsWeightValue}
-                    label={strings.specificationsWeightLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="volume"
                     value={strings.specificationsVolumeValue}
-                    label={strings.specificationsVolumeLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="cost"
                     value={strings.specificationsCostValue}
-                    label={strings.specificationsCostLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.specificationsNationalSocietyValue}
-                    label={strings.specificationsNationalSocietyLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

@@ -1,11 +1,9 @@
-import {
-    Image,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Image } from '@ifrc-go/ui/next';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -16,40 +14,39 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.washKitTitle}
-            goBackFallbackLink="surgeCatalogueWash"
+            backLinkTo="surgeCatalogueWash"
         >
             <Image
                 src="https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-kit2_01.jpg"
+                alt=""
                 caption={strings.washKitWashKit2}
             />
-            <SurgeContentContainer
-                heading={strings.washKitCapacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.washKitCapacityText}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.washKitEmergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.washKitEmergencyServicesSectionOne}</div>
                 <div>{strings.washKitEmergencyServicesSectionTwo}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.washKit2Specification}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="weight"
                     value={strings.washKit2SpecificationWeightValue}
-                    label={strings.washKit2SpecificationWeightLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="volume"
                     value={strings.washKit2SpecificationVolumeValue}
-                    label={strings.washKit2SpecificationVolumeLabel}
-                    strongLabel
                 />
                 <div>
                     {strings.washKit2SpecificationDetail}
                 </div>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

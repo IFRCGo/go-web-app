@@ -1,8 +1,8 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import CatalogueInfoCard, { type LinkData } from '#components/CatalogueInfoCard';
-import SurgeCardContainer from '#components/domain/SurgeCardContainer';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
+import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -10,20 +10,17 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const reliefTechnical: LinkData[] = [
+    const reliefTechnical: CatalogueLink[] = [
         {
-            title: strings.catalogueReliefTitle,
+            label: strings.catalogueReliefTitle,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EfyJmGf6d9NEniDFNg3KqAMBK9J0_iE2Ff-hAdR4HGJKgw',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
-    const reliefEmergency: LinkData[] = [
+    const reliefEmergency: CatalogueLink[] = [
         {
-            title: strings.eruReliefTitle,
+            label: strings.eruReliefTitle,
             to: 'surgeCatalogueReliefEru',
-            withLinkIcon: true,
         },
     ];
 
@@ -32,23 +29,24 @@ export function Component() {
             heading={strings.catalogueReliefTitle}
             description={strings.catalogueReliefDescription}
         >
-            <SurgeCardContainer
-                heading={strings.rapidResponsePersonnelTitle}
+            <SurgeCatalogueSection
+                type="rapidResponsePersonnel"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.reliefTechnicalTitle}
-                    description={strings.reliefTechnicalDescription}
-                    data={reliefTechnical}
+                    type="technicalCompetencyFramework"
+                    links={reliefTechnical}
                 />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.reliefServicesTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="services"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.reliefEmergencyTitle}
-                    data={reliefEmergency}
+                    type="emergencyResponseUnit"
+                    links={reliefEmergency}
                 />
-            </SurgeCardContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

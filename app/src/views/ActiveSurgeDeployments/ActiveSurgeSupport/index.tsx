@@ -1,44 +1,30 @@
-import { useCallback } from 'react';
-import {
-    Container,
-    ListView,
-    Pager,
-    RawList,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    ListView,
+    Section,
+} from '@ifrc-go/ui/next';
 import { isDefined } from '@togglecorp/fujs';
 
 import useFilterState from '#hooks/useFilterState';
-import {
-    type GoApiResponse,
-    useRequest,
-} from '#utils/restRequest';
+import { useRequest } from '#utils/restRequest';
 
 import SurgeCard from './SurgeCard';
 
 import i18n from './i18n.json';
-
-type AggregatedSurgeResponse = GoApiResponse<'/api/v2/aggregated-eru-and-rapid-response/'>;
-type AggregatedSurgeItem = NonNullable<AggregatedSurgeResponse['results']>[number];
-
-function aggregatedSurgeKeySelector(item: AggregatedSurgeItem) {
-    return item.id;
-}
 
 const PAGE_SIZE = 6;
 
 function ActiveSurgeSupport() {
     const strings = useTranslation(i18n);
 
-    const {
-        limit,
-        offset,
-        page,
-        setPage,
-    } = useFilterState({
+    const filterState = useFilterState({
         filter: {},
         pageSize: PAGE_SIZE,
     });
+    const {
+        limit,
+        offset,
+    } = filterState;
 
     const {
         pending: aggregatedSurgePending,
@@ -53,39 +39,32 @@ function ActiveSurgeSupport() {
         preserveResponse: true,
     });
 
-    const rendererParams = useCallback((id: number, surgeItem: AggregatedSurgeItem) => ({
-        emergencyId: id,
-        surgeItem,
-    }), []);
-
     return (
-        <Container
+        <Section
             heading={strings.activeSurgeSupportHeading}
-            withHeaderBorder
-            pending={aggregatedSurgePending}
-            errored={isDefined(aggregatedSurgeResponseError)}
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={aggregatedSurgeResponse?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
+            list={{
+                state: filterState,
+                response: aggregatedSurgeResponse,
+                pending: aggregatedSurgePending,
+                errored: isDefined(aggregatedSurgeResponseError),
+            }}
         >
             <ListView
                 layout="grid"
-                numPreferredGridColumns={3}
-                minGridColumnSize="20rem"
+                layoutOptions={{
+                    numPreferredColumns: 3,
+                    minColumnSize: 'md',
+                }}
             >
-                <RawList
-                    data={aggregatedSurgeResponse?.results}
-                    keySelector={aggregatedSurgeKeySelector}
-                    renderer={SurgeCard}
-                    rendererParams={rendererParams}
-                />
+                {aggregatedSurgeResponse?.results?.map((surgeItem) => (
+                    <SurgeCard
+                        key={surgeItem.id}
+                        emergencyId={surgeItem.id}
+                        surgeItem={surgeItem}
+                    />
+                ))}
             </ListView>
-        </Container>
+        </Section>
     );
 }
 

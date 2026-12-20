@@ -1,9 +1,8 @@
-import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -11,48 +10,40 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = useMemo(
-        () => ([
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_01.jpg',
-                caption: strings.assessmentCellImageOne,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_02.jpg',
-                caption: strings.assessmentCellImageTwo,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_03.jpg',
-                caption: strings.assessmentCellImageThree,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_04.jpg',
-                caption: strings.assessmentCellImageFour,
-            },
-        ]),
-        [
-            strings.assessmentCellImageOne,
-            strings.assessmentCellImageTwo,
-            strings.assessmentCellImageThree,
-            strings.assessmentCellImageFour,
-        ],
-    );
+    const imageList = [
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_01.jpg',
+            caption: strings.assessmentCellImageOne,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_02.jpg',
+            caption: strings.assessmentCellImageTwo,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_03.jpg',
+            caption: strings.assessmentCellImageThree,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_04.jpg',
+            caption: strings.assessmentCellImageFour,
+        },
+    ];
 
     return (
         <SurgeCatalogueContainer
             heading={strings.assessmentCellTitle}
-            goBackFallbackLink="surgeCatalogueEmergencyNeedsAssessment"
+            backLinkTo="surgeCatalogueEmergencyNeedsAssessment"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.capacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.capacityDetailsSectionOne}</div>
                 <div>{strings.capacityDetailsSectionTwo}</div>
                 <div>{strings.capacityDetailsSectionThree}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 {strings.supportTo}
                 <ul>
@@ -67,32 +58,30 @@ export function Component() {
                     <li>{strings.assessmentEmergencyListItemNine}</li>
                     <li>{strings.assessmentEmergencyListItemTen}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.designedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.designedForDetailsSectionOne}</div>
                 <div>{strings.designedForDetailsSectionTwo}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.personnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.totalPersonnelValue}
-                    label={strings.totalPersonnelLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.compositionValue}
-                    label={strings.compositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.variationOnConfiguration}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="variationOnConfiguration"
             >
                 {strings.variationOnConfigurationDetails}
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

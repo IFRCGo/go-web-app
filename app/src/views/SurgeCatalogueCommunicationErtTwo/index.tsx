@@ -1,9 +1,8 @@
-import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -11,36 +10,29 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = useMemo(
-        () => ([
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/comms-comms_01.jpg',
-                caption: strings.communicationErtTwoImageOne,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/comms-comms_02.jpg',
-                caption: strings.communicationErtTwoImageTwo,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/comms-comms_03.jpg',
-                caption: strings.communicationErtTwoImageThree,
-            },
-        ]),
-        [
-            strings.communicationErtTwoImageOne,
-            strings.communicationErtTwoImageTwo,
-            strings.communicationErtTwoImageThree,
-        ],
-    );
+    const imageList = [
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/comms-comms_01.jpg',
+            caption: strings.communicationErtTwoImageOne,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/comms-comms_02.jpg',
+            caption: strings.communicationErtTwoImageTwo,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/comms-comms_03.jpg',
+            caption: strings.communicationErtTwoImageThree,
+        },
+    ];
 
     return (
         <SurgeCatalogueContainer
             heading={strings.communicationErtTwoTitle}
-            goBackFallbackLink="surgeCatalogueCommunication"
+            backLinkTo="surgeCatalogueCommunication"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.capacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.capacityDetailsSectionOne}</div>
                 <ul>
@@ -69,9 +61,9 @@ export function Component() {
                         {strings.certTwoServiceListItemEight}
                     </li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.emergencyDetailsSectionOne}</div>
                 <div>{strings.emergencyDetailsSectionTwo}</div>
@@ -107,9 +99,9 @@ export function Component() {
                         {strings.certTwoEmergencyListItemTen}
                     </li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.designedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <ul>
                     <li>
@@ -128,40 +120,36 @@ export function Component() {
                         {strings.certTwoDesignedForListItemFive}
                     </li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.personnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.totalPersonnelValue}
-                    label={strings.totalPersonnelLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.personnelCompositionValue}
-                    label={strings.personnelCompositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.standardComponents}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 {strings.standardComponentsDetails}
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.specifications}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="cost"
                     value={strings.specificationsCostValue}
-                    label={strings.specificationsCostLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.specificationsNationalSocietyValue}
-                    label={strings.specificationsNationalSocietyLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

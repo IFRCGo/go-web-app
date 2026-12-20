@@ -1,11 +1,11 @@
-import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { DataDisplay } from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -14,51 +14,42 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = useMemo(
-        () => ([
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_01.jpg',
-                caption: strings.healthEruHospitalImageOne,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_02.jpg',
-                caption: strings.healthEruHospitalImageTwo,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_04.jpg',
-                caption: strings.healthEruHospitalImageFour,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_05.jpg',
-                caption: strings.healthEruHospitalImageFive,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_06.jpg',
-                caption: strings.healthEruHospitalImageSix,
-            },
-        ]),
-        [
-            strings.healthEruHospitalImageOne,
-            strings.healthEruHospitalImageTwo,
-            strings.healthEruHospitalImageFour,
-            strings.healthEruHospitalImageFive,
-            strings.healthEruHospitalImageSix,
-        ],
-    );
+    const imageList = [
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_01.jpg',
+            caption: strings.healthEruHospitalImageOne,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_02.jpg',
+            caption: strings.healthEruHospitalImageTwo,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_04.jpg',
+            caption: strings.healthEruHospitalImageFour,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_05.jpg',
+            caption: strings.healthEruHospitalImageFive,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_06.jpg',
+            caption: strings.healthEruHospitalImageSix,
+        },
+    ];
 
     return (
         <SurgeCatalogueContainer
             heading={strings.healthEruHospitalTitle}
-            goBackFallbackLink="surgeCatalogueHealth"
+            backLinkTo="surgeCatalogueHealth"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.capacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.capacityDetailsSectionOne}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.emergencyServicesDetails}</div>
                 <ul>
@@ -90,9 +81,9 @@ export function Component() {
                         {strings.healthEruHospitalEmergencyListItemNine}
                     </li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.designedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.designedForDetailsSectionOne}</div>
                 <ul>
@@ -106,88 +97,76 @@ export function Component() {
                         {strings.designedForListItemThree}
                     </li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.personnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.totalPersonnelValue}
-                    label={strings.totalPersonnelLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.personnelCompositionValue}
-                    label={strings.personnelCompositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.standardComponents}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <div>{strings.standardComponentsDetails}</div>
-                <TextOutput
+                <DataDisplay
                     value={strings.moduleOneValue}
                     label={strings.moduleOneLabel}
                     withoutLabelColon
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.moduleTwoValue}
                     label={strings.moduleTwoLabel}
                     withoutLabelColon
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.moduleThreeValue}
                     label={strings.moduleThreeLabel}
                     withoutLabelColon
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.moduleFourValue}
                     label={strings.moduleFourLabel}
                     withoutLabelColon
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.moduleFiveValue}
                     label={strings.moduleFiveLabel}
                     withoutLabelColon
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.moduleSixValue}
                     label={strings.moduleSixLabel}
                     withoutLabelColon
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.specifications}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="weight"
                     value={strings.specificationsWeightValue}
-                    label={strings.specificationsWeightLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="volume"
                     value={strings.specificationsVolumeValue}
-                    label={strings.specificationsVolumeLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="cost"
                     value={strings.specificationsCostValue}
-                    label={strings.specificationsCostLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.specificationsNationalSocietyValue}
-                    label={strings.specificationsNationalSocietyLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.variation}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="variationOnConfiguration"
             >
                 <ul>
                     <li>
@@ -200,9 +179,9 @@ export function Component() {
                         {strings.healthEruHospitalVariationListItemThree}
                     </li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.additionalResources}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="additionalResources"
             >
                 <ul>
                     <li>
@@ -212,8 +191,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://rodekors.service-now.com/drm?id=hb_catalog&handbook=e3cabf24db361810d40e16f35b9619c7"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesListItemOneLink}
                                     </Link>
@@ -228,8 +205,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://www.youtube.com/watch?v=TIW6nf-MPb0"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesListItemTwoLink}
                                     </Link>
@@ -238,7 +213,7 @@ export function Component() {
                         )}
                     </li>
                 </ul>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

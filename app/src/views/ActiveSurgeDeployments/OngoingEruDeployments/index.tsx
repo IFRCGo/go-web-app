@@ -4,17 +4,19 @@ import {
     useState,
 } from 'react';
 import {
-    Container,
-    LegendItem,
-    ListView,
-    Pager,
-    SelectInput,
     Table,
     TableBodyContent,
 } from '@ifrc-go/ui';
 import { type RowOptions } from '@ifrc-go/ui';
 import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    FilterBar,
+    Legend,
+    Pagination,
+    Section,
+    SelectInput,
+} from '@ifrc-go/ui/next';
 import {
     createEmptyColumn,
     createExpandColumn,
@@ -28,7 +30,7 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
 import { type components } from '#generated/types';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useFilterState from '#hooks/useFilterState';
@@ -59,6 +61,16 @@ const emergencyResponseUnitTypeLabelSelector = (item: DeploymentsEruTypeEnum) =>
 
 const PAGE_SIZE = 5;
 
+interface LegendOption {
+    key: string;
+    label: string;
+    color: string;
+}
+
+const legendKeySelector = (option: LegendOption) => option.key;
+const legendLabelSelector = (option: LegendOption) => option.label;
+const legendColorSelector = (option: LegendOption) => option.color;
+
 function OngoingEruDeployments() {
     const strings = useTranslation(i18n);
 
@@ -72,6 +84,7 @@ function OngoingEruDeployments() {
         rawFilter,
         filtered,
         setFilterField,
+        resetFilter,
     } = useFilterState<{type? : DeploymentsEruTypeEnum['key']}>({
         filter: {},
         pageSize: PAGE_SIZE,
@@ -267,50 +280,64 @@ function OngoingEruDeployments() {
         ],
     );
 
+    const legendOptions: LegendOption[] = [
+        {
+            key: 'emergency',
+            label: strings.eruEmergencyTimeline,
+            color: COLOR_LIGHT_GREY,
+        },
+        {
+            key: 'deployment',
+            label: strings.eruDeploymentTimeline,
+            color: COLOR_PRIMARY_RED,
+        },
+    ];
+
     return (
-        <Container
-            className={styles.ongoingEruDeployments}
+        <Section
             heading={strings.eruHeading}
-            withHeaderBorder
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={deployedEruResponse?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
-            headerActions={(
+            actions={(
                 <Link
                     to="allDeployedEmergencyResponseUnits"
                     withLinkIcon
-                    withUnderline
+                    variant="underline"
                 >
                     {strings.eruViewAll}
                 </Link>
             )}
-            filters={(
-                <SelectInput
-                    placeholder={strings.eruTypes}
-                    name="type"
-                    value={rawFilter.type}
-                    onChange={setFilterField}
-                    keySelector={emergencyResponseUnitTypeKeySelector}
-                    labelSelector={emergencyResponseUnitTypeLabelSelector}
-                    options={eruTypes}
-                />
+            // NOTE: the table shows its own loading and empty messages, so the
+            // filtered state goes to the filter bar only
+            filterBar={(
+                <FilterBar
+                    filtered={filtered}
+                    onClear={resetFilter}
+                >
+                    <SelectInput
+                        label={strings.eruTypes}
+                        name="type"
+                        value={rawFilter.type}
+                        onChange={setFilterField}
+                        keySelector={emergencyResponseUnitTypeKeySelector}
+                        labelSelector={emergencyResponseUnitTypeLabelSelector}
+                        options={eruTypes}
+                    />
+                </FilterBar>
             )}
             footer={(
-                <ListView withWrap>
-                    <LegendItem
-                        label={strings.eruEmergencyTimeline}
-                        color={COLOR_LIGHT_GREY}
-                    />
-                    <LegendItem
-                        label={strings.eruDeploymentTimeline}
-                        color={COLOR_PRIMARY_RED}
-                    />
-                </ListView>
+                <Legend
+                    items={legendOptions}
+                    keySelector={legendKeySelector}
+                    labelSelector={legendLabelSelector}
+                    colorSelector={legendColorSelector}
+                />
+            )}
+            footerActions={(
+                <Pagination
+                    activePage={page}
+                    numItems={deployedEruResponse?.count ?? 0}
+                    numItemsPerPage={limit}
+                    onActivePageChange={setPage}
+                />
             )}
         >
             <SortContext.Provider value={sortState}>
@@ -324,7 +351,7 @@ function OngoingEruDeployments() {
                     filtered={filtered}
                 />
             </SortContext.Provider>
-        </Container>
+        </Section>
     );
 }
 

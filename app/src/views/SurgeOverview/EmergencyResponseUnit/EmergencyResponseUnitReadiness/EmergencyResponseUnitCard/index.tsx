@@ -1,15 +1,14 @@
 import { useMemo } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    Container,
+    Card,
+    DataDisplay,
+    Dialog,
     ListView,
-    Modal,
-    TextOutput,
-} from '@ifrc-go/ui';
-import {
-    useBooleanState,
-    useTranslation,
-} from '@ifrc-go/ui/hooks';
+    Section,
+    useDialogState,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -28,14 +27,16 @@ import ReadinessIconList from '../ReadinessIconList';
 import i18n from './i18n.json';
 
 type EruReadinessTypeResponse = GoApiResponse<'/api/v2/eru-readiness-type/'>;
+type EruReadinessType = NonNullable<EruReadinessTypeResponse['results']>[number];
+type EruReadiness = NonNullable<EruReadinessType['eru_readiness']>[number];
 
-export type ReadinessList = Array<NonNullable<NonNullable<EruReadinessTypeResponse['results']>[number]> & {
-    eruOwner: NonNullable<NonNullable<NonNullable<EruReadinessTypeResponse['results']>[number]>['eru_readiness']>[number]['eru_owner_details'];
-    updatedAt: NonNullable<NonNullable<NonNullable<EruReadinessTypeResponse['results']>[number]>['eru_readiness']>[number]['updated_at'];
-}>
+// NOTE: the owner and the update date come from the type's latest readiness, which can be missing
+export type ReadinessList = Array<EruReadinessType & {
+    eruOwner: EruReadiness['eru_owner_details'] | undefined;
+    updatedAt: EruReadiness['updated_at'] | undefined;
+}>;
 
 interface Props {
-    className?: string;
     typeDisplay: string;
     nationalSocieties: string;
     fundingReadiness: number | undefined;
@@ -47,7 +48,6 @@ interface Props {
 
 function EmergencyResponseUnitTypeCard(props: Props) {
     const {
-        className,
         typeDisplay,
         nationalSocieties,
         fundingReadiness,
@@ -66,130 +66,95 @@ function EmergencyResponseUnitTypeCard(props: Props) {
         )
     ), [readinessList]);
 
-    const [
-        showReadinessInfo,
-        {
-            setTrue: setShowReadinessInfoTrue,
-            setFalse: setShowReadinessInfoFalse,
-        },
-    ] = useBooleanState(false);
+    const readinessDialog = useDialogState();
 
     return (
-        <Container
-            className={className}
-            withHeaderBorder
+        <Card
             heading={typeDisplay}
-            headingLevel={4}
-            headerDescription={(
-                <TextOutput
+            description={(
+                <DataDisplay
                     label={strings.emergencyResponseUnitOwnerCardLastUpdated}
                     value={updatedAt}
                     valueType="date"
+                    variant="plain"
                     textSize="sm"
                 />
             )}
-            withFooterBorder
+            withSeparatedFooter
             footerActions={(
                 <Button
                     name={undefined}
-                    onClick={setShowReadinessInfoTrue}
-                    styleVariant="action"
-                    title={strings.eruSeeReadinessInfoButton}
+                    onClick={readinessDialog.open}
+                    variant="tertiary"
                 >
                     {strings.eruSeeReadinessInfoButton}
                 </Button>
             )}
-            withPadding
-            withBackground
-            withShadow
         >
-            <ListView layout="block">
-                <TextOutput
-                    label={strings.emergencyResponseUnitNationalSociety}
-                    value={nationalSocieties}
-                    strongValue
+            <DataDisplay
+                label={strings.emergencyResponseUnitNationalSociety}
+                value={nationalSocieties}
+                valueType="text"
+                variant="strong-value"
+            />
+            <ListView
+                layout="grid"
+                layoutOptions={{
+                    numPreferredColumns: 3,
+                    minColumnSize: 'xs',
+                }}
+            >
+                <ReadinessIconList
+                    fundingReadiness={fundingReadiness}
+                    equipmentReadiness={equipmentReadiness}
+                    peopleReadiness={peopleReadiness}
                 />
-                <ListView
-                    layout="grid"
-                    numPreferredGridColumns={3}
-                    minGridColumnSize="6rem"
-                >
-                    <ReadinessIconList
-                        fundingReadiness={fundingReadiness}
-                        equipmentReadiness={equipmentReadiness}
-                        peopleReadiness={peopleReadiness}
-                    />
-                </ListView>
             </ListView>
-            {showReadinessInfo && (
-                <Modal
+            {readinessDialog.isOpen && (
+                <Dialog
                     heading={typeDisplay}
-                    headerDescription={strings.eruReadinessInformationHeading}
-                    onClose={setShowReadinessInfoFalse}
-                    size="md"
-                    withoutSpacingOpticalCorrection
+                    description={strings.eruReadinessInformationHeading}
+                    onClose={readinessDialog.close}
                 >
                     {isNotDefined(groupedByNsContribution)
                         && (strings.eruReadinessNoData)}
-                    {isDefined(groupedByNsContribution) && (
-                        <ListView
-                            layout="block"
-                        >
-                            {isDefined(groupedByNsContribution[NS_CONTRIBUTION_HOLDS_ERU]) && (
-                                <Container
-                                    headingLevel={5}
-                                    heading={strings.eruHoldingERUTitle}
-                                >
-                                    <ListView
-                                        layout="block"
-                                        spacing="2xs"
-                                    >
-                                        {groupedByNsContribution[NS_CONTRIBUTION_HOLDS_ERU]
-                                            ?.map((readiness) => (
-                                                <EruReadinessList
-                                                    key={readiness.id}
-                                                    heading={readiness.eruOwner
-                                                        .national_society_country_details
-                                                        .society_name}
-                                                    fundingReadiness={readiness.funding_readiness}
-                                                    equipmentReadiness={readiness
-                                                        .equipment_readiness}
-                                                    peopleReadiness={readiness.people_readiness}
-                                                />
-                                            ))}
-                                    </ListView>
-                                </Container>
+                    {isDefined(groupedByNsContribution[NS_CONTRIBUTION_HOLDS_ERU]) && (
+                        <Section heading={strings.eruHoldingERUTitle}>
+                            {groupedByNsContribution[NS_CONTRIBUTION_HOLDS_ERU]?.map(
+                                (readiness) => (
+                                    <EruReadinessList
+                                        key={readiness.id}
+                                        heading={readiness.eruOwner
+                                            ?.national_society_country_details
+                                            .society_name}
+                                        fundingReadiness={readiness.funding_readiness}
+                                        equipmentReadiness={readiness.equipment_readiness}
+                                        peopleReadiness={readiness.people_readiness}
+                                    />
+                                ),
                             )}
-                            {isDefined(groupedByNsContribution[NS_CONTRIBUTION_SUPPORTS_ERU]) && (
-                                <Container
-                                    headingLevel={5}
-                                    heading={strings.eruSupportERUTitle}
-                                >
-                                    <ListView
-                                        layout="block"
-                                        spacing="2xs"
-                                    >
-                                        {groupedByNsContribution[NS_CONTRIBUTION_SUPPORTS_ERU]
-                                            ?.map((readiness) => (
-                                                <EruReadinessList
-                                                    key={readiness.id}
-                                                    heading={readiness.eruOwner
-                                                        .national_society_country_details
-                                                        .society_name}
-                                                    fundingReadiness={readiness.funding_readiness}
-                                                    equipmentReadiness={readiness
-                                                        .equipment_readiness}
-                                                    peopleReadiness={readiness.people_readiness}
-                                                />
-                                            ))}
-                                    </ListView>
-                                </Container>
-                            )}
-                        </ListView>
+                        </Section>
                     )}
-                </Modal>
+                    {isDefined(groupedByNsContribution[NS_CONTRIBUTION_SUPPORTS_ERU]) && (
+                        <Section heading={strings.eruSupportERUTitle}>
+                            {groupedByNsContribution[NS_CONTRIBUTION_SUPPORTS_ERU]?.map(
+                                (readiness) => (
+                                    <EruReadinessList
+                                        key={readiness.id}
+                                        heading={readiness.eruOwner
+                                            ?.national_society_country_details
+                                            .society_name}
+                                        fundingReadiness={readiness.funding_readiness}
+                                        equipmentReadiness={readiness.equipment_readiness}
+                                        peopleReadiness={readiness.people_readiness}
+                                    />
+                                ),
+                            )}
+                        </Section>
+                    )}
+                </Dialog>
             )}
-        </Container>
+        </Card>
     );
 }
 

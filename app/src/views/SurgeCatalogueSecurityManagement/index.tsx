@@ -1,9 +1,8 @@
-import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { DataDisplay } from '@ifrc-go/ui/next';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -11,73 +10,65 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = useMemo(
-        () => ([
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/security-management_01.jpg',
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/security-management_02.jpg',
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/security-management_03.jpg',
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/security-management_04.jpg',
-            },
-        ]),
-        [],
-    );
+    const imageList = [
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/security-management_01.jpg',
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/security-management_02.jpg',
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/security-management_03.jpg',
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/security-management_04.jpg',
+        },
+    ];
 
     return (
         <SurgeCatalogueContainer
             heading={strings.securityManagementTitle}
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.capacityTitle}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.capacityDetails}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.emergencyContent}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.designedForTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
-                <TextOutput
+                <DataDisplay
                     label={strings.strategic}
-                    strongLabel
                     value={strings.strategicContent}
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.operational}
-                    strongLabel
                     value={strings.operationalContent}
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.compliance}
-                    strongLabel
                     value={strings.complianceContent}
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.coordination}
-                    strongLabel
                     value={strings.coordinationContent}
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.training}
-                    strongLabel
                     value={strings.trainingContent}
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.variationTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="variationOnConfiguration"
             >
                 <div>{strings.variationContent}</div>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

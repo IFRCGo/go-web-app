@@ -1,8 +1,8 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import CatalogueInfoCard, { type LinkData } from '#components/CatalogueInfoCard';
-import SurgeCardContainer from '#components/domain/SurgeCardContainer';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
+import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -10,59 +10,46 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const cvaServicesData: LinkData[] = [
+    const cvaServicesData: CatalogueLink[] = [
         {
-            title: strings.cvaServicesLinkTitle,
+            label: strings.cvaServicesLinkTitle,
             to: 'surgeCatalogueCashRapidResponse',
-            withLinkIcon: true,
         },
     ];
 
-    const cashInEmergencyToolkitData: LinkData[] = [
+    const cashInEmergencyToolkitData: CatalogueLink[] = [
         {
-            title: strings.cashInEmergencyToolkitTitle,
+            label: strings.cashInEmergencyToolkitTitle,
             href: 'https://www.cash-hub.org/guidance-and-tools/cash-in-emergencies-toolkit',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
-    const cashHubData: LinkData[] = [
+    const cashHubData: CatalogueLink[] = [
         {
-            title: strings.cashHubTitle,
+            label: strings.cashHubTitle,
             href: 'https://cash-hub.org/',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
-    const roleProfiles: LinkData[] = [
+    const roleProfiles: CatalogueLink[] = [
         {
-            title: strings.cashAndVoucherAssistanceCoordinator,
+            label: strings.cashAndVoucherAssistanceCoordinator,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EYpOCQjtEupNv_LJjCdl7EQBzCbjtwcqTyi9A8oVRirI9g',
-            external: true,
-            withLinkIcon: true,
         },
         {
-            title: strings.cashAndVoucherAssistanceOfficer,
+            label: strings.cashAndVoucherAssistanceOfficer,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ER8RknHrQGRMtPTGAgHnoksBWfanPFy6ZM2uzmApKFCtvw',
-            external: true,
-            withLinkIcon: true,
         },
         {
-            title: strings.cashAndVoucherAssistanceImOfficer,
+            label: strings.cashAndVoucherAssistanceImOfficer,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ec5qjRdtWQRDkIgNhvtPbHIByntzDCXX1dyPLVQhojvMsQ',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
-    const frameworkData: LinkData[] = [
+    const frameworkData: CatalogueLink[] = [
         {
-            title: strings.technicalFrameworkCVA,
+            label: strings.technicalFrameworkCVA,
             href: 'https://cash-hub.org/resource/technical-cva-competency-framework/',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
@@ -71,42 +58,43 @@ export function Component() {
             heading={strings.catalogueCashTitle}
             description={strings.cashDetails}
         >
-            <SurgeCardContainer
-                heading={strings.cashRapidResponsePersonnelTitle}
+            <SurgeCatalogueSection
+                type="rapidResponsePersonnel"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.cashRoleProfiles}
-                    data={roleProfiles}
+                    type="roleProfiles"
+                    links={roleProfiles}
                 />
                 <CatalogueInfoCard
-                    title={strings.technicalCompetencyFramework}
-                    data={frameworkData}
-                    description={strings.technicalCompetencyFrameworkDetails}
+                    type="technicalCompetencyFramework"
+                    links={frameworkData}
                 />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.cashServicesTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="services"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.cvaRapidResponse}
-                    data={cvaServicesData}
+                    type="rapidResponse"
+                    links={cvaServicesData}
                 />
-                <div />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.cashAdditionalResourcesTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="additionalResources"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.cashInEmergencyToolkitTitle}
-                    data={cashInEmergencyToolkitData}
+                    heading={strings.cashInEmergencyToolkitTitle}
+                    links={cashInEmergencyToolkitData}
                     description={strings.cashInEmergencyToolkitDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.cashHubTitle}
-                    data={cashHubData}
+                    heading={strings.cashHubTitle}
+                    links={cashHubData}
                     description={strings.cashHubDetails}
                 />
-            </SurgeCardContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

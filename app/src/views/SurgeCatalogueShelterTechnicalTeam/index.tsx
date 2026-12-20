@@ -1,11 +1,10 @@
-import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -13,82 +12,68 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = useMemo(
-        () => ([
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_01.jpg',
-                caption: strings.shelterImageOneCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_06.jpg',
-                caption: strings.shelterImageTwoCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_07.jpg',
-                caption: strings.shelterImageThreeCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_08.jpg',
-                caption: strings.shelterImageFourCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_12.jpg',
-                caption: strings.shelterImageFiveCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_14.jpg',
-                caption: strings.shelterImageSixCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_16.jpg',
-                caption: strings.shelterImageSevenCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_17.jpg',
-                caption: strings.shelterImageEightCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_23.jpg',
-                caption: strings.shelterImageNineCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_24.jpg',
-                caption: strings.shelterImageTenCaption,
-            },
-        ]),
-        [
-            strings.shelterImageOneCaption,
-            strings.shelterImageTwoCaption,
-            strings.shelterImageThreeCaption,
-            strings.shelterImageFourCaption,
-            strings.shelterImageFiveCaption,
-            strings.shelterImageSixCaption,
-            strings.shelterImageSevenCaption,
-            strings.shelterImageEightCaption,
-            strings.shelterImageNineCaption,
-            strings.shelterImageTenCaption,
-        ],
-    );
+    const imageList = [
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_01.jpg',
+            caption: strings.shelterImageOneCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_06.jpg',
+            caption: strings.shelterImageTwoCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_07.jpg',
+            caption: strings.shelterImageThreeCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_08.jpg',
+            caption: strings.shelterImageFourCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_12.jpg',
+            caption: strings.shelterImageFiveCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_14.jpg',
+            caption: strings.shelterImageSixCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_16.jpg',
+            caption: strings.shelterImageSevenCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_17.jpg',
+            caption: strings.shelterImageEightCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_23.jpg',
+            caption: strings.shelterImageNineCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-stt_24.jpg',
+            caption: strings.shelterImageTenCaption,
+        },
+    ];
 
     return (
         <SurgeCatalogueContainer
             heading={strings.shelterTechnical}
-            goBackFallbackLink="surgeCatalogueShelter"
+            backLinkTo="surgeCatalogueShelter"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.shelterTechnicalCapacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.shelterCapacityTextOne}</div>
                 <div>{strings.shelterCapacityTextTwo}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.emergencyServicesSectionOne}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.designedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <ul>
                     <li>{strings.designedForItemOneLabel}</li>
@@ -103,32 +88,29 @@ export function Component() {
                     <li>{strings.designedForItemTenLabel}</li>
                     <li>{strings.designedForItemElevenLabel}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.personnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.totalPersonnelValue}
-                    label={strings.totalPersonnelLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.personnelCompositionValue}
-                    label={strings.personnelCompositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.specification}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.specificationValue}
-                    label={strings.specificationLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.additionalResources}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="additionalResources"
             >
                 <ul>
                     <li>
@@ -138,8 +120,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://www.ifrc.org/our-work/disasters-climate-and-crises/shelter-and-settlements"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesGlobal}
                                     </Link>
@@ -150,8 +130,6 @@ export function Component() {
                     <li>
                         <Link
                             href="https://fednet.ifrc.org/en/resources/disasters/shelter/"
-                            external
-                            withLinkIcon
                         >
                             {strings.additionalResourcesFednet}
                         </Link>
@@ -163,8 +141,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://itemscatalogue.redcross.int/relief--4/shelter-and-construction-materials--23.aspx"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesHumanitarian}
                                     </Link>
@@ -179,8 +155,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://www.ifrc.org/media/48901"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesProgramming}
                                     </Link>
@@ -195,8 +169,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://ifrc.csod.com/ui/lms-learning-details/app/course/6bcddb4f-0e33-471c-93fb-281764be8092"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesCoordinationLink}
                                     </Link>
@@ -205,7 +177,7 @@ export function Component() {
                         )}
                     </li>
                 </ul>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

@@ -1,10 +1,14 @@
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    Section,
+} from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -15,36 +19,35 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.washM15}
-            goBackFallbackLink="surgeCatalogueWash"
+            backLinkTo="surgeCatalogueWash"
         >
-            <SurgeContentContainer
-                heading={strings.washCapacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.washCapacityTextOne}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.emergencyServicesDetail}</div>
                 <ul>
                     <li>{strings.emergencyServicesSectionOne}</li>
                     <li>{strings.emergencyServicesSectionTwo}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.designedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.designedForItemOne}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.personnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.totalPersonnelValue}
-                    label={strings.totalPersonnelLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.personnelCompositionLabel}
                     value={(
                         <ul>
@@ -55,43 +58,38 @@ export function Component() {
                             <li>{strings.personnelCompositionValueFiveItem}</li>
                         </ul>
                     )}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </SurgeCatalogueSection>
+            <Section
                 heading={strings.standardComponent}
             >
                 <ul>
                     <li>{strings.standardComponentItemOne}</li>
                     <li>{strings.standardComponentItemTwo}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.specification}
+            </Section>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="weight"
                     value={strings.specificationWeightValue}
-                    label={strings.specificationWeightLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="volume"
                     value={strings.specificationVolumeValue}
-                    label={strings.specificationVolumeLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="cost"
                     value={strings.specificationCostValue}
-                    label={strings.specificationCostLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.specificationNSValue}
-                    label={strings.specificationNSLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.additionalResources}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="additionalResources"
             >
                 <ul>
                     <li>
@@ -101,8 +99,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://rodekors.service-now.com/drm?id=hb_catalog&handbook=d1b744c1db45b810f15e3423f39619c4"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesNorCrossLink}
                                     </Link>
@@ -111,7 +107,7 @@ export function Component() {
                         )}
                     </li>
                 </ul>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

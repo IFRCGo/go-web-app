@@ -2,27 +2,26 @@ import {
     useCallback,
     useMemo,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BarChart,
-    Container,
+    Card,
     ListView,
+    TabPage,
     TimeSeriesChart,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     getDatesSeparatedByMonths,
     getFormattedDateKey,
     resolveToString,
 } from '@ifrc-go/ui/utils';
 
-import TabPage from '#components/TabPage';
 import { useRequest } from '#utils/restRequest';
 import { type GoApiResponse } from '#utils/restRequest';
 import ActiveRapidResponseTable from '#views/ActiveSurgeDeployments/ActiveRapidResponseTable';
 import OngoingRapidResponseDeployments from '#views/ActiveSurgeDeployments/OngoingRapidResponseDeployments';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type GetDeploymentsByNationalSocietyResponse = GoApiResponse<'/api/v2/deployment/aggregated_by_ns'>;
 type DeploymentsByNationalSociety = GetDeploymentsByNationalSocietyResponse[number];
@@ -40,8 +39,8 @@ const xAxisFormatter = (date: Date) => date.toLocaleString(
     { month: 'short' },
 );
 
-function timeseriesChartClassNameSelector() {
-    return styles.deploymentsChart ?? '';
+function timeSeriesColorSelector() {
+    return 'var(--go-ui-color-primary-red)';
 }
 
 function deploymentSelector(deployment: DeploymentsByNationalSociety) {
@@ -94,49 +93,42 @@ export function Component() {
 
     const pending = deploymentByNationalSocietyPending || deploymentsByMonthPending;
 
+    const topNationalSocietiesHeading = resolveToString(
+        strings.topFiveNationalSociety,
+        { year: String(currentYear) },
+    );
+
     return (
         <TabPage>
-            <ListView
-                layout="grid"
-                minGridColumnSize="20rem"
-            >
-                <Container
-                    heading={resolveToString(
-                        strings.topFiveNationalSociety,
-                        { year: String(currentYear) },
-                    )}
-                    withHeaderBorder
+            <ListView layout="grid">
+                <Card
+                    heading={topNationalSocietiesHeading}
                     pending={pending}
-                    withPadding
-                    withBackground
-                    withShadow
                 >
                     <BarChart
-                        data={deploymentsByNationalSocietyResponse ?? []}
+                        ariaLabel={topNationalSocietiesHeading}
+                        data={deploymentsByNationalSocietyResponse}
                         keySelector={deploymentSelector}
                         valueSelector={deploymentCountSelector}
                         labelSelector={deploymentNationalSocietySelector}
                     />
-                </Container>
-                <Container
+                </Card>
+                <Card
                     heading={strings.ongoingDeployments}
-                    withHeaderBorder
                     pending={pending}
-                    withPadding
-                    withBackground
-                    withShadow
                 >
                     {deploymentsByNationalSocietyResponse && (
                         <TimeSeriesChart
-                            className={styles.timeSeriesChart}
+                            ariaLabel={strings.ongoingDeployments}
                             timePoints={dateList}
                             dataKeys={timeSeriesDataKeys}
                             valueSelector={timeSeriesValueSelector}
-                            classNameSelector={timeseriesChartClassNameSelector}
+                            colorSelector={timeSeriesColorSelector}
                             xAxisFormatter={xAxisFormatter}
+                            size="sm"
                         />
                     )}
-                </Container>
+                </Card>
             </ListView>
             <ActiveRapidResponseTable />
             <OngoingRapidResponseDeployments />

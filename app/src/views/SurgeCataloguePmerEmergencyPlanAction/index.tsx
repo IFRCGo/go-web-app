@@ -1,8 +1,9 @@
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Section } from '@ifrc-go/ui/next';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -13,51 +14,49 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.EPOATitle}
-            goBackFallbackLink="surgeCataloguePmer"
+            backLinkTo="surgeCataloguePmer"
         >
-            <SurgeContentContainer
-                heading={strings.capacityTitle}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.capacityDetails}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <ul>
                     <li>{strings.emergencyDetailsOne}</li>
                     <li>{strings.emergencyDetailsTwo}</li>
                     <li>{strings.emergencyDetailsThree}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.designedForTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.designedForDetails}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.personnelTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
                 <div>{strings.personnelDetails}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.specificationsTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
-                    label={strings.specificationsCostTitle}
-                    strongLabel
+                <SurgeCatalogueDetail
+                    type="cost"
                     value={strings.specificationsCostDetails}
                 />
-                <TextOutput
-                    label={strings.specificationsNSTitle}
-                    strongLabel
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.specificationsNSDetails}
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </SurgeCatalogueSection>
+            <Section
                 heading={strings.additionalTitle}
             >
                 <div>{strings.additionalDetails}</div>
-            </SurgeContentContainer>
+            </Section>
         </SurgeCatalogueContainer>
     );
 }

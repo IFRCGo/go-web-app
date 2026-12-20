@@ -3,14 +3,14 @@ import {
     useMemo,
     useState,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
     Checklist,
-    InputSection,
-    ListView,
+    FieldGroup,
+    FormSection,
     SelectInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     injectClientId,
     resolveToComponent,
@@ -29,9 +29,9 @@ import {
     useFormArray,
 } from '@togglecorp/toggle-form';
 
-import Link from '#components/Link';
-import NonFieldError from '#components/NonFieldError';
-import Page from '#components/Page';
+import FormErrorAlert from '#components/next/FormErrorAlert';
+import Link from '#components/next/Link';
+import Page from '#components/next/Page';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import usePermissions from '#hooks/domain/usePermissions';
 import useAlertContext from '#hooks/useAlert';
@@ -52,7 +52,6 @@ import schema, {
 } from './schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type GlobalEnumsResponse = GoApiResponse<'/api/v2/global-enums/'>;
 type EruOwners = GoApiResponse<'/api/v2/eru_owner/mini/'>;
@@ -323,27 +322,18 @@ export function Component() {
                 strings.eruReadinessFormDescription,
                 {
                     imContact: (
-                        <Link
-                            href="mailto:im@ifrc.org"
-                            external
-                            styleVariant="action"
-                        >
+                        <Link href="mailto:im@ifrc.org">
                             {strings.imContact}
                         </Link>
                     ),
                     surgeContact: (
-                        <Link
-                            href="mailto:surge@ifrc.org"
-                            external
-                            styleVariant="action"
-                        >
+                        <Link href="mailto:surge@ifrc.org">
                             {strings.surgeContact}
                         </Link>
                     ),
                 },
             )}
-            withBackgroundColorInMainSection
-            mainSectionClassName={styles.mainSection}
+            variant="form"
             actions={(
                 <>
                     <Button
@@ -355,7 +345,7 @@ export function Component() {
                     <Button
                         name={undefined}
                         onClick={handleFormSubmit}
-                        styleVariant="filled"
+                        variant="primary"
                         disabled={pending || isNotDefined(value.eru_owner)}
                     >
                         {strings.eruSaveAndCloseButton}
@@ -363,36 +353,29 @@ export function Component() {
                 </>
             )}
         >
-            <ListView
-                layout="block"
-                spacing="lg"
-            >
-                <NonFieldError
-                    error={formError}
-                    withFallbackError
-                />
-                <InputSection
-                    title={strings.eruSelectNationalSociety}
-                    withAsteriskOnTitle
+            <FormErrorAlert error={formError} />
+            <FormSection>
+                <FieldGroup
+                    heading={strings.eruSelectNationalSociety}
+                    required
                 >
                     <SelectInput
                         name="eru_owner"
+                        ariaLabel={strings.eruSelectNationalSociety}
                         options={permittedEruOwners}
                         onChange={handleEruOwnerChange}
                         value={value.eru_owner}
                         keySelector={eruOwnerKeySelector}
                         labelSelector={eruOwnerLabelSelector}
-                        error={error?.eru_owner}
+                        error={getErrorString(error?.eru_owner)}
                         required
                         disabled={pending}
                     />
-                </InputSection>
-                <InputSection
-                    withFullWidthContent
-                    title={strings.eruSelectErus}
-                >
+                </FieldGroup>
+                <FieldGroup heading={strings.eruSelectErus}>
                     <Checklist
                         name="eru_types"
+                        ariaLabel={strings.eruSelectErus}
                         options={eruTypeOptions}
                         value={eruTypes}
                         keySelector={eruTypeKeySelector}
@@ -400,22 +383,20 @@ export function Component() {
                         onChange={handleSelectEru}
                         disabled={pending || isNotDefined(value.eru_owner)}
                         error={getErrorString(error?.eru_types)}
-                        checkListLayout="grid"
-                        checkListLayoutPreferredGridColumns={4}
+                        layout="grid"
+                        layoutOptions={{ numPreferredColumns: 4 }}
                     />
-                </InputSection>
-                <ListView layout="block">
-                    {value.eru_types?.map((eru, index) => (
-                        <EruInputItem
-                            key={eru.client_id}
-                            index={index}
-                            value={eru}
-                            onChange={onEruChange}
-                            error={getErrorObject(error?.eru_types)}
-                        />
-                    ))}
-                </ListView>
-            </ListView>
+                </FieldGroup>
+            </FormSection>
+            {value.eru_types?.map((eru, index) => (
+                <EruInputItem
+                    key={eru.client_id}
+                    index={index}
+                    value={eru}
+                    onChange={onEruChange}
+                    error={getErrorObject(error?.eru_types)}
+                />
+            ))}
         </Page>
     );
 }

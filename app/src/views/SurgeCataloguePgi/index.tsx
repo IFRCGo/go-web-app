@@ -1,8 +1,8 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import CatalogueInfoCard, { type LinkData } from '#components/CatalogueInfoCard';
-import SurgeCardContainer from '#components/domain/SurgeCardContainer';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
+import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -10,53 +10,42 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const roleProfiles: LinkData[] = [
+    const roleProfiles: CatalogueLink[] = [
         {
-            title: strings.cataloguePGICoordinator,
+            label: strings.cataloguePGICoordinator,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EU4km4Q5WBFIltLi-YiN4oQBPyI_sGUoOKNL_thTbCc-BQ',
-            external: true,
-            withLinkIcon: true,
         },
         {
-            title: strings.cataloguePGIOfficer,
+            label: strings.cataloguePGIOfficer,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EXAvSIocmO9HuTVxaSKchzQBajb88vIfI9_2K_Od2HN-kg',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
-    const technicalProfiles: LinkData[] = [
+    const technicalProfiles: CatalogueLink[] = [
         {
-            title: strings.cataloguePGI,
+            label: strings.cataloguePGI,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EbXcICqULRhBss7nNlI-YUwB0JMTv-_fqTQlUpT2H0Cr7g',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
-    const rapidResponseData: LinkData[] = [
+    const rapidResponseData: CatalogueLink[] = [
         {
-            title: strings.catalogueProtectionGender,
+            label: strings.catalogueProtectionGender,
             to: 'surgeCataloguePgiServices',
-            withLinkIcon: true,
         },
     ];
 
-    const standardData: LinkData[] = [
+    const standardData: CatalogueLink[] = [
         {
-            title: strings.catalogueProtectionLearnMore,
+            label: strings.catalogueProtectionLearnMore,
             href: 'https://www.ifrc.org/document/minimum-standards-pgi-emergencies',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
-    const roofData: LinkData[] = [
+    const roofData: CatalogueLink[] = [
         {
-            title: strings.catalogueProtectionLearnMore,
+            label: strings.catalogueProtectionLearnMore,
             href: 'https://www.ifrc.org/media/48958',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
@@ -64,41 +53,43 @@ export function Component() {
         <SurgeCatalogueContainer
             heading={strings.catalogueProtection}
         >
-            <SurgeCardContainer
-                heading={strings.catalogueRapidResponsePersonnel}
+            <SurgeCatalogueSection
+                type="rapidResponsePersonnel"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.catalogueProtectionRoleTitle}
-                    data={roleProfiles}
+                    type="roleProfiles"
+                    links={roleProfiles}
                 />
                 <CatalogueInfoCard
-                    description={strings.catalogueTechnicalDescription}
-                    title={strings.catalogueTechnical}
-                    data={technicalProfiles}
+                    type="technicalCompetencyFramework"
+                    links={technicalProfiles}
                 />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.catalogueProtectionServicesHeading}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="services"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.catalogueProtectionRapidResponse}
-                    data={rapidResponseData}
+                    type="rapidResponse"
+                    links={rapidResponseData}
                 />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.catalogueAdditionalResources}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="additionalResources"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.catalogueStandard}
-                    data={standardData}
+                    heading={strings.catalogueStandard}
+                    links={standardData}
                     description={strings.catalogueStandardDescription}
                 />
                 <CatalogueInfoCard
-                    title={strings.catalogueAllUnderOneRoof}
-                    data={roofData}
+                    heading={strings.catalogueAllUnderOneRoof}
+                    links={roofData}
                     description={strings.catalogueAllUnderOneRoofDescription}
                 />
-            </SurgeCardContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

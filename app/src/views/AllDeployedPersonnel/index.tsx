@@ -1,20 +1,20 @@
 import {
-    useCallback,
     useMemo,
     useState,
 } from 'react';
-import {
-    Container,
-    DateInput,
-    Pager,
-    Table,
-    TextInput,
-} from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
+    createLinkColumn,
     createStringColumn,
+    DateInput,
+    FilterBar,
+    Section,
+    Table,
+    TextInput,
+} from '@ifrc-go/ui/next';
+import {
+    numericIdSelector,
     resolveToComponent,
     toDateTimeString,
 } from '@ifrc-go/ui/utils';
@@ -25,19 +25,22 @@ import {
 import { saveAs } from 'file-saver';
 import Papa from 'papaparse';
 
-import { type EventItem } from '#components/domain/ActivityEventSearchSelectInput';
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import EventSearchSelectInput from '#components/domain/EventSearchSelectInput';
-import ExportButton from '#components/domain/ExportButton';
-import NationalSocietySelectInput from '#components/domain/NationalSocietySelectInput';
-import Page from '#components/Page';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import EventSearchSelectInput, { type EventItem } from '#components/next/domain/EventSearchSelectInput';
+import ExportButton from '#components/next/domain/ExportButton';
+import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
+import Page from '#components/next/Page';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useAlert from '#hooks/useAlert';
 import useFilterState, { type UrlParams } from '#hooks/useFilterState';
 import useRecursiveCsvExport from '#hooks/useRecursiveCsvRequest';
 import { getOrderingWithFallback } from '#utils/common';
 import { COUNTRY_RECORD_TYPE_REGION } from '#utils/constants';
 import { countryIdToRegionIdMap } from '#utils/domain/country';
-import { createLinkColumn } from '#utils/domain/tableHelpers';
+import {
+    createCountryColumn,
+    createEventColumn,
+} from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     useRequest,
@@ -47,9 +50,6 @@ import urlParam from '#utils/urlParam';
 import i18n from './i18n.json';
 
 type PersonnelTableItem = NonNullable<GoApiResponse<'/api/v2/personnel/'>['results']>[number];
-function keySelector(personnel: PersonnelTableItem) {
-    return personnel.id;
-}
 
 interface PersonnelFilter {
     startDateAfter?: string;
@@ -71,31 +71,23 @@ const personnelUrlParams: UrlParams<PersonnelFilter> = {
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
     const strings = useTranslation(i18n);
-    const {
-        sortState,
-        ordering,
-        page,
-        setPage,
-        limit,
-        offset,
-        rawFilter,
-        filter,
-        setFilterField,
-        filtered,
-    } = useFilterState<PersonnelFilter>({
+    const filterState = useFilterState<PersonnelFilter>({
         filter: {},
         urlParams: personnelUrlParams,
         ordering: { name: 'start_date', direction: 'dsc' },
         pageSize: 10,
     });
+    const {
+        sortState,
+        ordering,
+        limit,
+        offset,
+        rawFilter,
+        filter,
+        setFilterField,
+    } = filterState;
     const alert = useAlert();
-
-    const getTypeName = useCallback((type: PersonnelTableItem['type']) => {
-        if (type === 'rr') {
-            return strings.rapidResponse;
-        }
-        return type.toUpperCase();
-    }, [strings.rapidResponse]);
+    const getRouteHref = useRouteHref();
 
     const [eventOptions, setEventOptions] = useState<
         EventItem[] | undefined | null
@@ -171,96 +163,107 @@ export function Component() {
     });
 
     const columns = useMemo(
-        () => ([
-            createDateColumn<PersonnelTableItem, number>(
-                'start_date',
-                strings.personnelTableStartDate,
-                (item) => item.start_date,
-                { sortable: true },
-            ),
-            createDateColumn<PersonnelTableItem, number>(
-                'end_date',
-                strings.personnelTableEndDate,
-                (item) => item.end_date,
-                { sortable: true },
-            ),
-            createStringColumn<PersonnelTableItem, number>(
-                'name',
-                strings.personnelTableName,
-                (item) => item.name,
-                { sortable: true },
-            ),
-            createStringColumn<PersonnelTableItem, number>(
-                'role',
-                strings.personnelTablePosition,
-                (item) => item.role,
-                { sortable: true },
-            ),
-            createStringColumn<PersonnelTableItem, number>(
-                'type',
-                strings.personnelTableType,
-                (item) => getTypeName(item.type),
-                { sortable: true },
-            ),
-            // NOTE:We don't have proper mapping for region
-            createLinkColumn<PersonnelTableItem, number>(
-                'country_from',
-                strings.personnelTableDeployingParty,
-                (item) => (
-                    item.country_from?.society_name
-                    || item.country_from?.name
+        () => {
+            const getTypeName = (type: PersonnelTableItem['type']) => {
+                if (type === 'rr') {
+                    return strings.rapidResponse;
+                }
+                return type.toUpperCase();
+            };
+
+            return [
+                createDateColumn<PersonnelTableItem, number>(
+                    'start_date',
+                    strings.personnelTableStartDate,
+                    (item) => item.start_date,
+                    { sortable: true },
                 ),
-                (item) => {
-                    if (isNotDefined(item.country_from)) {
-                        return { to: undefined };
-                    }
-
-                    const countryId = item.country_from.id;
-
-                    if (item.country_from.record_type === COUNTRY_RECORD_TYPE_REGION) {
-                        const regionId = isDefined(countryId)
-                            ? countryIdToRegionIdMap[countryId]
-                            : undefined;
-
-                        return {
-                            to: 'regionsLayout',
-                            urlParams: { regionId },
-                        };
-                    }
-
-                    return {
-                        to: 'countriesLayout',
-                        urlParams: { countryId },
-                    };
-                },
-                { sortable: true },
-            ),
-            createLinkColumn<PersonnelTableItem, number>(
-                'country_to',
-                strings.personnelTableDeployedTo,
-                (item) => item.country_to?.name,
-                (item) => ({
-                    to: 'countriesLayout',
-                    urlParams: { countryId: item.country_to?.id },
-                }),
-                { sortable: true },
-            ),
-            createLinkColumn<PersonnelTableItem, number>(
-                'deployment__event_deployed_to',
-                strings.personnelTableEmergency,
-                (item) => item.deployment?.event_deployed_to?.name,
-                (item) => ({
-                    to: 'emergenciesLayout',
-                    urlParams: {
-                        emergencyId: item.deployment?.event_deployed_to?.id,
+                createDateColumn<PersonnelTableItem, number>(
+                    'end_date',
+                    strings.personnelTableEndDate,
+                    (item) => item.end_date,
+                    { sortable: true },
+                ),
+                createStringColumn<PersonnelTableItem, number>(
+                    'name',
+                    strings.personnelTableName,
+                    (item) => item.name,
+                    {
+                        sortable: true,
+                        width: 'sm',
                     },
-                }),
-                {
-                    sortable: true,
-                },
-            ),
-        ]),
+                ),
+                createStringColumn<PersonnelTableItem, number>(
+                    'role',
+                    strings.personnelTablePosition,
+                    (item) => item.role,
+                    {
+                        sortable: true,
+                        stretch: true,
+                    },
+                ),
+                createStringColumn<PersonnelTableItem, number>(
+                    'type',
+                    strings.personnelTableType,
+                    (item) => getTypeName(item.type),
+                    {
+                        sortable: true,
+                        width: 'sm',
+                    },
+                ),
+                // NOTE: a deploying party can be a region, which links to the region
+                createLinkColumn<PersonnelTableItem, number>(
+                    'country_from',
+                    strings.personnelTableDeployingParty,
+                    (item) => (
+                        item.country_from?.society_name
+                        || item.country_from?.name
+                    ),
+                    (item) => {
+                        if (isNotDefined(item.country_from)) {
+                            return undefined;
+                        }
+
+                        const countryId = item.country_from.id;
+
+                        if (item.country_from.record_type === COUNTRY_RECORD_TYPE_REGION) {
+                            const regionId = isDefined(countryId)
+                                ? countryIdToRegionIdMap[countryId]
+                                : undefined;
+
+                            return getRouteHref({
+                                to: 'regionsLayout',
+                                urlParams: { regionId },
+                            });
+                        }
+
+                        return getRouteHref({
+                            to: 'countriesLayout',
+                            urlParams: { countryId },
+                        });
+                    },
+                    { sortable: true },
+                ),
+                createCountryColumn<PersonnelTableItem, number>(
+                    'country_to',
+                    strings.personnelTableDeployedTo,
+                    (item) => item.country_to,
+                    getRouteHref,
+                    { sortable: true },
+                ),
+                createEventColumn<PersonnelTableItem, number>(
+                    'deployment__event_deployed_to',
+                    strings.personnelTableEmergency,
+                    (item) => item.deployment?.event_deployed_to?.name,
+                    (item) => item.deployment?.event_deployed_to?.id,
+                    getRouteHref,
+                    { sortable: true },
+                ),
+            ];
+        },
         [
+            getRouteHref,
+            strings.rapidResponse,
             strings.personnelTableStartDate,
             strings.personnelTableEndDate,
             strings.personnelTableName,
@@ -269,15 +272,12 @@ export function Component() {
             strings.personnelTableDeployingParty,
             strings.personnelTableDeployedTo,
             strings.personnelTableEmergency,
-            getTypeName,
         ],
     );
 
-    const containerHeading = resolveToComponent(
+    const heading = resolveToComponent(
         strings.containerHeading,
-        {
-            count: personnelResponse?.count ?? 0,
-        },
+        { count: personnelResponse?.count ?? 0 },
     );
 
     const [
@@ -301,36 +301,32 @@ export function Component() {
         },
     });
 
-    const handleExportClick = useCallback(() => {
+    const handleExportClick = () => {
         if (!personnelResponse?.count) {
             return;
         }
         triggerExportStart(
             '/api/v2/personnel/',
-            personnelResponse?.count,
+            personnelResponse.count,
             query,
         );
-    }, [
-        query,
-        triggerExportStart,
-        personnelResponse?.count,
-    ]);
+    };
 
     return (
         <Page>
-            <Container
-                heading={containerHeading}
-                withHeaderBorder
-                headerActions={(
-                    <ExportButton
-                        onClick={handleExportClick}
-                        progress={progress}
-                        pendingExport={pendingExport}
-                        totalCount={personnelResponse?.count}
-                    />
-                )}
-                filters={(
-                    <>
+            <Section
+                heading={heading}
+                filterBar={(
+                    <FilterBar
+                        actions={(
+                            <ExportButton
+                                onClick={handleExportClick}
+                                progress={progress}
+                                pendingExport={pendingExport}
+                                totalCount={personnelResponse?.count}
+                            />
+                        )}
+                    >
                         <DateInput
                             name="startDateAfter"
                             label={strings.allDeployedPersonnelFilterStartDateAfter}
@@ -369,27 +365,23 @@ export function Component() {
                             options={eventOptions}
                             onOptionsChange={setEventOptions}
                         />
-                    </>
+                    </FilterBar>
                 )}
-                footerActions={(
-                    <Pager
-                        activePage={page}
-                        itemsCount={personnelResponse?.count ?? 0}
-                        maxItemsPerPage={limit}
-                        onActivePageChange={setPage}
-                    />
-                )}
+                list={{
+                    state: filterState,
+                    response: personnelResponse,
+                    pending: personnelPending,
+                }}
             >
-                <SortContext.Provider value={sortState}>
-                    <Table
-                        filtered={filtered}
-                        pending={personnelPending}
-                        data={personnelResponse?.results}
-                        keySelector={keySelector}
-                        columns={columns}
-                    />
-                </SortContext.Provider>
-            </Container>
+                <Table
+                    caption={heading}
+                    data={personnelResponse?.results}
+                    keySelector={numericIdSelector}
+                    columns={columns}
+                    sorting={sortState.sorting}
+                    onSortingChange={sortState.setSorting}
+                />
+            </Section>
         </Page>
     );
 }

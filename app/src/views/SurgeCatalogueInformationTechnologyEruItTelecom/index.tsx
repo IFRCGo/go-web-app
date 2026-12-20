@@ -1,9 +1,10 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Section } from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -14,25 +15,23 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.surgeITServiceTitle}
-            goBackFallbackLink="surgeCatalogueInformationTechnology"
+            backLinkTo="surgeCatalogueInformationTechnology"
         >
-            <SurgeContentContainer
-                heading={strings.surgeITCapacityTitle}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>
-                    <p>
-                        {strings.surgeITCapacityDetail}
-                        <ul>
-                            <li>{strings.surgeITCapacityDetailItemOne}</li>
-                            <li>{strings.surgeITCapacityDetailItemTwo}</li>
-                            <li>{strings.surgeITCapacityDetailItemThree}</li>
-                            <li>{strings.surgeITCapacityDetailItemFour}</li>
-                        </ul>
-                    </p>
+                    {strings.surgeITCapacityDetail}
+                    <ul>
+                        <li>{strings.surgeITCapacityDetailItemOne}</li>
+                        <li>{strings.surgeITCapacityDetailItemTwo}</li>
+                        <li>{strings.surgeITCapacityDetailItemThree}</li>
+                        <li>{strings.surgeITCapacityDetailItemFour}</li>
+                    </ul>
                 </div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.surgeITEmergencyServicesTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <ol>
                     <li>{strings.surgeITEmergencyServicesDetailItemOne}</li>
@@ -64,9 +63,7 @@ export function Component() {
                                     // orig new one with narrow permissions:
                                     // href="https://ifrcorg.sharepoint.com/:b:/s/ERUProcess/ETj4oPrM42BFoieFE_ALJIIBIAb3gJSIRleymHgkDL2RIQ"
                                     href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EdBlwUOheHxBtxopq5QbmfABq18hovd-xoxxakwjVdsKLA"
-                                    external
-                                    withUnderline
-                                    withLinkIcon
+                                    variant="underline"
                                 >
                                     {strings.surgeITEmergencyServicesDetailTextLink}
                                 </Link>
@@ -74,8 +71,8 @@ export function Component() {
                         },
                     )}
                 </div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </SurgeCatalogueSection>
+            <Section
                 heading={strings.surgeITEmergencyModulesTitle}
             >
                 <ul>
@@ -151,27 +148,27 @@ export function Component() {
                         <li>{strings.surgeITEmergencyModulesItemEightA}</li>
                     </ul>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.surgeITEmergencyDesignedForTitle}
+            </Section>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.surgeITEmergencyDesignedForDetail}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.surgeITPersonnelTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
                 <div>{strings.surgeITPersonnelText}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.surgeITStandardComponents}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <div>{strings.surgeITStandardComponentsText}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </SurgeCatalogueSection>
+            <Section
                 heading={strings.surgeITOfferingsTitle}
             >
                 <div>{strings.surgeITOfferingsText}</div>
-            </SurgeContentContainer>
+            </Section>
         </SurgeCatalogueContainer>
     );
 }

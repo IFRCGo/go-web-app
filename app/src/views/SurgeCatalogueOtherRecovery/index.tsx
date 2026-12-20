@@ -1,9 +1,10 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Section } from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -15,12 +16,12 @@ export function Component() {
         <SurgeCatalogueContainer
             heading={strings.recoveryHeading}
         >
-            <SurgeContentContainer
-                heading={strings.otherOverview}
+            <SurgeCatalogueSection
+                type="overview"
             >
                 <div>{strings.otherOverviewDetail}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </SurgeCatalogueSection>
+            <Section
                 heading={strings.technicalHeading}
             >
                 <div>
@@ -30,8 +31,6 @@ export function Component() {
                             link: (
                                 <Link
                                     href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EVGjsDkuPN1AjuiHEIPBAtIBeylQYJbOGqrUKoYZGBBsRg"
-                                    external
-                                    withLinkIcon
                                 >
                                     {strings.technicalLink}
                                 </Link>
@@ -39,17 +38,15 @@ export function Component() {
                         },
                     )}
                 </div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.rapidResponse}
+            </Section>
+            <SurgeCatalogueSection
+                type="roleProfile"
             >
                 <div>{strings.rapidResponseDetail}</div>
                 <ul>
                     <li>
                         <Link
                             href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EUbjt_mT-4tIr9UcmCRhLs4B71WUl7dazEtiTGccC-3rsQ"
-                            external
-                            withLinkIcon
                         >
                             {strings.otherLinkOne}
                         </Link>
@@ -57,14 +54,12 @@ export function Component() {
                     <li>
                         <Link
                             href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ebi1UtwPTMtKhNoPY0fh9QYBuzsLVRy_nGLss1E0NCSkSA"
-                            external
-                            withLinkIcon
                         >
                             {strings.otherLinkTwo}
                         </Link>
                     </li>
                 </ul>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

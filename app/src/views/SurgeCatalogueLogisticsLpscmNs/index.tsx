@@ -1,10 +1,10 @@
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { DataDisplay } from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -15,17 +15,17 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.logisticsNSTitle}
-            goBackFallbackLink="surgeCatalogueLogistics"
+            backLinkTo="surgeCatalogueLogistics"
         >
-            <SurgeContentContainer
-                heading={strings.logisticsNSCapacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.logisticsNSCapacityTextOne}</div>
                 <div>{strings.logisticsNSCapacityTextTwo}</div>
                 <div>{strings.logisticsNSCapacityTextThree}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.logisticsEmergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <ul>
                     <li>{strings.logisticsEmergencyServicesItemOne}</li>
@@ -36,16 +36,15 @@ export function Component() {
                     <li>{strings.logisticsEmergencyServicesItemSix}</li>
                     <li>{strings.logisticsEmergencyServicesItemSeven}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.logisticsDesignedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
-                <TextOutput
+                <DataDisplay
                     value={strings.logisticsDesignedForMobilizationValue}
                     label={strings.logisticsDesignedForMobilizationLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={(
                         <div>
                             <div>{strings.logisticsDesignedForProcurementValueOne}</div>
@@ -54,44 +53,35 @@ export function Component() {
                         </div>
                     )}
                     label={strings.logisticsDesignedForProcurementLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.logisticsDesignedForQAValue}
                     label={strings.logisticsDesignedForQALabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.logisticsDesignedForFleetValue}
                     label={strings.logisticsDesignedForFleetLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.logisticsDesignedForWarehousingValue}
                     label={strings.logisticsDesignedForWarehousingLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.logisticsDesignedForStockValue}
                     label={strings.logisticsDesignedForStockLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.logisticsDesignedForSupportValue}
                     label={strings.logisticsDesignedForSupportLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.logisticsAdditionalResources}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="additionalResources"
             >
                 <ul>
                     <li>
                         <Link
                             href="https://fednet.ifrc.org/en/resources/logistics/mobilization-of-goods/"
-                            external
-                            styleVariant="action"
-                            withLinkIcon
                         >
                             {strings.logisticsMobilizationOfReliefItems}
                         </Link>
@@ -99,9 +89,6 @@ export function Component() {
                     <li>
                         <Link
                             href="https://fednet.ifrc.org/en/resources/logistics/procurement/"
-                            external
-                            styleVariant="action"
-                            withLinkIcon
                         >
                             {strings.logisticsProcurement}
                         </Link>
@@ -109,9 +96,6 @@ export function Component() {
                     <li>
                         <Link
                             href="https://fednet.ifrc.org/en/resources/logistics/our-global-structure/DubaiLPSCM/global-fleet-base/vehicle-rental-programme/"
-                            external
-                            styleVariant="action"
-                            withLinkIcon
                         >
                             {strings.logisticsFleetServices}
                         </Link>
@@ -119,9 +103,6 @@ export function Component() {
                     <li>
                         <Link
                             href="https://fednet.ifrc.org/en/resources/logistics/our-global-structure/"
-                            external
-                            styleVariant="action"
-                            withLinkIcon
                         >
                             {strings.logisticsWarehousing}
                         </Link>
@@ -129,9 +110,6 @@ export function Component() {
                     <li>
                         <Link
                             href="https://fednet.ifrc.org/en/resources/logistics/contingency-stock/"
-                            external
-                            styleVariant="action"
-                            withLinkIcon
                         >
                             {strings.logisticsContingency}
                         </Link>
@@ -139,9 +117,6 @@ export function Component() {
                     <li>
                         <Link
                             href="https://fednet.ifrc.org/en/resources/logistics/logistics-training-and-workshop/"
-                            external
-                            styleVariant="action"
-                            withLinkIcon
                         >
                             {strings.logisticsSpecialized}
                         </Link>
@@ -154,9 +129,7 @@ export function Component() {
                             link: (
                                 <Link
                                     href="https://fednet.ifrc.org/en/resources/logistics/our-global-structure/"
-                                    external
-                                    withLinkIcon
-                                    withUnderline
+                                    variant="underline"
                                 >
                                     {strings.logisticsAdditionalResourcesContact}
                                 </Link>
@@ -164,7 +137,7 @@ export function Component() {
                         },
                     )}
                 </div>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

@@ -1,8 +1,8 @@
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -13,15 +13,15 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.infectionPreventionAndControlTitle}
-            goBackFallbackLink="surgeCatalogueHealth"
+            backLinkTo="surgeCatalogueHealth"
         >
-            <SurgeContentContainer
-                heading={strings.healthIPCCapacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.healthIPCDetail}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthIPCEmergencyServicesTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.healthIPCEmergencyServicesDetail1}</div>
                 <div>
@@ -34,28 +34,26 @@ export function Component() {
                     </ul>
                 </div>
                 <div>{strings.healthIPCEmergencyServicesDetail7}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthIPCDesignedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.healthIPCDesignedForDetail}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthIPCPersonnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.healthIPCTotalValue}
-                    label={strings.healthIPCTotalLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.healthIPCCompositionValue}
-                    label={strings.healthIPCCompositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthIPCStandardComponentsLabel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <ul>
                     <li>{strings.healthIPCStandardComponentsListItemOne}</li>
@@ -65,36 +63,32 @@ export function Component() {
                     <li>{strings.healthIPCStandardComponentsListItemFive}</li>
                     <li>{strings.healthIPCStandardComponentsListItemSix}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthIPCSpecificationsLabel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="weight"
                     value={strings.healthIPCSpecificationsWeightValue}
-                    label={strings.healthIPCSpecificationsWeightLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="volume"
                     value={strings.healthIPCSpecificationsVolumeValue}
-                    label={strings.healthIPCSpecificationsVolumeLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="cost"
                     value={strings.healthIPCSpecificationsCostValue}
-                    label={strings.healthIPCSpecificationsCostLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.healthIPCSpecificationsNsValue}
-                    label={strings.healthIPCSpecificationsNsLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthIPCVariationLabel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="variationOnConfiguration"
             >
                 <div>{strings.healthIPCVariationDescription}</div>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
 
         </SurgeCatalogueContainer>
     );

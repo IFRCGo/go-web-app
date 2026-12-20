@@ -1,11 +1,10 @@
-import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -13,46 +12,37 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = useMemo(
-        () => ([
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_01.jpg',
-                caption: strings.livelihoodImageOneCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_02.jpg',
-                caption: strings.livelihoodImageTwoCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_03.jpg',
-                caption: strings.livelihoodImageThreeCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_04.jpg',
-                caption: strings.livelihoodImageFourCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_05.jpg',
-                caption: strings.livelihoodImageFiveCaption,
-            },
-        ]),
-        [
-            strings.livelihoodImageOneCaption,
-            strings.livelihoodImageTwoCaption,
-            strings.livelihoodImageThreeCaption,
-            strings.livelihoodImageFourCaption,
-            strings.livelihoodImageFiveCaption,
-        ],
-    );
+    const imageList = [
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_01.jpg',
+            caption: strings.livelihoodImageOneCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_02.jpg',
+            caption: strings.livelihoodImageTwoCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_03.jpg',
+            caption: strings.livelihoodImageThreeCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_04.jpg',
+            caption: strings.livelihoodImageFourCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_05.jpg',
+            caption: strings.livelihoodImageFiveCaption,
+        },
+    ];
 
     return (
         <SurgeCatalogueContainer
             heading={strings.livelihoodServicesTitle}
-            goBackFallbackLink="surgeCatalogueLivelihoodServices"
+            backLinkTo="surgeCatalogueLivelihood"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.livelihoodCapacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.livelihoodCapacityTextOne}</div>
                 <div>
@@ -62,9 +52,7 @@ export function Component() {
                             link: (
                                 <Link
                                     href="https://www.livelihoodscentre.org/"
-                                    external
-                                    withLinkIcon
-                                    withUnderline
+                                    variant="underline"
                                 >
                                     {strings.livelihoodLink}
                                 </Link>
@@ -72,9 +60,7 @@ export function Component() {
                             livelihoodLink: (
                                 <Link
                                     href="https://www.livelihoodscentre.org/-/inundaciones-en-la-region-sur-de-paragu-1"
-                                    external
-                                    withLinkIcon
-                                    withUnderline
+                                    variant="underline"
                                 >
                                     {strings.livelihoodWhatLink}
                                 </Link>
@@ -90,9 +76,7 @@ export function Component() {
                             link: (
                                 <Link
                                     href="mailto:livelihoods@cruzroja.es"
-                                    external
-                                    withLinkIcon
-                                    withUnderline
+                                    variant="underline"
                                 >
                                     {strings.livelihoodEmailLink}
                                 </Link>
@@ -100,18 +84,18 @@ export function Component() {
                         },
                     )}
                 </div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.livelihoodEmergencyServicesTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.livelihoodEmergencyServicesTextOne}</div>
                 <div>{strings.livelihoodEmergencyServicesTextTwo}</div>
                 <div>{strings.livelihoodEmergencyServicesTextThree}</div>
                 <div>{strings.livelihoodEmergencyServicesTextFour}</div>
                 <div>{strings.livelihoodEmergencyServicesTextFive}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.livelihoodDesignedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.livelihoodDesignedForTextOne}</div>
                 <ul>
@@ -123,9 +107,9 @@ export function Component() {
                 <div>{strings.livelihoodDesignedForTextTwo}</div>
                 <div>{strings.livelihoodDesignedForTextThree}</div>
                 <div>{strings.livelihoodDesignedForTextFour}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.livelihoodPersonnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
                 <div>{strings.livelihoodPersonnelTextOne}</div>
                 <ul>
@@ -144,16 +128,15 @@ export function Component() {
                     <li>{strings.livelihoodPersonnelTextFourItemSix}</li>
                 </ul>
                 <div>{strings.livelihoodPersonnelTextFive}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.livelihoodSpecificationTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.livelihoodSpecificationValue}
-                    label={strings.livelihoodSpecificationLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }
