@@ -5,6 +5,7 @@ import {
 } from 'vitest';
 
 import ContainerStateContext from '#contexts/container-state';
+import tableLayoutStyles from '#next/base/TableLayout/styles.module.css';
 
 import MenuItem from '../MenuItem';
 import {
@@ -105,14 +106,15 @@ test('the forbidden combinations are compile errors', () => {
     expect(forbiddenCombinations).toBeTypeOf('function');
 });
 
-test('columns render their kinds; numbers align right and dates get a width', () => {
+test('columns render their kinds; numbers align right and dates and counts get their widths', () => {
     const html = renderToStaticMarkup(
         <Table data={reports} keySelector={keySelector} columns={columns} caption="Reports" />,
     );
     expect(html).toContain('href="/reports/1/"');
     expect(html).toContain(styles.numberCell);
     expect(html).toContain(styles.numberHeader);
-    expect(html).toContain('var(--go-ui-width-column-sm)');
+    expect(html).toContain('var(--go-ui-width-column-date)');
+    expect(html).toContain('var(--go-ui-width-column-count)');
     expect(html).toContain('aria-label="More actions"');
     expect(html).toContain('aria-label="More information"');
     expect(html).toMatch(/<caption[^>]*>Reports<\/caption>/);
@@ -130,7 +132,35 @@ test('stretch columns keep a minimum width', () => {
     expect(html).toContain(styles.stretchCell);
 });
 
-test('a column width is also its minimum', () => {
+test('a stretching column can take the free width while the cells beside it keep theirs', () => {
+    const html = renderToStaticMarkup(
+        <Table
+            data={reports}
+            keySelector={keySelector}
+            columns={[
+                createStringColumn<Report, number>('title', 'Title', (report) => report.title, { stretch: true }),
+                createStringColumn<Report, number>('status', 'Status', (report) => report.status),
+            ]}
+        />,
+    );
+    expect(html).toContain(tableLayoutStyles.stretchColumn);
+    expect(html).toContain(tableLayoutStyles.comfortableContent);
+    expect(html).toContain('--num-stretch-columns:1');
+});
+
+test('a table without a stretching column shares its width as usual', () => {
+    const html = renderToStaticMarkup(
+        <Table
+            data={reports}
+            keySelector={keySelector}
+            columns={[createStringColumn<Report, number>('status', 'Status', (report) => report.status)]}
+        />,
+    );
+    expect(html).not.toContain(tableLayoutStyles.stretchColumn);
+    expect(html).not.toContain(tableLayoutStyles.comfortableContent);
+});
+
+test('a scale width is the least width of a column of text, which stays automatic', () => {
     const html = renderToStaticMarkup(
         <Table
             data={reports}
@@ -138,8 +168,20 @@ test('a column width is also its minimum', () => {
             columns={[createStringColumn<Report, number>('title', 'Title', (report) => report.title, { width: 'xs' })]}
         />,
     );
-    expect(html).toContain('var(--go-ui-width-column-xs)');
+    expect(html).not.toContain('var(--go-ui-width-column-xs)');
     expect(html).toContain(styles.minWidthXs);
+});
+
+test('a value width is the exact width of its column', () => {
+    const html = renderToStaticMarkup(
+        <Table
+            data={reports}
+            keySelector={keySelector}
+            columns={[createStringColumn<Report, number>('code', 'Code', (report) => report.title, { width: 'code' })]}
+        />,
+    );
+    expect(html).toContain('var(--go-ui-width-column-code)');
+    expect(html).toContain(styles.minWidthCode);
 });
 
 test('a sorted column says so', () => {
@@ -216,6 +258,26 @@ test('sub-rows loaded on expand show a loading row until they arrive', () => {
     expect(loaded).not.toContain('aria-busy="true"');
 });
 
+test('a link cell without a page to open is plain text', () => {
+    const html = renderToStaticMarkup(
+        <Table
+            data={reports}
+            keySelector={keySelector}
+            columns={[
+                createLinkColumn<Report, number>(
+                    'title',
+                    'Title',
+                    (report) => report.title,
+                    (report) => (report.id === 1 ? `/reports/${report.id}/` : undefined),
+                ),
+            ]}
+        />,
+    );
+    expect(html).toMatch(/<a [^>]*href="\/reports\/1\/"/);
+    expect(html).toMatch(/<td[^>]*><span>Cyclone<\/span><\/td>/);
+    expect(html.match(/<a /g)).toHaveLength(1);
+});
+
 test('a column can leave its empty cells blank', () => {
     const html = renderToStaticMarkup(
         <Table
@@ -226,7 +288,7 @@ test('a column can leave its empty cells blank', () => {
             ]}
         />,
     );
-    expect(html).not.toContain('--');
+    expect(html).not.toMatch(/>--</);
     expect(html).toContain('<data class="');
 });
 

@@ -1,6 +1,19 @@
 .input-container {
     position: relative;
 
+    /* NOTE: out of view but still read as the input's name */
+    .hidden-label {
+        position: absolute;
+        margin: -1px;
+        border: 0;
+        padding: 0;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
     .input-section {
         align-items: center;
         transition: var(--go-ui-duration-transition-medium) var(--go-ui-color-gray-10) ease-in-out;
@@ -78,11 +91,6 @@
                 border-bottom-color: var(--go-ui-color-primary-red);
             }
         }
-    }
-
-    .input-hint {
-        color: var(--go-ui-color-text-light);
-        font-size: var(--go-ui-font-size-sm);
     }
 
     .input-error {

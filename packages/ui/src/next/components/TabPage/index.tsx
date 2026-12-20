@@ -2,6 +2,7 @@ import {
     useContext,
     useId,
     useMemo,
+    useState,
 } from 'react';
 import { ArrowLeftLineIcon } from '@ifrc-go/icons';
 
@@ -24,13 +25,17 @@ import Link from '../Link';
 import type { Props as PageProps } from '../Page';
 import TabActionsContext from '../Page/tabActions';
 
+import styles from './styles.module.css';
+
 interface BaseProps extends AsyncStateProps {
     className?: string;
     /** Ref to the tab's root element, for scrolling it into view */
     elementRef?: React.RefObject<HTMLDivElement | null>;
     /**
-     * Controls on the heading row. Without a heading they go to the end of the
-     * Page's tab row, or to a row above the content when there is no tab row
+     * Controls on the heading row. Without a heading they go to the nearest
+     * area for them above the content (the end of the tab's own navigation, a
+     * row under the Page's navigation and its last updated date, or the end of
+     * a form's header tab row), or to a row above the content when there is none
      */
     actions?: React.ReactNode;
     /** Disables every input in the tab */
@@ -40,7 +45,10 @@ interface BaseProps extends AsyncStateProps {
     children?: React.ReactNode;
 }
 
-/** A back link and a description belong to the tab's own title */
+/**
+ * A back link and a description belong to the tab's own title; navigation
+ * belongs to a tab without one
+ */
 type HeadingProps =
     | {
         /** The tab's own title, in the display look; its level follows nesting (h2 in a Page) */
@@ -48,11 +56,18 @@ type HeadingProps =
         /** A link back to the parent page, above the title; it always has the back look */
         backLink?: PageProps['backLink'];
         description?: React.ReactNode;
+        navigation?: never;
     }
     | {
         heading?: never;
         backLink?: never;
         description?: never;
+        /**
+         * The tab's own sub-navigation (a NavigationTabList), in a row above
+         * the content that ends with the actions of the tab and of its
+         * current sub-tab
+         */
+        navigation?: React.ReactNode;
     };
 
 export type Props = BaseProps & HeadingProps;
@@ -62,7 +77,8 @@ export type Props = BaseProps & HeadingProps;
  * stacked with the tab spacing. With a heading, for a page shown inside a tab
  * with its own title and back link, it is a <section> named by its heading,
  * and Sections inside get the next heading level. Without a heading, its
- * actions go to the end of the Page's tab row.
+ * actions go to the nearest area for them: the end of its own navigation, or
+ * a row under the Page's navigation.
  */
 function TabPage(props: Props) {
     const {
@@ -71,6 +87,7 @@ function TabPage(props: Props) {
         heading,
         backLink,
         description,
+        navigation,
         actions,
         disabled,
         readOnly,
@@ -79,10 +96,14 @@ function TabPage(props: Props) {
     } = props;
 
     const headingId = useId();
-    const { level, contextValue } = useNestedHeadingLevel();
+    const { level, contextValue } = useNestedHeadingLevel('display');
     const parentHeadingLevel = useContext(HeadingLevelContext);
 
     const tabActionsElement = useContext(TabActionsContext);
+    const [
+        subTabActionsElement,
+        setSubTabActionsElement,
+    ] = useState<HTMLDivElement | null>(null);
 
     const parentFormState = useContext(FormStateContext);
     const formState = useMemo<FormStateContextProps>(() => ({
@@ -96,7 +117,10 @@ function TabPage(props: Props) {
             {actions}
         </ListLayout>
     );
-    const showActionsInTabRow = !heading && !!actionList && !!tabActionsElement;
+    const showActionsInTabRow = !heading
+        && !navigation
+        && !!actionList
+        && !!tabActionsElement;
 
     let header: React.ReactNode;
     if (heading) {
@@ -129,6 +153,21 @@ function TabPage(props: Props) {
                 )}
             </ListLayout>
         );
+    } else if (navigation) {
+        header = (
+            <div className={styles.navigation}>
+                <div className={styles.tabList}>
+                    {navigation}
+                </div>
+                <div className={styles.tabActions}>
+                    {actionList}
+                    <div
+                        ref={setSubTabActionsElement}
+                        className={styles.subTabActions}
+                    />
+                </div>
+            </div>
+        );
     } else if (!showActionsInTabRow) {
         header = actionList;
     }
@@ -151,14 +190,18 @@ function TabPage(props: Props) {
                 <FormStateContext.Provider value={formState}>
                     <ContainerLayout
                         layout="block"
-                        spacing="3xl"
+                        spacing="4xl"
                         // eslint-disable-next-line react/jsx-props-no-spreading
                         {...getAsyncStateLayoutProps(asyncStateProps)}
                     >
                         <HeadingLevelContext.Provider
                             value={heading ? contextValue : parentHeadingLevel}
                         >
-                            {children}
+                            <TabActionsContext.Provider
+                                value={navigation ? subTabActionsElement : tabActionsElement}
+                            >
+                                {children}
+                            </TabActionsContext.Provider>
                         </HeadingLevelContext.Provider>
                     </ContainerLayout>
                 </FormStateContext.Provider>

@@ -28,6 +28,8 @@ export interface Props {
     inputSectionRef?: React.RefObject<HTMLDivElement | null>;
 
     label?: React.ReactNode;
+    /** Hides the label from view; it stays the input's accessible name */
+    withHiddenLabel?: boolean;
 
     icons?: React.ReactNode;
     input: React.ReactNode;
@@ -70,6 +72,7 @@ export interface Props {
     /** form: an input well; general: a bottom border; inline: no decoration (table cells) */
     variant?: InputVariant;
     spacing?: SpacingType;
+    spacingOffset?: number;
 
     withPadding?: boolean;
     /** Surface color token for the container root */
@@ -102,10 +105,12 @@ function InputContainer(props: Props) {
         role,
         ariaLabel,
         label,
+        withHiddenLabel,
         readOnly,
         required,
         variant = 'form',
         spacing,
+        spacingOffset = 0,
         prevValue,
         withPrevValue,
         highlightMode,
@@ -117,10 +122,11 @@ function InputContainer(props: Props) {
     const isRequired = required;
     const paddingClassName = getSpacingClassName({
         spacing,
-        offset: variant === 'general' ? -3 : -2,
+        offset: (variant === 'general' ? -3 : -2) + spacingOffset,
         modes: withoutInputSectionPadding ? [] : ['padding-inline'],
     });
-    // NOTE: the label of a boxed input lines up with the text inside the box (Figma)
+    // NOTE: the label and the messages of a boxed input line up with the text
+    // inside the box (Figma)
     const labelClassName = (variant === 'form' && !withoutInputSectionPadding)
         ? paddingClassName
         : undefined;
@@ -166,12 +172,14 @@ function InputContainer(props: Props) {
                 ? error
                 : undefined}
             spacing={spacing}
-            spacingOffset={-4}
+            // NOTE: the optical correction would close the label gap the designs keep
+            spacingOffset={spacingOffset - 5}
+            withoutSpacingOpticalCorrection
             backgroundColor={backgroundColor}
             withPadding={withPadding}
         >
             <InputLabel
-                className={labelClassName}
+                className={_cs(labelClassName, withHiddenLabel && styles.hiddenLabel)}
                 id={labelId}
                 htmlFor={inputId}
                 disabled={disabled}
@@ -187,19 +195,20 @@ function InputContainer(props: Props) {
                 elementRef={inputSectionRef}
                 before={icons}
                 after={actions}
-                spacingOffset={-3}
+                spacingOffset={spacingOffset - 3}
                 spacing={spacing}
             >
                 {input}
             </InlineLayout>
             {withPrevValue && prevValue && isDefined(highlightMode) && (
-                <TextLayout as="div" fontWeight="semibold">
+                <TextLayout as="div" className={labelClassName} fontWeight="semibold">
                     {prevValue}
                 </TextLayout>
             )}
             {!error && !warning && !errorOnTooltip && hint && (
                 <TextLayout
                     as="div"
+                    className={labelClassName}
                     id={hintId}
                     textColor="light"
                     textSize="sm"
@@ -208,12 +217,13 @@ function InputContainer(props: Props) {
                 </TextLayout>
             )}
             {!error && warning && (
-                <InputWarning id={warningId}>
+                <InputWarning className={labelClassName} id={warningId}>
                     {warning}
                 </InputWarning>
             )}
             {error && (
                 <InputError
+                    className={errorOnTooltip ? undefined : labelClassName}
                     id={errorId}
                     disabled={disabled}
                     floating={errorOnTooltip}

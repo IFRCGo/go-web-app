@@ -8,7 +8,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 
 | Entry point | Holds | Used by |
 |---|---|---|
-| `@ifrc-go/ui/next` | Exposed components: layouts (`ListView`, `InlineView`), container flavours (`Page`, `TabPage`, `Section`, `Card`, `FormSection`, `FieldGroup`, `ExpandableSection`, `Dialog`), text, values, actions, inputs, tables, charts, feedback, navigation, and helpers such as `useListState` and `useRepeatableList` | Views |
+| `@ifrc-go/ui/next` | Exposed components: layouts (`ListView`, `InlineView`), container flavours (`Page`, `TabPage`, `Section`, `Card`, `FormSection`, `FieldGroup`, `ExpandableSection`, `Dialog`), text, values, actions, inputs, filters (`FilterBar`), tables, charts, feedback, navigation, and helpers such as `useListState` and `useRepeatableList` | Views |
 | `@ifrc-go/ui/next/base` | Building blocks: `Raw*` primitives and `*Layout` parts (`ButtonLayout`, `ContainerLayout`, `InputContainer`, `TableLayout`, ...) | The library itself, and app wrappers in `app/src/components/**` |
 | `@ifrc-go/ui/next/print` | The print family for exports: `PrintPage`, `PrintSection`, `PrintHeading`, `PrintTableOfContents`, `PrintGrid`, `PrintCell`, `PrintDataDisplay`, `PrintDescription`, `PrintDiffText`, `PrintImage`, `PrintLink`, `PrintSignature` | Export views, the app's `PrintPage` wrapper and the app's print components |
 
@@ -29,14 +29,17 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 ### Few props: flavours, context and options objects
 
 - A different kind of container is a separate flavour (`Section`, `Card`, `FormSection`, ...), not a flag on one component.
+- A `Page` has two places for a tab list: `navigation` is the page's own navigation (a `NavigationTabList`, boxed tabs by default) at the top of the main area, and `headerTabs` is a tab list that belongs to the header, such as a form's steps.
 - `TabPage` is the root of routed tab content (a `Page`'s navigation outlet) and stacks it with the tab spacing. A page shown inside a tab that has its own title and back link sets its `heading` and `backLink`: the title keeps its own case and follows nesting, so Sections under it get the next level. A tab's own `actions` (without a `heading`) go to the end of the Page's tab row, and to a row above the tab's content when there is no tab row.
 - Anything that depends on position comes from context, and a prop only overrides it:
   - heading level from nesting (a `Card` inside a `Section` gets the next level), with the look from the flavour
   - `disabled`, `readOnly` and the input look from the surrounding `Page`, `FormSection`, section filters or table
-  - `pending`, `errored`, `empty` and `filtered` from the surrounding section
+  - `pending`, `errored`, `empty` and `filtered` from the surrounding section. A Section given a paged `list` (the `useListState` state, the response and its request state) shows the list's pagination and states itself, and its FilterBar clears the list's filters. A reload keeps the content in place, dimmed under the loading message (in a Section and in a Table on its own), so a page change does not move the page
   - the surface (light or dark), which switches text, links and icons to their on-dark colours
   - default state messages, the empty value (`--`) and internal links rendered through the app's router
 - Rare tweaks go in one `<area>Options` object (`layoutOptions`, `formatOptions`).
+- A building block's token props default to `md` (or to the context), and its `<tokenProp>Offset` props shift from that default, its own built-in offset included (`ChipLayout` with `textSizeOffset={-1}` sets small text). Exposed components pass offsets to their building blocks and never expose them.
+  - `TextLayout` and `ButtonLayout` are the exception to the `md` default: without a `textSize` they take the size of the text around them, so a link matches the sentence it sits in and the text in a tooltip follows the tooltip. Their `textSizeOffset` shifts a given `textSize` only, since an inherited size has no step on the scale to shift from.
 - An option is added to an exposed component only when several call sites need it. A one-off need is an app wrapper built from `/base`.
 
 ### Strict types
@@ -53,7 +56,23 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 - An input shows one message under it: the error, else the `warning` (a cross-field caution about that input), else the `hint`.
 - A `FieldGroup` has a heading column and an input column. Without a heading, the heading column stays empty, so its inputs line up with the rest of the form; `withFullWidth` spans the whole width for content that should.
 - A select-then-add picker sits in a `FieldGroup` whose heading also names the select (`ariaLabel`), so the select stays in the input column.
+- A table column of progress bars (`ProgressBar` with `withPercentage` and no heading) keeps one bar length: the percentage after each bar has a fixed width.
 - Tables load sub-rows lazily: `hasSubRows` decides which rows can expand, and `getSubRows` returns `undefined` while a row's sub-rows load. Column helpers take `invalidText`; `''` leaves a cell blank. A column's `width` is also its minimum, so a narrow screen scrolls the table instead of squeezing its columns.
+
+### Filters
+
+- A list, map or chart is filtered by a `FilterBar`, in its Section's `filterBar` slot or on its own. The filter inputs are its children: their labels become their placeholders, and stay their accessible names.
+- Its first row holds the inputs and ends with the `viewSwitch` (a `TabList` between views of the filtered content, such as map and list). Its second row holds the search (`searchText` with `onSearchTextChange`), Clear Filters and Apply Filters, and ends with the `actions`, such as an export of what is filtered.
+- Clear Filters takes `filtered` and `onClear` from the surrounding Section (its `filtered` and `onFiltersClear`, or its paged `list`); the FilterBar's own props override them.
+- Filters apply as they change, and Clear Filters shows while a filter is set. With `onApply`, the inputs wait for Apply Filters, which is enabled while `withUnappliedChanges` is set; Clear Filters then always shows, disabled while no filter is set.
+- `selectedFilters` shows the applied filters as tags that each remove their filter.
+
+### Text, figures and charts
+
+- A note, such as how a summary was made, is a light `Description` with an `icon`: the icon is a size larger than the text and the lines wrap beside it.
+- `SourceDisplay` credits the data of a section, chart or table on a quiet "Source:" line (`withMultipleSources` for "Sources:"); `LastUpdated` gives a small last-updated date for a heading row.
+- `KeyFigure` and `KeyFigureCard` show `pending` with a spinner in place of the value, so the figure keeps its size.
+- A `BarChart` label keeps to one line, cut short with its full text on hover, so every row has the same height. A `Legend` puts its label above the items (`block`) or before them on one line (`inline`).
 
 ### Change highlighting
 
@@ -63,7 +82,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 ### Names
 
 - A prop is named for what it is or does. Exposed props carry no styling words.
-- Slots: `heading`, `description`, `icon`, `actions`, `info`, `filters`, `footer`, `footerActions`, `before`, `after`.
+- Slots: `heading`, `description`, `icon`, `actions`, `info`, `filterBar`, `footer`, `footerActions`, `before`, `after`. Footer actions stay at the end of the footer, also in a narrow card.
 - Names follow a rule:
 
 | Kind | Rule | Examples |

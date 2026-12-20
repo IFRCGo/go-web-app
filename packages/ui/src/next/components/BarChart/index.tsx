@@ -81,15 +81,23 @@ function BarChart<DATUM>(props: Props<DATUM>) {
                 return (
                     <div key={row.key} className={styles.row}>
                         {tooltip && <TooltipLayout heading={row.label} description={tooltip} />}
-                        <div className={styles.label}>{row.label}</div>
-                        <div className={styles.track} aria-hidden>
-                            <div
-                                className={styles.bar}
-                                style={{
-                                    width: `${(Math.max(row.value, 0) / fullValue) * 100}%`,
-                                    backgroundColor: colorSelector?.(row.datum),
-                                }}
-                            />
+                        <div
+                            className={styles.label}
+                            // NOTE: the label keeps to one line; its full text shows on hover
+                            title={typeof row.label === 'string' ? row.label : undefined}
+                        >
+                            {row.label}
+                        </div>
+                        <div className={styles.barArea} aria-hidden>
+                            <div className={styles.track}>
+                                <div
+                                    className={styles.bar}
+                                    style={{
+                                        width: `${(Math.max(row.value, 0) / fullValue) * 100}%`,
+                                        backgroundColor: colorSelector?.(row.datum),
+                                    }}
+                                />
+                            </div>
                         </div>
                         <RawDisplay
                             className={styles.value}

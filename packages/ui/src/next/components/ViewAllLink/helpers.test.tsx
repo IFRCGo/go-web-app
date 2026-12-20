@@ -30,7 +30,7 @@ test('view all is an underlined link with the chevron', () => {
 
 test('sources and the update date carry their labels', () => {
     expect(renderToStaticMarkup(
-        <SourceDisplay sources={[{ label: 'ReliefWeb', href: 'https://reliefweb.int' }]} />,
+        <SourceDisplay>ReliefWeb</SourceDisplay>,
     )).toContain('Source');
     expect(renderToStaticMarkup(<LastUpdated date="2026-11-28" />)).toContain('Last updated');
 });

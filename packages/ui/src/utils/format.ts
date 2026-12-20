@@ -1,8 +1,8 @@
 import { isNotDefined } from '@togglecorp/fujs';
 
 /**
- * number: grouped digits (two decimals below 1,000, none above)
- * percent: a 0 to 100 value shown with a % sign and no decimals
+ * number: grouped digits (one decimal below 1,000, as in v2; none above)
+ * percent: a 0 to 100 value shown with a % sign and one decimal, as in v2
  * compact: abbreviated (1.2M); the full number is kept for screen readers
  */
 export type NumberFormatPreset = 'number' | 'percent' | 'compact';
@@ -24,13 +24,10 @@ export interface FormattedNumber {
 }
 
 function getDefaultFractionDigits(value: number, preset: NumberFormatPreset) {
-    if (preset === 'percent') {
-        return 0;
-    }
-    if (preset === 'compact') {
+    if (preset === 'percent' || preset === 'compact') {
         return 1;
     }
-    return Math.abs(value) < 1000 ? 2 : 0;
+    return Math.abs(value) < 1000 ? 1 : 0;
 }
 
 function formatWithIntl(

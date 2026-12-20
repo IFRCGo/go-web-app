@@ -21,7 +21,7 @@
             display: grid;
             --sidebar-size: 0;
 
-            &:not(.grid-content-with-sidebar) {
+            &:not(.grid-content-with-sidebar, .grid-content-with-proportions, .grid-content-with-carousel) {
                 /* stylelint-disable csstools/value-no-unknown-custom-properties */
                 grid-template-columns: repeat(
                     auto-fill,
@@ -52,18 +52,176 @@
                 --sidebar-size: calc(14rem + 30 * var(--go-ui-page-size-unit));
             }
 
+            /* NOTE: the items may shrink below their content, to cut it short */
+            &.grid-content-with-proportions {
+                /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties */
+                grid-template-columns: var(--column-proportions);
+
+                > * {
+                    min-width: 0;
+                }
+            }
+
+            /* NOTE: while the line fits every column at its minimum, the basis
+            clamps to zero and the items share it by their proportions; below
+            that, the basis outgrows the line and each item takes a line of its own */
+            &.grid-content-with-stackable-proportions {
+                display: flex;
+                flex-wrap: wrap;
+
+                /* stylelint-disable csstools/value-no-unknown-custom-properties */
+                > * {
+                    flex: 1 1 calc((var(--stack-width) - 100%) * 999);
+                }
+
+                > :nth-child(1) { flex-grow: var(--column-proportion-1, 1); }
+                > :nth-child(2) { flex-grow: var(--column-proportion-2, 1); }
+                > :nth-child(3) { flex-grow: var(--column-proportion-3, 1); }
+                > :nth-child(4) { flex-grow: var(--column-proportion-4, 1); }
+                > :nth-child(5) { flex-grow: var(--column-proportion-5, 1); }
+                > :nth-child(6) { flex-grow: var(--column-proportion-6, 1); }
+                /* stylelint-enable csstools/value-no-unknown-custom-properties */
+            }
+
+            /* NOTE: the padding keeps the items' shadows clear of the scroll
+            edge, and the negative margin keeps the items in line with the rest */
+            &.grid-content-with-carousel {
+                grid-auto-columns: min(
+                    100%,
+                    max(
+                        var(--min-item-size),
+                        /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties */
+                        calc((100% - var(--gap-space)) / var(--num-columns))
+                    )
+                );
+                grid-auto-flow: column;
+                grid-template-columns: none;
+                margin: calc(-1 * var(--go-ui-spacing-xs));
+                padding: var(--go-ui-spacing-xs);
+                overflow-x: auto;
+                overscroll-behavior-inline: contain;
+                scroll-padding-inline: var(--go-ui-spacing-xs);
+                scroll-snap-type: inline mandatory;
+
+                @media (prefers-reduced-motion: no-preference) {
+                    scroll-behavior: smooth;
+                }
+
+                > * {
+                    scroll-snap-align: start;
+                }
+            }
+
             &.grid-content-with-sidebar {
                 grid-template-columns: 1fr var(--sidebar-size);
 
                 &.sidebar-position-start {
                     grid-template-columns: var(--sidebar-size) 1fr;
                 }
+
+                /* NOTE: the sidebar adds no height, so the row is as tall as the main item */
+                &.sidebar-with-matched-height:not(.sidebar-position-start) > :last-child,
+                &.sidebar-with-matched-height.sidebar-position-start > :first-child {
+                    contain: size;
+                    /* NOTE: a scrollable card in it stops at the sidebar's height in place of the set one */
+                    --go-ui-height-scrollable-container: 100%;
+                }
             }
+        }
+
+        &.with-start-alignment .grid-content {
+            align-items: start;
+        }
+
+        &.with-centered-alignment .grid-content {
+            align-items: center;
+        }
+
+        &.with-end-alignment .grid-content {
+            align-items: end;
         }
 
         &.with-overflow {
             .grid-content {
                 overflow: auto;
+            }
+        }
+
+        /* NOTE: the scroll buttons are laid out beside the row, which then
+        needs no scrollbar; elsewhere the row keeps its scrollbar */
+        @supports selector(::scroll-button(*)) {
+            &.with-carousel {
+                display: grid;
+                align-items: center;
+                column-gap: var(--go-ui-spacing-sm);
+                grid-template-columns: auto minmax(0, 1fr) auto;
+
+                .grid-content-with-carousel {
+                    grid-column: 2;
+                    /* stylelint-disable-next-line plugin/no-unsupported-browser-features -- only browsers with scroll buttons get here */
+                    scrollbar-width: none;
+
+                    /* NOTE: the chevron is the background seen through a mask */
+                    &::scroll-button(*) {
+                        --chevron: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.17 12 8.22 7.05l1.42-1.41L16 12l-6.36 6.36-1.42-1.41z"/></svg>') center / var(--go-ui-height-icon-md) no-repeat;
+                        grid-row: 1;
+                        border: none;
+                        background-color: var(--go-ui-color-text-light);
+                        cursor: pointer;
+                        width: var(--go-ui-height-icon-lg);
+                        height: var(--go-ui-height-icon-lg);
+                        mask: var(--chevron);
+                    }
+
+                    &::scroll-button(*):hover {
+                        background-color: var(--go-ui-color-text);
+                    }
+
+                    /* NOTE: the mask would hide the outline, so it also lets
+                    through a ring just outside the button */
+                    &::scroll-button(*):focus-visible {
+                        --ring-size: calc(100% + 2 * (var(--go-ui-width-separator-md) + var(--go-ui-width-separator-sm)));
+                        outline: var(--go-ui-width-separator-md) solid var(--go-ui-color-primary-blue);
+                        outline-offset: var(--go-ui-width-separator-sm);
+                        mask:
+                            var(--chevron),
+                            linear-gradient(black, black) center / 100% 100% no-repeat,
+                            linear-gradient(black, black) center / var(--ring-size) var(--ring-size) no-repeat;
+                        mask-clip: no-clip;
+                        mask-composite: add, exclude;
+                    }
+
+                    @media (forced-colors: active) {
+                        &::scroll-button(*) {
+                            forced-color-adjust: none;
+                            background-color: ButtonText;
+                        }
+                    }
+
+                    &::scroll-button(*):disabled {
+                        opacity: var(--go-ui-opacity-disabled-element);
+                        cursor: default;
+                    }
+
+                    &::scroll-button(inline-start) {
+                        grid-column: 1;
+                        transform: scaleX(-1);
+                        content: '' / attr(data-previous-label);
+                    }
+
+                    &::scroll-button(inline-end) {
+                        grid-column: 3;
+                        content: '' / attr(data-next-label);
+                    }
+
+                    &:dir(rtl)::scroll-button(inline-start) {
+                        transform: none;
+                    }
+
+                    &:dir(rtl)::scroll-button(inline-end) {
+                        transform: scaleX(-1);
+                    }
+                }
             }
         }
     }
@@ -111,6 +269,27 @@
         &.with-centered-contents {
            align-items: center;
         }
+
+        /* NOTE: each item carries the gap above and below it, so the line sits in
+        its middle and an item's area (a stretched button target) is even */
+        &.with-separators {
+            /* NOTE: resolved on the list, as an item's own spacing would replace it */
+            /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties */
+            --separator-spacing: calc(var(--spec-spacing) + var(--spec-spacing-correction));
+
+            row-gap: 0;
+
+            /* stylelint-disable no-descending-specificity -- block items, not grid items */
+            > * {
+                position: relative;
+                padding-block: var(--separator-spacing);
+            }
+
+            > * + * {
+                border-block-start: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator);
+            }
+            /* stylelint-enable no-descending-specificity */
+        }
     }
 
     &.with-full-width {
@@ -141,6 +320,13 @@
 
                     &.sidebar-position-start {
                         grid-template-columns: 1fr;
+                    }
+
+                    /* NOTE: stacked under the main item, the sidebar has its own height again */
+                    &.sidebar-with-matched-height:not(.sidebar-position-start) > :last-child,
+                    &.sidebar-with-matched-height.sidebar-position-start > :first-child {
+                        contain: none;
+                        --go-ui-height-scrollable-container: inherit;
                     }
                 }
             }

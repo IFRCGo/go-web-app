@@ -9,6 +9,7 @@ import {
     previousValueClassName,
     resolveDisplayDiff,
 } from '#next/base/RawDisplay/diff';
+import TextLayout from '#next/base/TextLayout';
 import {
     getBackgroundColorClassName,
     getTextColorClassName,
@@ -32,6 +33,8 @@ interface BaseProps {
     description?: React.ReactNode;
     /** An explanation, behind an info icon next to the label */
     info?: React.ReactNode;
+    /** Controls after the value, such as a button that opens a breakdown */
+    actions?: React.ReactNode;
     /**
      * Which part is emphasised; defaults to the surrounding DataDisplayList,
      * then strong-label
@@ -46,6 +49,8 @@ interface BaseProps {
     /** contrast: a rounded background that stands out from the surface */
     surface?: 'contrast';
     withoutLabelColon?: boolean;
+    /** The value before its label, with no colon, as in "1,402 people reached" */
+    withValueFirst?: boolean;
 }
 
 /**
@@ -68,12 +73,14 @@ function DataDisplay(props: Props) {
         icon,
         description,
         info,
+        actions,
         variant: variantFromProps,
         status,
         textSize: textSizeFromProps,
         layout = 'inline',
         surface,
         withoutLabelColon,
+        withValueFirst,
         ...valueProps
     } = props;
 
@@ -90,15 +97,17 @@ function DataDisplay(props: Props) {
     const textSize = textSizeFromProps ?? list?.textSize;
 
     const Element = list ? 'div' : 'dl';
-    const withColon = layout === 'inline' && !withoutLabelColon;
+    const withColon = layout === 'inline' && !withoutLabelColon && !withValueFirst;
 
     return (
         <Element
             className={_cs(
                 styles.dataDisplay,
                 layout === 'block' && styles.blockLayout,
+                withValueFirst && styles.withValueFirst,
                 getTextSizeClassName(textSize),
                 surface === 'contrast' && styles.withSurface,
+                surface === 'contrast' && (textSize === 'sm' || textSize === 'xs') && styles.withCompactSurface,
                 surface === 'contrast' && getBackgroundColorClassName(getContrastBackground(background)),
                 className,
             )}
@@ -137,6 +146,11 @@ function DataDisplay(props: Props) {
                 {/* eslint-disable-next-line react/jsx-props-no-spreading */}
                 <RawDisplay {...rawDisplayProps} />
             </dd>
+            {actions && (
+                <dd className={styles.actions}>
+                    {actions}
+                </dd>
+            )}
             {prevDisplayProps && (
                 <dd className={_cs(styles.previousValue, previousValueClassName)}>
                     {/* eslint-disable-next-line react/jsx-props-no-spreading */}
@@ -144,9 +158,14 @@ function DataDisplay(props: Props) {
                 </dd>
             )}
             {description && (
-                <dd className={styles.description}>
+                <TextLayout
+                    as="dd"
+                    className={styles.description}
+                    textColor="light"
+                    textSize="sm"
+                >
                     {description}
-                </dd>
+                </TextLayout>
             )}
         </Element>
     );

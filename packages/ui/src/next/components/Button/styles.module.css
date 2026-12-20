@@ -3,4 +3,15 @@
     display: inline-flex;
     position: static;
     border-radius: var(--go-ui-border-radius-full);
+
+    /* NOTE: the target covers the nearest positioned container, its item */
+    &.with-stretched-target::after {
+        position: absolute;
+        inset: 0;
+        content: '';
+    }
+
+    &.with-stretched-target:hover::after {
+        background-color: var(--go-ui-color-background-hover);
+    }
 }

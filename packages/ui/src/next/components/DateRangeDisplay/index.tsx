@@ -1,13 +1,16 @@
 import { useContext } from 'react';
 import {
     _cs,
+    isDefined,
     isNotDefined,
 } from '@togglecorp/fujs';
 
 import DefaultsContext from '#contexts/defaults';
+import useTranslation from '#hooks/useTranslation';
 import RawDisplay from '#next/base/RawDisplay';
 import type { DateLike } from '#utils/common';
 
+import i18n from './i18n.json';
 import styles from './styles.module.css';
 
 export interface Props {
@@ -21,9 +24,9 @@ export interface Props {
 }
 
 /**
- * A start and end date, each in its own <time dateTime> element. A missing
- * end shows the empty value in its place; when both are missing the range
- * collapses to one empty value.
+ * A start and end date, each in its own <time dateTime> element, joined by
+ * "to" (a dash would read as part of the date format). Without an end it
+ * shows the start alone; when both are missing it shows one empty value.
  */
 function DateRangeDisplay(props: Props) {
     const {
@@ -34,6 +37,7 @@ function DateRangeDisplay(props: Props) {
         invalidText: invalidTextFromProps,
     } = props;
 
+    const strings = useTranslation(i18n);
     const { invalidText: defaultInvalidText } = useContext(DefaultsContext);
     const invalidText = invalidTextFromProps ?? defaultInvalidText;
 
@@ -49,13 +53,17 @@ function DateRangeDisplay(props: Props) {
                 format={format}
                 invalidText={invalidText}
             />
-            <span aria-hidden>-</span>
-            <RawDisplay
-                valueType="date"
-                value={endDate}
-                format={format}
-                invalidText={invalidText}
-            />
+            {isDefined(endDate) && (
+                <>
+                    <span>{strings.dateRangeSeparator}</span>
+                    <RawDisplay
+                        valueType="date"
+                        value={endDate}
+                        format={format}
+                        invalidText={invalidText}
+                    />
+                </>
+            )}
         </span>
     );
 }

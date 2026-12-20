@@ -6,10 +6,16 @@ import {
 
 import BlockLoading from '../BlockLoading';
 import KeyFigureCard from '../KeyFigureCard';
+import Legend from '../Legend';
+import LegendItem from '../LegendItem';
 import ProgressBar from '../ProgressBar';
 import StackedProgressBar from '../StackedProgressBar';
 import TopBanner from '../TopBanner';
 import Alert from '.';
+
+import legendStyles from '../Legend/styles.module.css';
+import legendItemStyles from '../LegendItem/styles.module.css';
+import progressBarStyles from '../ProgressBar/styles.module.css';
 
 function noop() {}
 
@@ -24,6 +30,8 @@ function forbiddenCombinations() {
             <Alert name="a" status="success" heading="Saved" onClose={noop} />
             {/* @ts-expect-error a status colour and a data colour exclude each other */}
             <ProgressBar value={1} totalValue={2} status="positive" color="red" />
+            {/* @ts-expect-error a variant and a status colour exclude each other */}
+            <ProgressBar value={1} totalValue={2} variant="primary" status="positive" />
             {/* @ts-expect-error the brand strip has no status */}
             <TopBanner variant="brand" status="warning">Notice</TopBanner>
             {/* @ts-expect-error progress fields come together */}
@@ -54,6 +62,49 @@ test('the progress bar gives screen readers a named meter', () => {
     expect(html).toContain('50%');
 });
 
+test('a legend item can keep its label to one line, with the full label on hover', () => {
+    const html = renderToStaticMarkup(
+        <LegendItem color="red" label="Food Security and Livelihoods" withEllipsis />,
+    );
+    expect(html).toContain(legendItemStyles.withEllipsis);
+    expect(html).toContain('title="Food Security and Livelihoods"');
+});
+
+test('a key figure card can lead with its label, which then heads its progress bar', () => {
+    const html = renderToStaticMarkup(
+        <KeyFigureCard label="Funding requirements" value={80} withLabelFirst progress={{ value: 27.8 }} />,
+    );
+    expect(html.indexOf('Funding requirements')).toBeLessThan(html.indexOf('>80<'));
+    expect(html.match(/Funding requirements/g)).toHaveLength(1);
+    expect(html.indexOf(progressBarStyles.track)).toBeLessThan(html.indexOf('27.8%'));
+});
+
+test('the progress bar can be thicker and divided into steps', () => {
+    const html = renderToStaticMarkup(
+        <ProgressBar value={3} totalValue={5} size="lg" steps={5} />,
+    );
+    expect(html).toContain(progressBarStyles.large);
+    expect(html.match(new RegExp(progressBarStyles.stepDivider, 'g'))).toHaveLength(4);
+    expect(renderToStaticMarkup(<ProgressBar value={3} totalValue={5} />))
+        .not.toContain(progressBarStyles.stepDivider);
+});
+
+test('the progress bar keeps one decimal, and puts it after the bar when it has no heading', () => {
+    const html = renderToStaticMarkup(<ProgressBar value={362} totalValue={1000} withPercentage />);
+    expect(html).toContain('36.2%');
+    expect(html).not.toContain('<span id=');
+    expect(html).toContain(progressBarStyles.barRow);
+    expect(html.indexOf(progressBarStyles.track)).toBeLessThan(html.indexOf('36.2%'));
+});
+
+test('the progress bar shows an unknown value as missing, not as zero', () => {
+    const html = renderToStaticMarkup(
+        <ProgressBar heading="Funding coverage" value={undefined} totalValue={100} withPercentage />,
+    );
+    expect(html).toContain('value="">--</data>');
+    expect(html).not.toContain('<meter');
+});
+
 test('a stacked bar with nothing to show does not stack its labels', () => {
     const html = renderToStaticMarkup(
         <StackedProgressBar
@@ -65,6 +116,33 @@ test('a stacked bar with nothing to show does not stack its labels', () => {
     );
     expect(html).not.toContain('width:0%');
     expect(html).toContain('Part 1');
+});
+
+test('a legend sits on a band only when asked', () => {
+    const items = [{ key: 'flood', label: 'Flood', color: 'blue' }];
+    const props = {
+        items,
+        keySelector: (item: typeof items[number]) => item.key,
+        labelSelector: (item: typeof items[number]) => item.label,
+        colorSelector: (item: typeof items[number]) => item.color,
+    };
+    // eslint-disable-next-line react/jsx-props-no-spreading
+    const band = renderToStaticMarkup(<Legend {...props} surface="contrast" />);
+    expect(band).toContain(legendStyles.withSurface);
+    // eslint-disable-next-line react/jsx-props-no-spreading
+    const plain = renderToStaticMarkup(<Legend {...props} />);
+    expect(plain).not.toContain(legendStyles.withSurface);
+    expect(plain).not.toContain(legendStyles.inlineLayout);
+    // eslint-disable-next-line react/jsx-props-no-spreading
+    const inline = renderToStaticMarkup(<Legend {...props} label="Projects" layout="inline" />);
+    expect(inline).toContain(legendStyles.inlineLayout);
+});
+
+test('a legend item can show an icon in its colour, and stand without a label', () => {
+    const html = renderToStaticMarkup(<LegendItem color="red" icon={<svg />} />);
+    expect(html).toContain(legendItemStyles.withIcon);
+    expect(html).toContain('<svg');
+    expect(html).not.toContain(legendItemStyles.label);
 });
 
 test('block loading has one status region', () => {

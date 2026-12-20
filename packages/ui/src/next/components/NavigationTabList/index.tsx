@@ -4,7 +4,7 @@ import TabListLayout from '#next/base/TabListLayout';
 
 import NavigationContext from './navigation';
 
-/** nav: the page navigation look (the default); tab, pill and step as in Tabs */
+/** tab: the page navigation look (the default); nav, pill and step as in Tabs */
 export type NavigationTabListVariant = 'nav' | 'tab' | 'pill' | 'step' | 'vertical';
 
 export interface Props {
@@ -24,7 +24,7 @@ function NavigationTabList(props: Props) {
     const {
         className,
         ariaLabel,
-        variant = 'nav',
+        variant = 'tab',
         children,
     } = props;
 

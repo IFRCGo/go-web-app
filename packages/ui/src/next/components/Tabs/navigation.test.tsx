@@ -5,6 +5,7 @@ import {
 } from 'vitest';
 
 import tabStyles from '#next/base/TabLayout/styles.module.css';
+import tabListStyles from '#next/base/TabListLayout/styles.module.css';
 
 import Breadcrumbs from '../Breadcrumbs';
 import Link from '../Link';
@@ -96,4 +97,18 @@ test('breadcrumbs are a labelled list ending at the current page', () => {
     expect(html).toContain('aria-label="Breadcrumb"');
     expect(html).toContain('<ol');
     expect(html).toMatch(/<li[^>]*aria-current="page"[^>]*>Nepal Floods<\/li>/);
+});
+
+test('a view switch is still a tab list, with the quiet view look', () => {
+    const html = renderToStaticMarkup(
+        <Tabs value="map" onChange={noop} variant="view">
+            <TabList>
+                <Tab name="map">Map view</Tab>
+                <Tab name="table">List view</Tab>
+            </TabList>
+        </Tabs>,
+    );
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain(tabListStyles.variantView);
+    expect(html.match(new RegExp(tabStyles.variantView, 'g'))).toHaveLength(2);
 });

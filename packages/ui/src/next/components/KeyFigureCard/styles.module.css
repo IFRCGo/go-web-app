@@ -10,4 +10,11 @@
     .progress {
         font-size: var(--go-ui-font-size-sm);
     }
+
+    /* NOTE: under a heading, the figure is centred in the rest of the card */
+    &.with-label-first .figure {
+        align-items: center;
+        flex-grow: 1;
+        justify-content: center;
+    }
 }

@@ -34,6 +34,13 @@ export interface Props {
         heading?: React.ReactNode;
         description?: React.ReactNode;
     };
+    /**
+     * Leads with the label as the card's heading, above the progress bar and
+     * the figure, for cards that sit beside other headed cards, as in a page header
+     */
+    withLabelFirst?: boolean;
+    /** Loading: the card keeps its icon and label, and a spinner holds the value's place */
+    pending?: boolean;
 }
 
 /**
@@ -52,9 +59,12 @@ function KeyFigureCard(props: Props) {
         icon,
         info,
         progress,
+        withLabelFirst,
+        pending,
     } = props;
 
     const infoNode = info && <MoreInfo heading={label}>{info}</MoreInfo>;
+    // NOTE: without an icon row, the info icon sits right after the value
     const figure = (
         <KeyFigure
             value={value}
@@ -63,8 +73,41 @@ function KeyFigureCard(props: Props) {
             label={label}
             supplement={supplement}
             textSize={textSize}
+            info={icon ? undefined : infoNode}
+            pending={pending}
         />
     );
+
+    if (withLabelFirst) {
+        const heading = (
+            <InlineLayout after={infoNode} contentAlignment="start">
+                {label}
+            </InlineLayout>
+        );
+        return (
+            <Card className={_cs(styles.keyFigureCard, styles.withLabelFirst, className)}>
+                {heading}
+                {progress && (
+                    <ProgressBar
+                        heading={progress.heading}
+                        description={progress.description}
+                        value={progress.value}
+                        totalValue={100}
+                        withPercentage
+                    />
+                )}
+                <KeyFigure
+                    className={styles.figure}
+                    value={value}
+                    format={format}
+                    formatOptions={formatOptions}
+                    supplement={supplement}
+                    textSize={textSize}
+                    pending={pending}
+                />
+            </Card>
+        );
+    }
 
     return (
         <Card className={_cs(styles.keyFigureCard, className)}>
@@ -73,11 +116,7 @@ function KeyFigureCard(props: Props) {
                     <span className={styles.icon}>{icon}</span>
                 </InlineLayout>
             )}
-            {icon ? figure : (
-                <InlineLayout after={infoNode} contentAlignment="start">
-                    {figure}
-                </InlineLayout>
-            )}
+            {figure}
             {progress && (
                 <ProgressBar
                     className={styles.progress}

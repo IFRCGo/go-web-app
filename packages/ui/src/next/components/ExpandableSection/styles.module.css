@@ -18,6 +18,32 @@
             grid-template-columns: [icon-start] auto [icon-end main-start] minmax(0, 1fr) [main-end indicator-start] auto [indicator-end];
         }
 
+        /* NOTE: the facts take a set share between the heading and the arrow,
+        so the facts and arrows of a list line up */
+        &.with-facts {
+            grid-template-columns: [main-start] minmax(0, 2fr) [main-end facts-start] minmax(0, 3fr) [facts-end indicator-start] auto [indicator-end];
+
+            &.with-icon {
+                grid-template-columns: [icon-start] auto [icon-end main-start] minmax(0, 2fr) [main-end facts-start] minmax(0, 3fr) [facts-end indicator-start] auto [indicator-end];
+            }
+
+            /* NOTE: the facts move under the heading where its share would get
+            narrower than a medium column */
+            @container (max-width: 48rem) {
+                grid-template-columns: [main-start] minmax(0, 1fr) [main-end indicator-start] auto [indicator-end];
+
+                &.with-icon {
+                    grid-template-columns: [icon-start] auto [icon-end main-start] minmax(0, 1fr) [main-end indicator-start] auto [indicator-end];
+                }
+
+                .facts {
+                    grid-row: auto;
+                    grid-column: main;
+                    padding-block-start: var(--go-ui-spacing-xs);
+                }
+            }
+        }
+
         &::-webkit-details-marker {
             display: none;
         }
@@ -43,12 +69,22 @@
             grid-column: main;
         }
 
+        .facts {
+            grid-row: 1;
+            grid-column: facts;
+            min-width: 0;
+        }
+
         .indicator {
             grid-row: 1;
             grid-column: indicator;
             transition: transform var(--go-ui-duration-transition-medium) ease-in-out;
             font-size: var(--go-ui-height-icon-multiplier);
         }
+    }
+
+    .details.with-facts {
+        container-type: inline-size;
     }
 
     .details[open] .summary .indicator {
@@ -90,5 +126,53 @@
                 min-width: 0;
             }
         }
+    }
+
+    /* NOTE: a text toggle sits at the end of its row, its arrow right after its label */
+    &.text-variant {
+        border: none;
+        border-radius: 0;
+        background-color: transparent;
+
+        /* NOTE: only the label and its arrow toggle, at the end of the row; the
+        arrow keeps close to its label, as the More / Less toggles do */
+        .summary {
+            column-gap: var(--go-ui-spacing-4xs);
+            margin-inline-start: auto;
+            padding: 0;
+            width: fit-content;
+            grid-template-columns: [main-start] max-content [main-end indicator-start] auto [indicator-end];
+        }
+
+        .content {
+            padding: var(--go-ui-spacing-sm) 0 0;
+        }
+
+        /* NOTE: the actions lead the row over the start of the full-width toggle row,
+        so the content still opens under both */
+        &.with-actions {
+            .details {
+                grid-row: 1;
+                grid-column: 1 / -1;
+            }
+
+            .actions {
+                grid-row: 1;
+                grid-column: 1;
+                height: auto;
+                padding-inline-end: 0;
+            }
+        }
+    }
+
+    /* NOTE: an open row sits flush on its content */
+    .details[open] .summary {
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+    }
+
+    /* NOTE: the whole row toggles the section, so it lights up on hover */
+    &:not(.text-variant) .summary:hover {
+        background-color: var(--go-ui-color-background-hover);
     }
 }

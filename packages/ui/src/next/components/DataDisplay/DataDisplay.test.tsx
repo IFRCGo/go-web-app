@@ -2,8 +2,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
     expect,
     test,
+    vi,
 } from 'vitest';
 
+import Popover from '#next/base/Popover';
+import type { Props as PortalProps } from '#next/base/Portal';
 import rawDisplayStyles from '#next/base/RawDisplay/styles.module.css';
 
 import DataDisplayList from '../DataDisplayList';
@@ -11,6 +14,14 @@ import KeyFigure from '../KeyFigure';
 import DataDisplay from '.';
 
 import styles from './styles.module.css';
+
+// NOTE: the server renderer has no portals (nor the Popover API), so the
+// popup renders in place
+vi.mock('#next/base/Portal', () => ({
+    default: function PortalStandIn({ children }: PortalProps) {
+        return children;
+    },
+}));
 
 function forbiddenCombinations() {
     return (
@@ -51,6 +62,23 @@ test('inside a list it becomes a dt/dd group and takes the list emphasis', () =>
     );
     expect(html).toMatch(/^<dl [^>]*><div [^>]*><dt/);
     expect(html).toMatch(new RegExp(`<dd class="[^"]*${styles.strong}`));
+});
+
+test('a fact in a popup stands on its own, outside the list around the trigger', () => {
+    const html = renderToStaticMarkup(
+        <DataDisplayList variant="strong-value">
+            <DataDisplay
+                label="Severity"
+                value={(
+                    <Popover parentRef={{ current: null }}>
+                        <DataDisplay label="Updated" value="Today" valueType="text" />
+                    </Popover>
+                )}
+            />
+        </DataDisplayList>,
+    );
+    expect(html).toMatch(new RegExp(`<dl [^>]*><dt class="[^"]*${styles.strong}[^"]*"><span[^>]*>Updated`));
+    expect(html).not.toMatch(new RegExp(`<dd class="[^"]*${styles.strong}[^"]*">(<[^>]*>)*Today`));
 });
 
 test('missing values show the empty value; block layout drops the colon', () => {
@@ -118,4 +146,17 @@ test('without the diff view, or without a change, nothing is highlighted', () =>
         expect(html).not.toContain(rawDisplayStyles.highlightUpdate);
         expect(html).not.toContain(styles.previousValue);
     });
+});
+
+test('the actions follow the value, before its description', () => {
+    const html = renderToStaticMarkup(
+        <DataDisplay
+            label="Staff"
+            value={12}
+            valueType="number"
+            actions={<button type="button">Breakdown</button>}
+            description="2025"
+        />,
+    );
+    expect(html).toMatch(new RegExp(`12</data></dd><dd class="${styles.actions}"><button[^>]*>Breakdown</button></dd><dd class="[^"]*${styles.description}[^"]*">2025`));
 });

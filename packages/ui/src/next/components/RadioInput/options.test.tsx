@@ -4,6 +4,8 @@ import {
     test,
 } from 'vitest';
 
+import specs from '#utils/specs.module.css';
+
 import BooleanInput from '../BooleanInput';
 import Checkbox from '../Checkbox';
 import Checklist from '../Checklist';
@@ -12,6 +14,8 @@ import Switch from '../Switch';
 import RadioInput from '.';
 
 import segmentStyles from '../SegmentInput/styles.module.css';
+import switchStyles from '../Switch/styles.module.css';
+import radioStyles from './styles.module.css';
 
 interface Option {
     key: string;
@@ -163,4 +167,95 @@ test('the segment label sits outside the track', () => {
     );
     const trackStart = html.indexOf(segmentStyles.track);
     expect(html.indexOf('View')).toBeLessThan(trackStart);
+});
+
+test('a switch stands on a contrast background only when asked', () => {
+    const withSurface = renderToStaticMarkup(
+        <Switch name="s" label="Storm track" value onChange={noop} surface="contrast" />,
+    );
+    expect(withSurface).toContain(switchStyles.withSurface);
+    const plain = renderToStaticMarkup(<Switch name="s" label="Storm track" value onChange={noop} />);
+    expect(plain).not.toContain(switchStyles.withSurface);
+});
+
+test('a radio group can lead with its labels and fade the options not chosen', () => {
+    const kpis = [{ key: 'a', label: '80' }, { key: 'b', label: '16' }];
+    const html = renderToStaticMarkup(
+        <RadioInput
+            name="kpi"
+            ariaLabel="KPIs"
+            options={kpis}
+            keySelector={(option) => option.key}
+            labelSelector={(option) => option.label}
+            value="a"
+            onChange={noop}
+            withLabelFirst
+            withEmphasizedSelection
+        />,
+    );
+    expect(html).toContain(radioStyles.withLabelFirst);
+    expect(html).toContain(radioStyles.withEmphasizedSelection);
+});
+
+test('a radio group can show its options as cards and make single options unavailable', () => {
+    const kpis = [{ key: 'a', label: '80', empty: false }, { key: 'b', label: '0', empty: true }];
+    const html = renderToStaticMarkup(
+        <RadioInput
+            name="kpi"
+            ariaLabel="KPIs"
+            options={kpis}
+            keySelector={(option) => option.key}
+            labelSelector={(option) => option.label}
+            descriptionSelector={() => 'Share of NS engaged'}
+            disabledSelector={(option) => option.empty}
+            value="a"
+            onChange={noop}
+            variant="card"
+        />,
+    );
+    expect(html).toContain(radioStyles.card);
+    expect(html).toContain(radioStyles.selected);
+    expect(html.match(/disabled=""/g)).toHaveLength(1);
+});
+
+test('a radio group can show its options as chips, without the radio', () => {
+    const items = [{ key: 'a', label: 'Africa' }, { key: 'b', label: 'Europe' }];
+    const html = renderToStaticMarkup(
+        <RadioInput
+            name="region"
+            ariaLabel="Regions"
+            options={items}
+            keySelector={(option) => option.key}
+            labelSelector={(option) => option.label}
+            value="a"
+            onChange={noop}
+            variant="chip"
+        />,
+    );
+    expect(html.match(new RegExp(radioStyles.chip, 'g'))).toHaveLength(2);
+    expect(html).toContain(specs.spacingRowGapPlain);
+    expect(html.match(new RegExp(radioStyles.selected, 'g'))).toHaveLength(1);
+    expect(html).not.toContain(radioStyles.icon);
+    expect(html.match(/type="radio"/g)).toHaveLength(2);
+});
+
+test('a radio group can show its options as text, the chosen one in the accent colour', () => {
+    const html = renderToStaticMarkup(
+        <RadioInput
+            name="sort"
+            ariaLabel="Sort by"
+            options={[{ key: 'a', label: 'Component' }, { key: 'b', label: 'Rating' }]}
+            keySelector={(option) => option.key}
+            labelSelector={(option) => option.label}
+            value="b"
+            onChange={noop}
+            variant="text"
+        />,
+    );
+    expect(html.match(new RegExp(radioStyles.text, 'g'))).toHaveLength(2);
+    expect(html).not.toContain(radioStyles.icon);
+    // NOTE: text keeps the correction for its hidden line space, unlike cards and chips
+    const optionList = html.match(/class="([^"]*)"><label/)?.[1];
+    expect(optionList).toContain(specs.spacingRowGap);
+    expect(optionList).not.toContain(specs.spacingRowGapPlain);
 });

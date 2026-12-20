@@ -27,6 +27,21 @@
         object-fit: contain;
     }
 
+    .placeholder {
+        display: block;
+        aspect-ratio: 4 / 3;
+    }
+
+    &.thumbnail-size {
+        flex-shrink: 0;
+        width: var(--go-ui-size-thumbnail);
+
+        .img-element {
+            aspect-ratio: 1;
+            height: var(--go-ui-size-thumbnail);
+        }
+    }
+
     &.small-size .img-element {
         height: 8rem;
     }

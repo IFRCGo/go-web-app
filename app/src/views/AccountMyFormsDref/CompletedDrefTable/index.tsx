@@ -7,6 +7,7 @@ import {
     createActionColumn,
     createDateColumn,
     createStringColumn,
+    FilterBar,
     Section,
     Table,
 } from '@ifrc-go/ui/next';
@@ -164,11 +165,13 @@ function CompletedDrefTable(props: Props) {
         <Section
             heading={strings.completedDrefTitle}
             actions={actions}
-            filters={(
-                <Filters
-                    value={rawFilter}
-                    onChange={setFilterField}
-                />
+            filterBar={(
+                <FilterBar>
+                    <Filters
+                        value={rawFilter}
+                        onChange={setFilterField}
+                    />
+                </FilterBar>
             )}
             list={{
                 state: filterState,

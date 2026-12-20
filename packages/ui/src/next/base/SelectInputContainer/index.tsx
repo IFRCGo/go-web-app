@@ -19,7 +19,10 @@ import i18n from '#components/SelectInputContainer/i18n.json';
 import useBlurEffect from '#hooks/useBlurEffect';
 import useKeyboard from '#hooks/useKeyboard';
 import useTranslation from '#hooks/useTranslation';
-import { getInputMessageIds } from '#next/utils/input';
+import {
+    getInputMessageIds,
+    useLabelAsPlaceholder,
+} from '#next/utils/input';
 import { extractInputContainerProps } from '#next/utils/inputs';
 
 import ButtonLayout from '../ButtonLayout';
@@ -160,6 +163,10 @@ function SelectInputContainer<
         optionSelector,
         multiSelect,
     } = selectInputContainerProps;
+    const {
+        placeholder: resolvedPlaceholder,
+        withHiddenLabel,
+    } = useLabelAsPlaceholder(inputContainerProps.label, placeholder);
 
     const options = optionsFromProps ?? (emptyList as OPTION[]);
     const strings = useTranslation(i18n);
@@ -281,6 +288,7 @@ function SelectInputContainer<
             <InputContainer
                 // eslint-disable-next-line react/jsx-props-no-spreading
                 {...inputContainerProps}
+                withHiddenLabel={withHiddenLabel}
                 elementRef={containerRef}
                 inputSectionRef={inputSectionRef}
                 inputId={inputId}
@@ -366,7 +374,9 @@ function SelectInputContainer<
                         onClick={handleSearchInputClick}
                         onFocus={() => onFocusedChange(true)}
                         onBlur={() => onFocusedChange(false)}
-                        placeholder={isTruthyString(valueDisplay) ? valueDisplay : placeholder}
+                        placeholder={isTruthyString(valueDisplay)
+                            ? valueDisplay
+                            : resolvedPlaceholder}
                         autoComplete="off"
                         onKeyDown={handleKeyDown}
                         autoFocus={autoFocus}

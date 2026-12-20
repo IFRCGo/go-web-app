@@ -15,4 +15,25 @@
         justify-content: center;
         gap: var(--go-ui-spacing-2xs);
     }
+
+    /* NOTE: a small pie keeps its legend beside it, in small text that wraps */
+    &.small {
+        flex-wrap: nowrap;
+        gap: var(--go-ui-spacing-xs);
+        /* NOTE: it shrinks beside other content, so its legend labels cut short */
+        min-width: 0;
+
+        .legend {
+            --legend-swatch-size: 0.5rem;
+
+            flex-basis: 0;
+            gap: var(--go-ui-spacing-4xs);
+            min-width: 0;
+
+            /* NOTE: each legend item sets its own size, so it is set on the items */
+            > * {
+                font-size: var(--go-ui-font-size-xs);
+            }
+        }
+    }
 }

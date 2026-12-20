@@ -5,6 +5,13 @@ import {
 } from '@togglecorp/fujs';
 
 import SurfaceContext from '#contexts/surface';
+import {
+    getSpacingClassName,
+    getSpacingValue,
+    getTextSizeClassName,
+    type SpacingType,
+    type TextSizeType,
+} from '#utils/style';
 
 import type {
     Fill,
@@ -23,6 +30,12 @@ export interface Props {
     tone?: Tone;
     fill?: Fill;
     withBorder?: boolean;
+    /** Defaults to md */
+    textSize?: TextSizeType;
+    textSizeOffset?: number;
+    /** Sets the block padding; defaults to md */
+    spacing?: SpacingType;
+    spacingOffset?: number;
     leadingClassName?: string;
     labelClassName?: string;
     trailingClassName?: string;
@@ -52,13 +65,17 @@ function ChipLayout(props: Props) {
         tone = 'neutral',
         fill = 'soft',
         withBorder = false,
+        textSize = 'md',
+        textSizeOffset,
+        spacing,
+        spacingOffset = 0,
         leadingClassName,
         labelClassName,
         trailingClassName,
         as: Element = 'span',
     } = props;
 
-    const { dark } = useContext(SurfaceContext);
+    const { dark, background } = useContext(SurfaceContext);
 
     return (
         <Element
@@ -69,9 +86,23 @@ function ChipLayout(props: Props) {
                 fill === 'soft' && styles.fillSoft,
                 withBorder && styles.withBorder,
                 dark && styles.onDark,
+                !dark && background === 'background' && styles.onBackground,
                 isDefined(trailing) && styles.withTrailing,
+                getTextSizeClassName(textSize, textSizeOffset),
+                // NOTE: md spacing gives the 4xs block padding of the design chip
+                getSpacingClassName({
+                    spacing,
+                    offset: spacingOffset - 5,
+                    modes: ['padding-block'],
+                    withoutOpticalCorrection: true,
+                }),
                 className,
             )}
+            // NOTE: the inline padding follows the spacing offset too, one step above the
+            // block padding's base, so a compact chip stays in proportion
+            style={{
+                '--padding-inline': getSpacingValue(spacing, spacingOffset - 1),
+            } as React.CSSProperties}
         >
             {isDefined(leading) && (
                 <span className={_cs(styles.leading, leadingClassName)}>

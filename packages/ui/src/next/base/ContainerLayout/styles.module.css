@@ -6,8 +6,7 @@
     }
 
     &.with-fixed-height {
-        /* FIXME: use variable */
-        max-height: 18rem;
+        max-height: var(--go-ui-height-scrollable-container);
     }
 
     /*
@@ -22,6 +21,27 @@
         >.before-container {
             border-bottom: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator);
         }
+    }
+
+    .centered-heading {
+        text-align: center;
+    }
+
+    /* NOTE: a section's description keeps to the content width, as in the designs */
+    .section-description {
+        max-width: var(--go-ui-width-content-max);
+    }
+
+    .centered-description {
+        margin-inline: auto;
+        max-width: var(--go-ui-width-content-max);
+    }
+
+    /* NOTE: a note that opens the section (no heading above it) sits up against
+    what comes before, such as the tab row, and apart from the description it
+    introduces, which stays in place */
+    .leading-note {
+        margin-block: calc(-1 * var(--go-ui-spacing-xl)) var(--go-ui-spacing-xl);
     }
 
     /* NOTE: lets controls up to about two spacings taller than the heading
@@ -47,15 +67,23 @@
             position: relative;
             min-height: var(--go-ui-content-min-height);
 
+            > .filters-stack > .filtered-content {
+                position: relative;
+                min-height: var(--go-ui-content-min-height);
+            }
+
             /* NOTE: the message sits over the stale content, which is dimmed
-            (the wrapper is display: contents, so its children take the opacity) */
-            .message {
+            (the wrapper is display: contents, so its children take the opacity);
+            child combinators keep the messages of nested containers in place */
+            > .message,
+            > .filters-stack > .filtered-content > .message {
                 position: absolute;
                 z-index: 1;
                 inset: 0;
             }
 
-            .overlay-content > * {
+            > .overlay-content > *,
+            > .filters-stack > .filtered-content > .overlay-content > * {
                 opacity: var(--go-ui-opacity-disabled-element);
             }
         }
@@ -73,10 +101,6 @@
                     overflow-block: auto;
                 }
             }
-        }
-
-        .filters {
-            align-items: end;
         }
     }
 

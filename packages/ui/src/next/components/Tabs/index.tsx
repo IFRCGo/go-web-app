@@ -11,7 +11,10 @@ import TabContext, {
     type TabVariant,
 } from '#contexts/tabs';
 
-/** tab: underlined tabs (the default); pill: rounded tabs; step: numbered form steps */
+/**
+ * tab: underlined tabs (the default); pill: rounded tabs; view: a quiet switch
+ * between views of the same content (map or list); step: numbered form steps
+ */
 export type TabsVariant = Exclude<TabVariant, 'nav'>;
 
 export interface Props<VALUE extends TabKey> {

@@ -105,6 +105,8 @@ function MenuItem<const NAME>(props: Props<NAME>) {
             className={className}
             tone="neutral"
             fill="none"
+            // NOTE: a step more room than a button, so menu items are easy to tell apart
+            spacingOffset={1}
             before={choice ? (
                 <span className={styles.choiceBefore}>
                     <CheckLineIcon

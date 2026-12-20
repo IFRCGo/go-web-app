@@ -115,6 +115,10 @@ export function LinkCell(props: ValueCellBase & {
     if (!label) {
         return <RawDisplay className={className} value={undefined} invalidText={invalidText} />;
     }
+    // NOTE: a record without a page to open reads as plain text, not as a link
+    if (!href) {
+        return <span className={className}>{label}</span>;
+    }
     return (
         <Link className={className} href={href} variant="underline">
             {label}

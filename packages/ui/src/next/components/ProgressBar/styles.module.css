@@ -12,6 +12,7 @@
         gap: var(--go-ui-spacing-sm);
     }
 
+
     .meter {
         position: absolute;
         clip-path: inset(50%);
@@ -22,9 +23,10 @@
     }
 
     .track {
+        position: relative;
         border-radius: var(--go-ui-border-radius-md);
         background-color: var(--go-ui-color-separator);
-        height: 0.5rem;
+        height: var(--go-ui-height-progress-bar-md);
 
         .bar {
             transition: var(--go-ui-duration-transition-medium) width ease-in-out;
@@ -32,11 +34,42 @@
             background-color: var(--bar-color);
             height: 100%;
         }
+
+        /* NOTE: a dotted line in the surface colour cuts the track and the bar at each step */
+        .step-divider {
+            position: absolute;
+            transform: translateX(-50%);
+            inset-block: 0;
+            border-inline-start: var(--go-ui-width-separator-sm) dotted var(--go-ui-color-foreground);
+        }
     }
 
-    .description {
-        color: var(--go-ui-color-text-light);
-        font-size: var(--go-ui-font-size-sm);
+    &.large .track {
+        height: var(--go-ui-height-progress-bar-lg);
+    }
+
+    .bar-row {
+        display: flex;
+        align-items: center;
+        gap: var(--go-ui-spacing-xs);
+
+        .track {
+            flex-grow: 1;
+        }
+
+        /* NOTE: room for the widest percentage, so bars side by side (as in a
+        table column) keep one length whatever their numbers */
+        .percentage {
+            flex-shrink: 0;
+            min-width: 5ch;
+            text-align: end;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+
+    &.primary {
+        --bar-color: var(--go-ui-color-primary-red);
     }
 
     &.positive {

@@ -1,4 +1,10 @@
 .page-header {
+    /* NOTE: keeps the gap after the breadcrumbs row when there is none, so the title sits as low as in the designs */
+    .without-top-row {
+        /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties */
+        padding-block-start: calc(var(--spec-spacing) + var(--spec-spacing-correction));
+    }
+
     .heading-group {
         margin: 0;
     }

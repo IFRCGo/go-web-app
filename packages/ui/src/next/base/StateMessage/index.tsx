@@ -82,6 +82,7 @@ function StateMessage(props: Props) {
                 compact={compact}
                 layout={layout}
                 icon={withoutIcon ? undefined : <AnalysisIcon />}
+                muted
                 title={messages?.filtered
                     ?? defaultMessages.filtered
                     ?? strings.messageTitleFilteredDataNotAvailable}
@@ -95,6 +96,7 @@ function StateMessage(props: Props) {
             compact={compact}
             layout={layout}
             icon={withoutIcon ? undefined : <AnalysisIcon />}
+            muted
             title={messages?.empty ?? defaultMessages.empty ?? strings.messageTitleDataNotAvailable}
         />
     );

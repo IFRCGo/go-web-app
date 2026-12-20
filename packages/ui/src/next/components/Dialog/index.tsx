@@ -59,7 +59,7 @@ type NameProps =
 export type Props = BaseProps & NameProps & ContentLayoutProps;
 
 // NOTE: a dialog starts its own outline: its heading is h2 and what it holds sits below it
-const dialogHeadingLevel = { level: 2 } as const;
+const dialogHeadingLevel = { level: 2, variant: 'card' } as const;
 
 /**
  * A modal dialog on the native <dialog> element: it is shown while mounted,

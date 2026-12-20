@@ -10,6 +10,8 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
+import DataDisplayListContext from '#contexts/data-display-list';
+
 import Portal from '../Portal';
 
 import styles from './styles.module.css';
@@ -135,7 +137,11 @@ function Popover(props: Props) {
                 style={anchorStyle}
                 className={_cs(styles.popup, className)}
             >
-                {children}
+                {/* NOTE: a popup is its own region, so the facts in it do not
+                join or take the emphasis of a list around the trigger */}
+                <DataDisplayListContext.Provider value={undefined}>
+                    {children}
+                </DataDisplayListContext.Provider>
             </div>
             <div
                 popover={popoverValue}

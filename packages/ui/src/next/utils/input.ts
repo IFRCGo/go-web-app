@@ -39,7 +39,7 @@ export interface CommonInputProps<NAME> {
     readOnly?: boolean;
     /** Shows the asterisk and sets aria-required */
     required?: boolean;
-    /** Defaults to the look of the surroundings: form, general (filters) or inline (table cells) */
+    /** Defaults to the look of the surroundings: form (forms, filters), general or inline */
     variant?: InputVariant;
 }
 
@@ -94,5 +94,18 @@ export function useInputState(options: InputStateOptions) {
         inputId,
         ...messageIds,
         invalid: !!options.error,
+    };
+}
+
+/**
+ * In a filter row the label becomes the placeholder: it is hidden but stays the
+ * input's accessible name, and fills in for a missing placeholder
+ */
+export function useLabelAsPlaceholder(label: React.ReactNode, placeholder: string | undefined) {
+    const { withLabelsAsPlaceholders } = useContext(FormStateContext);
+    const withHiddenLabel = !!withLabelsAsPlaceholders && isDefined(label) && label !== false;
+    return {
+        placeholder: placeholder ?? (withHiddenLabel && typeof label === 'string' ? label : undefined),
+        withHiddenLabel,
     };
 }

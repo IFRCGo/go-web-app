@@ -9,11 +9,22 @@
         align-items: stretch;
         flex-direction: column;
         flex-wrap: nowrap;
+        row-gap: var(--go-ui-spacing-4xs);
     }
 
     &.with-surface {
         border-radius: var(--go-ui-border-radius-md);
         padding: var(--go-ui-spacing-2xs) var(--go-ui-spacing-sm);
+
+        /* NOTE: a boxed label reads as the box's title, so it gets more room */
+        &.block-layout {
+            row-gap: var(--go-ui-spacing-2xs);
+        }
+
+        /* NOTE: small text keeps its padding in proportion */
+        &.with-compact-surface {
+            padding: var(--go-ui-spacing-3xs) var(--go-ui-spacing-xs);
+        }
     }
 
     .label {
@@ -43,6 +54,12 @@
         margin: 0;
     }
 
+    .actions {
+        display: inline-flex;
+        align-self: center;
+        margin: 0;
+    }
+
     .highlighted {
         border-radius: var(--go-ui-border-radius-sm);
         padding-inline: var(--go-ui-spacing-3xs);
@@ -59,11 +76,22 @@
 
     .description {
         flex-basis: 100%;
-        color: var(--go-ui-color-text-light);
-        font-size: var(--go-ui-font-size-sm);
     }
 
     .strong {
         font-weight: var(--go-ui-font-weight-semibold);
+    }
+
+    /* NOTE: the label stays first in the markup, so it is still read before the value */
+    &.with-value-first {
+        .label {
+            order: 1;
+        }
+
+        .actions,
+        .previous-value,
+        .description {
+            order: 2;
+        }
     }
 }

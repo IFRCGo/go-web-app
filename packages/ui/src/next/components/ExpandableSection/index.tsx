@@ -29,6 +29,15 @@ interface BaseProps {
     /** Shown before the heading */
     icon?: React.ReactNode;
     /**
+     * Facts about the content on the summary row, such as its budget; they
+     * toggle the section with the heading and take three fifths of the row
+     * before the arrow, so the facts of a list line up, and move under the
+     * heading on narrow sections
+     */
+    summary?: React.ReactNode;
+    /** A smaller heading, for a list of sections under a heading of their own */
+    withCompactHeading?: boolean;
+    /**
      * Controls on the summary row, such as a rating or a switch; they stay
      * visible while collapsed and do not toggle the section
      */
@@ -38,6 +47,13 @@ interface BaseProps {
     name?: string;
     initiallyExpanded?: boolean;
     onExpansionChange?: (expanded: boolean) => void;
+    /**
+     * card (the default): a bordered box headed by its heading, its actions
+     * at the end; text: a text toggle with no box at the end of its row (its
+     * actions at the start), at the size of the text around it, for extra
+     * content such as a list of sources
+     */
+    variant?: 'card' | 'text';
 }
 
 export type Props = BaseProps & ContentLayoutProps;
@@ -54,55 +70,84 @@ function ExpandableSection(props: Props) {
         heading,
         description,
         icon,
+        summary,
+        withCompactHeading,
         actions,
         children,
         name,
         initiallyExpanded,
         onExpansionChange,
+        variant = 'card',
         layout = 'block',
         layoutOptions,
     } = props;
 
-    const { level, contextValue } = useNestedHeadingLevel();
+    const headingVariant = withCompactHeading ? 'group' : 'card';
+    const { level, contextValue } = useNestedHeadingLevel(headingVariant);
     const parentHeadingLevel = useContext(HeadingLevelContext);
     const headingId = useId();
     const descriptionId = useId();
+    const summaryId = useId();
 
     // NOTE: the layout union pairs each layout with its options
     const contentLayoutProps = { layout, ...layoutOptions } as ListLayoutProps;
     const withDescription = !!description;
+    const withSummary = !!summary;
     const withActions = !!actions;
+    const describedBy = [
+        withDescription ? descriptionId : undefined,
+        withSummary ? summaryId : undefined,
+    ].filter(isDefined).join(' ');
 
     return (
         <div
             id={id}
             className={_cs(
                 styles.expandableSection,
+                variant === 'text' && styles.textVariant,
                 withActions && styles.withActions,
                 className,
             )}
         >
             <details
-                className={styles.details}
+                className={_cs(
+                    styles.details,
+                    withSummary && styles.withFacts,
+                )}
                 name={name}
                 open={initiallyExpanded}
                 onToggle={(event) => onExpansionChange?.(event.currentTarget.open)}
             >
                 <summary
-                    className={_cs(styles.summary, isDefined(icon) && styles.withIcon)}
-                    // NOTE: named by the heading alone; the description is read after it
-                    aria-labelledby={withDescription ? headingId : undefined}
-                    aria-describedby={withDescription ? descriptionId : undefined}
+                    className={_cs(
+                        styles.summary,
+                        isDefined(icon) && styles.withIcon,
+                        withSummary && styles.withFacts,
+                    )}
+                    // NOTE: named by the heading alone; the description and facts are read after it
+                    aria-labelledby={describedBy ? headingId : undefined}
+                    aria-describedby={describedBy || undefined}
                 >
                     {icon && <span className={styles.icon} aria-hidden>{icon}</span>}
-                    <Heading
-                        className={styles.heading}
-                        id={headingId}
-                        level={level}
-                        variant="card"
-                    >
-                        {heading}
-                    </Heading>
+                    {variant === 'text' ? (
+                        <TextLayout
+                            className={styles.heading}
+                            id={headingId}
+                            as="span"
+                            fontWeight="medium"
+                        >
+                            {heading}
+                        </TextLayout>
+                    ) : (
+                        <Heading
+                            className={styles.heading}
+                            id={headingId}
+                            level={level}
+                            variant={headingVariant}
+                        >
+                            {heading}
+                        </Heading>
+                    )}
                     {withDescription && (
                         <TextLayout
                             className={styles.description}
@@ -112,6 +157,11 @@ function ExpandableSection(props: Props) {
                         >
                             {description}
                         </TextLayout>
+                    )}
+                    {withSummary && (
+                        <span id={summaryId} className={styles.facts}>
+                            {summary}
+                        </span>
                     )}
                     <ArrowDownSmallFillIcon className={styles.indicator} />
                 </summary>

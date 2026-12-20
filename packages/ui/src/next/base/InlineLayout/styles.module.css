@@ -10,11 +10,12 @@
         align-items: end;
     }
 
+    /* NOTE: flex, so an icon, badge or button in a slot centres on the content
+    instead of sitting on a text line (which lifts it by the descender) */
     .after-content,
     .before-content {
-        svg {
-            display: flex;
-        }
+        display: flex;
+        align-items: center;
     }
 
     .before-content:empty {
@@ -25,12 +26,15 @@
         display: none;
     }
 
+    /* NOTE: the content may shrink to nothing unless a caller sets a floor
+    (a button keeps its longest word), here and on the children below */
+    /* stylelint-disable csstools/value-no-unknown-custom-properties */
     &:has(> .after-content:not(:empty)):not(:has(> .before-content)) {
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(var(--inline-layout-content-min-width, 0), 1fr) auto;
     }
 
     &:has(> .before-content:not(:empty)):not(:has(> .after-content)) {
-        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-columns: auto minmax(var(--inline-layout-content-min-width, 0), 1fr);
     }
 
     &:has(> .before-content:not(:empty)):has(> .after-content:not(:empty)) {
@@ -38,19 +42,21 @@
     }
 
     &:has(> .before-content:empty):has(> .after-content:empty) {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(var(--inline-layout-content-min-width, 0), 1fr);
     }
 
     &:has(> .after-content:not(:empty)):has(> .before-content:empty) {
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(var(--inline-layout-content-min-width, 0), 1fr) auto;
     }
 
     &:has(> .before-content:not(:empty)):has(> .after-content:empty) {
-        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-columns: auto minmax(var(--inline-layout-content-min-width, 0), 1fr);
     }
+    /* stylelint-enable csstools/value-no-unknown-custom-properties */
 
     .children {
-        min-width: 0;
+        /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties */
+        min-width: var(--inline-layout-content-min-width, 0);
         overflow-x: auto;
         overflow-y: hidden;
 

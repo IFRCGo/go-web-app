@@ -25,6 +25,7 @@ const variantToClassName: Record<TabVariant, string> = {
     pill: styles.variantPill,
     step: styles.variantStep,
     nav: styles.variantNav,
+    view: styles.variantView,
     vertical: styles.variantVertical,
     'vertical-compact': styles.variantVerticalCompact,
 };
@@ -34,6 +35,7 @@ const variantToSpacingOffset: Record<TabVariant, number> = {
     pill: 0,
     step: -1,
     nav: 0,
+    view: 0,
     vertical: 0,
     'vertical-compact': -2,
 };
@@ -57,7 +59,7 @@ function TabLayout(props: Props) {
     const {
         tone = 'primary',
         variant = 'nav',
-        spacingOffset = variantToSpacingOffset[variant],
+        spacingOffset = 0,
         className,
         disabled,
         children,
@@ -69,13 +71,14 @@ function TabLayout(props: Props) {
         errored,
         after,
         beforeContainerClassName,
+        childrenContainerClassName,
         ...inlineLayoutProps
     } = props;
 
     const wrapperSpacingClassName = getSpacingClassName({
         modes: ['padding-inline'],
         spacing,
-        offset: -5,
+        offset: spacingOffset - 5,
     });
 
     const tabContent = (
@@ -85,6 +88,7 @@ function TabLayout(props: Props) {
             withPadding={!(withoutPadding
                 || variant === 'vertical-compact'
                 || variant === 'nav'
+                || variant === 'view'
             )}
             className={_cs(
                 styles.tabLayout,
@@ -97,7 +101,11 @@ function TabLayout(props: Props) {
                 className,
             )}
             beforeContainerClassName={_cs(styles.before, beforeContainerClassName)}
-            spacingOffset={spacingOffset}
+            childrenContainerClassName={_cs(
+                variant === 'step' && styles.stepLabel,
+                childrenContainerClassName,
+            )}
+            spacingOffset={variantToSpacingOffset[variant] + spacingOffset}
             withAdditionalInlinePadding={variant === 'pill'}
             after={(
                 <>

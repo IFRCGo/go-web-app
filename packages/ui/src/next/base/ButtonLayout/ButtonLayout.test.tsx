@@ -5,6 +5,7 @@ import {
 } from 'vitest';
 
 import SurfaceContext from '#contexts/surface';
+import TextLayout from '#next/base/TextLayout';
 import specs from '#utils/specs.module.css';
 
 import ButtonLayout from '.';
@@ -33,6 +34,24 @@ test('switches to on-dark colours inside a dark surface', () => {
         </SurfaceContext.Provider>,
     );
     expect(html).toContain(styles.onDark);
+});
+
+test('takes the light look inside light text, until a nearer text sets its own colour', () => {
+    const light = renderToStaticMarkup(
+        <TextLayout textColor="light">
+            <ButtonLayout shape="inline">Methodology</ButtonLayout>
+        </TextLayout>,
+    );
+    expect(light).toContain(styles.inLightText);
+
+    const reset = renderToStaticMarkup(
+        <TextLayout textColor="light">
+            <TextLayout textColor="default">
+                <ButtonLayout shape="inline">Methodology</ButtonLayout>
+            </TextLayout>
+        </TextLayout>,
+    );
+    expect(reset).not.toContain(styles.inLightText);
 });
 
 test('pills sit three spacing steps below md (2xs), text-like buttons five (4xs)', () => {

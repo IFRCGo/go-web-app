@@ -22,9 +22,9 @@ describe('numbers', () => {
         expect(render(<RawDisplay valueType="number" value={2400000} format="compact" />))
             .toBe('<data value="2400000" role="img" aria-label="2,400,000">2.4M</data>');
     });
-    test('percent rounds and adds the sign', () => {
+    test('percent keeps one decimal and adds the sign', () => {
         expect(render(<RawDisplay valueType="number" value={64.27} format="percent" />))
-            .toBe('<data value="64.27">64%</data>');
+            .toBe('<data value="64.27">64.3%</data>');
     });
 });
 

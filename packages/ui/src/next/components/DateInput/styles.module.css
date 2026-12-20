@@ -1,0 +1,26 @@
+.date-input {
+    display: grid;
+    align-items: center;
+    width: 100%;
+
+    > * {
+        grid-area: 1 / 1;
+    }
+
+    .placeholder {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--go-ui-color-gray-60);
+        pointer-events: none;
+    }
+
+    /* NOTE: hides the browser's date format under the placeholder until the input has focus */
+    &.empty .input:not(:focus) {
+        color: transparent;
+    }
+
+    &.empty:focus-within .placeholder {
+        visibility: hidden;
+    }
+}

@@ -1,7 +1,8 @@
 import { createContext } from 'react';
 
-// NOTE: private to Page and TabPage: the trailing area of the page's tab row,
-// where a tab's own actions go; null when the page has no navigation
+// NOTE: private to Page and TabPage: the nearest area for a tab's own actions
+// (the end of the row under the Page's navigation, of a form's header tab row,
+// or of a TabPage's navigation); null when there is none
 const TabActionsContext = createContext<HTMLElement | null>(null);
 
 export default TabActionsContext;

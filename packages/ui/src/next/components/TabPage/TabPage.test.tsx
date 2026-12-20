@@ -16,6 +16,7 @@ import TabPage from '.';
 
 import headingStyles from '../Heading/styles.module.css';
 import pageStyles from '../Page/styles.module.css';
+import styles from './styles.module.css';
 
 // NOTE: the server renderer has no portals, so a stand-in renders the portal
 // in place and names its container
@@ -24,6 +25,24 @@ vi.mock('#next/base/Portal', () => ({
         return <div data-portal-into={(container as Element).id}>{children}</div>;
     },
 }));
+
+test('a page header without key figures or header tabs keeps the gap they would leave', () => {
+    const plain = renderToStaticMarkup(<Page heading="Risk Watch" description="About risks">c</Page>);
+    expect(plain).toContain(pageStyles.withoutInfo);
+    const withInfo = renderToStaticMarkup(<Page heading="Region" info={<p>Figures</p>}>c</Page>);
+    expect(withInfo).not.toContain(pageStyles.withoutInfo);
+    const withTabs = renderToStaticMarkup(<Page heading="Form" headerTabs={<p>Steps</p>}>c</Page>);
+    expect(withTabs).not.toContain(pageStyles.withoutInfo);
+});
+
+test('a page intro sits above its navigation tabs', () => {
+    const html = renderToStaticMarkup(
+        <Page heading="Preparedness" intro={<p>The PER approach</p>} navigation={<nav>Tabs</nav>}>
+            c
+        </Page>,
+    );
+    expect(html.indexOf('The PER approach')).toBeLessThan(html.indexOf('Tabs'));
+});
 
 function FormStateProbe() {
     const { disabled, readOnly } = useContext(FormStateContext);
@@ -40,10 +59,13 @@ function forbiddenCombinations() {
         <>
             <TabPage heading="Infection Prevention" backLink={backLink} description="d" actions="a" />
             <TabPage actions="a" />
+            <TabPage navigation={<nav>Tabs</nav>} actions="a" />
             {/* @ts-expect-error a back link belongs to the tab's own title */}
             <TabPage backLink={backLink} />
             {/* @ts-expect-error a description belongs to the tab's own title */}
             <TabPage description="d" />
+            {/* @ts-expect-error navigation belongs to a tab without its own title */}
+            <TabPage heading="Infection Prevention" navigation={<nav>Tabs</nav>} />
             {/* @ts-expect-error the level follows from nesting (decision 11) */}
             <TabPage heading="Infection Prevention" headingLevel={2} />
         </>
@@ -115,15 +137,27 @@ test('without a heading and without a tab row, actions sit on a row above the co
     expect(html.indexOf('Export')).toBeLessThan(html.indexOf('<p>content</p>'));
 });
 
-test('a page with navigation keeps an empty area at the end of its tab row', () => {
+test('a page with navigation keeps an empty actions area on the row under it', () => {
     const area = `<div class="${pageStyles.tabActions}"></div>`;
     const html = renderToStaticMarkup(
         <Page heading="Account" navigation={<nav>Tabs</nav>}>c</Page>,
     );
     expect(html).toContain(area);
-    expect(html.indexOf('Tabs</nav>')).toBeLessThan(html.indexOf(area));
+    expect(html.indexOf('Tabs</nav>')).toBeLessThan(html.indexOf(pageStyles.tabInfo));
+    expect(html.indexOf(pageStyles.tabInfo)).toBeLessThan(html.indexOf(area));
     expect(renderToStaticMarkup(<Page heading="Account">c</Page>))
         .not.toContain(pageStyles.tabActions);
+});
+
+test('a page shows when it was last updated under its navigation, before the tab actions', () => {
+    const area = `<div class="${pageStyles.tabActions}"></div>`;
+    const html = renderToStaticMarkup(
+        <Page heading="Floods" navigation={<nav>Tabs</nav>} lastUpdated="2025-05-21">c</Page>,
+    );
+    expect(html.indexOf('Tabs</nav>')).toBeLessThan(html.indexOf('Last updated'));
+    expect(html.indexOf('Last updated')).toBeLessThan(html.indexOf(area));
+    expect(renderToStaticMarkup(<Page heading="Floods" lastUpdated="2025-05-21">c</Page>))
+        .toContain('Last updated');
 });
 
 test('without a heading, actions go to the tab row instead of a row above the content', () => {
@@ -144,6 +178,24 @@ test('with a heading, actions stay on the heading row even with a tab row', () =
     );
     expect(html).not.toContain('data-portal-into');
     expect(html.indexOf('</h2>')).toBeLessThan(html.indexOf('Export'));
+});
+
+test('with navigation, the actions of the tab and its sub-tab end its own row', () => {
+    const area = `<div class="${styles.subTabActions}"></div>`;
+    const html = renderToStaticMarkup(
+        <TabActionsContext.Provider value={tabActionsElement}>
+            <TabPage navigation={<nav>Tabs</nav>} actions={exportButton}>
+                <TabPage actions={<button type="button">Help</button>}>
+                    <p>content</p>
+                </TabPage>
+            </TabPage>
+        </TabActionsContext.Provider>,
+    );
+    // NOTE: neither goes past the navigation to the page's tab row
+    expect(html).not.toContain('data-portal-into');
+    expect(html.indexOf('Tabs</nav>')).toBeLessThan(html.indexOf('Export'));
+    expect(html.indexOf('Export')).toBeLessThan(html.indexOf(area));
+    expect(html.indexOf(area)).toBeLessThan(html.indexOf('<p>content</p>'));
 });
 
 test('a tab without actions puts nothing in the tab row', () => {

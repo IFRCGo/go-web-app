@@ -11,6 +11,8 @@ import buttonLayoutStyles from '#next/base/ButtonLayout/styles.module.css';
 import ConfirmDialog from '../ConfirmDialog';
 import Button from '.';
 
+import styles from './styles.module.css';
+
 function noop() {}
 
 function forbiddenCombinations() {
@@ -87,4 +89,15 @@ test('the confirmation dialog labels its actions', () => {
     expect(html).toMatch(/<h2[^>]*>Delete the report\?<\/h2>/);
     expect(html).toContain('>Delete<');
     expect(html).toContain('>Cancel<');
+});
+
+test('a stretched button takes clicks across its item only when asked', () => {
+    const stretched = renderToStaticMarkup(
+        <Button name="a" onClick={noop} variant="icon" ariaLabel="Show details" withStretchedTarget>
+            <DeleteBinLineIcon />
+        </Button>,
+    );
+    expect(stretched).toContain(styles.withStretchedTarget);
+    const plain = renderToStaticMarkup(<Button name="a" onClick={noop}>Save</Button>);
+    expect(plain).not.toContain(styles.withStretchedTarget);
 });

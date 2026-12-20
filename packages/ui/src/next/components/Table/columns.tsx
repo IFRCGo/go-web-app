@@ -32,13 +32,27 @@ import {
 
 import styles from './styles.module.css';
 
-const widthToMinWidthClassName: Record<ColumnSizeType, string> = {
+/**
+ * The width of a column whose values have one format: a date, a code such as
+ * a GLIDE number, a count, or an amount of money
+ */
+export type ValueColumnWidth = 'date' | 'code' | 'count' | 'amount';
+
+const widthToMinWidthClassName: Record<ColumnSizeType | ValueColumnWidth, string> = {
     xs: styles.minWidthXs,
     sm: styles.minWidthSm,
     md: styles.minWidthMd,
     lg: styles.minWidthLg,
     xl: styles.minWidthXl,
+    date: styles.minWidthDate,
+    code: styles.minWidthCode,
+    count: styles.minWidthCount,
+    amount: styles.minWidthAmount,
 };
+
+function isValueColumnWidth(width: ColumnSizeType | ValueColumnWidth): width is ValueColumnWidth {
+    return width === 'date' || width === 'code' || width === 'count' || width === 'amount';
+}
 
 type CellProps = Record<string, unknown>;
 
@@ -52,9 +66,17 @@ export interface ColumnOptions {
     sortable?: boolean;
     /** Direction of the first sort; defaults to ascending */
     defaultSortDirection?: SortDirection;
-    /** A width from the column scale; the column never gets narrower than it */
-    width?: ColumnSizeType;
-    /** Takes up the free width, and keeps at least the md width */
+    /**
+     * A size from the column scale is the least width of a column of text,
+     * which takes a share of the free width unless a column stretches; a value
+     * width is the exact width of a column whose values have one format, such
+     * as dates
+     */
+    width?: ColumnSizeType | ValueColumnWidth;
+    /**
+     * Takes up the free width while the other columns fit at the width of
+     * their content, and keeps at least the sm width
+     */
     stretch?: boolean;
     /** An explanation, behind an info icon in the header */
     info?: React.ReactNode;
@@ -112,7 +134,10 @@ function createColumn<DATUM, KEY, PROPS>(parts: ColumnParts<DATUM, KEY, PROPS>) 
             options?.stretch && styles.stretchCell,
         ),
         columnClassName,
-        columnStyle: options?.width
+        // NOTE: only a value width is set on the column; a column of text stays
+        // automatic, so it takes the free width instead of the fixed ones,
+        // unless a column stretches
+        columnStyle: options?.width && isValueColumnWidth(options.width)
             ? { width: `var(--go-ui-width-column-${options.width})` }
             : undefined,
         columnStretch: options?.stretch,
@@ -155,7 +180,7 @@ export function createNumberColumn<DATUM, KEY>(
     return createColumn<DATUM, KEY, React.ComponentProps<typeof NumberCell>>({
         id,
         title,
-        options,
+        options: { width: 'count', ...options },
         cellRenderer: NumberCell,
         cellRendererParams: (_, datum) => ({
             value: accessor(datum),
@@ -178,8 +203,7 @@ export function createDateColumn<DATUM, KEY>(
     return createColumn<DATUM, KEY, React.ComponentProps<typeof DateCell>>({
         id,
         title,
-        // NOTE: dates have a known width
-        options: { width: 'sm', ...options },
+        options: { width: 'date', ...options },
         cellRenderer: DateCell,
         cellRendererParams: (_, datum) => ({
             value: accessor(datum),
