@@ -1,25 +1,20 @@
-.staff,
-.volunteer {
+/* FIXME: the next library has no population pyramid (bars mirrored around a centre label) */
+.row {
     display: grid;
     align-items: center;
     grid-template-columns: 2rem 3fr 3rem 3fr 2rem;
     gap: var(--go-ui-spacing-md);
 
-    .male-label {
+    .end-aligned {
         display: flex;
         justify-content: flex-end;
     }
 
-    .male-disaggregation {
-        transform: scaleX(-1);
-        color: var(--go-ui-color-primary-blue);
-    }
-
-    .label {
+    .centered {
         text-align: center;
     }
 
-    .female-disaggregation {
-        color: var(--go-ui-color-primary-red);
+    .mirrored {
+        transform: scaleX(-1);
     }
 }

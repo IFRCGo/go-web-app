@@ -1,78 +1,19 @@
-import { useCallback } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import {
-    Container,
-    Description,
-    HtmlOutput,
-    type HtmlOutputProps,
-    KeyFigureView,
-    ListView,
-    RawList,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Description,
+    HtmlDisplay,
+    KeyFigureCard,
+    ListView,
+    Message,
+    Section,
+} from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
-import {
-    isDefined,
-    isTruthyString,
-} from '@togglecorp/fujs';
+import { isTruthyString } from '@togglecorp/fujs';
 
-import TabPage from '#components/TabPage';
-import {
-    type RegionKeyFigureResponse,
-    type RegionOutletContext,
-    type RegionResponse,
-} from '#utils/outletContext';
+import { type RegionOutletContext } from '#utils/outletContext';
 
 import i18n from './i18n.json';
-
-type RegionKeyFigureType = NonNullable<RegionKeyFigureResponse['results']>[number];
-type RegionSnippetType = NonNullable<RegionResponse['snippets']>[number];
-
-const keyFigureKeySelector = (d: RegionKeyFigureType) => d.id;
-const snippetKeySelector = (s: RegionSnippetType) => s.id;
-
-interface RegionKeyFigureProps {
-    figure: string;
-    deck: string | null | undefined;
-    source: string;
-}
-
-function RegionKeyFigure(props: RegionKeyFigureProps) {
-    const {
-        figure,
-        deck,
-        source,
-    } = props;
-
-    const strings = useTranslation(i18n);
-
-    return (
-        <KeyFigureView
-            // FIXME: fix typings from server (medium priority)
-            // FIXME: Do we need to round this similar to EmergencyDetails/KeyFigure?
-            value={Number.parseFloat(figure)}
-            valueType="number"
-            label={(
-                <ListView
-                    layout="block"
-                    withSpacingOpticalCorrection
-                    spacing="sm"
-                >
-                    <div>
-                        {deck}
-                    </div>
-                    <Description withLightText>
-                        {resolveToString(
-                            strings.sourceLabel,
-                            { sourceValue: source },
-                        )}
-                    </Description>
-                </ListView>
-            )}
-            withShadow
-        />
-    );
-}
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
@@ -82,70 +23,62 @@ export function Component() {
         regionKeyFigureResponse,
     } = useOutletContext<RegionOutletContext>();
 
-    const hasKeyFigure = regionKeyFigureResponse?.results
-        && regionKeyFigureResponse.results.length > 0;
-
+    const keyFigures = regionKeyFigureResponse?.results ?? [];
     const snippets = regionResponse?.snippets.filter(
         ({ snippet }) => isTruthyString(snippet),
-    );
-    const hasRegionResponse = isDefined(snippets)
-        && snippets.length > 0;
+    ) ?? [];
 
-    const regionKeyFigureParams = useCallback(
-        (_: number, data: RegionKeyFigureType): RegionKeyFigureProps => ({
-            figure: data.figure,
-            deck: data.deck,
-            source: data.source,
-        }),
-        [],
-    );
-
-    const regionSnippetParams = useCallback(
-        (_: number, data: RegionSnippetType): HtmlOutputProps => ({
-            value: data.snippet,
-        }),
-        [],
-    );
+    if (keyFigures.length === 0 && snippets.length === 0) {
+        return <Message heading={strings.noDataMessage} />;
+    }
 
     return (
-        <TabPage
-            empty={!hasKeyFigure && !hasRegionResponse}
-            emptyMessage={strings.noDataMessage}
+        <ListView
+            layout="block"
+            spacing="3xl"
         >
-            {hasKeyFigure && (
-                <Container
+            {keyFigures.length > 0 && (
+                <Section
                     heading={strings.keyFigureHeading}
-                    withHeaderBorder
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 3 }}
                 >
-                    <ListView
-                        layout="grid"
-                        numPreferredGridColumns={3}
-                    >
-                        <RawList
-                            data={regionKeyFigureResponse.results}
-                            rendererParams={regionKeyFigureParams}
-                            renderer={RegionKeyFigure}
-                            keySelector={keyFigureKeySelector}
+                    {keyFigures.map((keyFigure) => (
+                        <KeyFigureCard
+                            key={keyFigure.id}
+                            // FIXME: fix typings from server (medium priority)
+                            // FIXME: Do we need to round this similar to
+                            // EmergencyDetails/KeyFigure?
+                            value={Number.parseFloat(keyFigure.figure)}
+                            label={(
+                                <ListView
+                                    layout="block"
+                                    spacing="2xs"
+                                >
+                                    {keyFigure.deck}
+                                    <Description variant="light">
+                                        {resolveToString(
+                                            strings.sourceLabel,
+                                            { sourceValue: keyFigure.source },
+                                        )}
+                                    </Description>
+                                </ListView>
+                            )}
                         />
-                    </ListView>
-                </Container>
+                    ))}
+                </Section>
             )}
-            {hasRegionResponse && (
-                <Container
-                    heading={strings.containerTitle}
-                    withHeaderBorder
-                >
-                    <ListView layout="block">
-                        <RawList
-                            data={snippets}
-                            keySelector={snippetKeySelector}
-                            renderer={HtmlOutput}
-                            rendererParams={regionSnippetParams}
+            {snippets.length > 0 && (
+                <Section heading={strings.containerTitle}>
+                    {snippets.map((snippet) => (
+                        <HtmlDisplay
+                            key={snippet.id}
+                            value={snippet.snippet}
                         />
-                    </ListView>
-                </Container>
+                    ))}
+                </Section>
             )}
-        </TabPage>
+        </ListView>
     );
 }
 

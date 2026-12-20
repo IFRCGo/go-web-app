@@ -6,11 +6,13 @@ import {
 import {
     ChartAxes,
     ChartContainer,
-    NumberOutput,
-    TextOutput,
-    Tooltip,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    NumberDisplay,
+    Tooltip,
+} from '@ifrc-go/ui/next';
 import { maxSafe } from '@ifrc-go/ui/utils';
 import {
     isDefined,
@@ -62,6 +64,7 @@ const selectedMonths = {
 };
 
 const BAR_GAP = 2;
+const wholeNumberFormat = { maximumFractionDigits: 0 };
 
 interface Props {
     riskData: RiskData | undefined;
@@ -224,10 +227,10 @@ function CombinedChart(props: Props) {
             }
 
             return (
-                <NumberOutput
+                <NumberDisplay
                     value={value}
-                    compact
-                    maximumFractionDigits={0}
+                    format="compact"
+                    formatOptions={{ maximumFractionDigits: 0 }}
                 />
             );
         },
@@ -299,23 +302,24 @@ function CombinedChart(props: Props) {
                                         fill={hazardTypeToColorMap[hazard]}
                                     >
                                         <Tooltip
-                                            title={hazard_type_display}
+                                            heading={hazard_type_display}
                                             description={(
                                                 <>
                                                     {datum.originalData.date.toLocaleDateString('default', { month: 'long' })}
                                                     {selectedRiskMetricDetail.key === 'riskScore' ? (
-                                                        <TextOutput
+                                                        <DataDisplay
                                                             label={strings.riskScoreLabel}
                                                             value={riskCategoryToLabelMap[value]}
-                                                            strongValue
+                                                            valueType="text"
+                                                            variant="strong-value"
                                                         />
                                                     ) : (
-                                                        <TextOutput
+                                                        <DataDisplay
                                                             label={selectedRiskMetricDetail.label}
                                                             value={value}
                                                             valueType="number"
-                                                            maximumFractionDigits={0}
-                                                            strongValue
+                                                            formatOptions={wholeNumberFormat}
+                                                            variant="strong-value"
                                                         />
                                                     )}
                                                 </>

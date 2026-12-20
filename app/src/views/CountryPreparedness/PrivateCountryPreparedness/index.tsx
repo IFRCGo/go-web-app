@@ -1,36 +1,35 @@
 import {
     Fragment,
-    useCallback,
     useMemo,
     useState,
 } from 'react';
 import { useParams } from 'react-router-dom';
 import {
     AnalyzingIcon,
-    ArrowLeftLineIcon,
     CheckboxFillIcon,
     DownloadFillIcon,
 } from '@ifrc-go/icons';
 import {
+    useBooleanState,
+    useTranslation,
+} from '@ifrc-go/ui/hooks';
+import {
     Button,
-    Container,
+    Card,
+    DataDisplay,
+    DataDisplayList,
     Description,
-    InlineLayout,
     KeyFigure,
-    Label,
-    LegendItem,
+    Legend,
     ListView,
     Message,
     PieChart,
     ProgressBar,
-    RawList,
+    Section,
     StackedProgressBar,
-    TextOutput,
-} from '@ifrc-go/ui';
-import {
-    useBooleanState,
-    useTranslation,
-} from '@ifrc-go/ui/hooks';
+    TabPage,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     numericCountSelector,
     numericIdSelector,
@@ -48,10 +47,10 @@ import {
 } from '@togglecorp/fujs';
 import { removeNull } from '@togglecorp/toggle-form';
 
-import GoSingleFileInput from '#components/domain/GoSingleFileInput';
-import Link from '#components/Link';
+import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
+import WikiLink from '#components/next/WikiLink';
 import PerExportModal from '#components/PerExportModal';
-import TabPage from '#components/TabPage';
+import useLink from '#hooks/domain/useLink';
 import {
     getFormattedComponentName,
     getPerAreaColor,
@@ -68,18 +67,28 @@ import PreviousAssessmentCharts from '../PreviousAssessmentChart';
 import RatingByAreaChart from '../RatingByAreaChart';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
-type PerDocumentUploadResponse = GoApiResponse<'/api/v2/per-document-upload/'>;
-type PerDocumentListItem = NonNullable<PerDocumentUploadResponse['results']>[number];
+type PerFormArea = NonNullable<GoApiResponse<'/api/v2/per-formarea/'>['results']>[number];
 
 const MAX_PER_DOCUMENT_COUNT = 10;
 
 const noOp = () => {};
 
+function perFormAreaKeySelector(perFormArea: PerFormArea) {
+    return perFormArea.id;
+}
+function perFormAreaColorSelector(perFormArea: PerFormArea) {
+    return getPerAreaColor(perFormArea.area_num);
+}
+
 function PrivateCountryPreparedness() {
     const strings = useTranslation(i18n);
     const { perId, countryId } = useParams<{ perId: string, countryId: string }>();
+    const { to: capacityHref } = useLink({
+        external: false,
+        to: 'countryNsOverviewCapacity',
+        urlParams: { countryId },
+    });
 
     const [fileIdToUrlMap, setFileIdToUrlMap] = useState<Record<number, string>>({});
 
@@ -411,10 +420,9 @@ function PrivateCountryPreparedness() {
         setFalse: setShowExportModalFalse,
     }] = useBooleanState(false);
 
-    const rendererParams = useCallback((_: number, perDocument: PerDocumentListItem) => ({
-        document: perDocument,
-        onDeleteSuccess: refetchDocuments,
-    }), [refetchDocuments]);
+    const perFormAreasWithNumber = perFormAreaResponse?.results?.filter(
+        (perFormArea) => isDefined(perFormArea.area_num),
+    );
 
     const documentUploadRequestBody = useMemo(
         () => {
@@ -432,20 +440,13 @@ function PrivateCountryPreparedness() {
 
     return (
         <TabPage
-            wikiLinkPathName="user_guide/Preparedness#how-to-use-it"
-            pending={pending}
-        >
-            <Link
-                to="countryNsOverviewCapacity"
-                urlParams={{ countryId }}
-                styleVariant="action"
-                before={<ArrowLeftLineIcon />}
-            >
-                {strings.goBackButtonTitle}
-            </Link>
-            <Container
-                heading={strings.nsPreparednessAndResponseCapacityHeading}
-                headerActions={(
+            heading={strings.nsPreparednessAndResponseCapacityHeading}
+            backLink={{
+                href: capacityHref,
+                label: strings.goBackButtonTitle,
+            }}
+            actions={(
+                <>
                     <Button
                         name={undefined}
                         onClick={setShowExportModalTrue}
@@ -453,73 +454,69 @@ function PrivateCountryPreparedness() {
                     >
                         {strings.perExport}
                     </Button>
+                    <WikiLink pathName="user_guide/Preparedness#how-to-use-it" />
+                </>
+            )}
+            pending={pending}
+        >
+            <Card
+                description={(
+                    <DataDisplay
+                        label={strings.lastUpdatedLabel}
+                        value={processStatusResponse?.updated_at}
+                        valueType="date"
+                        variant="plain"
+                        textSize="sm"
+                    />
                 )}
-                spacing="lg"
             >
-                <Container
-                    headerDescription={(
-                        <TextOutput
-                            label={strings.lastUpdatedLabel}
-                            value={processStatusResponse?.updated_at}
-                            valueType="date"
-                            textSize="sm"
-                        />
-                    )}
-                    withPadding
-                    withBackground
-                    withShadow
-                    spacing="lg"
+                <DataDisplayList
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 3 }}
+                    variant="strong-value"
                 >
-                    <ListView
-                        layout="grid"
-                        numPreferredGridColumns={3}
-                    >
-                        <TextOutput
-                            label={strings.startDateLabel}
-                            value={perOverview?.date_of_assessment}
-                            valueType="date"
-                            strongValue
-                        />
-                        <TextOutput
-                            label={strings.perPhaseLabel}
-                            value={processStatusResponse?.phase_display}
-                            strongValue
-                        />
-                        <TextOutput
-                            label={strings.focalPointNameLabel}
-                            value={perOverview?.ns_focal_point_name}
-                            strongValue
-                        />
-                        <TextOutput
-                            label={strings.perCycleLabel}
-                            value={perOverview?.assessment_number}
-                            valueType="number"
-                            strongValue
-                        />
-                        <TextOutput
-                            label={strings.typeOfAssessmentLabel}
-                            value={perOverview?.type_of_assessment?.name}
-                            strongValue
-                        />
-                        <TextOutput
-                            label={strings.focalPointEmailTitle}
-                            value={perOverview?.ns_focal_point_email}
-                            strongValue
-                        />
-                    </ListView>
-                </Container>
-            </Container>
+                    <DataDisplay
+                        label={strings.startDateLabel}
+                        value={perOverview?.date_of_assessment}
+                        valueType="date"
+                    />
+                    <DataDisplay
+                        label={strings.perPhaseLabel}
+                        value={processStatusResponse?.phase_display}
+                        valueType="text"
+                    />
+                    <DataDisplay
+                        label={strings.focalPointNameLabel}
+                        value={perOverview?.ns_focal_point_name}
+                        valueType="text"
+                    />
+                    <DataDisplay
+                        label={strings.perCycleLabel}
+                        value={perOverview?.assessment_number}
+                        valueType="number"
+                    />
+                    <DataDisplay
+                        label={strings.typeOfAssessmentLabel}
+                        value={perOverview?.type_of_assessment?.name}
+                        valueType="text"
+                    />
+                    <DataDisplay
+                        label={strings.focalPointEmailTitle}
+                        value={perOverview?.ns_focal_point_email}
+                        valueType="text"
+                    />
+                </DataDisplayList>
+            </Card>
             {hasAssessmentStats && (
                 <ListView
                     layout="grid"
+                    layoutOptions={{ minColumnSize: 'md' }}
                     spacing="xl"
                 >
                     {hasRatingCounts && (
-                        <Container
-                            heading={strings.perAssessmentHeading}
-                            withHeaderBorder
-                        >
+                        <Section heading={strings.perAssessmentHeading}>
                             <PieChart
+                                ariaLabel={strings.perAssessmentHeading}
                                 data={assessmentStats.ratingCounts}
                                 valueSelector={numericCountSelector}
                                 // FIXME: check why title can be undefined
@@ -527,206 +524,145 @@ function PrivateCountryPreparedness() {
                                 keySelector={numericIdSelector}
                                 colorSelector={perRatingColorSelector}
                             />
-                        </Container>
+                        </Section>
                     )}
                     {hasAnswerCounts && (
-                        <Container
-                            heading={strings.totalBenchmarkSummaryHeading}
-                            withHeaderBorder
-                        >
-                            <ListView layout="block">
-                                <StackedProgressBar
-                                    data={assessmentStats.answerCounts}
-                                    valueSelector={numericCountSelector}
-                                    labelSelector={stringLabelSelector}
-                                    colorSelector={perBenchmarkColorSelector}
-                                />
-                                <KeyFigure
-                                    value={assessmentStats?.averageRating}
-                                    label={strings.averageComponentRatingLabel}
-                                    valueType="number"
-                                />
-                            </ListView>
-                        </Container>
+                        <Section heading={strings.totalBenchmarkSummaryHeading}>
+                            <StackedProgressBar
+                                data={assessmentStats.answerCounts}
+                                valueSelector={numericCountSelector}
+                                labelSelector={stringLabelSelector}
+                                colorSelector={perBenchmarkColorSelector}
+                            />
+                            <KeyFigure
+                                value={assessmentStats?.averageRating}
+                                label={strings.averageComponentRatingLabel}
+                            />
+                        </Section>
                     )}
                     {showComponentsByArea && (
-                        <Container
-                            heading={strings.componentsByAreaHeading}
-                            withHeaderBorder
-                        >
+                        <Section heading={strings.componentsByAreaHeading}>
                             <RatingByAreaChart
                                 ratingOptions={perOptionsResponse.componentratings}
                                 formAreaOptions={perFormAreaResponse.results}
                                 data={assessmentStats.ratingByArea}
                             />
-                        </Container>
+                        </Section>
                     )}
                     {hasPrevAssessments && (
-                        <Container
-                            heading={strings.NSResponseHeading}
-                            withHeaderBorder
-                        >
+                        <Section heading={strings.NSResponseHeading}>
                             <PreviousAssessmentCharts
                                 ratingOptions={perOptionsResponse?.componentratings}
                                 data={prevAssessmentRatings}
                             />
-                        </Container>
+                        </Section>
                     )}
                     {hasTopFiveRatedComponents && (
-                        <Container
+                        <Section
                             heading={strings.highlightedTopRatedComponentHeading}
-                            withHeaderBorder
+                            layout="grid"
+                            layoutOptions={{ numPreferredColumns: 3 }}
                         >
-                            <ListView
-                                layout="grid"
-                                numPreferredGridColumns={3}
-                                spacing="sm"
-                            >
-                                {assessmentStats.topFiveRatedComponents.map(
-                                    (component) => (
-                                        <Container
-                                            key={component.details.id}
-                                            heading={component.rating?.title}
-                                            headingLevel={5}
-                                            withHeaderBorder
-                                            headerIcons={(
-                                                <CheckboxFillIcon
-                                                    className={styles.topRatedComponentIcon}
-                                                />
-                                            )}
-                                            withoutWrapInHeader
-                                            withPadding
-                                            withDarkBackground
-                                        >
-                                            {component.details.title}
-                                        </Container>
-                                    ),
-                                )}
-                            </ListView>
-                        </Container>
+                            {assessmentStats.topFiveRatedComponents.map(
+                                (component) => (
+                                    <Card
+                                        key={component.details.id}
+                                        heading={component.rating?.title}
+                                        withCompactHeading
+                                        icon={(
+                                            <Text status="positive">
+                                                <CheckboxFillIcon />
+                                            </Text>
+                                        )}
+                                    >
+                                        {component.details.title}
+                                    </Card>
+                                ),
+                            )}
+                        </Section>
                     )}
                     {hasPriorityComponents && (
-                        <Container
+                        <Section
                             heading={strings.priorityComponentToBeStrengthenedHeading}
-                            withHeaderBorder
+                            layout="grid"
                         >
-                            <ListView layout="grid">
-                                {prioritizationStats.componentsToBeStrengthened.map(
-                                    (priorityComponent) => {
-                                        const progressBarColor = getPerAreaColor(
-                                            priorityComponent.areaNumber,
-                                        );
-
-                                        return (
-                                            <Fragment key={priorityComponent.id}>
-                                                <Label strong>
-                                                    {getFormattedComponentName({
-                                                        component_num: priorityComponent.num,
-                                                        component_letter: priorityComponent.letter,
-                                                        title: priorityComponent.label,
-                                                    })}
-                                                </Label>
-                                                <ProgressBar
-                                                    value={priorityComponent.rating?.value ?? 0}
-                                                    totalValue={5}
-                                                    colorVariant="custom"
-                                                    color={progressBarColor}
-                                                />
-                                            </Fragment>
-                                        );
-                                    },
-                                )}
-                            </ListView>
-                        </Container>
+                            {prioritizationStats.componentsToBeStrengthened.map(
+                                (priorityComponent) => (
+                                    <Fragment key={priorityComponent.id}>
+                                        <Text variant="strong">
+                                            {getFormattedComponentName({
+                                                component_num: priorityComponent.num,
+                                                component_letter: priorityComponent.letter,
+                                                title: priorityComponent.label,
+                                            })}
+                                        </Text>
+                                        <ProgressBar
+                                            value={priorityComponent.rating?.value ?? 0}
+                                            totalValue={5}
+                                            color={getPerAreaColor(priorityComponent.areaNumber)}
+                                        />
+                                    </Fragment>
+                                ),
+                            )}
+                        </Section>
                     )}
                 </ListView>
             )}
             {hasRatedComponents && (
-                <Container
+                <Section
                     heading={strings.componentRatingResultsHeading}
-                    withHeaderBorder
                     footer={(
-                        <ListView
-                            withDarkBackground
-                            withPadding
-                        >
-                            <TextOutput
-                                label={strings.perAreas}
-                                value={(
-                                    <ListView
-                                        withWrap
-                                        spacing="sm"
-                                        withSpacingOpticalCorrection
-                                    >
-                                        {perFormAreaResponse?.results?.map((perFormArea) => {
-                                            if (isNotDefined(perFormArea.area_num)) {
-                                                return null;
-                                            }
-                                            const color = getPerAreaColor(perFormArea?.area_num);
-                                            return (
-                                                <LegendItem
-                                                    key={perFormArea.id}
-                                                    label={resolveToString(
-                                                        strings.perArea,
-                                                        {
-                                                            areaNumber: perFormArea.area_num,
-                                                            title: perFormArea.title,
-                                                        },
-                                                    )}
-                                                    color={color}
-                                                />
-                                            );
-                                        })}
-                                    </ListView>
-                                )}
-                            />
-                        </ListView>
+                        <Legend
+                            label={strings.perAreas}
+                            items={perFormAreasWithNumber}
+                            keySelector={perFormAreaKeySelector}
+                            labelSelector={(perFormArea) => resolveToString(
+                                strings.perArea,
+                                {
+                                    areaNumber: perFormArea.area_num,
+                                    title: perFormArea.title,
+                                },
+                            )}
+                            colorSelector={perFormAreaColorSelector}
+                        />
                     )}
                 >
                     <ListView
                         layout="block"
                         spacing="2xs"
                     >
-                        {assessmentStats.topRatedComponents.map((component) => {
-                            const progressBarColor = getPerAreaColor(component.area.area_num);
-
-                            return (
-                                <ListView
-                                    layout="grid"
-                                    numPreferredGridColumns={4}
-                                    key={`${component.details.id}-${component.details.component_num}-${component.details.component_letter}`}
-                                    withPadding
-                                    spacing="sm"
-                                >
-                                    <Label strong>
-                                        {getFormattedComponentName(component.details)}
-                                    </Label>
-                                    <InlineLayout contentAlignment="center">
-                                        <ProgressBar
-                                            value={component.rating?.value ?? 0}
-                                            totalValue={5}
-                                            colorVariant="custom"
-                                            color={progressBarColor}
-                                        />
-                                    </InlineLayout>
-                                    <Label strong>
-                                        {isDefined(component.rating)
-                                            ? `${component.rating.value} - ${component.rating.title}`
-                                            : strings.componentNotReviewed}
-                                    </Label>
-                                    <Description>
-                                        {component.notes}
-                                    </Description>
-                                </ListView>
-                            );
-                        })}
+                        {assessmentStats.topRatedComponents.map((component) => (
+                            <ListView
+                                key={`${component.details.id}-${component.details.component_num}-${component.details.component_letter}`}
+                                layout="grid"
+                                layoutOptions={{ numPreferredColumns: 4 }}
+                                spacing="sm"
+                            >
+                                <Text variant="strong">
+                                    {getFormattedComponentName(component.details)}
+                                </Text>
+                                <ProgressBar
+                                    value={component.rating?.value ?? 0}
+                                    totalValue={5}
+                                    color={getPerAreaColor(component.area.area_num)}
+                                />
+                                <Text variant="strong">
+                                    {isDefined(component.rating)
+                                        ? `${component.rating.value} - ${component.rating.title}`
+                                        : strings.componentNotReviewed}
+                                </Text>
+                                <Description>
+                                    {component.notes}
+                                </Description>
+                            </ListView>
+                        ))}
                     </ListView>
-                </Container>
+                </Section>
             )}
             {!pending && !hasAssessmentStats && (
                 <Message
                     icon={<AnalyzingIcon />}
-                    title={strings.componentChartNotAvailable}
+                    heading={strings.componentChartNotAvailable}
                     description={strings.componentChartNotAvailableDescription}
                 />
             )}
@@ -738,11 +674,11 @@ function PrivateCountryPreparedness() {
                 />
             )}
             {countryId && (
-                <Container
+                <Section
                     heading={strings.relevantDocumentHeader}
-                    withHeaderBorder
                     pending={perDocumentsPending}
-                    headerActions={(
+                    errored={isDefined(perDocumentsError)}
+                    actions={(
                         <GoSingleFileInput
                             name="country_ns_upload"
                             accept=".pdf, .docx, .pptx"
@@ -764,22 +700,19 @@ function PrivateCountryPreparedness() {
                         </GoSingleFileInput>
                     )}
                     footer={(perDocuments?.length ?? 0 > 9)
-                        ? <Description withLightText>{strings.uploadLimitDisclaimer}</Description>
+                        ? <Description variant="light">{strings.uploadLimitDisclaimer}</Description>
                         : undefined}
-                    errored={isDefined(perDocumentsError)}
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 3 }}
                 >
-                    <ListView
-                        layout="grid"
-                        numPreferredGridColumns={3}
-                    >
-                        <RawList
-                            data={perDocuments}
-                            keySelector={numericIdSelector}
-                            renderer={DocumentCard}
-                            rendererParams={rendererParams}
+                    {perDocuments?.map((perDocument) => (
+                        <DocumentCard
+                            key={perDocument.id}
+                            document={perDocument}
+                            onDeleteSuccess={refetchDocuments}
                         />
-                    </ListView>
-                </Container>
+                    ))}
+                </Section>
             )}
         </TabPage>
     );

@@ -8,6 +8,8 @@
         "riskBarChartDisplacementLabel": "People at Risk of Displacement",
         "currentYearTooltipLabel": "Year {currentYear}",
         "averageTooltipLabel": "Average (2003-{currentYear})",
-        "minMaxLabel": "Min-Max (2003-{currentYear})"
+        "minMaxLabel": "Min-Max (2003-{currentYear})",
+        "riskBarChartRiskMetricLabel": "Risk metric",
+        "riskBarChartHazardTypeLabel": "Hazard type"
     }
 }

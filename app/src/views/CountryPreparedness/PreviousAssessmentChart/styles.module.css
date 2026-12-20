@@ -1,5 +1,6 @@
+/* FIXME: the next library has no chart primitives; this chart is drawn on the v2 ChartContainer */
 .previous-assessment-chart {
-    height: 20rem;
+    height: var(--go-ui-height-chart-lg);
 
     .path {
         stroke: var(--go-ui-color-dark-blue-30);

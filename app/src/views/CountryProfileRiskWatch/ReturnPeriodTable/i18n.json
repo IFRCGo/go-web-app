@@ -9,7 +9,7 @@
         "returnPeriodTableEconomicLossesTitle": "Economic Losses (USD)",
         "returnPeriodTableEconomicLossesDescription": "Figures taken from {source}",
         "returnPeriodTableEconomicLossesSource": "World Bank Disaster Risk Country Profiles",
-        "returnPeriodSource": "Source",
-        "returnPeriodIfrcMontandon": "UNDRR, World Bank / GFDRR and IDMC"
+        "returnPeriodIfrcMontandon": "UNDRR, World Bank / GFDRR and IDMC",
+        "returnPeriodHazardTypeLabel": "Hazard type"
     }
 }

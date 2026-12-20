@@ -3,17 +3,18 @@ import {
     useMemo,
     useState,
 } from 'react';
+// NOTE: the table stays on v2: the next Table has no full-width detail row under a row
 import {
     type RowOptions,
+    Table,
     TableData,
     TableRow,
 } from '@ifrc-go/ui';
-import {
-    Modal,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Dialog,
+    Pagination,
+} from '@ifrc-go/ui/next';
 import {
     createDateColumn,
     createElementColumn,
@@ -171,8 +172,7 @@ function LocalUnitImportHistoryModal(props: Props) {
     ), [expandedRow]);
 
     return (
-        <Modal
-            className={styles.bulkUploadHistoryModal}
+        <Dialog
             heading={resolveToString(
                 strings.modalHeading,
                 { countryName: country },
@@ -180,16 +180,14 @@ function LocalUnitImportHistoryModal(props: Props) {
             footerActions={isDefined(uploadHistoryResponse)
                 && isDefined(uploadHistoryResponse.count)
                 && uploadHistoryResponse.count > limit ? (
-                    <Pager
+                    <Pagination
                         activePage={page}
-                        itemsCount={uploadHistoryResponse.count}
-                        maxItemsPerPage={limit}
+                        numItems={uploadHistoryResponse.count}
+                        numItemsPerPage={limit}
                         onActivePageChange={setPage}
                     />
                 ) : undefined}
-            size="md"
             onClose={onClose}
-            withHeaderBorder
         >
             <Table
                 pending={uploadHistoryPending}
@@ -200,7 +198,7 @@ function LocalUnitImportHistoryModal(props: Props) {
                 rowModifier={rowModifier}
                 rowClassName={getRowClassName}
             />
-        </Modal>
+        </Dialog>
     );
 }
 

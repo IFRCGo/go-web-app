@@ -6,10 +6,6 @@
     min-width: 8rem;
 }
 
-.country {
-    min-width: 8rem;
-}
-
 .event {
     min-width: 14rem;
 }
@@ -19,13 +15,5 @@
 }
 
 .appeal-code {
-    min-width: 8rem;
-}
-
-.disaster-type {
-    min-width: 8rem;
-}
-
-.budget {
     min-width: 8rem;
 }

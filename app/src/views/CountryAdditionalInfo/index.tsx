@@ -1,43 +1,32 @@
-import {
-    useCallback,
-    useMemo,
-} from 'react';
+import { useMemo } from 'react';
 import {
     useOutletContext,
     useParams,
 } from 'react-router-dom';
-import {
-    Container,
-    HtmlOutput,
-    type HtmlOutputProps,
-    List,
-    Message,
-    Table,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createStringColumn,
-    numericIdSelector,
-} from '@ifrc-go/ui/utils';
+    HtmlDisplay,
+    ListView,
+    Message,
+    Section,
+    Table,
+    TabPage,
+} from '@ifrc-go/ui/next';
+import { numericIdSelector } from '@ifrc-go/ui/utils';
 import { isNotDefined } from '@togglecorp/fujs';
 
-import Link, { type Props as LinkProps } from '#components/Link';
-import WikiLink from '#components/WikiLink';
+import Link from '#components/next/Link';
+import WikiLink from '#components/next/WikiLink';
 import {
     type CountryOutletContext,
     type CountryResponse,
 } from '#utils/outletContext';
-import {
-    type GoApiResponse,
-    useRequest,
-} from '#utils/restRequest';
+import { useRequest } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
-type CountrySnippetType = NonNullable<GoApiResponse<'/api/v2/country_snippet/'>['results']>[number];
 type CountryContactsType = NonNullable<CountryResponse['contacts']>[number];
-type CountryLinksType = NonNullable<CountryResponse['links']>[number];
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
@@ -63,23 +52,6 @@ export function Component() {
         && countryResponse.links.length > 0;
 
     const strings = useTranslation(i18n);
-
-    const countrySnippetRendererParams = useCallback(
-        (_: number, data: CountrySnippetType): HtmlOutputProps => ({
-            value: data.snippet,
-        }),
-        [],
-    );
-
-    const countryLinkRendererParams = useCallback(
-        (_: number, data: CountryLinksType): LinkProps => ({
-            href: data.url,
-            external: true,
-            withLinkIcon: true,
-            children: data.title,
-        }),
-        [],
-    );
 
     const contactTableColumns = useMemo(
         () => ([
@@ -115,58 +87,45 @@ export function Component() {
     const isDataAvailable = hasCountryLinks || hasCountryContacts || hasCountrySnippet;
 
     return (
-        <Container
-            className={styles.countryAdditionalData}
-            headerActions={(
-                <WikiLink
-                    pathName="user_guide/Country_Pages#additional-data"
-                />
-            )}
-        >
+        <TabPage>
+            {/* NOTE: the other country tabs show their wiki link in their sub-tab
+            row; with no sub-tabs, this one leads the content instead of
+            joining the country tabs */}
+            <Section actions={<WikiLink pathName="user_guide/Country_Pages#additional-data" />} />
             {hasCountrySnippet && (
-                <List
-                    data={countrySnippetResponse.results}
-                    renderer={HtmlOutput}
-                    rendererParams={countrySnippetRendererParams}
-                    keySelector={numericIdSelector}
-                    withoutMessage
-                    compact
-                    pending={countrySnippetPending}
-                    errored={false}
-                    filtered={false}
-                />
+                <ListView layout="block">
+                    {countrySnippetResponse.results.map((snippet) => (
+                        <HtmlDisplay
+                            key={snippet.id}
+                            value={snippet.snippet}
+                        />
+                    ))}
+                </ListView>
             )}
             {hasCountryContacts && (
-                <Container
-                    heading={strings.contactTitle}
-                    withHeaderBorder
-                >
+                <Section heading={strings.contactTitle}>
                     <Table
+                        caption={strings.contactTitle}
                         columns={contactTableColumns}
-                        filtered={false}
-                        pending={false}
                         keySelector={numericIdSelector}
                         data={countryResponse.contacts}
                     />
-                </Container>
+                </Section>
             )}
             {hasCountryLinks && (
-                <Container
-                    withHeaderBorder
-                    heading={strings.linkTitle}
-                >
-                    <List
-                        data={countryResponse.links}
-                        renderer={Link}
-                        rendererParams={countryLinkRendererParams}
-                        keySelector={numericIdSelector}
-                        withoutMessage
-                        compact
-                        pending={false}
-                        errored={false}
-                        filtered={false}
-                    />
-                </Container>
+                <Section heading={strings.linkTitle}>
+                    <ListView layout="block">
+                        {countryResponse.links.map((link) => (
+                            <Link
+                                key={link.id}
+                                href={link.url}
+                                external
+                            >
+                                {link.title}
+                            </Link>
+                        ))}
+                    </ListView>
+                </Section>
             )}
             {!isDataAvailable && (
                 <Message
@@ -174,7 +133,7 @@ export function Component() {
                     description={!countrySnippetPending && strings.noDataMessage}
                 />
             )}
-        </Container>
+        </TabPage>
     );
 }
 

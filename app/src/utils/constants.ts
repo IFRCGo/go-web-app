@@ -84,6 +84,7 @@ export const COLOR_PRIMARY_RED = '#f5333f';
 export const COLOR_ACTIVE_REGION = '#7d8b9d';
 
 export const COLOR_MAP_LAND = '#ededed';
+export const COLOR_AFFECTED_COUNTRY = '#e0e3e7';
 
 // Import template
 

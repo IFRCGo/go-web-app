@@ -3,17 +3,21 @@ import {
     useMemo,
     useState,
 } from 'react';
-import {
-    Container,
-    NumberOutput,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { maxSafe } from '@ifrc-go/ui/utils';
+import {
+    DataDisplay,
+    Legend,
+    ListView,
+    NumberDisplay,
+    Section,
+    SourceDisplay,
+} from '@ifrc-go/ui/next';
+import { resolveToComponent } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     isNotDefined,
     listToMap,
+    unique,
 } from '@togglecorp/fujs';
 import {
     MapBounds,
@@ -28,14 +32,16 @@ import {
 
 import BaseMap from '#components/domain/BaseMap';
 import GoMapContainer from '#components/GoMapContainer';
-import Link from '#components/Link';
 import MapPopup from '#components/MapPopup';
+import Link from '#components/next/Link';
 import useCountry from '#hooks/domain/useCountry';
 import {
     COLOR_BLACK,
+    COLOR_CHOROPLETH_HIGH,
+    COLOR_CHOROPLETH_LOW,
+    COLOR_CHOROPLETH_MEDIUM,
     COLOR_DARK_GREY,
-    COLOR_LIGHT_BLUE,
-    COLOR_PRIMARY_BLUE,
+    COLOR_MAP_LAND,
     COLOR_WHITE,
     DEFAULT_MAP_PADDING,
     DURATION_MAP_ZOOM,
@@ -44,9 +50,6 @@ import { getGeoJsonBounds } from '#utils/geo';
 import { type GoApiResponse } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
-
-const DEFAULT_MAX_POPULATION = 1000000;
 
 type PopulationData = GoApiResponse<'/api/v2/country/{id}/databank/'>['wb_population'] | undefined
 interface Props {
@@ -64,15 +67,69 @@ interface ClickedPoint {
     lngLat: mapboxgl.LngLatLike;
 }
 
-function getMaxPopulation(data: PopulationData) {
-    const districts = data?.districts.filter(
-        ({ population }) => isDefined(population),
-    );
+const hiddenSymbolLayerOptions: Omit<SymbolLayer, 'id'> = {
+    type: 'symbol',
+    layout: { visibility: 'none' },
+};
 
-    const maxPopulation = maxSafe(
-        districts?.map(({ population }) => population),
-    );
-    return maxPopulation;
+interface PopulationGroup {
+    min: number;
+    /** Undefined for the last group, which has no upper bound */
+    max?: number;
+    color: string;
+}
+
+// NOTE: fewer groups keep the ends of the scale, so their colours stay apart
+function getGroupColors(numGroups: number) {
+    if (numGroups === 3) {
+        return [COLOR_CHOROPLETH_LOW, COLOR_CHOROPLETH_MEDIUM, COLOR_CHOROPLETH_HIGH];
+    }
+    if (numGroups === 2) {
+        return [COLOR_CHOROPLETH_LOW, COLOR_CHOROPLETH_HIGH];
+    }
+    return [COLOR_CHOROPLETH_MEDIUM];
+}
+
+function roundToTwoSignificantDigits(value: number) {
+    return Number(value.toPrecision(2));
+}
+
+/**
+ * Up to three groups that split the districts in thirds; populations differ
+ * too much from country to country for fixed groups. The breaks are rounded,
+ * so the legend reads easily
+ */
+function getPopulationGroups(populations: number[]): PopulationGroup[] {
+    const sorted = [...populations].sort((a, b) => a - b);
+    const lowest = sorted[0];
+    if (isNotDefined(lowest)) {
+        return [];
+    }
+    const breaks = unique(
+        [1, 2]
+            .map((third) => sorted[Math.floor((sorted.length * third) / 3)])
+            .filter(isDefined)
+            .map(roundToTwoSignificantDigits),
+    ).filter((value) => value > lowest);
+
+    const colors = getGroupColors(breaks.length + 1);
+    return [0, ...breaks].map((min, index) => ({
+        min,
+        max: breaks[index],
+        color: colors[index] ?? COLOR_CHOROPLETH_HIGH,
+    }));
+}
+
+function getPopulationGroup(groups: PopulationGroup[], population: number) {
+    return groups.findLast((group) => population >= group.min);
+}
+
+function populationGroupKeySelector(group: PopulationGroup) {
+    return group.min;
+}
+
+function populationGroupColorSelector(group: PopulationGroup) {
+    return group.color;
 }
 
 function PopulationMap(props: Props) {
@@ -90,6 +147,35 @@ function PopulationMap(props: Props) {
         isDefined(countryData) && isDefined(countryData.bbox)
     ) ? getGeoJsonBounds(countryData.bbox)
         : undefined;
+
+    const populationGroups = useMemo(() => getPopulationGroups(
+        data?.districts.map(({ population }) => population).filter(isDefined) ?? [],
+    ), [data]);
+
+    const hasPopulationData = populationGroups.length > 0;
+
+    const populationGroupLabelSelector = (group: PopulationGroup) => {
+        const min = (
+            <NumberDisplay
+                value={group.min}
+                format="compact"
+                formatOptions={{ maximumFractionDigits: 1 }}
+            />
+        );
+        if (isNotDefined(group.max)) {
+            return resolveToComponent(strings.populationMinimumLabel, { min });
+        }
+        return resolveToComponent(strings.populationRangeLabel, {
+            min,
+            max: (
+                <NumberDisplay
+                    value={group.max}
+                    format="compact"
+                    formatOptions={{ maximumFractionDigits: 1 }}
+                />
+            ),
+        });
+    };
 
     const districtsMap = useMemo(() => (
         listToMap(
@@ -132,13 +218,14 @@ function PopulationMap(props: Props) {
                 };
             }
 
-            const districts = data.districts.filter(
-                ({ population }) => isDefined(population),
-            );
+            const districtColors = data.districts.flatMap(({ code, population }) => {
+                const group = isDefined(population)
+                    ? getPopulationGroup(populationGroups, population)
+                    : undefined;
+                return isDefined(group) ? [code, group.color] : [];
+            });
 
-            const maxPopulation = getMaxPopulation(data) ?? DEFAULT_MAX_POPULATION;
-
-            if (districts.length === 0) {
+            if (districtColors.length === 0) {
                 return {
                     type: 'fill',
                     layout: {
@@ -152,24 +239,13 @@ function PopulationMap(props: Props) {
                 filter: ['==', ['get', 'country_iso3'], data.iso3.toUpperCase()],
                 paint: {
                     'fill-opacity': 1,
+                    // NOTE: a district without a population takes the land colour,
+                    // which the lightest group stands out from
                     'fill-color': [
                         'match',
                         ['get', 'code'],
-                        ...districts.flatMap(
-                            (district) => [
-                                district.code,
-                                [
-                                    'interpolate',
-                                    ['linear'],
-                                    ['number', district.population],
-                                    0,
-                                    COLOR_LIGHT_BLUE,
-                                    maxPopulation,
-                                    COLOR_PRIMARY_BLUE,
-                                ],
-                            ],
-                        ),
-                        COLOR_DARK_GREY,
+                        ...districtColors,
+                        COLOR_MAP_LAND,
                     ],
                     'fill-outline-color': undefined,
                 },
@@ -178,7 +254,7 @@ function PopulationMap(props: Props) {
                 },
             };
         },
-        [data],
+        [data, populationGroups],
     );
 
     const countryFillOptions = useMemo<Omit<FillLayer, 'id'>>(
@@ -280,55 +356,35 @@ function PopulationMap(props: Props) {
         [data],
     );
 
-    const maxPopulation = useMemo(() => (
-        getMaxPopulation(data) ?? DEFAULT_MAX_POPULATION
-    ), [data]);
-
     const selectedDistrict = clickedPointProperties?.feature.properties.district_id
         ? districtsMap[clickedPointProperties.feature.properties.district_id]
         : undefined;
 
     return (
-        <Container
+        <Section
             heading={strings.populationMapTitle}
-            className={styles.populationMap}
-            withHeaderBorder
-            footer={(
-                <TextOutput
+            empty={!hasPopulationData}
+            messages={{ empty: strings.populationMapEmptyMessage }}
+            footer={hasPopulationData && (
+                <Legend
+                    layout="inline"
                     label={strings.populationLegendLabel}
-                    value={(
-                        <div className={styles.legendContent}>
-                            <div
-                                className={styles.populationGradient}
-                                style={{ background: `linear-gradient(90deg, ${COLOR_LIGHT_BLUE}, ${COLOR_PRIMARY_BLUE})` }}
-                            />
-                            <div className={styles.labelList}>
-                                <NumberOutput value={0} />
-                                <NumberOutput
-                                    value={maxPopulation}
-                                    compact
-                                    maximumFractionDigits={0}
-                                />
-                            </div>
-                        </div>
-                    )}
+                    items={populationGroups}
+                    keySelector={populationGroupKeySelector}
+                    labelSelector={populationGroupLabelSelector}
+                    colorSelector={populationGroupColorSelector}
                 />
             )}
-            footerActions={(
-                <TextOutput
-                    label={strings.populationMapSource}
-                    value={(
-                        <Link
-                            styleVariant="action"
-                            href="https://data.worldbank.org/"
-                            external
-                            withUnderline
-                            withLinkIcon
-                        >
-                            {strings.populationMapWorldBank}
-                        </Link>
-                    )}
-                />
+            footerActions={hasPopulationData && (
+                <SourceDisplay>
+                    <Link
+                        href="https://data.worldbank.org/"
+                        external
+                        variant="underline"
+                    >
+                        {strings.populationMapWorldBank}
+                    </Link>
+                </SourceDisplay>
             )}
         >
             <BaseMap
@@ -371,6 +427,19 @@ function PopulationMap(props: Props) {
                             layerKey="admin-1-label"
                             layerOptions={districtSymbolOptions}
                         />
+                        {/* NOTE: a country label repeats what the page already names */}
+                        <MapLayer
+                            layerKey="admin-0-label"
+                            layerOptions={hiddenSymbolLayerOptions}
+                        />
+                        <MapLayer
+                            layerKey="admin-0-label-priority"
+                            layerOptions={hiddenSymbolLayerOptions}
+                        />
+                        <MapLayer
+                            layerKey="admin-0-label-non-independent"
+                            layerOptions={hiddenSymbolLayerOptions}
+                        />
                         <MapLayer
                             layerKey="hillshade"
                             layerOptions={{ type: 'fill', layout: { visibility: 'none' } }}
@@ -392,22 +461,26 @@ function PopulationMap(props: Props) {
                         coordinates={clickedPointProperties.lngLat}
                         heading={clickedPointProperties.feature.properties.name}
                     >
-                        <TextOutput
-                            label={strings.populationPopupYearLabel}
-                            value={selectedDistrict.year}
-                        />
-                        <TextOutput
-                            value={(
-                                <NumberOutput
-                                    value={selectedDistrict.population}
-                                />
-                            )}
-                            label={strings.populationLegendLabel}
-                        />
+                        <ListView
+                            layout="block"
+                            spacing="2xs"
+                        >
+                            <DataDisplay
+                                label={strings.populationPopupYearLabel}
+                                value={selectedDistrict.year}
+                                variant="plain"
+                            />
+                            <DataDisplay
+                                label={strings.populationLegendLabel}
+                                value={selectedDistrict.population}
+                                valueType="number"
+                                variant="plain"
+                            />
+                        </ListView>
                     </MapPopup>
                 )}
             </BaseMap>
-        </Container>
+        </Section>
     );
 }
 

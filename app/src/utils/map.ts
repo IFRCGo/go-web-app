@@ -1,10 +1,17 @@
 import { isDefined } from '@togglecorp/fujs';
 import type {
+    Expression,
+    LineLayer,
     Map,
     NavigationControl,
+    SymbolLayer,
 } from 'mapbox-gl';
 
 import { type Country } from '#hooks/domain/useCountryRaw';
+import {
+    COLOR_LIGHT_GREY,
+    COLOR_WHITE,
+} from '#utils/constants';
 import { getGeoJsonBounds } from '#utils/geo';
 
 export const defaultMapStyle = 'mapbox://styles/go-ifrc/ckrfe16ru4c8718phmckdfjh0';
@@ -94,4 +101,59 @@ export function getAdmin2Tileset(iso3: string) {
 
 export function getAdmin2CentroidTileset(iso3: string) {
     return getTileset(`go-admin2-${iso3}-centroids`);
+}
+
+// NOTE: the helpers below make some countries stand out on a world map, with a
+// fill and a label colour of their own and muted borders for the rest (and the
+// CountryOutline component)
+
+/** Borders between the other countries recede */
+export const mutedCountryBoundaryLayerOptions: Omit<LineLayer, 'id'> = {
+    type: 'line',
+    layout: { visibility: 'visible' },
+    paint: { 'line-color': COLOR_LIGHT_GREY },
+};
+
+/** One colour for the given countries and another for the rest */
+export function getCountryMatchColor(
+    iso3Property: string,
+    countryIso3List: string[],
+    countryColor: string,
+    otherColor: string,
+): Expression | string {
+    if (countryIso3List.length === 0) {
+        return otherColor;
+    }
+    return ['match', ['get', iso3Property], countryIso3List, countryColor, otherColor];
+}
+
+/** District borders in white within the given countries, and none in the rest */
+export function getCountryAdminOneBoundaryLayerOptions(
+    countryIso3List: string[],
+): Omit<LineLayer, 'id'> {
+    return {
+        type: 'line',
+        layout: { visibility: 'visible' },
+        paint: {
+            'line-color': COLOR_WHITE,
+            'line-opacity': countryIso3List.length > 0
+                ? ['match', ['get', 'country_iso3'], countryIso3List, 1, 0]
+                : 0,
+        },
+    };
+}
+
+/** District names within the given countries, and none in the rest */
+export function getCountryAdminOneLabelLayerOptions(
+    countryIso3List: string[],
+): Omit<SymbolLayer, 'id'> {
+    return {
+        type: 'symbol',
+        layout: { visibility: 'visible' },
+        paint: {
+            'text-opacity': countryIso3List.length > 0
+                ? ['match', ['get', 'country_iso3'], countryIso3List, 1, 0]
+                : 0,
+        },
+    };
 }

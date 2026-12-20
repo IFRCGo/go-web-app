@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
-import {
-    Container,
-    Pager,
-    SelectInput,
-    Table,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createStringColumn,
+    FilterBar,
+    Section,
+    SelectInput,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
     numericIdSelector,
     stringKeySelector,
     stringNameSelector,
@@ -27,7 +27,6 @@ import type {
 import { useRiskRequest } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type HazardType = riskApiComponents['schemas']['CommonHazardTypeEnumKey'];
 
@@ -46,16 +45,7 @@ function PossibleEarlyActionTable(props: Props) {
         countryResponse,
     } = props;
     const strings = useTranslation(i18n);
-    const {
-        page,
-        setPage,
-        rawFilter,
-        filter,
-        filtered,
-        setFilterField,
-        limit,
-        offset,
-    } = useFilterState<{
+    const filterState = useFilterState<{
         // FIXME hazardType should be HazardType
         // hazardType?: HazardType,
         hazardType?: string,
@@ -64,6 +54,14 @@ function PossibleEarlyActionTable(props: Props) {
         filter: {},
         pageSize: 5,
     });
+    const {
+        rawFilter,
+        filter,
+        filtered,
+        setFilterField,
+        limit,
+        offset,
+    } = filterState;
 
     const columns = useMemo(
         () => ([
@@ -156,14 +154,13 @@ function PossibleEarlyActionTable(props: Props) {
     }
 
     return (
-        <Container
-            className={styles.possibleEarlyActionTable}
+        <Section
             heading={strings.earlyActionTableHeading}
-            withHeaderBorder
-            filters={(
-                <>
+            filterBar={(
+                <FilterBar>
                     <SelectInput
                         placeholder={strings.earlyActionTableFilterHazardTypePlaceholder}
+                        ariaLabel={strings.earlyActionTableHazardTitle}
                         name="hazardType"
                         options={earlyActionsOptionsResponse?.hazard_type}
                         keySelector={stringKeySelector}
@@ -173,6 +170,7 @@ function PossibleEarlyActionTable(props: Props) {
                     />
                     <SelectInput
                         placeholder={strings.earlyActionTableFilterSectorPlaceholder}
+                        ariaLabel={strings.earlyActionTableSectorTitle}
                         name="sector"
                         options={earlyActionsOptionsResponse?.sectors}
                         keySelector={stringNameSelector}
@@ -180,27 +178,21 @@ function PossibleEarlyActionTable(props: Props) {
                         value={rawFilter.sector}
                         onChange={setFilterField}
                     />
-                </>
+                </FilterBar>
             )}
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={possibleEarlyActionResponse?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
+            list={{
+                state: filterState,
+                response: possibleEarlyActionResponse,
+                pending: pendingPossibleEarlyAction,
+            }}
         >
             <Table
-                className={styles.table}
-                pending={pendingPossibleEarlyAction}
-                filtered={filtered}
+                caption={strings.earlyActionTableHeading}
                 data={possibleEarlyActionResponse?.results}
                 columns={columns}
                 keySelector={numericIdSelector}
-                cellClassName={styles.cell}
             />
-        </Container>
+        </Section>
     );
 }
 

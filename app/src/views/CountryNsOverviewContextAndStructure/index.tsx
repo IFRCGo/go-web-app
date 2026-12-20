@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import {
-    Container,
-    ListView,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    ListView,
+    Section,
+    TabPage,
+} from '@ifrc-go/ui/next';
 import {
     DEFAULT_INVALID_TEXT,
     resolveToString,
@@ -16,8 +17,8 @@ import {
     isTruthyString,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
-import TabPage from '#components/TabPage';
+import Link from '#components/next/Link';
+import WikiLink from '#components/next/WikiLink';
 import { type CountryOutletContext } from '#utils/outletContext';
 import { useRequest } from '#utils/restRequest';
 
@@ -30,7 +31,6 @@ import NationalSocietyKeyDocuments from './NationalSocietyKeyDocuments';
 import NationalSocietyLocalUnits from './NationalSocietyLocalUnits';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
@@ -71,111 +71,110 @@ export function Component() {
 
     return (
         <TabPage
-            wikiLinkPathName="user_guide/Country_Pages#context-and-structure"
-            pending={databankResponsePending}
-            errored={isDefined(databankResponseError)}
+            actions={<WikiLink pathName="user_guide/Country_Pages#context-and-structure" />}
         >
             <NationalSocietyIndicators
                 databankResponse={databankResponse}
+                pending={databankResponsePending}
+                errored={isDefined(databankResponseError)}
             />
             {isDefined(countryResponse) && (
-                <Container
-                    empty={false}
-                    pending={false}
-                    filtered={false}
-                    errored={false}
+                <Section
                     heading={strings.keyLinksHeading}
-                    className={styles.keyLinks}
-                    withHeaderBorder
+                    layout="inline"
+                    layoutOptions={{ wrap: true }}
                 >
-                    <ListView withWrap>
-                        {isTruthyString(countryResponse.fdrs) && (
-                            <Link
-                                href={`https://data.ifrc.org/FDRS/national-society/${countryResponse.fdrs}`}
-                                external
-                                withLinkIcon
-                                colorVariant="primary"
-                                styleVariant="filled"
-                            >
-                                {strings.nationalSocietyPageOnFDRS}
-                            </Link>
-                        )}
-                        {isTruthyString(countryResponse.url_ifrc) && (
-                            <Link
-                                href={countryResponse.url_ifrc}
-                                external
-                                withLinkIcon
-                                colorVariant="primary"
-                                styleVariant="filled"
-                            >
-                                {resolveToString(
-                                    strings.countryOnIFRC,
-                                    { countryName },
-                                )}
-                            </Link>
-                        )}
-                        {isTruthyString(countryResponse.iso3) && (
-                            <Link
-                                href={`https://reliefweb.int/country/${countryResponse.iso3}`}
-                                external
-                                withLinkIcon
-                                colorVariant="primary"
-                                styleVariant="filled"
-                            >
-                                {resolveToString(
-                                    strings.countryOnReliefWeb,
-                                    { countryName },
-                                )}
-                            </Link>
-                        )}
-                        {isTruthyString(countryResponse.society_url) && (
-                            <Link
-                                href={countryResponse?.society_url}
-                                external
-                                withLinkIcon
-                                colorVariant="primary"
-                                styleVariant="filled"
-                            >
-                                {resolveToString(
-                                    strings.countryRCHomepage,
-                                    { countryName },
-                                )}
-                            </Link>
-                        )}
-                        {isTruthyString(countryResponse.disaster_law_url) && (
-                            <Link
-                                href={countryResponse.disaster_law_url}
-                                external
-                                withLinkIcon
-                                colorVariant="primary"
-                                styleVariant="filled"
-                            >
-                                {resolveToString(
-                                    strings.countryDisasterLaw,
-                                    { countryName },
-                                )}
-                            </Link>
-                        )}
-                    </ListView>
-                </Container>
+                    {isTruthyString(countryResponse.fdrs) && (
+                        <Link
+                            href={`https://data.ifrc.org/FDRS/national-society/${countryResponse.fdrs}`}
+                            external
+                            variant="primary"
+                        >
+                            {strings.nationalSocietyPageOnFDRS}
+                        </Link>
+                    )}
+                    {isTruthyString(countryResponse.url_ifrc) && (
+                        <Link
+                            href={countryResponse.url_ifrc}
+                            external
+                            variant="primary"
+                        >
+                            {resolveToString(
+                                strings.countryOnIFRC,
+                                { countryName },
+                            )}
+                        </Link>
+                    )}
+                    {isTruthyString(countryResponse.iso3) && (
+                        <Link
+                            href={`https://reliefweb.int/country/${countryResponse.iso3}`}
+                            external
+                            variant="primary"
+                        >
+                            {resolveToString(
+                                strings.countryOnReliefWeb,
+                                { countryName },
+                            )}
+                        </Link>
+                    )}
+                    {isTruthyString(countryResponse.society_url) && (
+                        <Link
+                            href={countryResponse?.society_url}
+                            external
+                            variant="primary"
+                        >
+                            {resolveToString(
+                                strings.countryRCHomepage,
+                                { countryName },
+                            )}
+                        </Link>
+                    )}
+                    {isTruthyString(countryResponse.disaster_law_url) && (
+                        <Link
+                            href={countryResponse.disaster_law_url}
+                            external
+                            variant="primary"
+                        >
+                            {resolveToString(
+                                strings.countryDisasterLaw,
+                                { countryName },
+                            )}
+                        </Link>
+                    )}
+                </Section>
             )}
             <NationalSocietyLocalUnits />
-            <ListView layout="grid">
+            <ListView
+                layout="grid"
+                spacing="xl"
+                layoutOptions={{ minColumnSize: 'md' }}
+            >
                 <NationalSocietyIncomeOverTime
                     selectedYear={selectedYearForIncome}
                     setSelectedYear={setSelectedYearForIncome}
                     databankResponse={databankResponse}
+                    pending={databankResponsePending}
+                    errored={isDefined(databankResponseError)}
                 />
                 {isDefined(countryId) && (
                     <NationalSocietyIncomeSourceBreakdown
                         selectedYear={selectedYearForIncome}
+                        // NOTE: the databank decides the selected year
+                        selectedYearPending={databankResponsePending}
                         countryId={Number(countryId)}
                     />
                 )}
             </ListView>
-            <ListView layout="grid">
-                <NationalSocietyDirectory className={styles.nsDirectory} />
-                <NationalSocietyContacts className={styles.nsContacts} />
+            <ListView
+                layout="grid"
+                spacing="xl"
+                layoutOptions={{
+                    columnProportions: [1, 2],
+                    minColumnSize: 'md',
+                }}
+            >
+                <NationalSocietyDirectory />
+                <NationalSocietyContacts />
             </ListView>
             <NationalSocietyKeyDocuments />
         </TabPage>

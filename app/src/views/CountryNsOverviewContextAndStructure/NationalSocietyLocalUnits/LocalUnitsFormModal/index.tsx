@@ -5,22 +5,23 @@ import {
 } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import {
-    Button,
-    Container,
-    DateInput,
-    DateOutput,
-    Label,
-    ListView,
-    Modal,
-    SelectInput,
-    Switch,
-    TextArea,
-    TextInput,
-} from '@ifrc-go/ui';
-import {
     useBooleanState,
     useTranslation,
 } from '@ifrc-go/ui/hooks';
+import {
+    Alert,
+    Button,
+    DateDisplay,
+    DateInput,
+    Dialog,
+    ListView,
+    Section,
+    SelectInput,
+    Switch,
+    Text,
+    TextArea,
+    TextInput,
+} from '@ifrc-go/ui/next';
 import {
     numericIdSelector,
     resolveToComponent,
@@ -36,13 +37,13 @@ import {
 } from '@togglecorp/fujs';
 import {
     getErrorObject,
+    getErrorString,
     useForm,
     useFormObject,
 } from '@togglecorp/toggle-form';
 
 import BaseMapPointInput from '#components/domain/BaseMapPointInput';
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import NonFieldError from '#components/NonFieldError';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
 import useAuth from '#hooks/domain/useAuth';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import usePermissions from '#hooks/domain/usePermissions';
@@ -123,7 +124,6 @@ function LocalUnitsFormModal(props: Props) {
     const [updateReason, setUpdateReason] = useState<string>();
     const [showSubmitConfirmation, setShowSubmitConfirmation] = useState(false);
 
-    const [showPrevValue, setShowPrevValue] = useState(false);
     const [highlightChanges, setHighlightChanges] = useState(true);
 
     const [
@@ -388,6 +388,7 @@ function LocalUnitsFormModal(props: Props) {
 
     const error = getErrorObject(formError);
     const healthFormError = getErrorObject(error?.health);
+    const formErrorMessage = getErrorString(formError);
 
     const isEditable = localUnitDetailsResponse?.status === VALIDATED;
 
@@ -420,7 +421,6 @@ function LocalUnitsFormModal(props: Props) {
         || isExternallyManagedType
         || !hasUpdatePermission;
 
-    const withPrevValue = changesAvailable && showPrevValue;
     const withDiffView = changesAvailable && highlightChanges;
 
     const additionalError = useMemo(() => {
@@ -472,16 +472,14 @@ function LocalUnitsFormModal(props: Props) {
         : '??';
 
     return (
-        <Modal
+        <Dialog
             heading={resolveToString(
                 strings.localUnitsModalHeading,
                 { localUnitType: localUnitName },
             )}
             onClose={onClose}
-            size="pageWidth"
-            headingLevel={4}
-            withContentOverflow
-            headerActions={(
+            size="xl"
+            actions={(
                 <>
                     {isNotDefined(localUnitId) && submitButton}
                     {isDefined(localUnitId) && !readOnly && (
@@ -489,18 +487,16 @@ function LocalUnitsFormModal(props: Props) {
                             name={undefined}
                             onClick={handleDoneButtonClick}
                             disabled={loading || saving}
-                            // FIXME: use strings
                         >
-                            Done
+                            {strings.localUnitFormDoneButtonLabel}
                         </Button>
                     )}
                     {readOnlyFromProps && isEditable && hasUpdatePermission && (
                         <Button
                             name={false}
                             onClick={setReadOnly}
-                            // FIXME: use strings
                         >
-                            Edit
+                            {strings.localUnitFormEditButtonLabel}
                         </Button>
                     )}
                     <LocalUnitValidateButton
@@ -510,16 +506,16 @@ function LocalUnitsFormModal(props: Props) {
                     />
                 </>
             )}
-            headerDescription={(changesAvailable || localUnitDetailsResponse) && (
-                <ListView withWrap>
+            description={(changesAvailable || isDefined(localUnitDetailsResponse)) ? (
+                <ListView layoutOptions={{ wrap: true }}>
                     {localUnitDetailsResponse && (
                         <>
-                            <div>
+                            <Text>
                                 {resolveToComponent(
                                     strings.lastUpdateLabel,
                                     {
                                         modifiedAt: (
-                                            <DateOutput
+                                            <DateDisplay
                                                 value={localUnitDetailsResponse.modified_at}
                                             />
                                         ),
@@ -528,7 +524,7 @@ function LocalUnitsFormModal(props: Props) {
                                         ),
                                     },
                                 )}
-                            </div>
+                            </Text>
                             <LocalUnitStatus
                                 value={localUnitDetailsResponse.status}
                                 valueDisplay={localUnitDetailsResponse.status_details}
@@ -536,417 +532,385 @@ function LocalUnitsFormModal(props: Props) {
                         </>
                     )}
                     {changesAvailable && (
-                        <>
-                            <Switch
-                                name="highlightChanges"
-                                label={strings.highlightChangesLabel}
-                                value={highlightChanges}
-                                onChange={setHighlightChanges}
-                            />
-                            {highlightChanges && (
-                                <Switch
-                                    name="showChanges"
-                                    label={strings.showChangesLabel}
-                                    value={showPrevValue}
-                                    onChange={setShowPrevValue}
-                                />
-                            )}
-                        </>
+                        <Switch
+                            name="highlightChanges"
+                            label={strings.highlightChangesLabel}
+                            value={highlightChanges}
+                            onChange={setHighlightChanges}
+                        />
                     )}
                 </ListView>
-            )}
+            ) : undefined}
             pending={loading || saving}
-            pendingMessage={saving ? strings.savingMessage : undefined}
             errored={isDefined(localUnitId) && isDefined(localUnitDetailsError)}
-            errorMessage={localUnitDetailsError?.value.messageForNotification}
-            spacing="lg"
+            messages={{
+                pending: saving ? strings.savingMessage : undefined,
+                errored: localUnitDetailsError?.value.messageForNotification,
+            }}
         >
             <ListView
                 layout="block"
                 spacing="2xl"
             >
-                <ListView withWrap>
-                    <ListView
-                        spacing="sm"
-                        withWrap
-                        withSpacingOpticalCorrection
-                    >
-                        <Label strong>
-                            {strings.type}
-                        </Label>
-                        <SelectInput
-                            required
-                            name="type"
-                            options={localUnitsOptions?.type}
-                            value={value.type}
-                            onChange={setFieldValue}
-                            keySelector={numericIdSelector}
-                            labelSelector={stringNameSelector}
-                            error={error?.type}
-                            nonClearable
-                            disabled={isDefined(localUnitId)}
-                        />
-                    </ListView>
-                    <ListView
-                        spacing="sm"
-                        withWrap
-                        withSpacingOpticalCorrection
-                    >
-                        <Label strong>
-                            {strings.visibility}
-                        </Label>
-                        <SelectInput
-                            name="visibility"
-                            required
-                            nonClearable
-                            options={visibilityOptions}
-                            value={value.visibility}
-                            onChange={setFieldValue}
-                            keySelector={visibilityKeySelector}
-                            labelSelector={stringValueSelector}
-                            readOnly={readOnly}
-                            error={error?.type}
-                        />
-                    </ListView>
+                <ListView layoutOptions={{ wrap: true }}>
+                    <SelectInput
+                        required
+                        label={strings.type}
+                        name="type"
+                        options={localUnitsOptions?.type}
+                        value={value.type}
+                        onChange={setFieldValue}
+                        keySelector={numericIdSelector}
+                        labelSelector={stringNameSelector}
+                        error={error?.type}
+                        withoutClearButton
+                        disabled={isDefined(localUnitId)}
+                    />
+                    <SelectInput
+                        name="visibility"
+                        label={strings.visibility}
+                        required
+                        withoutClearButton
+                        options={visibilityOptions}
+                        value={value.visibility}
+                        onChange={setFieldValue}
+                        keySelector={visibilityKeySelector}
+                        labelSelector={stringValueSelector}
+                        readOnly={readOnly}
+                        error={error?.type}
+                    />
                 </ListView>
-                <NonFieldError error={additionalError} />
-                <NonFieldError error={error} />
-                <Container
+                {isDefined(additionalError) && (
+                    <Alert
+                        name="permission-error"
+                        status="negative"
+                        heading={additionalError}
+                        withoutCloseButton
+                    />
+                )}
+                {isDefined(formErrorMessage) && (
+                    <Alert
+                        name="form-error"
+                        status="negative"
+                        heading={formErrorMessage}
+                        withoutCloseButton
+                    />
+                )}
+                <Section
                     heading={strings.addressAndContactTitle}
-                    headingLevel={5}
-                    spacing="sm"
-                    withHeaderBorder
+                    layout="grid"
                 >
-                    <ListView layout="grid">
-                        <ListView layout="block">
-                            <DateInput
-                                name="date_of_data"
-                                label={strings.dateOfUpdate}
-                                value={value.date_of_data}
+                    <ListView layout="block">
+                        <DateInput
+                            name="date_of_data"
+                            label={strings.dateOfUpdate}
+                            value={value.date_of_data}
+                            onChange={setFieldValue}
+                            readOnly={readOnly}
+                            error={error?.date_of_data}
+                            withDiffView={withDiffView}
+                            prevValue={prevValue?.date_of_data}
+                            required
+                        />
+                        <TextInput
+                            label={strings.subtype}
+                            placeholder={strings.subtypeDescription}
+                            name="subtype"
+                            value={value.subtype}
+                            onChange={setFieldValue}
+                            readOnly={readOnly}
+                            error={error?.subtype}
+                            withDiffView={withDiffView}
+                            prevValue={prevValue?.subtype}
+                        />
+                        {value.type !== TYPE_HEALTH_CARE && (
+                            <SelectInput
+                                label={strings.coverage}
+                                name="level"
+                                options={localUnitsOptions?.level}
+                                value={value.level}
                                 onChange={setFieldValue}
+                                keySelector={numericIdSelector}
+                                labelSelector={stringNameSelector}
                                 readOnly={readOnly}
-                                error={error?.date_of_data}
-                                prevValue={prevValue?.date_of_data}
-                                withPrevValue={withPrevValue}
+                                error={error?.level}
                                 withDiffView={withDiffView}
-                                required
+                                prevValue={prevValue?.level}
                             />
-                            <TextInput
-                                label={strings.subtype}
-                                placeholder={strings.subtypeDescription}
-                                name="subtype"
-                                value={value.subtype}
-                                onChange={setFieldValue}
-                                readOnly={readOnly}
-                                error={error?.subtype}
-                                prevValue={prevValue?.subtype}
-                                withPrevValue={withPrevValue}
-                                withDiffView={withDiffView}
-                            />
-                            {value.type !== TYPE_HEALTH_CARE && (
-                                <SelectInput
-                                    label={strings.coverage}
-                                    name="level"
-                                    options={localUnitsOptions?.level}
-                                    value={value.level}
+                        )}
+                        <TextInput
+                            label={strings.localUnitNameEn}
+                            name="english_branch_name"
+                            value={value.english_branch_name}
+                            onChange={setFieldValue}
+                            readOnly={readOnly}
+                            error={error?.english_branch_name}
+                            withDiffView={withDiffView}
+                            prevValue={prevValue?.english_branch_name}
+                        />
+                        <TextInput
+                            name="local_branch_name"
+                            required
+                            label={strings.localUnitNameLocal}
+                            value={value.local_branch_name}
+                            onChange={setFieldValue}
+                            readOnly={readOnly}
+                            error={error?.local_branch_name}
+                            withDiffView={withDiffView}
+                            prevValue={prevValue?.local_branch_name}
+                        />
+                        {value.type !== TYPE_HEALTH_CARE && hasUpdatePermission && (
+                            <>
+                                <TextInput
+                                    label={strings.phone}
+                                    name="phone"
+                                    value={value.phone}
                                     onChange={setFieldValue}
+                                    readOnly={readOnly}
+                                    error={error?.phone}
+                                    withDiffView={withDiffView}
+                                    prevValue={prevValue?.phone}
+                                />
+                                <TextInput
+                                    label={strings.email}
+                                    name="email"
+                                    value={value.email}
+                                    onChange={setFieldValue}
+                                    readOnly={readOnly}
+                                    error={error?.email}
+                                    withDiffView={withDiffView}
+                                    prevValue={prevValue?.email}
+                                />
+                            </>
+                        )}
+                        {value.type !== TYPE_HEALTH_CARE && (
+                            <TextInput
+                                label={strings.website}
+                                name="link"
+                                value={value.link}
+                                onChange={setFieldValue}
+                                readOnly={readOnly}
+                                error={error?.link}
+                                withDiffView={withDiffView}
+                                prevValue={prevValue?.link}
+                            />
+                        )}
+                        <TextInput
+                            label={strings.postCode}
+                            name="postcode"
+                            value={value.postcode}
+                            onChange={setFieldValue}
+                            readOnly={readOnly}
+                            error={error?.postcode}
+                            withDiffView={withDiffView}
+                            prevValue={prevValue?.postcode}
+                        />
+                        {value.type === TYPE_HEALTH_CARE && hasUpdatePermission && (
+                            <>
+                                <TextInput
+                                    name="focal_person_en"
+                                    label={strings.focalPersonEn}
+                                    value={value.focal_person_en}
+                                    onChange={setFieldValue}
+                                    readOnly={readOnly}
+                                    error={error?.focal_person_en}
+                                    withDiffView={withDiffView}
+                                    prevValue={prevValue?.focal_person_en}
+                                />
+                                <TextInput
+                                    required
+                                    label={strings.focalPointPosition}
+                                    name="focal_point_position"
+                                    value={value.health?.focal_point_position}
+                                    onChange={setHealthFieldValue}
+                                    readOnly={readOnly}
+                                    error={healthFormError?.focal_point_position}
+                                    withDiffView={withDiffView}
+                                    prevValue={prevValue?.health?.focal_point_position}
+                                />
+                                <TextInput
+                                    label={strings.focalPointEmail}
+                                    required
+                                    name="focal_point_email"
+                                    value={value.health?.focal_point_email}
+                                    onChange={setHealthFieldValue}
+                                    readOnly={readOnly}
+                                    error={healthFormError?.focal_point_email}
+                                    withDiffView={withDiffView}
+                                    prevValue={prevValue?.health?.focal_point_email}
+                                />
+                                <TextInput
+                                    label={strings.focalPointPhoneNumber}
+                                    name="focal_point_phone_number"
+                                    value={value.health?.focal_point_phone_number}
+                                    onChange={setHealthFieldValue}
+                                    readOnly={readOnly}
+                                    error={
+                                        healthFormError?.focal_point_phone_number
+                                    }
+                                    withDiffView={withDiffView}
+                                    prevValue={prevValue?.health?.focal_point_phone_number}
+                                />
+                            </>
+                        )}
+                        {value.type !== TYPE_HEALTH_CARE && (
+                            <>
+                                <TextInput
+                                    required
+                                    label={strings.focalPersonLocal}
+                                    name="focal_person_loc"
+                                    value={value.focal_person_loc}
+                                    onChange={setFieldValue}
+                                    readOnly={readOnly}
+                                    error={error?.focal_person_loc}
+                                    withDiffView={withDiffView}
+                                    prevValue={prevValue?.focal_person_loc}
+                                />
+                                <TextInput
+                                    name="source_en"
+                                    label={strings.sourceEn}
+                                    value={value.source_en}
+                                    onChange={setFieldValue}
+                                    readOnly={readOnly}
+                                    error={error?.source_en}
+                                    withDiffView={withDiffView}
+                                    prevValue={prevValue?.source_en}
+                                />
+                                <TextInput
+                                    name="source_loc"
+                                    label={strings.sourceLocal}
+                                    value={value.source_loc}
+                                    onChange={setFieldValue}
+                                    readOnly={readOnly}
+                                    error={error?.source_loc}
+                                    withDiffView={withDiffView}
+                                    prevValue={prevValue?.source_loc}
+                                />
+                            </>
+                        )}
+                        {value.type === TYPE_HEALTH_CARE && (
+                            <>
+                                <SelectInput
+                                    label={strings.affiliation}
+                                    required
+                                    name="affiliation"
+                                    options={localUnitsOptions?.affiliation}
+                                    value={value.health?.affiliation}
+                                    onChange={setHealthFieldValue}
                                     keySelector={numericIdSelector}
                                     labelSelector={stringNameSelector}
                                     readOnly={readOnly}
-                                    error={error?.level}
-                                    prevValue={prevValue?.level}
-                                    withPrevValue={withPrevValue}
+                                    error={healthFormError?.affiliation}
                                     withDiffView={withDiffView}
+                                    prevValue={prevValue?.health?.affiliation}
                                 />
-                            )}
-                            <TextInput
-                                label={strings.localUnitNameEn}
-                                name="english_branch_name"
-                                value={value.english_branch_name}
-                                onChange={setFieldValue}
-                                readOnly={readOnly}
-                                error={error?.english_branch_name}
-                                prevValue={prevValue?.english_branch_name}
-                                withPrevValue={withPrevValue}
-                                withDiffView={withDiffView}
-                            />
-                            <TextInput
-                                name="local_branch_name"
-                                required
-                                label={strings.localUnitNameLocal}
-                                value={value.local_branch_name}
-                                onChange={setFieldValue}
-                                readOnly={readOnly}
-                                error={error?.local_branch_name}
-                                prevValue={prevValue?.local_branch_name}
-                                withPrevValue={withPrevValue}
-                                withDiffView={withDiffView}
-                            />
-                            {value.type !== TYPE_HEALTH_CARE && hasUpdatePermission && (
-                                <>
+                                {value.health?.affiliation === OTHER_AFFILIATION && (
                                     <TextInput
-                                        label={strings.phone}
-                                        name="phone"
-                                        value={value.phone}
-                                        onChange={setFieldValue}
+                                        label={strings.otherAffiliation}
+                                        name="other_affiliation"
+                                        value={value.health?.other_affiliation}
+                                        onChange={setHealthFieldValue}
                                         readOnly={readOnly}
-                                        error={error?.phone}
-                                        prevValue={prevValue?.phone}
-                                        withPrevValue={withPrevValue}
+                                        error={healthFormError?.other_affiliation}
                                         withDiffView={withDiffView}
+                                        prevValue={prevValue?.health?.other_affiliation}
                                     />
-                                    <TextInput
-                                        label={strings.email}
-                                        name="email"
-                                        value={value.email}
-                                        onChange={setFieldValue}
-                                        readOnly={readOnly}
-                                        error={error?.email}
-                                        prevValue={prevValue?.email}
-                                        withPrevValue={withPrevValue}
-                                        withDiffView={withDiffView}
-                                    />
-                                </>
-                            )}
-                            {value.type !== TYPE_HEALTH_CARE && (
-                                <TextInput
-                                    label={strings.website}
-                                    name="link"
-                                    value={value.link}
-                                    onChange={setFieldValue}
+                                )}
+                                <SelectInput
+                                    required
+                                    label={strings.functionality}
+                                    name="functionality"
+                                    options={localUnitsOptions?.functionality}
+                                    value={value.health?.functionality}
+                                    onChange={setHealthFieldValue}
+                                    keySelector={numericIdSelector}
+                                    labelSelector={stringNameSelector}
                                     readOnly={readOnly}
-                                    error={error?.link}
-                                    prevValue={prevValue?.link}
-                                    withPrevValue={withPrevValue}
+                                    error={healthFormError?.functionality}
                                     withDiffView={withDiffView}
+                                    prevValue={prevValue?.health?.functionality}
                                 />
-                            )}
-                            <TextInput
-                                label={strings.postCode}
-                                name="postcode"
-                                value={value.postcode}
-                                onChange={setFieldValue}
-                                readOnly={readOnly}
-                                error={error?.postcode}
-                                prevValue={prevValue?.postcode}
-                                withPrevValue={withPrevValue}
-                                withDiffView={withDiffView}
-                            />
-                            {value.type === TYPE_HEALTH_CARE && hasUpdatePermission && (
-                                <>
-                                    <TextInput
-                                        name="focal_person_en"
-                                        label={strings.focalPersonEn}
-                                        value={value.focal_person_en}
-                                        onChange={setFieldValue}
-                                        readOnly={readOnly}
-                                        error={error?.focal_person_en}
-                                        prevValue={prevValue?.focal_person_en}
-                                        withPrevValue={withPrevValue}
-                                        withDiffView={withDiffView}
-                                    />
-                                    <TextInput
-                                        required
-                                        label={strings.focalPointPosition}
-                                        name="focal_point_position"
-                                        value={value.health?.focal_point_position}
-                                        onChange={setHealthFieldValue}
-                                        readOnly={readOnly}
-                                        error={healthFormError?.focal_point_position}
-                                        prevValue={prevValue?.health?.focal_point_position}
-                                        withPrevValue={withPrevValue}
-                                        withDiffView={withDiffView}
-                                    />
-                                    <TextInput
-                                        label={strings.focalPointEmail}
-                                        required
-                                        name="focal_point_email"
-                                        value={value.health?.focal_point_email}
-                                        onChange={setHealthFieldValue}
-                                        readOnly={readOnly}
-                                        error={healthFormError?.focal_point_email}
-                                        prevValue={prevValue?.health?.focal_point_email}
-                                        withPrevValue={withPrevValue}
-                                        withDiffView={withDiffView}
-                                    />
-                                    <TextInput
-                                        label={strings.focalPointPhoneNumber}
-                                        name="focal_point_phone_number"
-                                        value={value.health?.focal_point_phone_number}
-                                        onChange={setHealthFieldValue}
-                                        readOnly={readOnly}
-                                        error={
-                                            healthFormError?.focal_point_phone_number
-                                        }
-                                        prevValue={prevValue?.health?.focal_point_phone_number}
-                                        withPrevValue={withPrevValue}
-                                        withDiffView={withDiffView}
-                                    />
-                                </>
-                            )}
-                            {value.type !== TYPE_HEALTH_CARE && (
-                                <>
-                                    <TextInput
-                                        required
-                                        label={strings.focalPersonLocal}
-                                        name="focal_person_loc"
-                                        value={value.focal_person_loc}
-                                        onChange={setFieldValue}
-                                        readOnly={readOnly}
-                                        error={error?.focal_person_loc}
-                                        prevValue={prevValue?.focal_person_loc}
-                                        withPrevValue={withPrevValue}
-                                        withDiffView={withDiffView}
-                                    />
-                                    <TextInput
-                                        name="source_en"
-                                        label={strings.sourceEn}
-                                        value={value.source_en}
-                                        onChange={setFieldValue}
-                                        readOnly={readOnly}
-                                        error={error?.source_en}
-                                        prevValue={prevValue?.source_en}
-                                        withPrevValue={withPrevValue}
-                                        withDiffView={withDiffView}
-                                    />
-                                    <TextInput
-                                        name="source_loc"
-                                        label={strings.sourceLocal}
-                                        value={value.source_loc}
-                                        onChange={setFieldValue}
-                                        readOnly={readOnly}
-                                        error={error?.source_loc}
-                                        prevValue={prevValue?.source_loc}
-                                        withPrevValue={withPrevValue}
-                                        withDiffView={withDiffView}
-                                    />
-                                </>
-                            )}
-                            {value.type === TYPE_HEALTH_CARE && (
-                                <>
-                                    <SelectInput
-                                        label={strings.affiliation}
-                                        required
-                                        name="affiliation"
-                                        options={localUnitsOptions?.affiliation}
-                                        value={value.health?.affiliation}
-                                        onChange={setHealthFieldValue}
-                                        keySelector={numericIdSelector}
-                                        labelSelector={stringNameSelector}
-                                        readOnly={readOnly}
-                                        error={healthFormError?.affiliation}
-                                        prevValue={prevValue?.health?.affiliation}
-                                        withPrevValue={withPrevValue}
-                                        withDiffView={withDiffView}
-                                    />
-                                    {value.health?.affiliation === OTHER_AFFILIATION && (
-                                        <TextInput
-                                            label={strings.otherAffiliation}
-                                            name="other_affiliation"
-                                            value={value.health?.other_affiliation}
-                                            onChange={setHealthFieldValue}
-                                            readOnly={readOnly}
-                                            error={healthFormError?.other_affiliation}
-                                            prevValue={prevValue?.health?.other_affiliation}
-                                            withPrevValue={withPrevValue}
-                                            withDiffView={withDiffView}
-                                        />
-                                    )}
-                                    <SelectInput
-                                        required
-                                        label={strings.functionality}
-                                        name="functionality"
-                                        options={localUnitsOptions?.functionality}
-                                        value={value.health?.functionality}
-                                        onChange={setHealthFieldValue}
-                                        keySelector={numericIdSelector}
-                                        labelSelector={stringNameSelector}
-                                        readOnly={readOnly}
-                                        error={healthFormError?.functionality}
-                                        prevValue={prevValue?.health?.functionality}
-                                        withPrevValue={withPrevValue}
-                                        withDiffView={withDiffView}
-                                    />
-                                </>
+                            </>
 
-                            )}
-                        </ListView>
-                        <ListView layout="block">
-                            <CountrySelectInput
-                                required
-                                label={strings.country}
-                                name="country"
-                                value={value.country}
-                                onChange={setFieldValue}
-                                readOnly
-                                prevValue={prevValue?.country}
-                                withPrevValue={withPrevValue}
-                                withDiffView={withDiffView}
-                            />
-                            <ListView spacing="sm">
-                                <TextInput
-                                    name="address_en"
-                                    label={strings.addressEn}
-                                    value={value.address_en}
-                                    onChange={setFieldValue}
-                                    readOnly={readOnly}
-                                    error={error?.address_en}
-                                    prevValue={prevValue?.address_en}
-                                    withPrevValue={withPrevValue}
-                                    withDiffView={withDiffView}
-                                />
-                                <TextInput
-                                    name="address_loc"
-                                    label={strings.addressLocal}
-                                    value={value.address_loc}
-                                    onChange={setFieldValue}
-                                    readOnly={readOnly}
-                                    error={error?.address_loc}
-                                    prevValue={prevValue?.address_loc}
-                                    withPrevValue={withPrevValue}
-                                    withDiffView={withDiffView}
-                                />
-                            </ListView>
-                            <ListView spacing="sm">
-                                <TextInput
-                                    label={strings.localityEn}
-                                    name="city_en"
-                                    value={value.city_en}
-                                    onChange={setFieldValue}
-                                    readOnly={readOnly}
-                                    error={error?.city_en}
-                                    prevValue={prevValue?.city_en}
-                                    withPrevValue={withPrevValue}
-                                    withDiffView={withDiffView}
-                                />
-                                <TextInput
-                                    label={strings.localityLocal}
-                                    name="city_loc"
-                                    value={value.city_loc}
-                                    onChange={setFieldValue}
-                                    readOnly={readOnly}
-                                    error={error?.city_loc}
-                                    prevValue={prevValue?.city_loc}
-                                    withPrevValue={withPrevValue}
-                                    withDiffView={withDiffView}
-                                />
-                            </ListView>
-                            <NonFieldError error={error?.location_json} />
-                            <BaseMapPointInput
-                                country={Number(countryId)}
-                                name="location_json"
-                                value={value.location_json}
+                        )}
+                    </ListView>
+                    <ListView layout="block">
+                        <CountrySelectInput
+                            required
+                            label={strings.country}
+                            name="country"
+                            value={value.country}
+                            onChange={setFieldValue}
+                            readOnly
+                            withDiffView={withDiffView}
+                            prevValue={prevValue?.country}
+                        />
+                        <ListView spacing="sm">
+                            <TextInput
+                                name="address_en"
+                                label={strings.addressEn}
+                                value={value.address_en}
                                 onChange={setFieldValue}
                                 readOnly={readOnly}
-                                error={getErrorObject(error?.location_json)}
-                                required
-                                prevValue={prevValue?.location_json}
-                                withPrevValue={withPrevValue}
+                                error={error?.address_en}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.address_en}
+                            />
+                            <TextInput
+                                name="address_loc"
+                                label={strings.addressLocal}
+                                value={value.address_loc}
+                                onChange={setFieldValue}
+                                readOnly={readOnly}
+                                error={error?.address_loc}
+                                withDiffView={withDiffView}
+                                prevValue={prevValue?.address_loc}
                             />
                         </ListView>
+                        <ListView spacing="sm">
+                            <TextInput
+                                label={strings.localityEn}
+                                name="city_en"
+                                value={value.city_en}
+                                onChange={setFieldValue}
+                                readOnly={readOnly}
+                                error={error?.city_en}
+                                withDiffView={withDiffView}
+                                prevValue={prevValue?.city_en}
+                            />
+                            <TextInput
+                                label={strings.localityLocal}
+                                name="city_loc"
+                                value={value.city_loc}
+                                onChange={setFieldValue}
+                                readOnly={readOnly}
+                                error={error?.city_loc}
+                                withDiffView={withDiffView}
+                                prevValue={prevValue?.city_loc}
+                            />
+                        </ListView>
+                        {isDefined(getErrorString(error?.location_json)) && (
+                            <Alert
+                                name="location-error"
+                                status="negative"
+                                heading={getErrorString(error?.location_json)}
+                                withoutCloseButton
+                            />
+                        )}
+                        <BaseMapPointInput
+                            country={Number(countryId)}
+                            name="location_json"
+                            value={value.location_json}
+                            onChange={setFieldValue}
+                            readOnly={readOnly}
+                            error={getErrorObject(error?.location_json)}
+                            required
+                            prevValue={prevValue?.location_json}
+                            withPrevValue={withDiffView}
+                            withDiffView={withDiffView}
+                        />
                     </ListView>
-                </Container>
+                </Section>
                 {value.type === TYPE_HEALTH_CARE && (
                     <HealthFields
                         value={value?.health}
@@ -956,7 +920,6 @@ function LocalUnitsFormModal(props: Props) {
                         readOnly={readOnly}
                         localUnitOptions={localUnitsOptions}
                         withDiffView={withDiffView}
-                        withPrevValue={withPrevValue}
                     />
                 )}
             </ListView>
@@ -984,7 +947,7 @@ function LocalUnitsFormModal(props: Props) {
                     onActionSuccess={handleLocalUnitValidate}
                 />
             )}
-        </Modal>
+        </Dialog>
     );
 }
 

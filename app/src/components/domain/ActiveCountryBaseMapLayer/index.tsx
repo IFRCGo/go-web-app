@@ -1,16 +1,16 @@
 import { useMemo } from 'react';
+import { isDefined } from '@togglecorp/fujs';
 import { MapLayer } from '@togglecorp/re-map';
 import {
     type FillLayer,
-    type LineLayer,
     type SymbolLayer,
 } from 'mapbox-gl';
 
 import {
     COLOR_ACTIVE_REGION,
     COLOR_LIGHT_GREY,
-    COLOR_WHITE,
 } from '#utils/constants';
+import { getCountryAdminOneBoundaryLayerOptions } from '#utils/map';
 
 const hiddenFillLayerOptions: Omit<FillLayer, 'id'> = {
     type: 'fill',
@@ -51,21 +51,11 @@ function ActiveCountryBaseMapLayer(props: Props) {
         [activeCountryIso3],
     );
 
-    const adminOneBoundaryLayerOptions = useMemo<Omit<LineLayer, 'id'>>(
-        () => ({
-            type: 'line',
-            layout: { visibility: 'visible' },
-            paint: {
-                'line-color': [
-                    'match',
-                    ['get', 'country_iso3'],
-                    activeCountryIso3,
-                    COLOR_WHITE,
-                    COLOR_LIGHT_GREY,
-                ],
-                'line-opacity': 1,
-            },
-        }),
+    // NOTE: other countries show no districts
+    const adminOneBoundaryLayerOptions = useMemo(
+        () => getCountryAdminOneBoundaryLayerOptions(
+            isDefined(activeCountryIso3) ? [activeCountryIso3] : [],
+        ),
         [activeCountryIso3],
     );
 

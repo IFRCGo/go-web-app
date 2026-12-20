@@ -6,11 +6,13 @@ import {
     ChartAxes,
     ChartContainer,
     ChartPoint,
-    DateOutput,
-    TextOutput,
-    Tooltip,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    DateDisplay,
+    Tooltip,
+} from '@ifrc-go/ui/next';
 import {
     formatNumber,
     getDiscretePathDataList,
@@ -91,18 +93,20 @@ function PreviousAssessmentCharts(props: Props) {
 
             return (
                 <Tooltip
-                    title={<DateOutput value={datum.date_of_assessment} />}
+                    heading={<DateDisplay value={datum.date_of_assessment} />}
                     description={(
                         <>
-                            <TextOutput
+                            <DataDisplay
                                 label={strings.performanceTooltipCycleLabel}
                                 value={datum.assessment_number}
                                 valueType="number"
+                                variant="plain"
                             />
-                            <TextOutput
+                            <DataDisplay
                                 label={strings.performanceTooltipAverageRatingLabel}
                                 value={datum.average_rating}
                                 valueType="number"
+                                variant="plain"
                             />
                         </>
                     )}

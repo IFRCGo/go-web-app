@@ -4,14 +4,14 @@ import {
     useState,
 } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    ListView,
-    Modal,
+    Dialog,
     Switch,
+    Text,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 import { isFalsyString } from '@togglecorp/fujs';
 
@@ -60,18 +60,17 @@ function SwitchWithConfirmation<const NAME extends number>(props: Props<NAME>) {
                 name={name}
                 label={label}
                 value={value}
-                withInvertedView
-                withDarkBackground
+                withLabelFirst
                 onChange={setNewValue}
             />
             {newValue !== value && (
-                <Modal
+                <Dialog
                     onClose={handleCancelButtonClick}
                     heading={strings.confirmationModalHeading}
-                    headerDescription={strings.confirmationModalDescription}
+                    description={strings.confirmationModalDescription}
                     size="sm"
                     footerActions={(
-                        <ListView spacing="sm">
+                        <>
                             <Button
                                 name={undefined}
                                 onClick={handleCancelButtonClick}
@@ -81,21 +80,22 @@ function SwitchWithConfirmation<const NAME extends number>(props: Props<NAME>) {
                             <Button
                                 name={undefined}
                                 onClick={handleConfirmButtonClick}
-                                styleVariant="filled"
+                                variant="primary"
                                 disabled={confirmDisabled}
                             >
                                 {strings.confirmButtonLabel}
                             </Button>
-                        </ListView>
+                        </>
                     )}
                 >
-                    <ListView layout="block">
-                        <TextInput
-                            name={undefined}
-                            value={confirmationText}
-                            onChange={setConfirmationText}
-                            placeholder={strings.societyNameTextLabel}
-                        />
+                    <TextInput
+                        name={undefined}
+                        ariaLabel={strings.societyNameTextLabel}
+                        value={confirmationText}
+                        onChange={setConfirmationText}
+                        placeholder={strings.societyNameTextLabel}
+                    />
+                    <Text>
                         {newValue
                             ? resolveToComponent(
                                 strings.confirmationModalMakeExternallyManagedDescription,
@@ -104,8 +104,8 @@ function SwitchWithConfirmation<const NAME extends number>(props: Props<NAME>) {
                                 strings.confirmationModalRemoveExternallyManagedDescription,
                                 { localUnitType: label },
                             )}
-                    </ListView>
-                </Modal>
+                    </Text>
+                </Dialog>
             )}
         </>
     );

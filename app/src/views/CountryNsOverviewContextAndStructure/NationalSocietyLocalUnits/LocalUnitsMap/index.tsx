@@ -8,19 +8,21 @@ import {
     LocationIcon,
     MailIcon,
 } from '@ifrc-go/icons';
-import {
-    Button,
-    Container,
-    InlineLayout,
-    Legend,
-    ListView,
-    RawList,
-    TextOutput,
-} from '@ifrc-go/ui';
+// NOTE: the legend stays on v2: the next Legend has no item icons
+import { Legend } from '@ifrc-go/ui';
 import {
     useBooleanState,
     useTranslation,
 } from '@ifrc-go/ui/hooks';
+import {
+    Button,
+    Card,
+    DataDisplay,
+    InlineView,
+    ListView,
+    Section,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     numericIdSelector,
     stringNameSelector,
@@ -45,9 +47,10 @@ import {
 
 import ActiveCountryBaseMapLayer from '#components/domain/ActiveCountryBaseMapLayer';
 import BaseMap from '#components/domain/BaseMap';
+import CountryOutline from '#components/domain/CountryOutline';
 import GoMapContainer from '#components/GoMapContainer';
-import Link, { type Props as LinkProps } from '#components/Link';
 import MapPopup from '#components/MapPopup';
+import Link from '#components/next/Link';
 import useAuth from '#hooks/domain/useAuth';
 import usePermissions from '#hooks/domain/usePermissions';
 import { getFirstTruthyString } from '#utils/common';
@@ -124,10 +127,6 @@ interface ClickedPoint {
     id: string;
     localUnitId: number;
     center: [number, number];
-}
-
-function emailKeySelector(email: string) {
-    return email;
 }
 
 interface Props {
@@ -342,17 +341,6 @@ function LocalUnitsMap(props: Props) {
         [setShowLocalUnitViewModalFalse, refetchLocalUnits],
     );
 
-    const emailRendererParams = useCallback(
-        (_: string, email: string): LinkProps => ({
-            withUnderline: true,
-            external: true,
-            href: `mailto:${email}`,
-            children: email,
-            withEllipsizedContent: true,
-        }),
-        [],
-    );
-
     const hasAddress = isDefined(countryResponse) && (
         isDefined(countryResponse.address_1) || isDefined(countryResponse.address_2)
     );
@@ -372,14 +360,7 @@ function LocalUnitsMap(props: Props) {
     ), [localUnitDetail?.address_loc, localUnitDetail?.address_en]);
 
     return (
-        <Container
-            className={styles.localUnitsMap}
-            pending={pending}
-            empty={false}
-            filtered={false}
-            errored={false}
-            overlayPending
-        >
+        <Section pending={pending}>
             <BaseMap
                 // NOTE: Even though we are using localUnitMapStyle, the
                 // layer override defined inside BaseMap works
@@ -432,55 +413,58 @@ function LocalUnitsMap(props: Props) {
                     )}
                 >
                     {hasContactDetails && (
-                        <Container
-                            pending={false}
-                            errored={false}
-                            filtered={false}
-                            empty={false}
-                            withPadding
-                            withShadow
-                            withBackground
-                            className={styles.contactDetails}
-                        >
-                            <ListView
-                                layout="block"
-                                spacing="sm"
-                                withSpacingOpticalCorrection
-                            >
+                        <div className={styles.contactDetails}>
+                            <Card>
                                 {hasAddress && (
-                                    <InlineLayout
-                                        contentAlignment="start"
+                                    <InlineView
+                                        alignItems="start"
+                                        wrapBreakpoint="none"
                                         before={<LocationIcon className={styles.icon} />}
                                         spacing="sm"
                                     >
-                                        <div>{countryResponse.address_1}</div>
-                                        <div>{countryResponse.address_2}</div>
-                                    </InlineLayout>
+                                        <ListView
+                                            layout="block"
+                                            spacing="none"
+                                        >
+                                            <Text>{countryResponse.address_1}</Text>
+                                            <Text>{countryResponse.address_2}</Text>
+                                        </ListView>
+                                    </InlineView>
                                 )}
                                 {hasEmails && (
-                                    <InlineLayout
-                                        contentAlignment="start"
+                                    <InlineView
+                                        alignItems="start"
+                                        wrapBreakpoint="none"
                                         before={<MailIcon className={styles.icon} />}
                                         spacing="sm"
                                     >
                                         <ListView
                                             layout="block"
                                             spacing="xs"
-                                            withSpacingOpticalCorrection
                                         >
-                                            <RawList
-                                                data={countryResponse?.emails?.filter(isDefined)}
-                                                renderer={Link}
-                                                rendererParams={emailRendererParams}
-                                                keySelector={emailKeySelector}
-                                            />
+                                            {countryResponse?.emails?.filter(isDefined).map(
+                                                (email) => (
+                                                    <Link
+                                                        key={email}
+                                                        href={`mailto:${email}`}
+                                                        external
+                                                        variant="underline"
+                                                        withEllipsis
+                                                    >
+                                                        {email}
+                                                    </Link>
+                                                ),
+                                            )}
                                         </ListView>
-                                    </InlineLayout>
+                                    </InlineView>
                                 )}
-                            </ListView>
-                        </Container>
+                            </Card>
+                        </div>
                     )}
                 </GoMapContainer>
+                <CountryOutline
+                    countryIso3List={isDefined(countryResponse?.iso3) ? [countryResponse.iso3] : []}
+                />
                 {countryBounds && !clickedPointProperties && (
                     <MapBounds
                         duration={DURATION_MAP_ZOOM}
@@ -546,7 +530,7 @@ function LocalUnitsMap(props: Props) {
                         heading={(
                             <Button
                                 name={undefined}
-                                styleVariant="action"
+                                variant="tertiary"
                                 onClick={handleLocalUnitHeadingClick}
                                 disabled={!isAuthenticated}
                             >
@@ -568,40 +552,41 @@ function LocalUnitsMap(props: Props) {
                     >
                         <ListView
                             layout="block"
-                            withSpacingOpticalCorrection
                             spacing="sm"
                         >
-                            <TextOutput
+                            <DataDisplay
                                 label={strings.localUnitsMapLastUpdate}
                                 value={localUnitDetail?.modified_at}
-                                strongValue
+                                variant="strong-value"
                                 valueType="date"
                             />
-                            <TextOutput
+                            <DataDisplay
                                 label={strings.localUnitsMapAddress}
-                                strongValue
+                                variant="strong-value"
                                 value={localUnitAddress}
+                                valueType="text"
                             />
-                            <TextOutput
+                            <DataDisplay
                                 label={strings.localUnitsMapLocalUnitType}
-                                strongValue
+                                variant="strong-value"
                                 value={localUnitDetail?.type_details.name}
+                                valueType="text"
                             />
                             {isDefined(localUnitDetail?.health) && (
-                                <TextOutput
+                                <DataDisplay
                                     label={strings.localUnitsMapHealthFacilityType}
-                                    strongValue
+                                    variant="strong-value"
                                     value={
                                         localUnitDetail
                                             ?.health?.health_facility_type_details.name
                                     }
+                                    valueType="text"
                                 />
                             )}
                             {isTruthyString(localUnitDetail?.link) && (
                                 <Link
                                     href={localUnitDetail?.link}
                                     external
-                                    withLinkIcon
                                 >
                                     {strings.localUnitsMapTooltipMoreDetails}
                                 </Link>
@@ -618,7 +603,7 @@ function LocalUnitsMap(props: Props) {
                     setReadOnly={setReadOnlyLocalUnitModal}
                 />
             ))}
-        </Container>
+        </Section>
     );
 }
 

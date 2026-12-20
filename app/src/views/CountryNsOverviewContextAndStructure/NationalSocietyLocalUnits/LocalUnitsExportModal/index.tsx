@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    Alert,
     Button,
     Description,
+    Dialog,
     ListView,
-    Modal,
     SelectInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     numericIdSelector,
     resolveToString,
@@ -20,7 +21,6 @@ import {
     listToMap,
 } from '@togglecorp/fujs';
 
-import NonFieldError from '#components/NonFieldError';
 import useAlert from '#hooks/useAlert';
 import { downloadFile } from '#utils/common';
 import { type CountryOutletContext } from '#utils/outletContext';
@@ -100,47 +100,51 @@ function LocalUnitsExportModal(props: Props) {
         },
     });
 
+    const exportErrorMessage = exportError?.value.messageForNotification;
+
     return (
-        <Modal
+        <Dialog
             heading={resolveToString(strings.modalHeading, {
                 countryName: countryResponse?.name ?? '--',
             })}
-            headingLevel={4}
-            withHeaderBorder
             onClose={onClose}
             size="sm"
             pending={pendingExport}
-            pendingMessage="Generating export..."
+            messages={{ pending: strings.generatingExportMessage }}
         >
-            <ListView layout="block">
-                <Description>
-                    {strings.modalDescription}
-                </Description>
-                <SelectInput
-                    required
-                    nonClearable
-                    label={strings.localUnitTypeInputLabel}
-                    value={selectedLocalUnitType}
-                    onChange={setSelectedLocalUnitType}
-                    name="local_unit_type"
-                    options={localUnitsOptions?.type}
-                    keySelector={numericIdSelector}
-                    labelSelector={stringNameSelector}
-                />
-                <ListView withCenteredContents>
-                    <Button
-                        name={null}
-                        disabled={isNotDefined(countryId) || isNotDefined(selectedLocalUnitType)}
-                        styleVariant="filled"
-                        onClick={triggerExport}
-                    >
-                        {strings.generateExportButtonLabel}
-                    </Button>
-                </ListView>
-                <NonFieldError error={exportError?.value.messageForNotification} />
-                <div />
+            <Description>
+                {strings.modalDescription}
+            </Description>
+            <SelectInput
+                required
+                withoutClearButton
+                label={strings.localUnitTypeInputLabel}
+                value={selectedLocalUnitType}
+                onChange={setSelectedLocalUnitType}
+                name="local_unit_type"
+                options={localUnitsOptions?.type}
+                keySelector={numericIdSelector}
+                labelSelector={stringNameSelector}
+            />
+            <ListView layoutOptions={{ align: 'center' }}>
+                <Button
+                    name={null}
+                    disabled={isNotDefined(countryId) || isNotDefined(selectedLocalUnitType)}
+                    variant="primary"
+                    onClick={triggerExport}
+                >
+                    {strings.generateExportButtonLabel}
+                </Button>
             </ListView>
-        </Modal>
+            {isDefined(exportErrorMessage) && (
+                <Alert
+                    name="export-error"
+                    status="negative"
+                    heading={exportErrorMessage}
+                    withoutCloseButton
+                />
+            )}
+        </Dialog>
     );
 }
 

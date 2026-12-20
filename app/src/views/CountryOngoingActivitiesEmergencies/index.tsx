@@ -9,21 +9,25 @@ import {
     Navigate,
     useOutletContext,
 } from 'react-router-dom';
-import {
-    Container,
-    LegendItem,
-    ListView,
-    Pager,
-    RadioInput,
-    Table,
-    TextOutput,
-} from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
-    createProgressColumn,
+    createElementColumn,
     createStringColumn,
+    DataDisplay,
+    FilterBar,
+    Legend,
+    ListView,
+    Pagination,
+    ProgressBar,
+    type ProgressBarProps,
+    RadioInput,
+    Section,
+    Table,
+    TabPage,
+    Text,
+} from '@ifrc-go/ui/next';
+import {
     getPercentage,
     hasSomeDefinedValue,
     resolveToComponent,
@@ -41,7 +45,11 @@ import {
     MapLayer,
     MapSource,
 } from '@togglecorp/re-map';
-import { type LngLatBoundsLike } from 'mapbox-gl';
+import {
+    type FillPaint,
+    type LngLatBoundsLike,
+    type SymbolLayer,
+} from 'mapbox-gl';
 
 import {
     APPEAL_TYPE_DREF,
@@ -59,17 +67,23 @@ import {
     outerCircleLayerOptionsForPeopleTargeted,
     type ScaleOption,
 } from '#components/domain/ActiveOperationMap/utils';
+import CountryOutline from '#components/domain/CountryOutline';
 import GlobalMap, { type AdminZeroFeatureProperties } from '#components/domain/GlobalMap';
-import HighlightedOperations from '#components/domain/HighlightedOperations';
 import GoMapContainer from '#components/GoMapContainer';
-import Link from '#components/Link';
 import MapPopup from '#components/MapPopup';
-import TabPage from '#components/TabPage';
+import HighlightedOperations from '#components/next/domain/HighlightedOperations';
+import Link from '#components/next/Link';
 import RouteContext from '#contexts/route';
 import useCountryRaw from '#hooks/domain/useCountryRaw';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
 import useInputState from '#hooks/useInputState';
+import { getOrderingWithFallback } from '#utils/common';
 import {
+    COLOR_AFFECTED_COUNTRY,
+    COLOR_DARK_GREY,
+    COLOR_MAP_LAND,
+    COLOR_TEXT,
     DEFAULT_MAP_PADDING,
     DURATION_MAP_ZOOM,
 } from '#utils/constants';
@@ -78,8 +92,14 @@ import {
     createBudgetColumn,
     createDisasterTypeColumn,
     createEventColumn,
-} from '#utils/domain/tableHelpers';
+} from '#utils/domain/tableColumns';
 import { getGeoJsonBounds } from '#utils/geo';
+import {
+    getCountryAdminOneBoundaryLayerOptions,
+    getCountryAdminOneLabelLayerOptions,
+    getCountryMatchColor,
+    mutedCountryBoundaryLayerOptions,
+} from '#utils/map';
 import { type CountryOutletContext } from '#utils/outletContext';
 import type {
     GoApiResponse,
@@ -100,6 +120,22 @@ type GlobalEnumsResponse = GoApiResponse<'/api/v2/global-enums/'>;
 type AppealTypeOption = NonNullable<GlobalEnumsResponse['api_appeal_type']>[number];
 
 const appealKeySelector = (option: AppealListItem) => option.id;
+
+interface LegendOption {
+    value: number;
+    label: string;
+    color: string;
+}
+
+function legendKeySelector(option: LegendOption) {
+    return option.value;
+}
+function legendLabelSelector(option: LegendOption) {
+    return option.label;
+}
+function legendColorSelector(option: LegendOption) {
+    return option.color;
+}
 const sourceOptions: mapboxgl.GeoJSONSourceRaw = {
     type: 'geojson',
 };
@@ -123,14 +159,17 @@ export function Component() {
         countryResponse,
     } = useOutletContext<CountryOutletContext>();
     const countryRawResponse = useCountryRaw();
+    const getRouteHref = useRouteHref();
 
     const {
         filter,
         filtered,
         limit,
+        offset,
+        ordering,
         page,
         rawFilter,
-        setFilter,
+        resetFilter,
         setFilterField,
         setPage,
         sortState,
@@ -142,8 +181,28 @@ export function Component() {
         startDateBefore?: string,
     }>({
         filter: {},
+        ordering: { name: 'start_date', direction: 'dsc' },
         pageSize: 5,
     });
+
+    // NOTE: the country stands out from the rest of the map, as on the emergency map
+    const countryIso3List = isDefined(countryResponse?.iso3) ? [countryResponse.iso3] : [];
+    const adminZeroFillPaint: FillPaint = {
+        'fill-color': getCountryMatchColor(
+            'iso3',
+            countryIso3List,
+            COLOR_AFFECTED_COUNTRY,
+            COLOR_MAP_LAND,
+        ),
+        'fill-outline-color': COLOR_MAP_LAND,
+    };
+    const countryLabelLayerOptions: Omit<SymbolLayer, 'id'> = {
+        type: 'symbol',
+        layout: { visibility: 'visible' },
+        paint: {
+            'text-color': getCountryMatchColor('iso3', countryIso3List, COLOR_TEXT, COLOR_DARK_GREY),
+        },
+    };
 
     const countryBounds = useMemo<LngLatBoundsLike | undefined>(() => (
         (countryResponse && countryResponse.bbox)
@@ -161,6 +220,8 @@ export function Component() {
                 start_date__gte: filter.startDateAfter,
                 start_date__lte: filter.startDateBefore,
                 limit,
+                offset,
+                ordering: getOrderingWithFallback(ordering, ['-start_date', '-id']),
             };
 
             return {
@@ -169,7 +230,7 @@ export function Component() {
                 country: countryId ? [Number(countryId)] : undefined,
             };
         },
-        [filter, limit, countryId],
+        [filter, limit, offset, ordering, countryId],
     );
 
     const [
@@ -217,7 +278,10 @@ export function Component() {
                 'atype',
                 strings.appealsTableType,
                 (item) => item.atype_display,
-                { sortable: true },
+                {
+                    sortable: true,
+                    width: 'sm',
+                },
             ),
             createAppealCodeColumn<AppealListItem, string>(
                 'code',
@@ -228,10 +292,8 @@ export function Component() {
                 'operation',
                 strings.appealsTableOperation,
                 (item) => item.name,
-                (item) => ({
-                    to: 'emergenciesLayout',
-                    urlParams: { emergencyId: item.event },
-                }),
+                (item) => item.event,
+                getRouteHref,
             ),
             createDisasterTypeColumn<AppealListItem, string>(
                 'dtype',
@@ -245,20 +307,24 @@ export function Component() {
                 (item) => item.amount_requested,
                 { sortable: true },
             ),
-            createProgressColumn<AppealListItem, string>(
+            createElementColumn<AppealListItem, string, ProgressBarProps>(
                 'amount_funded',
                 strings.appealsTableFundedAmount,
-                // FIXME: use progress function
-                (item) => (
-                    getPercentage(
-                        item.amount_funded,
-                        item.amount_requested,
-                    )
-                ),
-                { sortable: true },
+                ProgressBar,
+                (_, item) => ({
+                    value: getPercentage(item.amount_funded, item.amount_requested),
+                    totalValue: 100,
+                    variant: 'primary',
+                    withPercentage: true,
+                }),
+                {
+                    sortable: true,
+                    width: 'sm',
+                },
             ),
-        ].filter(isDefined)),
+        ]),
         [
+            getRouteHref,
             strings.appealsTableStartDate,
             strings.appealsTableType,
             strings.appealsTableCode,
@@ -388,7 +454,7 @@ export function Component() {
         strings.explanationBubbleAmountLabel,
     ]);
 
-    const legendOptions = useMemo(() => ([
+    const legendOptions = useMemo<LegendOption[]>(() => ([
         {
             value: APPEAL_TYPE_EMERGENCY,
             label: strings.explanationBubbleEmergencyAppeal,
@@ -428,41 +494,33 @@ export function Component() {
         }
 
         return appealList.map((appeal) => (
-            <Container
-                pending={false}
-                filtered={false}
-                empty={false}
-                errored={false}
+            <ListView
                 key={appeal.id}
-                heading={appeal.name}
-                headingLevel={5}
-                spacing="sm"
+                layout="block"
+                spacing="2xs"
             >
-                <ListView
-                    layout="block"
-                    withSpacingOpticalCorrection
-                    spacing="2xs"
-                >
-                    <TextOutput
-                        value={appeal.num_beneficiaries}
-                        description={strings.operationPopoverPeopleAffected}
-                        valueType="number"
-                        textSize="sm"
-                    />
-                    <TextOutput
-                        value={appeal.amount_requested}
-                        description={strings.operationAmountRequested}
-                        valueType="number"
-                        textSize="sm"
-                    />
-                    <TextOutput
-                        value={appeal.amount_funded}
-                        description={strings.operationPopoverAmountFunded}
-                        valueType="number"
-                        textSize="sm"
-                    />
-                </ListView>
-            </Container>
+                <Text variant="strong">
+                    {appeal.name}
+                </Text>
+                <DataDisplay
+                    value={appeal.num_beneficiaries}
+                    label={strings.operationPopoverPeopleAffected}
+                    valueType="number"
+                    variant="plain"
+                />
+                <DataDisplay
+                    value={appeal.amount_requested}
+                    label={strings.operationAmountRequested}
+                    valueType="number"
+                    variant="plain"
+                />
+                <DataDisplay
+                    value={appeal.amount_funded}
+                    label={strings.operationPopoverAmountFunded}
+                    valueType="number"
+                    variant="plain"
+                />
+            </ListView>
         ));
     }, [
         clickedPointProperties,
@@ -489,22 +547,22 @@ export function Component() {
 
     return (
         <TabPage>
-            <Container
-                headerDescription={strings.countryOngoingActivitiesEmergenciesDescription}
-                withCenteredHeaderDescription
+            <Section
+                description={strings.countryOngoingActivitiesEmergenciesDescription}
+                withCenteredHeader
+            />
+            <Section
                 pending={aggregatedAppealPending}
                 errored={isDefined(aggregatedAppealError)}
-                errorMessage={aggregatedAppealError?.value?.messageForNotification}
-                filtered={false}
+                messages={{ errored: aggregatedAppealError?.value?.messageForNotification }}
                 empty={isNotDefined(aggregatedAppealResponse)}
-                spacing="lg"
             >
                 {aggregatedAppealResponse && (
                     <CountryKeyFigures
                         data={aggregatedAppealResponse}
                     />
                 )}
-            </Container>
+            </Section>
             {isDefined(countryId) && (
                 <HighlightedOperations
                     variant="country"
@@ -512,36 +570,33 @@ export function Component() {
                 />
             )}
             {isDefined(countryId) && (
-                <Container
-                    pending={false}
-                    errored={false}
-                    empty={false}
+                <Section
                     heading={!presentationMode && heading}
-                    withHeaderBorder={!presentationMode}
-                    filtered={filtered}
-                    filters={(
-                        <Filters
-                            value={rawFilter}
-                            onChange={setFilterField}
-                            setFilter={setFilter}
-                            filtered={filtered}
-                        />
+                    filterBar={(
+                        <FilterBar>
+                            <Filters
+                                value={rawFilter}
+                                onChange={setFilterField}
+                            />
+                        </FilterBar>
                     )}
-                    headerActions={!presentationMode && (
+                    filtered={filtered}
+                    onFiltersClear={resetFilter}
+                    actions={!presentationMode && (
                         <Link
                             to="allAppeals"
                             urlSearch={allAppealsType.searchParam}
+                            variant="underline"
                             withLinkIcon
-                            withUnderline
                         >
                             {allAppealsType.title}
                         </Link>
                     )}
                     footerActions={(
-                        <Pager
+                        <Pagination
                             activePage={page}
-                            itemsCount={appealsResponse?.count ?? 0}
-                            maxItemsPerPage={limit}
+                            numItems={appealsResponse?.count ?? 0}
+                            numItemsPerPage={limit}
                             onActivePageChange={setPage}
                         />
                     )}
@@ -549,6 +604,44 @@ export function Component() {
                     <GlobalMap
                         // FIXME: We should use CountryMap instead
                         onAdminZeroFillClick={handleCountryClick}
+                        adminZeroFillPaint={adminZeroFillPaint}
+                        withoutHoverHighlight
+                        baseLayers={(
+                            <>
+                                <MapLayer
+                                    layerKey="admin-0-boundary"
+                                    layerOptions={mutedCountryBoundaryLayerOptions}
+                                />
+                                <MapLayer
+                                    layerKey="admin-0-boundary-disputed"
+                                    layerOptions={mutedCountryBoundaryLayerOptions}
+                                />
+                                <MapLayer
+                                    layerKey="admin-1-boundary"
+                                    layerOptions={
+                                        getCountryAdminOneBoundaryLayerOptions(countryIso3List)
+                                    }
+                                />
+                                <MapLayer
+                                    layerKey="admin-1-label"
+                                    layerOptions={
+                                        getCountryAdminOneLabelLayerOptions(countryIso3List)
+                                    }
+                                />
+                                <MapLayer
+                                    layerKey="admin-0-label"
+                                    layerOptions={countryLabelLayerOptions}
+                                />
+                                <MapLayer
+                                    layerKey="admin-0-label-priority"
+                                    layerOptions={countryLabelLayerOptions}
+                                />
+                                <MapLayer
+                                    layerKey="admin-0-label-non-independent"
+                                    layerOptions={countryLabelLayerOptions}
+                                />
+                            </>
+                        )}
                     >
                         <GoMapContainer
                             title={strings.downloadMapTitle}
@@ -565,22 +658,16 @@ export function Component() {
                                         value={scaleBy}
                                         onChange={setScaleBy}
                                     />
-                                    <ListView
-                                        withWrap
-                                        withSpacingOpticalCorrection
-                                        spacing="sm"
-                                    >
-                                        {legendOptions.map((legendItem) => (
-                                            <LegendItem
-                                                key={legendItem.value}
-                                                color={legendItem.color}
-                                                label={legendItem.label}
-                                            />
-                                        ))}
-                                    </ListView>
+                                    <Legend
+                                        items={legendOptions}
+                                        keySelector={legendKeySelector}
+                                        labelSelector={legendLabelSelector}
+                                        colorSelector={legendColorSelector}
+                                    />
                                 </>
                             )}
                         />
+                        <CountryOutline countryIso3List={countryIso3List} />
                         <MapSource
                             sourceKey="points"
                             sourceOptions={sourceOptions}
@@ -623,7 +710,9 @@ export function Component() {
                                 emptyMessage={strings.operationPopoverEmpty}
                                 withCompactMessage
                             >
-                                {popupDetails}
+                                <ListView layout="block">
+                                    {popupDetails}
+                                </ListView>
                             </MapPopup>
                         )}
                         {isDefined(countryBounds) && (
@@ -634,18 +723,18 @@ export function Component() {
                             />
                         )}
                     </GlobalMap>
-                    <SortContext.Provider value={sortState}>
-                        <Table
-                            pending={appealsPending}
-                            filtered={isFiltered}
-                            columns={columns}
-                            keySelector={appealKeySelector}
-                            data={appealsResponse?.results}
-                            errored={isDefined(appealsResponseError)}
-                        />
-                    </SortContext.Provider>
-                </Container>
-
+                    <Table
+                        caption={heading}
+                        pending={appealsPending}
+                        filtered={isFiltered}
+                        errored={isDefined(appealsResponseError)}
+                        columns={columns}
+                        keySelector={appealKeySelector}
+                        data={appealsResponse?.results}
+                        sorting={sortState.sorting}
+                        onSortingChange={sortState.setSorting}
+                    />
+                </Section>
             )}
         </TabPage>
     );

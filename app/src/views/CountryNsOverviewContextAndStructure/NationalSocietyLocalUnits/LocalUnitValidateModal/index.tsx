@@ -2,15 +2,14 @@ import {
     useCallback,
     useState,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    Container,
-    ListView,
-    Modal,
+    Dialog,
     RadioInput,
+    Section,
     TextArea,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     resolveToString,
     stringLabelSelector,
@@ -157,15 +156,15 @@ function LocalUnitValidateModal(props: Props) {
         }
     }, [validateLocalUnit, revertChanges, rejectionReason]);
 
+    const heading = resolveToString(
+        strings.validateLocalUnitHeading,
+        { localUnitName: localUnitName ?? '' },
+    );
+
     return (
-        <Modal
+        <Dialog
             onClose={onClose}
-            heading={
-                resolveToString(
-                    strings.validateLocalUnitHeading,
-                    { localUnitName: localUnitName ?? '' },
-                )
-            }
+            heading={heading}
             footerActions={(
                 <Button
                     name={reviewAction}
@@ -178,41 +177,32 @@ function LocalUnitValidateModal(props: Props) {
                     {strings.submitButtonLabel}
                 </Button>
             )}
-            withHeaderBorder
-            headingLevel={4}
         >
-            <ListView
-                layout="block"
-                spacing="lg"
-            >
-                <Container
-                    heading={strings.requestedChangesTitle}
-                    headingLevel={5}
-                >
-                    <LocalUnitView
-                        localUnitId={localUnitId}
-                    />
-                </Container>
-                <RadioInput
-                    name={undefined}
-                    options={reviewActionOptions}
-                    keySelector={reviewActionKeySelector}
-                    labelSelector={stringLabelSelector}
-                    value={reviewAction}
-                    clearable
-                    onChange={setReviewAction}
+            <Section heading={strings.requestedChangesTitle}>
+                <LocalUnitView
+                    localUnitId={localUnitId}
                 />
-                {reviewAction === 'reject' && (
-                    <TextArea
-                        name="reason"
-                        required
-                        label={strings.rejectionReasonLabel}
-                        value={rejectionReason}
-                        onChange={setRejectionReason}
-                    />
-                )}
-            </ListView>
-        </Modal>
+            </Section>
+            <RadioInput
+                name={undefined}
+                ariaLabel={heading}
+                options={reviewActionOptions}
+                keySelector={reviewActionKeySelector}
+                labelSelector={stringLabelSelector}
+                value={reviewAction}
+                withDeselect
+                onChange={setReviewAction}
+            />
+            {reviewAction === 'reject' && (
+                <TextArea
+                    name="reason"
+                    required
+                    label={strings.rejectionReasonLabel}
+                    value={rejectionReason}
+                    onChange={setRejectionReason}
+                />
+            )}
+        </Dialog>
     );
 }
 

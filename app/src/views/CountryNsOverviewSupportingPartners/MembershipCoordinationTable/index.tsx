@@ -1,18 +1,16 @@
 import { useMemo } from 'react';
 import { CheckboxCircleLineIcon } from '@ifrc-go/icons';
-import {
-    Container,
-    Table,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createElementColumn,
     createStringColumn,
-    numericKeySelector,
-} from '@ifrc-go/ui/utils';
+    Section,
+    SourceDisplay,
+    Table,
+    Text,
+} from '@ifrc-go/ui/next';
+import { numericKeySelector } from '@ifrc-go/ui/utils';
 import {
-    _cs,
     isDefined,
     isNotDefined,
     listToGroupList,
@@ -24,7 +22,6 @@ import {
 import { type GoApiResponse } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type GetCountryPlanResponse = GoApiResponse<'/api/v2/country-plan/{country}/'>;
 
@@ -39,18 +36,23 @@ function Icon(props: IconProps) {
         return null;
     }
 
-    return <CheckboxCircleLineIcon className={styles.icon} />;
+    return (
+        <Text
+            status="negative"
+            textSize="xl"
+        >
+            <CheckboxCircleLineIcon />
+        </Text>
+    );
 }
 
 interface Props {
-    className?: string;
     pending?: boolean;
     membershipData: GetCountryPlanResponse['membership_coordinations'] | undefined;
 }
 
 function MembershipCoordinationTable(props: Props) {
     const {
-        className,
         membershipData,
         pending = false,
     } = props;
@@ -106,7 +108,6 @@ function MembershipCoordinationTable(props: Props) {
                             (_, item) => ({
                                 shouldShow: item.sectors[membership.sector] ?? false,
                             }),
-                            { headerCellRendererClassName: styles.sectorHeading },
                         )
                     ),
                 ),
@@ -126,27 +127,22 @@ function MembershipCoordinationTable(props: Props) {
     }
 
     return (
-        <Container
-            className={_cs(styles.membershipCoordinationTable, className)}
+        <Section
             heading={strings.membershipCoordinationTableTitle}
-            withHeaderBorder
+            pending={pending}
             footerActions={(
-                <TextOutput
-                    label={strings.membershipSource}
-                    value={strings.unifiedPlanning}
-                    strongValue
-                />
+                <SourceDisplay>
+                    {strings.unifiedPlanning}
+                </SourceDisplay>
             )}
         >
             <Table
-                pending={pending}
-                filtered={false}
-                className={styles.membershipCoordinationTable}
+                caption={strings.membershipCoordinationTableTitle}
                 data={tableData.nationalSocieties}
                 columns={tableData.columns}
                 keySelector={numericKeySelector}
             />
-        </Container>
+        </Section>
     );
 }
 

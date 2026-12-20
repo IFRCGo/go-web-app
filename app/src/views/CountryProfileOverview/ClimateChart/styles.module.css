@@ -1,19 +1,17 @@
-.climate-chart {
-    .precipitation-chart-container,
-    .temperature-chart-container {
-        height: 18rem;
+/* FIXME: the next library has no chart primitives; the bars are drawn on the v2 ChartContainer */
+.chart-container {
+    height: var(--go-ui-height-chart-md);
 
-        .rect {
-            fill: currentColor;
-            pointer-events: none;
-        }
+    .rect {
+        fill: currentColor;
+        pointer-events: none;
+    }
 
-        .temperature {
-            color: var(--go-ui-color-red-50);
-        }
+    .temperature {
+        color: var(--go-ui-color-red-50);
+    }
 
-        .precipitation {
-            color: var(--go-ui-color-blue);
-        }
+    .precipitation {
+        color: var(--go-ui-color-blue);
     }
 }

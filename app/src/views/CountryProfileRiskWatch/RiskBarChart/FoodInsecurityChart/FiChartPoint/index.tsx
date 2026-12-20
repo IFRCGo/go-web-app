@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
-import {
-    ChartPoint,
-    TextOutput,
-    Tooltip,
-} from '@ifrc-go/ui';
+import { ChartPoint } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    Tooltip,
+} from '@ifrc-go/ui/next';
 import { isDefined } from '@togglecorp/fujs';
 
 import i18n from './i18n.json';
@@ -73,21 +73,23 @@ function FiChartPoint(props: Props) {
             y={y}
         >
             <Tooltip
-                title={title}
+                heading={title}
                 description={(
                     <>
                         {isDefined(originalData.analysis_date) && (
-                            <TextOutput
+                            <DataDisplay
                                 label={strings.foodInsecurityAnalysisDate}
                                 value={originalData.analysis_date}
                                 valueType="date"
+                                variant="plain"
                             />
                         )}
-                        <TextOutput
+                        <DataDisplay
                             label={strings.foodInsecurityPeopleExposed}
                             value={originalData.total_displacement}
                             valueType="number"
-                            maximumFractionDigits={0}
+                            formatOptions={{ maximumFractionDigits: 0 }}
+                            variant="plain"
                         />
                     </>
                 )}

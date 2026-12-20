@@ -1,17 +1,16 @@
-import { useCallback } from 'react';
 import {
     DeleteBinLineIcon,
     DownloadFillIcon,
 } from '@ifrc-go/icons';
-import {
-    ConfirmButton,
-    DateOutput,
-    Label,
-    ListView,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Button,
+    DateDisplay,
+    ListView,
+    Text,
+} from '@ifrc-go/ui/next';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
 import useAlert from '#hooks/useAlert';
 import {
     type GoApiResponse,
@@ -67,41 +66,40 @@ function DocumentCard(props: Props) {
 
     });
 
-    const handleFileDelete = useCallback((id: number) => {
+    const handleFileDelete = (id: number) => {
         perDocumentDelete({ id });
-    }, [perDocumentDelete]);
+    };
 
     return (
-        <ListView>
+        <ListView layoutOptions={{ wrap: true }}>
             <ListView
-                withSpacingOpticalCorrection
+                layoutOptions={{ wrap: true }}
                 spacing="xs"
             >
-                <Label>
+                <Text>
                     {getFileNameFromUrl(document.file)}
-                </Label>
-                <DateOutput value={document.created_at} />
+                </Text>
+                <DateDisplay value={document.created_at} />
             </ListView>
             <ListView spacing="2xs">
                 <Link
-                    external
-                    styleVariant="action"
-                    download
-                    title={strings.download}
                     href={document.file}
+                    external
+                    variant="icon"
+                    ariaLabel={strings.download}
                 >
                     <DownloadFillIcon />
                 </Link>
-                <ConfirmButton
+                <Button
                     name={document.id}
                     onConfirm={handleFileDelete}
-                    title={strings.removeFileButtonTitle}
-                    styleVariant="action"
-                    spacing="none"
+                    confirmMessage={strings.removeFileConfirmMessage}
+                    variant="icon"
+                    ariaLabel={strings.removeFileButtonTitle}
                     disabled={perDocumentDeletePending}
                 >
                     <DeleteBinLineIcon />
-                </ConfirmButton>
+                </Button>
             </ListView>
         </ListView>
     );

@@ -1,10 +1,5 @@
-import { SearchLineIcon } from '@ifrc-go/icons';
-import {
-    Button,
-    SelectInput,
-    TextInput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { SelectInput } from '@ifrc-go/ui/next';
 import {
     stringNameSelector,
     stringValueSelector,
@@ -39,8 +34,6 @@ interface Props {
     value: FilterValue;
     setFieldValue: (...entries: EntriesAsList<FilterValue>) => void;
     options: LocalUnitOptions | undefined;
-    resetFilter: () => void;
-    filtered: boolean;
 }
 
 function Filters(props: Props) {
@@ -48,8 +41,6 @@ function Filters(props: Props) {
         value,
         setFieldValue: onChange,
         options,
-        resetFilter,
-        filtered,
     } = props;
     const strings = useTranslation(i18n);
 
@@ -77,21 +68,6 @@ function Filters(props: Props) {
                 labelSelector={stringValueSelector}
                 options={validationOptions}
             />
-            <TextInput
-                name="search"
-                label={strings.localUnitsFilterSearchLabel}
-                placeholder={strings.localUnitsFilterSearchPlaceholderLabel}
-                value={value.search}
-                onChange={onChange}
-                icons={<SearchLineIcon />}
-            />
-            <Button
-                name={undefined}
-                onClick={resetFilter}
-                disabled={!filtered}
-            >
-                {strings.localUnitsFilterClear}
-            </Button>
         </>
     );
 }

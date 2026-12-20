@@ -2,7 +2,8 @@
     "namespace": "countryNsOverviewContextAndStructure",
     "strings": {
         "nSSocietyKeyDocumentsTitle": "Key Documents",
-        "source": "Source",
-        "sourceFDRS": "{nationalSociety} on FDRS"
+        "sourceFDRS": "{nationalSociety} on FDRS",
+        "keyDocumentsStartDateLabel": "Start",
+        "keyDocumentsEndDateLabel": "End"
     }
 }

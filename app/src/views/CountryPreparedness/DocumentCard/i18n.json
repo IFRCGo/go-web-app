@@ -3,6 +3,7 @@
     "strings": {
         "download": "Download",
         "removeFileButtonTitle": "Remove",
+        "removeFileConfirmMessage": "Are you sure you want to continue?",
         "relevantDocumentDeletedSuccessMessage": "Document deleted successfully.",
         "relevantDocumentDeletedFailureMessage": "Failed to delete the document."
     }

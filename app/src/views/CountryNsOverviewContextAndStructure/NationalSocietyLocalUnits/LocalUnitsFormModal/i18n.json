@@ -13,7 +13,6 @@
         "localUnitNameEn": "Local unit name (En)",
         "localUnitNameLocal": "Local unit name (Local)",
         "highlightChangesLabel": "Highlight changes",
-        "showChangesLabel": "Show previous value",
         "coverage": "Coverage",
         "focalPersonEn": "Focal person (En)",
         "focalPersonLocal": "Focal person (Local)",
@@ -43,6 +42,8 @@
         "noLocalUnitAddPermission": "You do not have permission to add this Local Unit type",
         "noLocalUnitEditPermission": "You do not have permission to edit this Local Unit type",
         "noPermissionFormExternallyManaged": "This local unit type is externally managed and cannot be created here.",
-        "noPermissionFormUpdateExternallyManaged": "This local unit is externally managed and cannot be updated here."
+        "noPermissionFormUpdateExternallyManaged": "This local unit is externally managed and cannot be updated here.",
+        "localUnitFormDoneButtonLabel": "Done",
+        "localUnitFormEditButtonLabel": "Edit"
     }
 }

@@ -12,7 +12,6 @@
         "goToFDRS": "Go to FDRS",
         "nationalSocietyYouthLabel": "Youth (6-29 yrs)",
         "indicatorSourceFDRSLabel": "{nationalSociety} on FDRS",
-        "indicatorSourceLabel": "Source",
         "volunteerTooltipMaleLabel": "Male Volunteers",
         "volunteerTooltipFemaleLabel": "Female Volunteers",
         "staffTooltipMaleLabel": "Male Volunteers",
@@ -24,6 +23,8 @@
         "tooltipAgeLabel": "Age {ageRange}",
         "staffModalHeading": "Staffs by Age and Gender",
         "volunteerModalHeading": "Volunteers by Age and Gender",
-        "disaggregationNotAvailableMessage": "Disaggregation not available"
+        "disaggregationNotAvailableMessage": "Disaggregation not available",
+        "nationalSocietyDataYearLabel": "Data year",
+        "showDisaggregationButtonLabel": "Show disaggregation"
     }
 }

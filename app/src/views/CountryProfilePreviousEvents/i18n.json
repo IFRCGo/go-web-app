@@ -8,6 +8,7 @@
         "filterPastYearLabel": "Past year",
         "filterLastTwoYearsLabel": "Last 2 years",
         "filterLastFiveYearsLabel": "Last 5 years",
-        "filterLastTenYearsLabel": "Last 10 years"
+        "filterLastTenYearsLabel": "Last 10 years",
+        "timePeriodLabel": "Time period"
     }
 }
