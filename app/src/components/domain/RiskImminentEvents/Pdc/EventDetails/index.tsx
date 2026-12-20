@@ -1,9 +1,16 @@
-import {
-    Container,
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    DataDisplayList,
+    Heading,
+    ListView,
+    Message,
+    Text,
+} from '@ifrc-go/ui/next';
+import {
+    isDefined,
+    isTruthyString,
+} from '@togglecorp/fujs';
 
 import { type RiskEventDetailProps } from '#components/domain/RiskImminentEventMap';
 import { type RiskApiResponse } from '#utils/restRequest';
@@ -49,70 +56,130 @@ function EventDetails(props: Props) {
         hospital?: Exposure | null;
     } | null;
 
+    if (pending) {
+        return <Message pending compact />;
+    }
+
+    const populationValues = [
+        popExposure?.total?.valueFormatted,
+        popExposure?.households?.valueFormatted,
+        popExposure?.vulnerable?.valueFormatted,
+    ];
+    const buildingValues = [
+        capitalExposure?.total?.valueFormatted,
+        capitalExposure?.school?.valueFormatted,
+        capitalExposure?.hospital?.valueFormatted,
+    ];
+    const hasPopulationExposure = populationValues.some(isDefined);
+    const hasBuildingExposure = buildingValues.some(isDefined);
+
     return (
-        <Container pending={pending}>
-            <ListView
-                layout="block"
-                spacing="xs"
-            >
-                <TextOutput
+        <ListView
+            layout="block"
+            spacing="md"
+        >
+            <DataDisplayList layout="inline">
+                <DataDisplay
                     label={strings.eventDetailsCreatedOn}
                     value={pdc_created_at}
                     valueType="date"
-                    strongValue
-                    withLightBackground
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.eventDetailsUpdatedOn}
                     value={pdc_updated_at}
                     valueType="date"
-                    strongValue
-                    withLightBackground
                 />
-                <TextOutput
-                    label={strings.eventDetailsPeopleExposed}
-                    value={popExposure?.total?.valueFormatted}
-                    strongValue
-                    withLightBackground
+            </DataDisplayList>
+            {hasPopulationExposure && (
+                <ListView
+                    layout="block"
+                    spacing="xs"
+                >
+                    <Heading variant="group">
+                        {strings.eventDetailsPopulationHeading}
+                    </Heading>
+                    <DataDisplayList
+                        variant="strong-value"
+                        layout="grid"
+                        layoutOptions={{ numPreferredColumns: 3, minColumnSize: 'xs' }}
+                        spacing="2xs"
+                    >
+                        <DataDisplay
+                            label={strings.eventDetailsPeople}
+                            value={popExposure?.total?.valueFormatted}
+                            layout="block"
+                            surface="contrast"
+                        />
+                        <DataDisplay
+                            label={strings.eventDetailsHouseholds}
+                            value={popExposure?.households?.valueFormatted}
+                            layout="block"
+                            surface="contrast"
+                        />
+                        <DataDisplay
+                            label={strings.eventDetailsVulnerableGroups}
+                            value={popExposure?.vulnerable?.valueFormatted}
+                            layout="block"
+                            surface="contrast"
+                        />
+                    </DataDisplayList>
+                </ListView>
+            )}
+            {hasBuildingExposure && (
+                <ListView
+                    layout="block"
+                    spacing="xs"
+                >
+                    <Heading variant="group">
+                        {strings.eventDetailsBuildingsHeading}
+                    </Heading>
+                    <DataDisplayList
+                        variant="strong-value"
+                        layout="grid"
+                        layoutOptions={{ numPreferredColumns: 3, minColumnSize: 'xs' }}
+                        spacing="2xs"
+                    >
+                        <DataDisplay
+                            label={strings.eventDetailsBuildingsValue}
+                            value={capitalExposure?.total?.valueFormatted}
+                            layout="block"
+                            surface="contrast"
+                        />
+                        <DataDisplay
+                            label={strings.eventDetailsSchools}
+                            value={capitalExposure?.school?.valueFormatted}
+                            layout="block"
+                            surface="contrast"
+                        />
+                        <DataDisplay
+                            label={strings.eventDetailsHospitals}
+                            value={capitalExposure?.hospital?.valueFormatted}
+                            layout="block"
+                            surface="contrast"
+                        />
+                    </DataDisplayList>
+                </ListView>
+            )}
+            {!hasPopulationExposure && !hasBuildingExposure && (
+                <Message
+                    compact
+                    heading={strings.eventDetailsNoEstimatesHeading}
+                    description={strings.eventDetailsNoEstimatesDescription}
                 />
-                <TextOutput
-                    label={strings.eventDetailsHouseholdExposed}
-                    value={popExposure?.households?.valueFormatted}
-                    strongValue
-                    withLightBackground
-                />
-                <TextOutput
-                    label={strings.eventDetailsPeopleGroups}
-                    value={popExposure?.vulnerable?.valueFormatted}
-                    strongValue
-                    withLightBackground
-                />
-                <TextOutput
-                    label={strings.eventDetailsValueExposed}
-                    value={capitalExposure?.total?.valueFormatted}
-                    strongValue
-                    withLightBackground
-                />
-                <TextOutput
-                    label={strings.eventDetailsSchoolExposed}
-                    value={capitalExposure?.school?.valueFormatted}
-                    strongValue
-                    withLightBackground
-                />
-                <TextOutput
-                    label={strings.eventHospitalsExposed}
-                    value={capitalExposure?.hospital?.valueFormatted}
-                    strongValue
-                    withLightBackground
-                />
-                <TextOutput
-                    valueType="text"
-                    value={description}
-                    withLightBackground
-                />
-                {children}
-            </ListView>
-        </Container>
+            )}
+            {isTruthyString(description) && (
+                <ListView
+                    layout="block"
+                    spacing="xs"
+                >
+                    <Heading variant="group">
+                        {strings.eventDetailsSummaryHeading}
+                    </Heading>
+                    <Text>{description}</Text>
+                </ListView>
+            )}
+            {children}
+        </ListView>
     );
 }
 

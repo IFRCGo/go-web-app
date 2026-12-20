@@ -1,6 +1,6 @@
 {
     "namespace": "riskImminentEvents",
     "strings": {
-        "eventListStartedOn": "Started on"
+        "pdcEventTypeWithMagnitude": "{type} M {magnitude}"
     }
 }
