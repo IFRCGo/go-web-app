@@ -8,6 +8,8 @@
     background-color: var(--preview-color);
     width: var(--preview-size);
     height: var(--preview-size);
+    /* NOTE: centred on the text when it sits inline, as in a heading */
+    vertical-align: middle;
 
     &.round {
         border-radius: var(--go-ui-border-radius-full);

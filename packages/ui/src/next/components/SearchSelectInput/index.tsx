@@ -16,6 +16,8 @@ import {
     type SelectValueProps,
 } from '#next/utils/select';
 
+const noOptions: never[] = [];
+
 interface BaseProps<NAME, OPTION, KEY extends OptionKey> extends CommonInputProps<NAME> {
     /**
      * The options the value is labelled from, usually those chosen so far;
@@ -136,7 +138,9 @@ function SearchSelectInput<const NAME, OPTION extends object, KEY extends Option
             icons={before}
             options={options}
             onOptionsChange={onOptionsChange}
-            searchOptions={searchOptions}
+            // NOTE: without results the select would list `options`, which can
+            // still hold the ones of another search, such as a previous country
+            searchOptions={searchOptions ?? noOptions}
             onSearchValueChange={onSearchValueChange}
             optionsPending={optionsPending}
             optionsErrored={optionsErrored}

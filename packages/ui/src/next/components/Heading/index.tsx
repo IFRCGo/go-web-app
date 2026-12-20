@@ -4,18 +4,14 @@ import { _cs } from '@togglecorp/fujs';
 import HeadingLevelContext, {
     getNextHeadingLevel,
     type HeadingLevel,
+    type HeadingVariant,
 } from '#contexts/heading-level';
 import TextLayout from '#next/base/TextLayout';
+import { getDefaultHeadingVariant } from '#next/utils/heading';
 
 import styles from './styles.module.css';
 
-/**
- * display: large heading for prominent content blocks;
- * section: uppercase heading of a page or tab section;
- * card: heading of a card, form section or dialog;
- * group: small heading of a group of fields or facts.
- */
-export type HeadingVariant = 'display' | 'section' | 'card' | 'group';
+export type { HeadingVariant };
 
 export interface Props {
     className?: string;
@@ -29,24 +25,22 @@ export interface Props {
      * nearest heading above (the page title is h1)
      */
     level?: HeadingLevel;
+    /** The full text, shown on hover when the heading is cut short */
+    title?: string;
+    /**
+     * Keeps the heading on one line, cut with an ellipsis, so the items of a
+     * list keep one height; a text heading shows in full on hover
+     */
+    withEllipsis?: boolean;
 }
 
 const variantToClassName: Record<HeadingVariant, string> = {
     display: styles.display,
     section: styles.section,
+    category: styles.category,
     card: styles.card,
     group: styles.group,
 };
-
-function getDefaultHeadingVariant(level: HeadingLevel): HeadingVariant {
-    if (level <= 2) {
-        return 'section';
-    }
-    if (level === 3) {
-        return 'card';
-    }
-    return 'group';
-}
 
 /**
  * A section heading. Its level follows from where it sits (one below the
@@ -60,6 +54,8 @@ function Heading(props: Props) {
         children,
         variant: variantFromProps,
         level: levelFromProps,
+        title,
+        withEllipsis,
     } = props;
 
     const { level: parentLevel } = useContext(HeadingLevelContext);
@@ -74,8 +70,10 @@ function Heading(props: Props) {
         <TextLayout
             as={`h${level}`}
             id={id}
+            title={title ?? (withEllipsis && typeof children === 'string' ? children : undefined)}
             className={_cs(styles.heading, variantToClassName[variant], className)}
             textWrap="balance"
+            withEllipsis={withEllipsis}
         >
             {children}
         </TextLayout>

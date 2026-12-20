@@ -70,7 +70,7 @@ function InputError(props: Props) {
         <InlineLayout
             id={id}
             role="alert"
-            className={styles.errorContent}
+            className={_cs(styles.errorContent, !floating && className)}
             before={(
                 <AlertLineIcon className={styles.icon} />
             )}

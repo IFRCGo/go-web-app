@@ -5,19 +5,20 @@ import {
 
 import { formatNumberPreset } from './format';
 
-test('number preset groups digits and keeps decimals only below 1,000', () => {
+test('number preset groups digits and keeps one decimal only below 1,000', () => {
     expect(formatNumberPreset(12500, 'number', {}, 'en')?.text).toBe('12,500');
     expect(formatNumberPreset(2400000.4, 'number', {}, 'en')?.text).toBe('2,400,000');
-    expect(formatNumberPreset(64.275, 'number', {}, 'en')?.text).toBe('64.28');
+    expect(formatNumberPreset(64.275, 'number', {}, 'en')?.text).toBe('64.3');
+    expect(formatNumberPreset(0.68, 'number', {}, 'en')?.text).toBe('0.7');
 });
 
-test('percent preset adds the sign without a space and rounds to whole numbers', () => {
+test('percent preset adds the sign without a space and keeps one decimal', () => {
     expect(formatNumberPreset(64.27, 'percent', {}, 'en')).toEqual({
-        text: '64%',
-        fullText: '64%',
+        text: '64.3%',
+        fullText: '64.3%',
         isAbbreviated: false,
     });
-    expect(formatNumberPreset(64.27, 'percent', { suffix: ' pts' }, 'en')?.text).toBe('64%');
+    expect(formatNumberPreset(64.27, 'percent', { suffix: ' pts' }, 'en')?.text).toBe('64.3%');
 });
 
 test('compact preset abbreviates and keeps the full number for screen readers', () => {

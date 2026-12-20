@@ -1,0 +1,47 @@
+.print-data-display {
+    margin: 0;
+    break-inside: avoid;
+
+    &.inline-layout {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: var(--go-ui-spacing-sm);
+    }
+
+    &.block-layout {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &.cells-layout {
+        display: contents;
+    }
+
+    .label,
+    .value {
+        margin: 0;
+    }
+
+    .label.with-colon::after {
+        content: ':';
+    }
+
+    .text-value {
+        text-align: justify;
+        white-space: pre-wrap;
+        overflow-wrap: break-word;
+    }
+
+    /* NOTE: doubled so the colour wins over the text colour specs */
+    .yellow-severity.yellow-severity {
+        color: var(--go-ui-color-yellow);
+    }
+
+    .orange-severity.orange-severity {
+        color: var(--go-ui-color-orange);
+    }
+
+    .red-severity.red-severity {
+        color: var(--go-ui-color-red);
+    }
+}

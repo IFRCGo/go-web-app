@@ -30,14 +30,17 @@ test('view all is an underlined link with the chevron', () => {
 
 test('sources and the update date carry their labels', () => {
     expect(renderToStaticMarkup(
-        <SourceDisplay sources={[{ label: 'ReliefWeb', href: 'https://reliefweb.int' }]} />,
+        <SourceDisplay>ReliefWeb</SourceDisplay>,
     )).toContain('Source');
     expect(renderToStaticMarkup(<LastUpdated date="2026-11-28" />)).toContain('Last updated');
 });
 
 test('the page back link has the back arrow', () => {
     const html = renderToStaticMarkup(
-        <Page heading="Report" backLink={{ href: '/reports/', label: 'All reports' }} />,
+        <Page
+            heading="Report"
+            backLink={{ href: '/reports/', label: 'All reports' }}
+        />,
     );
     expect(html).toContain('href="/reports/"');
     expect(html).toContain('All reports');

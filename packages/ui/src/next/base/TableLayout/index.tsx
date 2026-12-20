@@ -1,5 +1,6 @@
 import React, {
     useEffect,
+    useLayoutEffect,
     useMemo,
     useRef,
 } from 'react';
@@ -100,6 +101,8 @@ function TableLayout<D, K extends string | number, C extends Column<D, K, any, a
     );
 
     const containerRef = useRef<HTMLDivElement>(null);
+    const overflowWrapperRef = useRef<HTMLDivElement>(null);
+    const tableRef = useRef<HTMLTableElement>(null);
     const [tableName] = React.useState(() => randomString());
     const [columnWidths, setColumnWidths] = React.useState<Record<string, number>>({});
 
@@ -196,18 +199,73 @@ function TableLayout<D, K extends string | number, C extends Column<D, K, any, a
     // NOTE: emptiness depends on the data only; measured widths matter for
     // fixed-width tables, which fall back to each column's declared width
     const isEmpty = isNotDefined(data) || data.length === 0;
+    // NOTE: a reload keeps the rows in place, dimmed under the loading message
+    const pendingOverlaid = pending && !isEmpty;
+
+    const numStretchColumns = fixedColumnWidth
+        ? 0
+        : columns.filter((column) => column.columnStretch).length;
+    const withStretchColumn = numStretchColumns > 0;
+
+    // NOTE: a stretching column takes the free width only while every other
+    // column fits at the width of its content; a table with no room for that
+    // shares its width between the columns as before. The mode is a class set
+    // here, after layout, so switching it neither re-renders nor flickers.
+    useLayoutEffect(() => {
+        const overflowWrapper = overflowWrapperRef.current;
+        const table = tableRef.current;
+        if (!withStretchColumn || isNotDefined(overflowWrapper) || isNotDefined(table)) {
+            return undefined;
+        }
+
+        // NOTE: the width the table needed the last time it did not fit
+        let requiredWidth: number | undefined;
+        const update = () => {
+            const availableWidth = overflowWrapper.clientWidth;
+            if (isDefined(requiredWidth) && availableWidth < requiredWidth) {
+                table.classList.remove(styles.withFreeWidth);
+                return;
+            }
+            table.classList.add(styles.withFreeWidth);
+            const neededWidth = table.getBoundingClientRect().width;
+            if (neededWidth > availableWidth) {
+                requiredWidth = neededWidth;
+                table.classList.remove(styles.withFreeWidth);
+            }
+        };
+
+        const resizeObserver = new ResizeObserver(update);
+        resizeObserver.observe(overflowWrapper);
+        update();
+
+        return () => {
+            resizeObserver.disconnect();
+            table.classList.remove(styles.withFreeWidth);
+        };
+    }, [withStretchColumn, data, columns]);
 
     return (
         <TableSortingContext.Provider value={sortingContextValue}>
             <div
                 ref={containerRef}
-                className={_cs(styles.table, className)}
+                className={_cs(styles.table, pendingOverlaid && styles.pendingOverlaid, className)}
+                aria-busy={pending || undefined}
             >
                 {!isEmpty && (
-                    <div className={styles.tableOverflowWrapper}>
+                    <div
+                        ref={overflowWrapperRef}
+                        className={styles.tableOverflowWrapper}
+                        // NOTE: the stale rows cannot be reached while they reload
+                        inert={pendingOverlaid || undefined}
+                    >
                         <table
+                            ref={tableRef}
                             className={styles.tableElement}
-                            style={fixedColumnWidth ? { width: `${width}px` } : undefined}
+                            style={{
+                                ...(fixedColumnWidth ? { width: `${width}px` } : undefined),
+                                // NOTE: stretching columns share the free width evenly
+                                '--num-stretch-columns': numStretchColumns,
+                            } as React.CSSProperties}
                             id={tableName}
                         >
                             {caption && (
@@ -246,7 +304,13 @@ function TableLayout<D, K extends string | number, C extends Column<D, K, any, a
                                             id={`${tableName}-${id}`}
                                             style={style}
                                             key={id}
-                                            className={_cs(styles.column, columnClassName)}
+                                            className={_cs(
+                                                styles.column,
+                                                withStretchColumn
+                                                    && column.columnStretch
+                                                    && styles.stretchColumn,
+                                                columnClassName,
+                                            )}
                                         />
                                     );
                                 })}
@@ -264,6 +328,7 @@ function TableLayout<D, K extends string | number, C extends Column<D, K, any, a
                                                 headerCellRendererClassName,
                                                 headerCellRendererParams,
                                                 headerContainerClassName,
+                                                columnStretch,
                                             } = column;
 
                                             const children = (
@@ -277,6 +342,9 @@ function TableLayout<D, K extends string | number, C extends Column<D, K, any, a
                                                     className={_cs(
                                                         headerCellRendererClassName,
                                                         styles.headerComponent,
+                                                        withStretchColumn
+                                                            && !columnStretch
+                                                            && styles.comfortableContent,
                                                     )}
                                                 />
                                             );
@@ -321,6 +389,7 @@ function TableLayout<D, K extends string | number, C extends Column<D, K, any, a
                     </div>
                 )}
                 <StateMessage
+                    className={styles.message}
                     filtered={filtered}
                     empty={isEmpty && !pending}
                     errored={errored}

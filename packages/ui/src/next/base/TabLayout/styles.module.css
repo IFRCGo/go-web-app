@@ -95,6 +95,24 @@
         }
     }
 
+    /* NOTE: the inactive views keep the text-light colour, as the design's
+    lighter grey falls short of the text contrast ratio */
+    &.variant-view {
+        --outline-color: transparent;
+        --background-color: transparent;
+        --text-color: var(--go-ui-color-text-light);
+        font-weight: var(--go-ui-font-weight-normal);
+
+        &:hover {
+            --text-color: var(--go-ui-color-text);
+        }
+
+        &.active {
+            --text-color: var(--go-ui-surface-color-text-strong);
+            font-weight: var(--go-ui-font-weight-semibold);
+        }
+    }
+
     &.variant-pill {
         --outline-color: transparent;
         --text-color: var(--go-ui-color-text);
@@ -114,6 +132,10 @@
         width: auto;
         border-inline-start: var(--go-ui-width-separator-sm) solid var(--go-ui-color-separator);
         text-align: start;
+
+        .before {
+            font-size: var(--go-ui-font-size-2xl);
+        }
 
         &.active {
             --text-color: var(--variant-color);
@@ -235,6 +257,7 @@
     display: flex;
     align-items: stretch;
     flex-direction: column;
+    flex-grow: 1;
 
     .dot {
         display: flex;
@@ -252,9 +275,18 @@
     }
 
     .tab-layout { /* stylelint-disable-line no-descending-specificity */
+        align-self: center;
+        width: fit-content;
         /* FIXME: use css variable */
         max-width: 13rem;
         overflow-wrap: break-word;
+        text-align: center;
+
+        /* NOTE: a narrow step keeps its longest word; the list scrolls instead */
+        .step-label {
+            min-width: auto;
+            overflow: visible;
+        }
     }
 
     .dot-wrapper {
@@ -304,30 +336,11 @@
         }
     }
 
-    &.first-step {
-        .before-line {
-            border-color: transparent;
-        }
-
-        &.completed,
-        &.active {
-            .before-line {
-                border-color: transparent;
-            }
-        }
-    }
-
-    &.last-step {
-        .after-line {
-            border-color: transparent;
-        }
-
-        &.completed,
-        &.active {
-            .after-line {
-                border-color: transparent;
-            }
-        }
+    /* NOTE: the line runs from the first dot to the last; each step is the
+    single child of its list item (a link or a button) */
+    :first-child > & .dot-wrapper .before-line,
+    :last-child > & .dot-wrapper .after-line {
+        border-color: transparent;
     }
 }
 

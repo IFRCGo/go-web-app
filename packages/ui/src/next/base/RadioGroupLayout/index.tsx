@@ -29,6 +29,8 @@ export interface Props<NAME, OPTION, KEY extends RadioKey> {
     keySelector: (option: OPTION) => KEY;
     labelSelector: (option: OPTION) => React.ReactNode;
     descriptionSelector?: (option: OPTION) => React.ReactNode;
+    /** Makes single options unavailable, such as a choice with nothing behind it */
+    disabledSelector?: (option: OPTION) => boolean;
     /** Renders one option, usually a RawRadio with its own look */
     optionRenderer: React.ComponentType<RadioOptionProps<KEY>>;
     label?: React.ReactNode;
@@ -66,6 +68,7 @@ function RadioGroupLayout<const NAME, OPTION, KEY extends RadioKey>(
         keySelector,
         labelSelector,
         descriptionSelector,
+        disabledSelector,
         optionRenderer: OptionRenderer,
         label,
         ariaLabel,
@@ -134,7 +137,7 @@ function RadioGroupLayout<const NAME, OPTION, KEY extends RadioKey>(
                                 label={labelSelector(option)}
                                 description={descriptionSelector?.(option)}
                                 checked={key === value}
-                                disabled={disabled}
+                                disabled={disabled || !!disabledSelector?.(option)}
                                 onSelect={handleSelect}
                             />
                         );

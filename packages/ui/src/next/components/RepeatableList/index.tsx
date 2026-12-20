@@ -59,7 +59,11 @@ function RepeatableList(props: Props) {
     const showEmptyMessage = empty && (readOnly || isDefined(messages?.empty));
 
     return (
-        <ListLayout className={className} layout="block" data-repeatable-list>
+        <ListLayout
+            className={className}
+            layout="block"
+            data-repeatable-list
+        >
             {error && <InputError>{error}</InputError>}
             {showEmptyMessage && (
                 <StateMessage

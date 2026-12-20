@@ -1,0 +1,14 @@
+.end {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--go-ui-spacing-xs) var(--go-ui-spacing-sm);
+
+    .details {
+        grid-column: 1 / -1;
+    }
+
+    .toggle {
+        grid-column: 2;
+    }
+}

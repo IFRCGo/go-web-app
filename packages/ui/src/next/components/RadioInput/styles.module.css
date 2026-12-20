@@ -1,6 +1,7 @@
 .radio-option {
     align-items: flex-start;
     gap: var(--go-ui-spacing-3xs);
+    transition: var(--go-ui-duration-transition-medium) opacity ease-in-out;
 
     .icon {
         flex-shrink: 0;
@@ -16,5 +17,87 @@
         display: flex;
         flex-direction: column;
         line-height: var(--go-ui-line-height-sm);
+    }
+
+    /* NOTE: the label row spans the option, so the radio ends it */
+    &.with-label-first .content {
+        flex-grow: 1;
+
+        .label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--go-ui-spacing-3xs);
+        }
+    }
+}
+
+/* NOTE: the card stretches with its row, its content fills it and the radio
+sits at its top right */
+.radio-option.card {
+    align-items: flex-start;
+    border: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator);
+    border-radius: var(--go-ui-border-radius-md);
+    background-color: var(--go-ui-color-foreground);
+    padding: var(--go-ui-spacing-sm) var(--go-ui-spacing-md);
+    height: 100%;
+
+    .content {
+        align-self: stretch;
+        flex-grow: 1;
+        gap: var(--go-ui-spacing-xs);
+
+        > :first-child {
+            flex-grow: 1;
+        }
+    }
+
+    &.selected {
+        border-color: var(--go-ui-color-primary-red);
+    }
+}
+
+/* NOTE: no radio; the chosen chip is filled, darker than the hover fill */
+.radio-option.chip {
+    align-items: center;
+    transition: var(--go-ui-duration-transition-medium) background-color ease-in-out;
+    border-radius: var(--go-ui-border-radius-full);
+    padding: var(--go-ui-spacing-4xs) var(--go-ui-spacing-xs);
+
+    &:hover {
+        background-color: var(--go-ui-color-background-hover);
+    }
+
+    &.selected {
+        background-color: var(--go-ui-color-gray-30);
+    }
+
+    /* NOTE: keeps the pill shape when the focus ring is drawn */
+    &:has(input:focus-visible) {
+        border-radius: var(--go-ui-border-radius-full);
+    }
+}
+
+/* NOTE: no radio; the chosen option takes the accent colour */
+.radio-option.text {
+    align-items: center;
+    transition: var(--go-ui-duration-transition-medium) color ease-in-out;
+
+    &.selected {
+        color: var(--go-ui-color-primary-red);
+    }
+
+    /* NOTE: an icon in the label is sized as in a button, such as a sort direction */
+    .content svg {
+        font-size: var(--go-ui-height-icon-multiplier);
+    }
+}
+
+/* NOTE: the selected option leads; the others come back on hover */
+.with-emphasized-selection .radio-option:not(:has(.checked)) {
+    opacity: var(--go-ui-opacity-disabled-element);
+
+    &:hover {
+        opacity: 1;
     }
 }

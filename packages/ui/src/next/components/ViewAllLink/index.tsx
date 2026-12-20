@@ -11,7 +11,12 @@ export interface Props {
 function ViewAllLink(props: Props) {
     const { className, href, children } = props;
     return (
-        <Link className={className} href={href} variant="underline" withLinkIcon>
+        <Link
+            className={className}
+            href={href}
+            variant="underline"
+            withLinkIcon
+        >
             {children}
         </Link>
     );

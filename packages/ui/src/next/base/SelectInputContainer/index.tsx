@@ -19,7 +19,10 @@ import i18n from '#components/SelectInputContainer/i18n.json';
 import useBlurEffect from '#hooks/useBlurEffect';
 import useKeyboard from '#hooks/useKeyboard';
 import useTranslation from '#hooks/useTranslation';
-import { getInputMessageIds } from '#next/utils/input';
+import {
+    getInputMessageIds,
+    useLabelAsPlaceholder,
+} from '#next/utils/input';
 import { extractInputContainerProps } from '#next/utils/inputs';
 
 import ButtonLayout from '../ButtonLayout';
@@ -160,6 +163,10 @@ function SelectInputContainer<
         optionSelector,
         multiSelect,
     } = selectInputContainerProps;
+    const {
+        placeholder: resolvedPlaceholder,
+        withHiddenLabel,
+    } = useLabelAsPlaceholder(inputContainerProps.label, placeholder);
 
     const options = optionsFromProps ?? (emptyList as OPTION[]);
     const strings = useTranslation(i18n);
@@ -193,6 +200,17 @@ function SelectInputContainer<
     const handleToggleDropdown: NonNullable<RawButtonProps<undefined>['onClick']> = (_, e) => {
         e.stopPropagation();
         onDropdownShownChange(!dropdownShown);
+    };
+
+    // FIXME(frozenhelium): useCallback removed for React Compiler compatibility
+    // NOTE: a click leaves the focus on the button, and an Escape from there
+    // would otherwise reach an enclosing dialog
+    const handleActionKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+        if (event.key !== 'Escape' || !dropdownShown || event.defaultPrevented) {
+            return;
+        }
+        event.preventDefault();
+        onDropdownShownChange(false);
     };
 
     // FIXME(frozenhelium): useCallback removed for React Compiler compatibility
@@ -276,11 +294,16 @@ function SelectInputContainer<
 
     const dropdownShownActual = dropdownShown && !dropdownHidden;
 
+    const handleInputFocus = () => onFocusedChange(true);
+
+    const handleInputBlur = () => onFocusedChange(false);
+
     return (
         <>
             <InputContainer
                 // eslint-disable-next-line react/jsx-props-no-spreading
                 {...inputContainerProps}
+                withHiddenLabel={withHiddenLabel}
                 elementRef={containerRef}
                 inputSectionRef={inputSectionRef}
                 inputId={inputId}
@@ -297,11 +320,15 @@ function SelectInputContainer<
                             <RawButton
                                 name={undefined}
                                 onClick={onSelectAllButtonClick}
+                                onKeyDown={handleActionKeyDown}
                                 disabled={disabled}
                                 title={strings.buttonTitleSelect}
                                 aria-label={strings.buttonTitleSelect}
                             >
-                                <ButtonLayout shape="inline" disabled={disabled}>
+                                <ButtonLayout
+                                    shape="inline"
+                                    disabled={disabled}
+                                >
                                     <CheckDoubleFillIcon className={styles.icon} />
                                 </ButtonLayout>
                             </RawButton>
@@ -310,11 +337,15 @@ function SelectInputContainer<
                             <RawButton
                                 name={undefined}
                                 onClick={onClearButtonClick}
+                                onKeyDown={handleActionKeyDown}
                                 disabled={disabled}
                                 title={strings.buttonTitleClear}
                                 aria-label={strings.buttonTitleClear}
                             >
-                                <ButtonLayout shape="inline" disabled={disabled}>
+                                <ButtonLayout
+                                    shape="inline"
+                                    disabled={disabled}
+                                >
                                     <CloseLineIcon className={styles.icon} />
                                 </ButtonLayout>
                             </RawButton>
@@ -323,6 +354,7 @@ function SelectInputContainer<
                             <RawButton
                                 name={undefined}
                                 onClick={handleToggleDropdown}
+                                onKeyDown={handleActionKeyDown}
                                 disabled={disabled}
                                 title={dropdownShownActual
                                     ? strings.buttonTitleClose
@@ -331,7 +363,10 @@ function SelectInputContainer<
                                     ? strings.buttonTitleClose
                                     : strings.buttonTitleOpen}
                             >
-                                <ButtonLayout shape="inline" disabled={disabled}>
+                                <ButtonLayout
+                                    shape="inline"
+                                    disabled={disabled}
+                                >
                                     {dropdownShownActual
                                         ? <ArrowUpSmallFillIcon className={styles.icon} />
                                         : <ArrowDownSmallFillIcon className={styles.icon} />}
@@ -364,9 +399,11 @@ function SelectInputContainer<
                         value={(dropdownShown || focused) ? searchText : valueDisplay}
                         onChange={handleSearchInputChange}
                         onClick={handleSearchInputClick}
-                        onFocus={() => onFocusedChange(true)}
-                        onBlur={() => onFocusedChange(false)}
-                        placeholder={isTruthyString(valueDisplay) ? valueDisplay : placeholder}
+                        onFocus={handleInputFocus}
+                        onBlur={handleInputBlur}
+                        placeholder={isTruthyString(valueDisplay)
+                            ? valueDisplay
+                            : resolvedPlaceholder}
                         autoComplete="off"
                         onKeyDown={handleKeyDown}
                         autoFocus={autoFocus}

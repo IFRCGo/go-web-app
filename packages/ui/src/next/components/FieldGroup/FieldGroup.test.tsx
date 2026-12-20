@@ -14,15 +14,40 @@ function forbiddenCombinations() {
             <FieldGroup withFullWidth>inputs</FieldGroup>
             <FieldGroup heading="Contact">inputs</FieldGroup>
             {/* @ts-expect-error a full-width group has no heading column */}
-            <FieldGroup withFullWidth heading="Contact">inputs</FieldGroup>
+            <FieldGroup
+                withFullWidth
+                heading="Contact"
+            >
+                inputs
+            </FieldGroup>
             {/* @ts-expect-error a full-width group has no heading column */}
-            <FieldGroup withFullWidth description="How to reach you">inputs</FieldGroup>
+            <FieldGroup
+                withFullWidth
+                description="How to reach you"
+            >
+                inputs
+            </FieldGroup>
             {/* @ts-expect-error a full-width group has no heading column */}
-            <FieldGroup withFullWidth info="Shared with partners">inputs</FieldGroup>
+            <FieldGroup
+                withFullWidth
+                info="Shared with partners"
+            >
+                inputs
+            </FieldGroup>
             {/* @ts-expect-error a full-width group has no heading column */}
-            <FieldGroup withFullWidth actions="Add">inputs</FieldGroup>
+            <FieldGroup
+                withFullWidth
+                actions="Add"
+            >
+                inputs
+            </FieldGroup>
             {/* @ts-expect-error a full-width group has no heading column */}
-            <FieldGroup withFullWidth required>inputs</FieldGroup>
+            <FieldGroup
+                withFullWidth
+                required
+            >
+                inputs
+            </FieldGroup>
         </>
     );
 }

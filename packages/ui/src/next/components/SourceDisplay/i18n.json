@@ -1,6 +1,7 @@
 {
     "namespace": "common",
     "strings": {
-        "sourceDisplayLabel": "Source"
+        "sourceDisplayLabel": "Source",
+        "sourceDisplayPluralLabel": "Sources"
     }
 }

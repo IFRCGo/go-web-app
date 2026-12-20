@@ -6,7 +6,7 @@ import { createContext } from 'react';
 export type TabKey = string | number;
 
 export type TabTone = 'primary' | 'secondary' | 'neutral';
-export type TabVariant = 'tab' | 'pill' | 'nav' | 'step' | 'vertical' | 'vertical-compact';
+export type TabVariant = 'tab' | 'pill' | 'nav' | 'view' | 'step' | 'vertical' | 'vertical-compact';
 
 export interface TabContextProps {
     tone: TabTone;

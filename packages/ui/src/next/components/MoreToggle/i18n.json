@@ -1,0 +1,7 @@
+{
+    "namespace": "common",
+    "strings": {
+        "moreToggleMoreLabel": "More",
+        "moreToggleLessLabel": "Less"
+    }
+}

@@ -8,6 +8,7 @@ import {
     type CommonInputProps,
     type DiffProps,
     useInputState,
+    useLabelAsPlaceholder,
 } from '#next/utils/input';
 import { getHighlightMode } from '#utils/common';
 
@@ -92,6 +93,10 @@ function NumberInput<const NAME>(props: Props<NAME>) {
         warning,
         error,
     });
+    const {
+        placeholder: resolvedPlaceholder,
+        withHiddenLabel,
+    } = useLabelAsPlaceholder(label, placeholder);
 
     // NOTE: the typed text is kept only while it still stands for the current
     // value; a new value from outside replaces it (no effect needed)
@@ -112,6 +117,7 @@ function NumberInput<const NAME>(props: Props<NAME>) {
         <InputContainer
             className={className}
             label={label}
+            withHiddenLabel={withHiddenLabel}
             hint={hint}
             warning={warning}
             error={error}
@@ -137,7 +143,7 @@ function NumberInput<const NAME>(props: Props<NAME>) {
                     onChange={handleChange}
                     type="number"
                     inputMode="decimal"
-                    placeholder={placeholder}
+                    placeholder={resolvedPlaceholder}
                     min={min}
                     max={max}
                     step={step}

@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useState,
+} from 'react';
 import { UploadLineIcon } from '@ifrc-go/icons';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
@@ -42,10 +45,13 @@ function BudgetFileInput(props: Props) {
     const [budgetFile, setBudgetFile] = useState<File | undefined>();
     const uploadDialog = useDialogState();
 
-    const handleUploadDialogClose = () => {
-        uploadDialog.close();
-        setBudgetFile(undefined);
-    };
+    const handleUploadDialogClose = useCallback(
+        () => {
+            uploadDialog.close();
+            setBudgetFile(undefined);
+        },
+        [uploadDialog, setBudgetFile],
+    );
 
     const { trigger: triggerUploadBudget } = useLazyRequest({
         method: 'POST',
@@ -96,6 +102,7 @@ function BudgetFileInput(props: Props) {
                 <Dialog
                     heading={strings.newBudgetFileUploadLabel}
                     onClose={handleUploadDialogClose}
+                    withoutCloseOnEscape
                     footerActions={(
                         <Button
                             name={requestBody}

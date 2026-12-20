@@ -10,3 +10,19 @@
         outline-offset: calc(-1 * var(--go-ui-width-separator-md));
     }
 }
+
+.choice-before {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--go-ui-spacing-2xs);
+
+    /* NOTE: kept in place while unchecked, so the labels of a choice line up */
+    .check-mark {
+        visibility: hidden;
+        color: var(--go-ui-color-primary-red);
+
+        &.checked {
+            visibility: visible;
+        }
+    }
+}

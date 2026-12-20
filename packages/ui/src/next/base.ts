@@ -38,6 +38,7 @@ export { default as InputWarning } from './base/InputWarning';
 export type {
     BlockLayoutOptions,
     ColumnSizeType,
+    GridCarouselLayoutOptions,
     GridLayoutOptions,
     GridWithSidebarLayoutOptions,
     InlineLayoutOptions,

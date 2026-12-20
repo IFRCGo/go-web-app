@@ -1,6 +1,19 @@
 .input-container {
     position: relative;
 
+    /* NOTE: out of view but still read as the input's name */
+    .hidden-label {
+        position: absolute;
+        margin: -1px;
+        border: 0;
+        padding: 0;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
     .input-section {
         align-items: center;
         transition: var(--go-ui-duration-transition-medium) var(--go-ui-color-gray-10) ease-in-out;
@@ -21,6 +34,16 @@
         .input-section {
             cursor: not-allowed;
         }
+    }
+
+    /* NOTE: read-only fields look different from editable ones; before the
+    highlights of a change, which win over it */
+    &.read-only.form-variant .input-section {
+        background-color: var(--go-ui-color-readonly-element-background);
+    }
+
+    &.read-only.general-variant .input-section {
+        border-bottom-style: dashed;
     }
 
     &.with-update-highlight {
@@ -80,24 +103,10 @@
         }
     }
 
-    .input-hint {
-        color: var(--go-ui-color-text-light);
-        font-size: var(--go-ui-font-size-sm);
-    }
-
     .input-error {
         &.error-on-tooltip {
             position: absolute;
             min-width: 10rem;
         }
-    }
-
-    /* NOTE: read-only fields look different from editable ones */
-    &.read-only.form-variant .input-section { /* stylelint-disable-line no-descending-specificity */
-        background-color: var(--go-ui-color-readonly-element-background);
-    }
-
-    &.read-only.general-variant .input-section { /* stylelint-disable-line no-descending-specificity */
-        border-bottom-style: dashed;
     }
 }

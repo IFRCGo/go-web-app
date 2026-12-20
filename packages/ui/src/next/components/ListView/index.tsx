@@ -1,10 +1,11 @@
 import ListLayout, {
     type BlockLayoutOptions,
+    type GridCarouselLayoutOptions,
     type GridLayoutOptions,
     type GridWithSidebarLayoutOptions,
     type InlineLayoutOptions,
-    type Props as ListLayoutProps,
 } from '#next/base/ListLayout';
+import getLayoutProps from '#next/base/ListLayout/layoutProps';
 import type { SpacingType } from '#utils/style';
 
 interface BaseProps {
@@ -27,7 +28,7 @@ interface BlockProps extends BaseProps {
 
 interface GridProps extends BaseProps {
     layout: 'grid';
-    layoutOptions?: GridLayoutOptions | GridWithSidebarLayoutOptions;
+    layoutOptions?: GridLayoutOptions | GridWithSidebarLayoutOptions | GridCarouselLayoutOptions;
 }
 
 export type Props = InlineProps | BlockProps | GridProps;
@@ -49,7 +50,7 @@ function ListView(props: Props) {
     } = props;
 
     // NOTE: the union above already pairs each layout with its options
-    const layoutProps = { layout, ...layoutOptions } as ListLayoutProps;
+    const layoutProps = getLayoutProps(layout, layoutOptions);
 
     return (
         <ListLayout

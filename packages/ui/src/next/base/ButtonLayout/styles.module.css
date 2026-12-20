@@ -39,6 +39,11 @@
         --tone-color: var(--go-ui-surface-color-text-strong);
     }
 
+    /* NOTE: a text-like link inside light text, such as a disclaimer, is light too */
+    &.tone-neutral.shape-inline.in-light-text {
+        --tone-color: var(--go-ui-surface-color-text-light);
+    }
+
     &.tone-positive {
         --tone-color: var(--go-ui-color-positive);
     }
@@ -80,7 +85,10 @@
     }
 
     &.shape-icon {
-        font-size: var(--go-ui-height-icon-multiplier);
+        /* NOTE: the icon scales with the text size, as the icons in the slots do */
+        svg {
+            font-size: var(--go-ui-height-icon-multiplier);
+        }
 
         /* NOTE: a filled or bordered icon is a circle around it */
         &.fill-solid,
@@ -141,12 +149,17 @@
         width: 100%;
     }
 
+    /* NOTE: a row too narrow for the button wraps its label between words, never cuts a word */
+    &.with-uncut-label {
+        --inline-layout-content-min-width: min-content;
+    }
+
     &.disabled {
         opacity: var(--go-ui-opacity-disabled-element);
     }
 
     .visual-feedback {
-        --visual-feedback-offset: 0.25rem;
+        --visual-feedback-offset: 0;
         --du: var(--go-ui-duration-transition-medium);
         --de: calc(var(--du) / 4);
         position: absolute;
@@ -162,6 +175,25 @@
         pointer-events: none;
     }
 
+    /* NOTE: a filled or bordered button keeps its hover inside its outline */
+    &.fill-solid,
+    &.fill-soft,
+    &.with-border {
+        .visual-feedback {
+            border-radius: var(--go-ui-border-radius-full);
+        }
+    }
+
+    /* NOTE: a text-like button or a bare icon has no padding to show its
+    hover in, so the hover spills around it */
+    &.shape-inline,
+    &.shape-icon.fill-none:not(.with-border) {
+        .visual-feedback {
+            --visual-feedback-offset: 0.25rem;
+            border-radius: var(--go-ui-border-radius-md);
+        }
+    }
+
     &:not(.disabled):not(.read-only) {
         cursor: pointer;
 
@@ -172,6 +204,11 @@
                     var(--du) var(--de) box-shadow ease-in-out;
                 box-shadow: 0 0 0 var(--visual-feedback-offset) var(--visual-feedback-color);
                 background-color: var(--visual-feedback-color);
+            }
+
+            /* NOTE: a tint of the fill's own colour would not show on it */
+            &.fill-solid:not(.shape-inline) .visual-feedback {
+                --visual-feedback-color: var(--go-ui-color-background-hover);
             }
 
             &.with-border.fill-none.tone-primary:not(.on-dark) {

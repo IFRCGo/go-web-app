@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import {
     CheckboxCircleLineIcon,
     CloseLineIcon,
@@ -5,7 +6,10 @@ import {
     InformationLineIcon,
     QuestionLineIcon,
 } from '@ifrc-go/icons';
-import { _cs } from '@togglecorp/fujs';
+import {
+    _cs,
+    isDefined,
+} from '@togglecorp/fujs';
 
 // NOTE: shares the v2 strings (same "common" namespace keys); the file moves
 // here when v2 is removed
@@ -74,6 +78,15 @@ function Alert<const NAME>(props: Props<NAME>) {
 
     const strings = useTranslation(i18n);
 
+    const handleCopyClick = useCallback(
+        () => {
+            if (isDefined(debugMessage)) {
+                navigator.clipboard.writeText(debugMessage);
+            }
+        },
+        [debugMessage],
+    );
+
     return (
         <ContainerLayout
             role="alert"
@@ -89,7 +102,10 @@ function Alert<const NAME>(props: Props<NAME>) {
             spacing="sm"
             icon={<span className={styles.icon}>{statusToIcon[status]}</span>}
             heading={heading && (
-                <TextLayout as="div" fontWeight="semibold">
+                <TextLayout
+                    as="div"
+                    fontWeight="semibold"
+                >
                     {heading}
                 </TextLayout>
             )}
@@ -108,7 +124,7 @@ function Alert<const NAME>(props: Props<NAME>) {
                 <Button
                     name={undefined}
                     variant="tertiary"
-                    onClick={() => navigator.clipboard.writeText(debugMessage)}
+                    onClick={handleCopyClick}
                 >
                     {strings.alertCopyErrorDetails}
                 </Button>

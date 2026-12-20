@@ -1,12 +1,17 @@
 import { createContext } from 'react';
 
-/** form: inside form sections; general: filters and standalone inputs; inline: table cells */
+/** form: inside form sections and filters; general: standalone inputs; inline: table cells */
 export type InputVariant = 'form' | 'general' | 'inline';
 
 export interface FormStateContextProps {
     disabled: boolean;
     readOnly: boolean;
     inputVariant: InputVariant | undefined;
+    /**
+     * Inputs show their label as the placeholder and keep it only as their
+     * accessible name, as in the designs' filter rows
+     */
+    withLabelsAsPlaceholders?: boolean;
 }
 
 const FormStateContext = createContext<FormStateContextProps>({

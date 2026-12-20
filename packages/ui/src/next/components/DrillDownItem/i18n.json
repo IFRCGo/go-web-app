@@ -1,0 +1,7 @@
+{
+    "namespace": "common",
+    "strings": {
+        "drillDownItemOpenLabel": "Show details",
+        "drillDownItemBackLabel": "Back to the list"
+    }
+}

@@ -15,6 +15,7 @@ export interface Props extends React.HTMLProps<HTMLDivElement> {
     elementRef?: React.RefObject<HTMLDivElement | null>;
     className?: string;
     spacing?: SpacingType;
+    spacingOffset?: number;
     children: React.ReactNode;
     variant?: TabVariant;
     tone?: TabTone;
@@ -36,6 +37,7 @@ function TabListLayout(props: Props) {
         children,
         className,
         spacing,
+        spacingOffset = 0,
         listRole,
         ...otherProps
     } = props;
@@ -58,6 +60,7 @@ function TabListLayout(props: Props) {
                 variant === 'pill' && styles.variantPill,
                 variant === 'step' && styles.variantStep,
                 variant === 'nav' && styles.variantNav,
+                variant === 'view' && styles.variantView,
                 variant === 'vertical' && styles.variantVertical,
                 variant === 'vertical-compact' && styles.variantVerticalCompact,
             )}
@@ -70,7 +73,7 @@ function TabListLayout(props: Props) {
                     aria-orientation={listRole === 'tablist' ? 'vertical' : undefined}
                     spacing={variant === 'vertical' ? 'none' : spacing}
                     withoutSpacingOpticalCorrection={variant !== 'vertical-compact'}
-                    spacingOffset={variant === 'vertical-compact' ? -2 : 0}
+                    spacingOffset={(variant === 'vertical-compact' ? -2 : 0) + spacingOffset}
                 >
                     {children}
                 </ListLayout>
@@ -80,6 +83,7 @@ function TabListLayout(props: Props) {
                     spacing={(variant === 'tab' || variant === 'pill' || variant === 'step')
                         ? 'none'
                         : spacing}
+                    spacingOffset={spacingOffset}
                     role={listRole}
                     wrap={variant === 'nav'}
                     alignItems={variant === 'step' ? 'start' : undefined}

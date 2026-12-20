@@ -145,6 +145,7 @@ function DownloadImportTemplateModal(props: Props) {
                 </Button>
             )}
             onClose={onComplete}
+            withoutCloseOnEscape
         >
             <RadioInput
                 name={undefined}

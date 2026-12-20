@@ -11,7 +11,32 @@
         flex-shrink: 0;
         border-radius: var(--go-ui-border-radius-full);
         background-color: var(--swatch-color);
-        width: 0.75rem;
-        height: 0.75rem;
+        /* NOTE: a compact legend around it can set a smaller swatch */
+        /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties */
+        width: var(--legend-swatch-size, 0.75rem);
+        /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties */
+        height: var(--legend-swatch-size, 0.75rem);
+
+        /* NOTE: a circle of the colour with the icon in white, as the map markers are */
+        &.with-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            /* NOTE: the icon keeps the text size, so it leaves a ring of the colour */
+            width: var(--go-ui-height-icon-multiplier);
+            height: var(--go-ui-height-icon-multiplier);
+            color: var(--go-ui-color-white);
+        }
+    }
+
+    &.with-ellipsis {
+        max-width: 100%;
+
+        .label {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
     }
 }

@@ -8,6 +8,7 @@ import {
     createDateColumn,
     createNumberColumn,
     createStringColumn,
+    FilterBar,
     Section,
     Table,
 } from '@ifrc-go/ui/next';
@@ -178,8 +179,8 @@ export function Component() {
                     />
                 </>
             )}
-            filters={(
-                <>
+            filterBar={(
+                <FilterBar>
                     <RegionSelectInput
                         name="region"
                         ariaLabel={strings.filterRegionLabel}
@@ -196,7 +197,7 @@ export function Component() {
                         onChange={setFilterField}
                         disabled={isDefined(rawFilter.region)}
                     />
-                </>
+                </FilterBar>
             )}
             list={{
                 state: filterState,

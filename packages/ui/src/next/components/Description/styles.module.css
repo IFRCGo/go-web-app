@@ -1,3 +1,30 @@
 .description {
     overflow-wrap: anywhere;
+
+    &.with-line-breaks {
+        white-space: pre-line;
+    }
+}
+
+.with-icon {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--go-ui-spacing-xs);
+
+    /* NOTE: as tall as a line of the text, so the icon centres on the first line */
+    .icon {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        height: 1lh;
+
+        > * {
+            font-size: var(--go-ui-height-icon-multiplier);
+        }
+    }
+
+    .description {
+        flex-grow: 1;
+        min-width: 0;
+    }
 }

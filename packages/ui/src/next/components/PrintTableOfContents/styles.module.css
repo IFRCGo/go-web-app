@@ -1,0 +1,33 @@
+.print-table-of-contents {
+    margin: 0;
+    padding-inline-start: 0;
+    list-style: none;
+    counter-reset: section;
+
+    .section {
+        margin: 0 0 var(--go-ui-spacing-xs);
+        font-weight: var(--go-ui-font-weight-bold);
+        counter-reset: subsection;
+        counter-increment: section;
+
+        &::before {
+            content: counter(section) '. ';
+        }
+    }
+
+    .subsections {
+        margin: 0;
+        padding-inline-start: 0;
+        list-style: none;
+        font-weight: var(--go-ui-font-weight-light);
+    }
+
+    .subsection {
+        margin: var(--go-ui-spacing-3xs) 0 0;
+        counter-increment: subsection;
+
+        &::before {
+            content: counter(section) '.' counter(subsection) ' ';
+        }
+    }
+}

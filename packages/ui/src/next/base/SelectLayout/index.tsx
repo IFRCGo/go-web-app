@@ -222,6 +222,8 @@ function SelectLayout<const NAME, OPTION extends object, KEY extends OptionKey>(
         title: labelSelector(option),
     });
 
+    const isOptionSelected = (key: KEY) => selectedValues.includes(key);
+
     return (
         <SelectInputContainer
             // eslint-disable-next-line react/jsx-props-no-spreading
@@ -254,7 +256,7 @@ function SelectLayout<const NAME, OPTION extends object, KEY extends OptionKey>(
             onFocusedChange={setFocused}
             focusedKey={focusedKey}
             onFocusedKeyChange={setFocusedKey}
-            optionSelector={(key) => selectedValues.includes(key)}
+            optionSelector={isOptionSelected}
             persistentOptionPopup={!!multiple}
             multiSelect={!!multiple}
         />

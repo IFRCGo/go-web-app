@@ -5,6 +5,7 @@ import {
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DataDisplay,
+    FilterBar,
     ListView,
     Section,
     Text,
@@ -74,9 +75,16 @@ function DrefOperationsMap() {
         (iso3: string) => {
             const appeals = appealsByIso3[iso3] ?? [];
             return (
-                <ListView layout="block" spacing="sm">
+                <ListView
+                    layout="block"
+                    spacing="sm"
+                >
                     {appeals.map((appeal) => (
-                        <ListView key={appeal.id} layout="block" spacing="2xs">
+                        <ListView
+                            key={appeal.id}
+                            layout="block"
+                            spacing="2xs"
+                        >
                             <Text variant="strong">{appeal.name}</Text>
                             <DataDisplay
                                 label={strings.drefMapFunding}
@@ -96,14 +104,16 @@ function DrefOperationsMap() {
     return (
         <Section
             heading={strings.drefMapTitle}
-            filters={(
-                <DisasterTypeSelectInput
-                    ariaLabel={strings.drefMapDisasterTypeLabel}
-                    placeholder={strings.drefMapDisasterTypePlaceholder}
-                    name="disasterType"
-                    value={rawFilter.disasterType}
-                    onChange={setFilterField}
-                />
+            filterBar={(
+                <FilterBar>
+                    <DisasterTypeSelectInput
+                        ariaLabel={strings.drefMapDisasterTypeLabel}
+                        placeholder={strings.drefMapDisasterTypePlaceholder}
+                        name="disasterType"
+                        value={rawFilter.disasterType}
+                        onChange={setFilterField}
+                    />
+                </FilterBar>
             )}
         >
             <CountryPointsMap

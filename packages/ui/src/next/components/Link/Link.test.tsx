@@ -10,6 +10,7 @@ import {
 
 import LinkContext, { type InternalLinkRendererProps } from '#contexts/link';
 import buttonLayoutStyles from '#next/base/ButtonLayout/styles.module.css';
+import specs from '#utils/specs.module.css';
 
 import Link from '.';
 
@@ -18,17 +19,76 @@ import styles from './styles.module.css';
 function forbiddenCombinations() {
     return (
         <>
-            <Link href="/a" variant="icon" ariaLabel="Wiki"><QuestionLineIcon /></Link>
+            <Link
+                href="/a"
+                variant="icon"
+                ariaLabel="Wiki"
+            >
+                <QuestionLineIcon />
+            </Link>
             {/* @ts-expect-error an icon link needs a name */}
-            <Link href="/a" variant="icon"><QuestionLineIcon /></Link>
-            {/* @ts-expect-error a text link is named by its text */}
-            <Link href="/a" ariaLabel="Wiki">Wiki</Link>
-            {/* @ts-expect-error a text link is named by its text */}
-            <Link href="/a" variant="secondary" ariaLabel="Wiki">Wiki</Link>
+            <Link
+                href="/a"
+                variant="icon"
+            >
+                <QuestionLineIcon />
+            </Link>
+            <Link
+                href="https://ifrc.org/plan.pdf"
+                download
+            >
+                Plan
+            </Link>
+            {/* @ts-expect-error a download link shows the download icon */}
+            <Link
+                href="https://ifrc.org/plan.pdf"
+                download
+                before={<AddLineIcon />}
+            >
+                Plan
+            </Link>
             {/* @ts-expect-error an icon link shows only its icon */}
-            <Link href="/a" variant="icon" ariaLabel="Wiki" before={<AddLineIcon />}><QuestionLineIcon /></Link>
+            <Link
+                href="https://ifrc.org/plan.pdf"
+                variant="icon"
+                ariaLabel="Plan"
+                download
+            >
+                <AddLineIcon />
+            </Link>
+            {/* @ts-expect-error a text link is named by its text */}
+            <Link
+                href="/a"
+                ariaLabel="Wiki"
+            >
+                Wiki
+            </Link>
+            {/* @ts-expect-error a text link is named by its text */}
+            <Link
+                href="/a"
+                variant="secondary"
+                ariaLabel="Wiki"
+            >
+                Wiki
+            </Link>
             {/* @ts-expect-error an icon link shows only its icon */}
-            <Link href="/a" variant="icon" ariaLabel="Wiki" withLinkIcon><QuestionLineIcon /></Link>
+            <Link
+                href="/a"
+                variant="icon"
+                ariaLabel="Wiki"
+                before={<AddLineIcon />}
+            >
+                <QuestionLineIcon />
+            </Link>
+            {/* @ts-expect-error an icon link shows only its icon */}
+            <Link
+                href="/a"
+                variant="icon"
+                ariaLabel="Wiki"
+                withLinkIcon
+            >
+                <QuestionLineIcon />
+            </Link>
         </>
     );
 }
@@ -39,7 +99,15 @@ test('the forbidden combinations are compile errors', () => {
 
 function RouterLink(props: InternalLinkRendererProps) {
     const { href, className, children } = props;
-    return <a data-router href={href} className={className}>{children}</a>;
+    return (
+        <a
+            data-router
+            href={href}
+            className={className}
+        >
+            {children}
+        </a>
+    );
 }
 
 test('internal links render through the router from context', () => {
@@ -72,13 +140,37 @@ test('without an href the content renders as text', () => {
 });
 
 test('the underline variant underlines', () => {
-    const html = renderToStaticMarkup(<Link href="/a" variant="underline">A</Link>);
+    const html = renderToStaticMarkup(
+        <Link
+            href="/a"
+            variant="underline"
+        >
+            A
+        </Link>,
+    );
     expect(html).toContain(buttonLayoutStyles.withUnderline);
+});
+
+test('a status colours the link in place of its variant', () => {
+    const html = renderToStaticMarkup(
+        <Link
+            href="/a"
+            status="negative"
+        >
+            Report
+        </Link>,
+    );
+    expect(html).toContain(buttonLayoutStyles.toneNegative);
+    expect(html).not.toContain(buttonLayoutStyles.toneNeutral);
 });
 
 test('an icon link is named by ariaLabel, has the icon shape and no arrow', () => {
     const html = renderToStaticMarkup(
-        <Link href="https://go-wiki.ifrc.org" variant="icon" ariaLabel="Wiki">
+        <Link
+            href="https://go-wiki.ifrc.org"
+            variant="icon"
+            ariaLabel="Wiki"
+        >
             <QuestionLineIcon />
         </Link>,
     );
@@ -86,6 +178,58 @@ test('an icon link is named by ariaLabel, has the icon shape and no arrow', () =
     expect(html).toContain('target="_blank"');
     expect(html).toContain(buttonLayoutStyles.shapeIcon);
     expect(html.match(/<svg/g)).toHaveLength(1);
+});
+
+test('a download link shows the download icon after its text, instead of the external arrow', () => {
+    const html = renderToStaticMarkup(
+        <Link
+            href="https://ifrc.org/plan.pdf"
+            download
+        >
+            Plan
+        </Link>,
+    );
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('download=""');
+    expect(html.match(/<svg/g)).toHaveLength(1);
+    expect(html.indexOf('<svg')).toBeGreaterThan(html.indexOf('Plan'));
+});
+
+test('a link can keep to one line, with its full text on hover', () => {
+    const html = renderToStaticMarkup(
+        <Link
+            href="https://ifrc.org/plan.pdf"
+            download
+            withEllipsis
+        >
+            Response plan
+        </Link>,
+    );
+    expect(html).toContain('title="Response plan"');
+    expect(html).not.toContain(styles.withTextFlow);
+});
+
+test('a link takes the size around it unless given one', () => {
+    const icon = <QuestionLineIcon />;
+    expect(renderToStaticMarkup(
+        <Link
+            href="/a"
+            variant="icon"
+            ariaLabel="Wiki"
+        >
+            {icon}
+        </Link>,
+    )).not.toContain('text-size');
+    expect(renderToStaticMarkup(
+        <Link
+            href="/a"
+            variant="icon"
+            ariaLabel="Wiki"
+            textSize="xl"
+        >
+            {icon}
+        </Link>,
+    )).toContain(specs.textSizeXl);
 });
 
 test('text links flow as running text, with the arrow kept on the last word', () => {
@@ -97,7 +241,14 @@ test('text links flow as running text, with the arrow kept on the last word', ()
 });
 
 test('button-like links keep their pill layout', () => {
-    const html = renderToStaticMarkup(<Link href="/a" variant="primary">Open</Link>);
+    const html = renderToStaticMarkup(
+        <Link
+            href="/a"
+            variant="primary"
+        >
+            Open
+        </Link>,
+    );
     expect(html).not.toContain(buttonLayoutStyles.withTextFlow);
     expect(html).not.toContain(styles.withTextFlow);
 });

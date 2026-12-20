@@ -1,5 +1,7 @@
 import {
+    useCallback,
     useContext,
+    useMemo,
     useState,
 } from 'react';
 import { CloseLineIcon } from '@ifrc-go/icons';
@@ -135,33 +137,42 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
         return admin2 ? `${admin2.name} (${admin2.district_name})` : String(admin2Id);
     };
 
-    const selectedCodes = pickedCodes
-        ?? value?.map((admin2Id) => admin2ById[admin2Id]?.code).filter(isDefined)
-        ?? [];
+    const selectedCodes = useMemo(
+        () => pickedCodes
+            ?? value?.map((admin2Id) => admin2ById[admin2Id]?.code).filter(isDefined)
+            ?? [],
+        [pickedCodes, value, admin2ById],
+    );
 
-    const handleAdmin2Click = (feature: MapboxGeoJSONFeature) => {
-        const code = feature.properties?.code as string | undefined;
-        if (isNotDefined(code)) {
+    const handleAdmin2Click = useCallback(
+        (feature: MapboxGeoJSONFeature) => {
+            const code = feature.properties?.code as string | undefined;
+            if (isNotDefined(code)) {
+                return false;
+            }
+
+            const newCodes = selectedCodes.includes(code)
+                ? selectedCodes.filter((selectedCode) => selectedCode !== code)
+                : [...selectedCodes, code];
+
+            setPickedCodes(newCodes);
+            // NOTE: an empty pick skips the request, so the value is cleared here
+            if (newCodes.length === 0) {
+                onChange(undefined, name);
+            }
+
             return false;
-        }
+        },
+        [selectedCodes, setPickedCodes, onChange, name],
+    );
 
-        const newCodes = selectedCodes.includes(code)
-            ? selectedCodes.filter((selectedCode) => selectedCode !== code)
-            : [...selectedCodes, code];
-
-        setPickedCodes(newCodes);
-        // NOTE: an empty pick skips the request, so the value is cleared here
-        if (newCodes.length === 0) {
-            onChange(undefined, name);
-        }
-
-        return false;
-    };
-
-    const handleRemove = (admin2Id: number) => {
-        setPickedCodes(undefined);
-        onChange(value?.filter((selectedId) => selectedId !== admin2Id), name);
-    };
+    const handleRemove = useCallback(
+        (admin2Id: number) => {
+            setPickedCodes(undefined);
+            onChange(value?.filter((selectedId) => selectedId !== admin2Id), name);
+        },
+        [setPickedCodes, onChange, value, name],
+    );
 
     const isSelectedExpression: Expression = [
         'in',
@@ -169,22 +180,25 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
         ['literal', selectedCodes],
     ];
 
-    const adminOneLabelLayerOptions: Omit<SymbolLayer, 'id'> = {
-        type: 'symbol',
-        paint: {
-            'text-opacity': [
-                'match',
-                ['get', 'country_id'],
-                countryId,
-                1,
-                0,
-            ],
-        },
-        layout: {
-            'text-offset': [0, 1],
-            visibility: 'visible',
-        },
-    };
+    const adminOneLabelLayerOptions = useMemo<Omit<SymbolLayer, 'id'>>(
+        () => ({
+            type: 'symbol',
+            paint: {
+                'text-opacity': [
+                    'match',
+                    ['get', 'country_id'],
+                    countryId,
+                    1,
+                    0,
+                ],
+            },
+            layout: {
+                'text-offset': [0, 1],
+                visibility: 'visible',
+            },
+        }),
+        [countryId],
+    );
 
     const adminTwoFillLayerOptions: Omit<FillLayer, 'id'> | undefined = iso3 ? {
         type: 'fill',
@@ -241,8 +255,14 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
     const hasValue = isDefined(value) && value.length > 0;
 
     return (
-        <ListView layout="block" spacing="sm">
-            <ListView spacing="sm" layoutOptions={{ wrap: true }}>
+        <ListView
+            layout="block"
+            spacing="sm"
+        >
+            <ListView
+                spacing="sm"
+                layoutOptions={{ wrap: true }}
+            >
                 {hasAdmin2 && !readOnly && (
                     <Button
                         name={undefined}
@@ -261,7 +281,10 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
                 )}
             </ListView>
             {hasValue && (
-                <ListView spacing="xs" layoutOptions={{ wrap: true }}>
+                <ListView
+                    spacing="xs"
+                    layoutOptions={{ wrap: true }}
+                >
                     {value.map((admin2Id) => (
                         <ChipLayout
                             key={admin2Id}
@@ -290,6 +313,7 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
                     heading={strings.admin2InputDialogHeading}
                     size="xl"
                     onClose={dialog.close}
+                    withoutCloseOnEscape
                     footerActions={(
                         <Button
                             name={undefined}

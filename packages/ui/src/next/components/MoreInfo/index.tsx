@@ -1,4 +1,4 @@
-import { InformationLineIcon } from '@ifrc-go/icons';
+import { InfoIcon } from '@ifrc-go/icons';
 
 import useTranslation from '#hooks/useTranslation';
 import DropdownLayout from '#next/base/DropdownLayout';
@@ -36,9 +36,9 @@ function MoreInfo(props: Props) {
             tone="neutral"
             fill="none"
             shape="inline"
-            label={label}
-            before={label ? undefined : <InformationLineIcon className={styles.icon} />}
-            after={label ? <InformationLineIcon className={styles.icon} /> : undefined}
+            // NOTE: alone, the icon is the content, so no empty content leaves a gap beside it
+            label={label ?? <InfoIcon className={styles.icon} />}
+            after={label ? <InfoIcon className={styles.icon} /> : undefined}
             ariaLabel={label ? undefined : strings.moreInfoButtonLabel}
             ariaHasPopup="dialog"
             popupClassName={styles.popup}
@@ -47,11 +47,17 @@ function MoreInfo(props: Props) {
         >
             <div className={styles.content}>
                 {heading && (
-                    <TextLayout as="div" fontWeight="semibold">
+                    <TextLayout
+                        as="div"
+                        fontWeight="semibold"
+                    >
                         {heading}
                     </TextLayout>
                 )}
-                <TextLayout as="div" textSize="sm">
+                <TextLayout
+                    as="div"
+                    textSize="sm"
+                >
                     {children}
                 </TextLayout>
             </div>

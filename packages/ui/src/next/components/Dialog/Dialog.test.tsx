@@ -12,14 +12,29 @@ function noop() {}
 function forbiddenCombinations() {
     return (
         <>
-            <Dialog heading="Details" onClose={noop}>c</Dialog>
+            <Dialog
+                heading="Details"
+                onClose={noop}
+            >
+                c
+            </Dialog>
             <Dialog ariaLabel="Map preview">c</Dialog>
             {/* @ts-expect-error a dialog needs a name */}
             <Dialog>c</Dialog>
             {/* @ts-expect-error a heading already names the dialog */}
-            <Dialog heading="Details" ariaLabel="Details">c</Dialog>
-            {/* @ts-expect-error the overlay is decided by the states */}
-            <Dialog heading="Details" overlayPending>c</Dialog>
+            <Dialog
+                heading="Details"
+                ariaLabel="Details"
+            >
+                c
+            </Dialog>
+            <Dialog
+                heading="Details"
+                // @ts-expect-error the overlay is decided by the states
+                overlayPending
+            >
+                c
+            </Dialog>
         </>
     );
 }
@@ -30,7 +45,10 @@ test('the forbidden combinations are compile errors', () => {
 
 test('the dialog is named by its h2 heading and nests headings below it', () => {
     const html = renderToStaticMarkup(
-        <Dialog heading="Details" onClose={noop}>
+        <Dialog
+            heading="Details"
+            onClose={noop}
+        >
             <Heading>Part</Heading>
         </Dialog>,
     );
@@ -46,10 +64,25 @@ test('without onClose there is no close button', () => {
         .not.toContain('aria-label="Close"');
 });
 
-test('pending over content keeps it, inert', () => {
-    const html = renderToStaticMarkup(<Dialog heading="List" pending>items</Dialog>);
-    expect(html).toContain('inert');
+test('pending over content keeps it, busy', () => {
+    const html = renderToStaticMarkup(
+        <Dialog
+            heading="List"
+            pending
+        >
+            items
+        </Dialog>,
+    );
+    expect(html).toContain('aria-busy="true"');
     expect(html).toContain('items');
-    expect(renderToStaticMarkup(<Dialog heading="List" pending empty>items</Dialog>))
+    expect(renderToStaticMarkup(
+        <Dialog
+            heading="List"
+            pending
+            empty
+        >
+            items
+        </Dialog>,
+    ))
         .not.toContain('items');
 });

@@ -38,7 +38,8 @@ export function getAsyncStateLayoutProps(props: AsyncStateProps) {
 
     return {
         pending,
-        overlayPending: pending && !empty,
+        // NOTE: set while not pending too, so the content keeps its tree
+        overlayPending: !empty,
         errored,
         empty,
         filtered,

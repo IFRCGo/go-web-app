@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import { _cs } from '@togglecorp/fujs';
 
 import SurfaceContext from '#contexts/surface';
+import TextColorContext from '#contexts/text-color';
 import {
     getTextSizeClassName,
     type StatusType,
@@ -33,7 +34,12 @@ export interface Props extends Omit<InlineLayoutProps, 'withPadding' | 'withAddi
      * first and last words. For text-like links inside paragraphs
      */
     withTextFlow?: boolean;
+    /**
+     * Unset by default: the label takes the size around it, so a link
+     * matches the text it sits in (a key figure's small label)
+     */
     textSize?: TextSizeType;
+    /** Shifts a given `textSize`; it has no effect without one */
     textSizeOffset?: number;
     disabled?: boolean;
     readOnly?: boolean;
@@ -67,7 +73,8 @@ const WORD_JOINER = '\u2060';
 /**
  * The look shared by buttons, links, tags, menu items and select triggers
  * (building block). Each exposed component maps its variant or status onto
- * these props. On a dark surface every tone switches to its on-dark colour.
+ * these props. On a dark surface every tone switches to its on-dark colour,
+ * and inside light text the neutral text-like look is light as well.
  */
 function ButtonLayout(props: Props) {
     const {
@@ -86,13 +93,16 @@ function ButtonLayout(props: Props) {
         before,
         after,
         children,
-        // NOTE: the v2 button and link sizes: pills sit 3 steps below the
-        // context spacing, text-like buttons 5 steps
-        spacingOffset = shape === 'pill' ? -3 : -5,
+        spacingOffset = 0,
         ...inlineLayoutProps
     } = props;
 
+    // NOTE: the v2 button and link sizes: pills sit 3 steps below the
+    // context spacing, text-like buttons 5 steps
+    const shapeSpacingOffset = shape === 'pill' ? -3 : -5;
+
     const { dark } = useContext(SurfaceContext);
+    const inLightText = useContext(TextColorContext) === 'light';
 
     const lookClassName = _cs(
         styles.buttonLayout,
@@ -102,9 +112,11 @@ function ButtonLayout(props: Props) {
         shapeToClassName[shape],
         withUnderline && styles.withUnderline,
         dark && styles.onDark,
+        inLightText && styles.inLightText,
         disabled && styles.disabled,
         readOnly && styles.readOnly,
         withFullWidth && styles.withFullWidth,
+        !inlineLayoutProps.withEllipsizedContent && styles.withUncutLabel,
         getTextSizeClassName(textSize, textSizeOffset),
     );
 
@@ -141,7 +153,7 @@ function ButtonLayout(props: Props) {
             after={after}
             beforeContainerClassName={styles.before}
             afterContainerClassName={styles.after}
-            spacingOffset={spacingOffset}
+            spacingOffset={shapeSpacingOffset + spacingOffset}
             // eslint-disable-next-line react/jsx-props-no-spreading
             {...inlineLayoutProps}
         >

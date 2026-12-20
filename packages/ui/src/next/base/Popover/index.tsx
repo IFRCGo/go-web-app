@@ -6,19 +6,26 @@ import {
 } from 'react';
 import {
     _cs,
+    bound,
     isDefined,
     isNotDefined,
 } from '@togglecorp/fujs';
+
+import DataDisplayListContext from '#contexts/data-display-list';
+import placeBesideTrigger from '#next/utils/placement';
 
 import Portal from '../Portal';
 
 import styles from './styles.module.css';
 
-// The native Popover API (showPopover + popover="manual" top layer) shipped in
-// Chromium 114 / Firefox 125 / Safari 17. Where it's unavailable we fall back
-// to a Portal so the surface is still rendered (escaping ancestor overflow).
+// NOTE: without the Popover API, the surface is rendered in a Portal instead
 const SUPPORTS_POPOVER = typeof HTMLElement !== 'undefined'
     && typeof HTMLElement.prototype.showPopover === 'function';
+
+// NOTE: CSS anchor positioning came to browsers after the Popover API;
+// without it the surface is placed from the trigger's box, with no pointer
+const SUPPORTS_ANCHOR_POSITIONING = typeof CSS !== 'undefined'
+    && CSS.supports('position-area', 'bottom');
 
 export interface Props {
     /**
@@ -35,9 +42,7 @@ export interface Props {
 }
 
 function showPopoverSafely(element: HTMLElement | null) {
-    // Skip entirely when the Popover API is unavailable (the element is then
-    // Portal-rendered without the popover attribute). The isConnected /
-    // :popover-open guards also cover React StrictMode's double-invoked effects.
+    // NOTE: the guards also cover StrictMode's double-invoked effects
     if (!SUPPORTS_POPOVER || !element || !element.isConnected) {
         return;
     }
@@ -46,16 +51,29 @@ function showPopoverSafely(element: HTMLElement | null) {
     }
 }
 
+function placeWithoutAnchor(
+    trigger: HTMLElement,
+    surface: HTMLElement,
+    preferredWidth: number | undefined,
+) {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    // NOTE: the widths of the CSS, which reads the trigger's width through the anchor
+    const width = bound(
+        isDefined(preferredWidth) ? preferredWidth * rem : trigger.offsetWidth,
+        16 * rem,
+        window.innerWidth - 2 * rem,
+    );
+    // eslint-disable-next-line no-param-reassign
+    surface.style.margin = '0';
+    // eslint-disable-next-line no-param-reassign
+    surface.style.width = `${width}px`;
+    placeBesideTrigger(trigger, surface, 0.25 * rem, rem);
+}
+
 /**
- * Bare floating surface (generic layer).
- *
- * Rendered in the browser top layer via the native Popover API
- * (`popover="manual"`) and positioned with native CSS Anchor Positioning
- * relative to `parentRef`. Intended for triggers that are HTML elements
- * (buttons, inputs); SVG-embedded overlays (e.g. chart tooltips) should not
- * use this — see `Tooltip`, which positions a Portal with JS instead. The
- * composing component controls open/close by mounting/unmounting it (manual
- * popovers do not light-dismiss). It carries no own ARIA role.
+ * A floating surface in the top layer, anchored to `parentRef` (building
+ * block). It is for HTML triggers; overlays inside an SVG, such as chart
+ * tooltips, use `Tooltip`. It is open while mounted, and has no ARIA role.
  */
 function Popover(props: Props) {
     const {
@@ -97,6 +115,9 @@ function Popover(props: Props) {
                 if (isNotDefined(parentElement) || isNotDefined(contentElement)) {
                     return;
                 }
+                if (!SUPPORTS_ANCHOR_POSITIONING) {
+                    placeWithoutAnchor(parentElement, contentElement, preferredWidth);
+                }
                 const parentRect = parentElement.getBoundingClientRect();
                 const contentRect = contentElement.getBoundingClientRect();
                 // content sits entirely above the trigger => flipped
@@ -113,7 +134,7 @@ function Popover(props: Props) {
                 window.removeEventListener('resize', updateOrientation);
             };
         },
-        [parentRef, anchorName, contentRef],
+        [parentRef, anchorName, contentRef, preferredWidth],
     );
 
     // CSS custom properties aren't part of the CSSProperties type
@@ -135,23 +156,29 @@ function Popover(props: Props) {
                 style={anchorStyle}
                 className={_cs(styles.popup, className)}
             >
-                {children}
+                {/* NOTE: a popup is its own region, so the facts in it do not
+                join or take the emphasis of a list around the trigger */}
+                <DataDisplayListContext.Provider value={undefined}>
+                    {children}
+                </DataDisplayListContext.Provider>
             </div>
-            <div
-                popover={popoverValue}
-                ref={pointerRef}
-                style={anchorStyle}
-                className={_cs(styles.pointer, isFlipped && styles.flipped, pointerClassName)}
-            >
-                <svg
-                    className={styles.icon}
-                    viewBox="0 0 200 100"
+            {SUPPORTS_ANCHOR_POSITIONING && (
+                <div
+                    popover={popoverValue}
+                    ref={pointerRef}
+                    style={anchorStyle}
+                    className={_cs(styles.pointer, isFlipped && styles.flipped, pointerClassName)}
                 >
-                    <path
-                        d="M0 100 L100 0 L200 100Z"
-                    />
-                </svg>
-            </div>
+                    <svg
+                        className={styles.icon}
+                        viewBox="0 0 200 100"
+                    >
+                        <path
+                            d="M0 100 L100 0 L200 100Z"
+                        />
+                    </svg>
+                </div>
+            )}
         </>
     );
 

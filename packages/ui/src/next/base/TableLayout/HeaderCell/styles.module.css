@@ -4,16 +4,17 @@
     color: var(--go-ui-color-text-black);
     font-weight: var(--go-ui-font-weight-semibold);
 
-    .sort-button {
-        flex-shrink: 0;
-    }
-
     .icon {
         flex-shrink: 0;
         font-size: var(--go-ui-height-icon-multiplier);
     }
 
+    /* NOTE: flex boxes, so the inline triggers add no line box (and its
+    descender space) that would make the header taller and lift its title
+    above the other headers */
+    .sort-button,
     .info-popup-icon {
+        display: flex;
         flex-shrink: 0;
     }
 }

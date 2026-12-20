@@ -38,35 +38,115 @@ function setMany(value: string[], name: string) {
 /* eslint-disable react/jsx-props-no-spreading */
 function forbiddenCombinations() {
     const common = {
-        name: 'country', label: 'Country', options: countries, keySelector, labelSelector,
+        name: 'country',
+        label: 'Country',
+        options: countries,
+        keySelector,
+        labelSelector,
     } as const;
     const remote = { ...common, searchOptions: countries, onSearchValueChange: noop } as const;
     return (
         <>
-            <SelectInput {...common} value="np" onChange={noop} />
-            <SelectInput {...common} value="np" withoutClearButton onChange={setOne} />
-            <SelectInput {...common} multiple value={['np']} onChange={setMany} withSelectAllButton />
+            <SelectInput
+                {...common}
+                value="np"
+                onChange={noop}
+            />
+            <SelectInput
+                {...common}
+                value="np"
+                withoutClearButton
+                onChange={setOne}
+            />
+            <SelectInput
+                {...common}
+                multiple
+                value={['np']}
+                onChange={setMany}
+                withSelectAllButton
+            />
             {/* @ts-expect-error a clearable select can report undefined */}
-            <SelectInput {...common} value="np" onChange={setOne} />
+            <SelectInput
+                {...common}
+                value="np"
+                onChange={setOne}
+            />
             {/* @ts-expect-error multiple holds an array */}
-            <SelectInput {...common} multiple value="np" onChange={setMany} />
+            <SelectInput
+                {...common}
+                multiple
+                value="np"
+                onChange={setMany}
+            />
             {/* @ts-expect-error a multiple select reports an array */}
-            <SelectInput {...common} multiple value={['np']} onChange={setOne} />
+            <SelectInput
+                {...common}
+                multiple
+                value={['np']}
+                onChange={setOne}
+            />
             {/* @ts-expect-error select all needs multiple */}
-            <SelectInput {...common} value="np" onChange={noop} withSelectAllButton />
+            <SelectInput
+                {...common}
+                value="np"
+                onChange={noop}
+                withSelectAllButton
+            />
             {/* @ts-expect-error the previous value follows multiple */}
-            <SelectInput {...common} multiple value={['np']} onChange={setMany} withDiffView prevValue="np" />
-            {/* @ts-expect-error decision 26 merged MultiSelectInput into multiple */}
-            <SelectInput {...common} value="np" onChange={noop} nonClearable />
+            <SelectInput
+                {...common}
+                multiple
+                value={['np']}
+                onChange={setMany}
+                withDiffView
+                prevValue="np"
+            />
+            <SelectInput
+                {...common}
+                value="np"
+                onChange={noop}
+                // @ts-expect-error MultiSelectInput is now the multiple prop
+                nonClearable
+            />
             {/* @ts-expect-error a remote select needs its search handler */}
-            <SearchSelectInput {...common} searchOptions={countries} value="np" onChange={noop} />
-            <SearchSelectInput {...remote} multiple value={['np']} onChange={setMany} withSelectAllButton onSelectAll={noop} />
+            <SearchSelectInput
+                {...common}
+                searchOptions={countries}
+                value="np"
+                onChange={noop}
+            />
+            <SearchSelectInput
+                {...remote}
+                multiple
+                value={['np']}
+                onChange={setMany}
+                withSelectAllButton
+                onSelectAll={noop}
+            />
             {/* @ts-expect-error a select-all of its own needs the select-all button */}
-            <SearchSelectInput {...remote} multiple value={['np']} onChange={setMany} onSelectAll={noop} />
+            <SearchSelectInput
+                {...remote}
+                multiple
+                value={['np']}
+                onChange={setMany}
+                onSelectAll={noop}
+            />
             {/* @ts-expect-error a select-all of its own needs the select-all button */}
-            <SearchSelectInput {...remote} multiple value={['np']} onChange={setMany} withSelectAllButton={false} onSelectAll={noop} />
+            <SearchSelectInput
+                {...remote}
+                multiple
+                value={['np']}
+                onChange={setMany}
+                withSelectAllButton={false}
+                onSelectAll={noop}
+            />
             {/* @ts-expect-error a select-all of its own needs multiple */}
-            <SearchSelectInput {...remote} value="np" onChange={noop} onSelectAll={noop} />
+            <SearchSelectInput
+                {...remote}
+                value="np"
+                onChange={noop}
+                onSelectAll={noop}
+            />
         </>
     );
 }

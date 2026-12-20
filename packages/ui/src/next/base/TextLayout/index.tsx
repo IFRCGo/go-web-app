@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import { _cs } from '@togglecorp/fujs';
 
 import LayoutDefaultsContext from '#contexts/layout-defaults';
+import TextColorContext from '#contexts/text-color';
 import {
     type FontWeightType,
     getFontWeightClassName,
@@ -22,7 +23,12 @@ export interface Props extends Omit<React.HTMLAttributes<HTMLElement>, 'classNam
     elementRef?: React.Ref<HTMLElement>;
     /** Only for `as="label"` */
     htmlFor?: string;
+    /**
+     * Unset by default: the text takes the size around it (the text in a
+     * tooltip follows the tooltip's size)
+     */
     textSize?: TextSizeType;
+    /** Shifts a given `textSize`; it has no effect without one */
     textSizeOffset?: number;
     textColor?: TextColorType;
     fontWeight?: FontWeightType;
@@ -35,6 +41,8 @@ export interface Props extends Omit<React.HTMLAttributes<HTMLElement>, 'classNam
     textWrap?: 'balance' | 'nowrap';
     /** Truncate after this many lines with an ellipsis */
     lineClamp?: 1 | 2 | 3 | 4;
+    /** One line, cut short with an ellipsis wherever it runs out of room */
+    withEllipsis?: boolean;
 }
 
 const textAlignToClassName = {
@@ -59,6 +67,7 @@ const lineClampToClassName = {
  * Text with token-backed size, colour and weight (building block).
  * Exposed text components (Text, Description, Heading, DisplayLabel) map
  * their variants onto these props; text size follows layout-default offsets.
+ * Text-like links inside light text are light as well.
  */
 function TextLayout(props: Props) {
     const {
@@ -75,33 +84,38 @@ function TextLayout(props: Props) {
         textDecoration,
         textWrap,
         lineClamp,
+        withEllipsis,
         children,
         ...otherProps
     } = props;
 
     const { textSizeOffset: contextTextSizeOffset } = useContext(LayoutDefaultsContext);
+    const parentTextColor = useContext(TextColorContext);
 
     return (
-        <Element
-            // eslint-disable-next-line react/jsx-props-no-spreading
-            {...otherProps}
-            ref={elementRef as React.Ref<never>}
-            className={_cs(
-                styles.textLayout,
-                getTextSizeClassName(textSize, textSizeOffset + contextTextSizeOffset),
-                getTextColorClassName(textColor),
-                getFontWeightClassName(fontWeight, fontWeightOffset),
-                textAlign && textAlignToClassName[textAlign],
-                textTransform === 'uppercase' && styles.uppercase,
-                textDecoration && textDecorationToClassName[textDecoration],
-                textWrap === 'balance' && styles.textWrapBalance,
-                textWrap === 'nowrap' && styles.textWrapNowrap,
-                lineClamp && lineClampToClassName[lineClamp],
-                className,
-            )}
-        >
-            {children}
-        </Element>
+        <TextColorContext.Provider value={textColor ?? parentTextColor}>
+            <Element
+                // eslint-disable-next-line react/jsx-props-no-spreading
+                {...otherProps}
+                ref={elementRef as React.Ref<never>}
+                className={_cs(
+                    styles.textLayout,
+                    getTextSizeClassName(textSize, textSizeOffset + contextTextSizeOffset),
+                    getTextColorClassName(textColor),
+                    getFontWeightClassName(fontWeight, fontWeightOffset),
+                    textAlign && textAlignToClassName[textAlign],
+                    textTransform === 'uppercase' && styles.uppercase,
+                    textDecoration && textDecorationToClassName[textDecoration],
+                    textWrap === 'balance' && styles.textWrapBalance,
+                    textWrap === 'nowrap' && styles.textWrapNowrap,
+                    lineClamp && lineClampToClassName[lineClamp],
+                    withEllipsis && styles.ellipsized,
+                    className,
+                )}
+            >
+                {children}
+            </Element>
+        </TextColorContext.Provider>
     );
 }
 

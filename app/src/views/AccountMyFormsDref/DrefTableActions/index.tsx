@@ -776,6 +776,7 @@ function DrefTableActions(props: Props) {
                 <Dialog
                     heading={strings.dropdownActionImminentNewOpsUpdateConfirmationHeading}
                     onClose={opsUpdateDialog.close}
+                    withoutCloseOnEscape
                     footerActions={(
                         <Button
                             name={undefined}
@@ -812,6 +813,7 @@ function DrefTableActions(props: Props) {
                 <Dialog
                     heading={strings.dropdownActionNewFinalReportConfirmationHeading}
                     onClose={finalReportDialog.close}
+                    withoutCloseOnEscape
                     footerActions={(
                         <Button
                             name={undefined}

@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useState,
+} from 'react';
 import {
     EyeFillIcon,
     EyeOffLineIcon,
@@ -14,6 +17,7 @@ import {
     type AccessibleNameProps,
     type CommonInputProps,
     useInputState,
+    useLabelAsPlaceholder,
 } from '#next/utils/input';
 
 import Button from '../Button';
@@ -73,11 +77,21 @@ function PasswordInput<const NAME>(props: Props<NAME>) {
         warning,
         error,
     });
+    const {
+        placeholder: resolvedPlaceholder,
+        withHiddenLabel,
+    } = useLabelAsPlaceholder(label, placeholder);
+
+    const handleVisibilityToggle = useCallback(
+        () => setVisible((prevVisible) => !prevVisible),
+        [setVisible],
+    );
 
     return (
         <InputContainer
             className={className}
             label={label}
+            withHiddenLabel={withHiddenLabel}
             hint={hint}
             warning={warning}
             error={error}
@@ -92,7 +106,7 @@ function PasswordInput<const NAME>(props: Props<NAME>) {
             actions={(
                 <Button
                     name={undefined}
-                    onClick={() => setVisible((prevVisible) => !prevVisible)}
+                    onClick={handleVisibilityToggle}
                     variant="icon"
                     ariaLabel={visible ? strings.hidePassword : strings.showPassword}
                     disabled={disabled}
@@ -108,7 +122,7 @@ function PasswordInput<const NAME>(props: Props<NAME>) {
                     value={value}
                     onChange={onChange}
                     type={visible ? 'text' : 'password'}
-                    placeholder={placeholder}
+                    placeholder={resolvedPlaceholder}
                     autoComplete={autoComplete}
                     autoFocus={autoFocus}
                     disabled={disabled}

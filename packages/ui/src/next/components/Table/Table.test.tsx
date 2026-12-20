@@ -5,6 +5,7 @@ import {
 } from 'vitest';
 
 import ContainerStateContext from '#contexts/container-state';
+import tableLayoutStyles from '#next/base/TableLayout/styles.module.css';
 
 import MenuItem from '../MenuItem';
 import {
@@ -36,11 +37,19 @@ const reports: Report[] = [
         date: '2026-01-05',
         status: 'Active',
         children: [{
-            id: 11, title: 'Update 1', people: 1300, date: '2026-01-09', status: 'Active',
+            id: 11,
+            title: 'Update 1',
+            people: 1300,
+            date: '2026-01-09',
+            status: 'Active',
         }],
     },
     {
-        id: 2, title: 'Cyclone', people: null, date: '2026-02-01', status: 'Closed',
+        id: 2,
+        title: 'Cyclone',
+        people: null,
+        date: '2026-02-01',
+        status: 'Closed',
     },
 ];
 
@@ -71,26 +80,66 @@ const columns = [
         (report) => (report.status === 'Active' ? 'positive' : undefined),
     ),
     createActionColumn<Report, number>('actions', {
-        itemsSelector: () => <MenuItem name="x" onClick={noop}>Export</MenuItem>,
+        itemsSelector: () => (
+            <MenuItem
+                name="x"
+                onClick={noop}
+            >
+                Export
+            </MenuItem>
+        ),
     }),
 ];
 
-/* eslint-disable max-len */
 function forbiddenCombinations() {
     return (
         <>
-            <Table data={reports} keySelector={keySelector} columns={columns} sorting={undefined} onSortingChange={noop} />
-            {/* @ts-expect-error sorting needs its change handler */}
-            <Table data={reports} keySelector={keySelector} columns={columns} sorting={{ name: 'title', direction: 'asc' }} />
+            <Table
+                data={reports}
+                keySelector={keySelector}
+                columns={columns}
+                sorting={undefined}
+                onSortingChange={noop}
+            />
+            <Table
+                data={reports}
+                keySelector={keySelector}
+                columns={columns}
+                // @ts-expect-error sorting needs its change handler
+                sorting={{ name: 'title', direction: 'asc' }}
+            />
             {/* @ts-expect-error sub-rows need the expanded keys and their handler */}
-            <Table data={reports} keySelector={keySelector} columns={columns} getSubRows={getSubRows} />
-            <Table data={reports} keySelector={keySelector} columns={columns} getSubRows={getSubRows} hasSubRows={() => true} expandedKeys={[]} onExpandedKeysChange={noop} />
+            <Table
+                data={reports}
+                keySelector={keySelector}
+                columns={columns}
+                getSubRows={getSubRows}
+            />
+            <Table
+                data={reports}
+                keySelector={keySelector}
+                columns={columns}
+                getSubRows={getSubRows}
+                hasSubRows={() => true}
+                expandedKeys={[]}
+                onExpandedKeysChange={noop}
+            />
             {/* @ts-expect-error which rows expand only matters with sub-rows */}
-            <Table data={reports} keySelector={keySelector} columns={columns} hasSubRows={() => true} />
+            <Table
+                data={reports}
+                keySelector={keySelector}
+                columns={columns}
+                hasSubRows={() => true}
+            />
             {/* @ts-expect-error the empty value of a column is text, not a function */}
             {createStringColumn<Report, number>('t', 'T', (report) => report.title, { invalidText: () => '' })}
-            {/* @ts-expect-error row modifiers stay in the building block */}
-            <Table data={reports} keySelector={keySelector} columns={columns} rowModifier={noop} />
+            <Table
+                data={reports}
+                keySelector={keySelector}
+                columns={columns}
+                // @ts-expect-error row modifiers stay in the building block
+                rowModifier={noop}
+            />
             {/* @ts-expect-error an action column takes MenuItems or a cell component, not both */}
             {createActionColumn<Report, number>('a', { itemsSelector: () => null, renderer: () => null, rendererParams: () => ({}) })}
             {/* @ts-expect-error column widths are tokens from the column scale */}
@@ -99,20 +148,24 @@ function forbiddenCombinations() {
     );
 }
 
-/* eslint-enable max-len */
-
 test('the forbidden combinations are compile errors', () => {
     expect(forbiddenCombinations).toBeTypeOf('function');
 });
 
-test('columns render their kinds; numbers align right and dates get a width', () => {
+test('columns render their kinds; numbers align right and dates and counts get their widths', () => {
     const html = renderToStaticMarkup(
-        <Table data={reports} keySelector={keySelector} columns={columns} caption="Reports" />,
+        <Table
+            data={reports}
+            keySelector={keySelector}
+            columns={columns}
+            caption="Reports"
+        />,
     );
     expect(html).toContain('href="/reports/1/"');
     expect(html).toContain(styles.numberCell);
     expect(html).toContain(styles.numberHeader);
-    expect(html).toContain('var(--go-ui-width-column-sm)');
+    expect(html).toContain('var(--go-ui-width-column-date)');
+    expect(html).toContain('var(--go-ui-width-column-count)');
     expect(html).toContain('aria-label="More actions"');
     expect(html).toContain('aria-label="More information"');
     expect(html).toMatch(/<caption[^>]*>Reports<\/caption>/);
@@ -128,6 +181,58 @@ test('stretch columns keep a minimum width', () => {
         />,
     );
     expect(html).toContain(styles.stretchCell);
+});
+
+test('a stretching column can take the free width while the cells beside it keep theirs', () => {
+    const html = renderToStaticMarkup(
+        <Table
+            data={reports}
+            keySelector={keySelector}
+            columns={[
+                createStringColumn<Report, number>('title', 'Title', (report) => report.title, { stretch: true }),
+                createStringColumn<Report, number>('status', 'Status', (report) => report.status),
+            ]}
+        />,
+    );
+    expect(html).toContain(tableLayoutStyles.stretchColumn);
+    expect(html).toContain(tableLayoutStyles.comfortableContent);
+    expect(html).toContain('--num-stretch-columns:1');
+});
+
+test('a table without a stretching column shares its width as usual', () => {
+    const html = renderToStaticMarkup(
+        <Table
+            data={reports}
+            keySelector={keySelector}
+            columns={[createStringColumn<Report, number>('status', 'Status', (report) => report.status)]}
+        />,
+    );
+    expect(html).not.toContain(tableLayoutStyles.stretchColumn);
+    expect(html).not.toContain(tableLayoutStyles.comfortableContent);
+});
+
+test('a scale width is the least width of a column of text, which stays automatic', () => {
+    const html = renderToStaticMarkup(
+        <Table
+            data={reports}
+            keySelector={keySelector}
+            columns={[createStringColumn<Report, number>('title', 'Title', (report) => report.title, { width: 'xs' })]}
+        />,
+    );
+    expect(html).not.toContain('var(--go-ui-width-column-xs)');
+    expect(html).toContain(styles.minWidthXs);
+});
+
+test('a value width is the exact width of its column', () => {
+    const html = renderToStaticMarkup(
+        <Table
+            data={reports}
+            keySelector={keySelector}
+            columns={[createStringColumn<Report, number>('code', 'Code', (report) => report.title, { width: 'code' })]}
+        />,
+    );
+    expect(html).toContain('var(--go-ui-width-column-code)');
+    expect(html).toContain(styles.minWidthCode);
 });
 
 test('a sorted column says so', () => {
@@ -204,6 +309,26 @@ test('sub-rows loaded on expand show a loading row until they arrive', () => {
     expect(loaded).not.toContain('aria-busy="true"');
 });
 
+test('a link cell without a page to open is plain text', () => {
+    const html = renderToStaticMarkup(
+        <Table
+            data={reports}
+            keySelector={keySelector}
+            columns={[
+                createLinkColumn<Report, number>(
+                    'title',
+                    'Title',
+                    (report) => report.title,
+                    (report) => (report.id === 1 ? `/reports/${report.id}/` : undefined),
+                ),
+            ]}
+        />,
+    );
+    expect(html).toMatch(/<a [^>]*href="\/reports\/1\/"/);
+    expect(html).toMatch(/<td[^>]*><span>Cyclone<\/span><\/td>/);
+    expect(html.match(/<a /g)).toHaveLength(1);
+});
+
 test('a column can leave its empty cells blank', () => {
     const html = renderToStaticMarkup(
         <Table
@@ -214,21 +339,33 @@ test('a column can leave its empty cells blank', () => {
             ]}
         />,
     );
-    expect(html).not.toContain('--');
+    expect(html).not.toMatch(/>--</);
     expect(html).toContain('<data class="');
 });
 
 test('an empty table inside a filtered section says nothing matches', () => {
     const html = renderToStaticMarkup(
-        <ContainerStateContext.Provider value={{
-            pending: false, errored: false, empty: false, filtered: true,
-        }}
+        <ContainerStateContext.Provider
+            value={{
+                pending: false,
+                errored: false,
+                empty: false,
+                filtered: true,
+            }}
         >
-            <Table data={[]} keySelector={keySelector} columns={columns} />
+            <Table
+                data={[]}
+                keySelector={keySelector}
+                columns={columns}
+            />
         </ContainerStateContext.Provider>,
     );
     const unfiltered = renderToStaticMarkup(
-        <Table data={[]} keySelector={keySelector} columns={columns} />,
+        <Table
+            data={[]}
+            keySelector={keySelector}
+            columns={columns}
+        />,
     );
     expect(html).not.toBe(unfiltered);
 });

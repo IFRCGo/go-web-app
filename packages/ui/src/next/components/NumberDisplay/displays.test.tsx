@@ -20,15 +20,29 @@ test('missing values show the context default', () => {
     expect(custom).toContain('n/a');
 });
 
-test('a date range with both ends missing collapses to one empty value', () => {
+test('a date range joins its ends with "to", shows a start alone without an end, and collapses when both are missing', () => {
     expect(renderToStaticMarkup(
-        <DateRangeDisplay startDate={undefined} endDate={null} />,
+        <DateRangeDisplay
+            startDate={undefined}
+            endDate={null}
+        />,
     )).toBe('<span>--</span>');
     const halfOpen = renderToStaticMarkup(
-        <DateRangeDisplay startDate="2026-01-05" endDate={undefined} />,
+        <DateRangeDisplay
+            startDate="2026-01-05"
+            endDate={undefined}
+        />,
     );
     expect(halfOpen).toContain('dateTime="2026-01-05"');
-    expect(halfOpen).toContain('--');
+    expect(halfOpen).not.toContain('--');
+    expect(halfOpen).not.toContain('>to<');
+    const closed = renderToStaticMarkup(
+        <DateRangeDisplay
+            startDate="2026-01-05"
+            endDate="2026-02-01"
+        />,
+    );
+    expect(closed).toMatch(/2026-01-05.*>to<.*2026-02-01/);
 });
 
 test('HtmlDisplay keeps mailto and tel links and strips scripts', () => {

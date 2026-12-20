@@ -3,6 +3,7 @@ import { SearchLineIcon } from '@ifrc-go/icons';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
+    FilterBar,
     Section,
     SelectInput,
     Table,
@@ -156,8 +157,8 @@ function ImminentDrefTable() {
     return (
         <Section
             heading={strings.imminentTableHeading}
-            filters={(
-                <>
+            filterBar={(
+                <FilterBar>
                     <TextInput
                         name="search"
                         ariaLabel={strings.imminentFilterSearchPlaceholder}
@@ -177,7 +178,7 @@ function ImminentDrefTable() {
                         labelSelector={stringValueSelector}
                         options={yearOptions}
                     />
-                </>
+                </FilterBar>
             )}
             list={{
                 state: filterState,

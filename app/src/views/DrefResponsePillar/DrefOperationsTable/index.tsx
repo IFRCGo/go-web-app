@@ -3,6 +3,7 @@ import { SearchLineIcon } from '@ifrc-go/icons';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
+    FilterBar,
     Section,
     SelectInput,
     Table,
@@ -145,8 +146,8 @@ function DrefOperationsTable() {
     return (
         <Section
             heading={strings.drefOpsHeading}
-            filters={(
-                <>
+            filterBar={(
+                <FilterBar>
                     <TextInput
                         name="search"
                         ariaLabel={strings.drefOpsFilterSearchPlaceholder}
@@ -166,7 +167,7 @@ function DrefOperationsTable() {
                         labelSelector={stringValueSelector}
                         options={yearOptions}
                     />
-                </>
+                </FilterBar>
             )}
             list={{
                 state: filterState,

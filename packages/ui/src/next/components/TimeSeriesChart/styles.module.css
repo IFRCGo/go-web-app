@@ -34,7 +34,7 @@
         transition: var(--go-ui-duration-transition-medium) ease-in-out transform;
         font-size: var(--go-ui-font-size-xs);
 
-        @media screen and (max-width: 30rem) {
+        &.rotated {
             transform: rotate(-30deg);
         }
     }

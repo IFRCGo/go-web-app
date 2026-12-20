@@ -3,14 +3,14 @@
     --border-color: transparent;
     --background-color: transparent;
     --text-color: var(--tone-color);
-    --padding: var(--go-ui-spacing-4xs) var(--go-ui-spacing-sm);
+    --padding-inline: var(--go-ui-spacing-sm);
 
     display: inline-flex;
     align-items: center;
     border: var(--go-ui-width-separator-sm) solid var(--border-color);
     border-radius: var(--go-ui-border-radius-full);
     background-color: var(--background-color);
-    padding: var(--padding);
+    padding-inline: var(--padding-inline);
     list-style: none;
     color: var(--text-color);
     gap: var(--go-ui-spacing-3xs);
@@ -49,6 +49,11 @@
 
     &.tone-neutral.fill-soft:not(.on-dark) {
         --background-color: var(--go-ui-color-gray-20);
+
+        /* NOTE: the soft gray would match a gray surface, so it steps darker there */
+        &.on-background {
+            --background-color: var(--go-ui-color-gray-30);
+        }
     }
 
     &.fill-solid {
@@ -74,7 +79,7 @@
 
     /* NOTE: a trailing action sits closer to the edge */
     &.with-trailing {
-        --padding: var(--go-ui-spacing-4xs) var(--go-ui-spacing-4xs) var(--go-ui-spacing-4xs) var(--go-ui-spacing-sm);
+        padding-inline-end: var(--go-ui-spacing-4xs);
     }
 
     .leading {

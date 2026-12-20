@@ -94,6 +94,8 @@ function DropdownLayout(props: Props) {
 
     const handleKeyDown = (event: React.KeyboardEvent) => {
         if (event.key === 'Escape' && open) {
+            // NOTE: so a dialog around the popup stays open
+            event.preventDefault();
             event.stopPropagation();
             setOpen(false);
             focusTrigger();
@@ -102,10 +104,17 @@ function DropdownLayout(props: Props) {
 
     let dropdownIcon: React.ReactNode;
     if (!withoutDropdownIcon) {
+        // NOTE: a text-like trigger has no gap to tuck the icon's own space into
+        const dropdownIconClassName = shape === 'inline' ? undefined : styles.dropdownIcon;
         dropdownIcon = open
-            ? <ArrowUpSmallFillIcon className={styles.dropdownIcon} />
-            : <ArrowDownSmallFillIcon className={styles.dropdownIcon} />;
+            ? <ArrowUpSmallFillIcon className={dropdownIconClassName} />
+            : <ArrowDownSmallFillIcon className={dropdownIconClassName} />;
     }
+
+    const handleToggleClick = useCallback(
+        () => setOpen((prevOpen) => !prevOpen),
+        [setOpen],
+    );
 
     return (
         <>
@@ -113,7 +122,7 @@ function DropdownLayout(props: Props) {
                 className={styles.trigger}
                 elementRef={triggerRef}
                 name={undefined}
-                onClick={() => setOpen((prevOpen) => !prevOpen)}
+                onClick={handleToggleClick}
                 onKeyDown={handleKeyDown}
                 aria-haspopup={ariaHasPopup}
                 aria-expanded={open}
@@ -150,7 +159,10 @@ function DropdownLayout(props: Props) {
                     preferredWidth={preferredPopupWidth}
                 >
                     {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
-                    <div className={styles.popupContent} onKeyDown={handleKeyDown}>
+                    <div
+                        className={styles.popupContent}
+                        onKeyDown={handleKeyDown}
+                    >
                         <PopupControlsContext.Provider value={controls}>
                             {children}
                         </PopupControlsContext.Provider>

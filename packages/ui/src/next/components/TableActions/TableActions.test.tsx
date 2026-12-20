@@ -12,8 +12,22 @@ function noop() {}
 
 test('row actions show their controls and a named menu for the MenuItems', () => {
     const html = renderToStaticMarkup(
-        <TableActions actions={<Button name="edit" onClick={noop}>Edit</Button>}>
-            <MenuItem name="export" onClick={noop}>Export</MenuItem>
+        <TableActions
+            actions={(
+                <Button
+                    name="edit"
+                    onClick={noop}
+                >
+                    Edit
+                </Button>
+            )}
+        >
+            <MenuItem
+                name="export"
+                onClick={noop}
+            >
+                Export
+            </MenuItem>
         </TableActions>,
     );
     expect(html).toContain('Edit');
@@ -23,7 +37,16 @@ test('row actions show their controls and a named menu for the MenuItems', () =>
 
 test('without MenuItems there is no menu, and without anything nothing renders', () => {
     const html = renderToStaticMarkup(
-        <TableActions actions={<Button name="edit" onClick={noop}>Edit</Button>}>
+        <TableActions
+            actions={(
+                <Button
+                    name="edit"
+                    onClick={noop}
+                >
+                    Edit
+                </Button>
+            )}
+        >
             {false}
             {null}
         </TableActions>,

@@ -9,6 +9,8 @@ import type {
     VerifyColumn,
 } from '../types';
 
+import styles from '../styles.module.css';
+
 export interface Props<
     DATUM,
     KEY extends string | number,
@@ -40,6 +42,10 @@ function TableBodyContent<
         expandedContent,
     } = props;
 
+    // NOTE: beside a stretching column, the cells keep the width of their
+    // content while the table has room (see TableLayout)
+    const withStretchColumn = columns.some((column) => column.columnStretch);
+
     return (
         // eslint-disable-next-line react/jsx-no-useless-fragment
         <>
@@ -53,10 +59,11 @@ function TableBodyContent<
                         cellRendererParams,
                         cellContainerClassName,
                         cellContainerRendererParams,
+                        columnStretch,
                     } = column;
 
                     const otherProps = cellRendererParams(key, datum, index, data);
-                    const children = (
+                    const renderedCell = (
                         <Renderer
                             className={cellRendererClassName}
                             // eslint-disable-next-line react/jsx-props-no-spreading
@@ -64,6 +71,11 @@ function TableBodyContent<
                             name={id}
                         />
                     );
+                    const children = withStretchColumn && !columnStretch ? (
+                        <div className={styles.comfortableContent}>
+                            {renderedCell}
+                        </div>
+                    ) : renderedCell;
 
                     const cellContainerAdditionalProps = cellContainerRendererParams?.(
                         key,

@@ -5,6 +5,7 @@ import {
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DataDisplay,
+    FilterBar,
     ListView,
     Section,
     Text,
@@ -79,9 +80,16 @@ function ImminentDrefMap() {
         (iso3: string) => {
             const drefs = drefsByIso3[iso3] ?? [];
             return (
-                <ListView layout="block" spacing="sm">
+                <ListView
+                    layout="block"
+                    spacing="sm"
+                >
                     {drefs.map((dref) => (
-                        <ListView key={dref.id} layout="block" spacing="2xs">
+                        <ListView
+                            key={dref.id}
+                            layout="block"
+                            spacing="2xs"
+                        >
                             <Text variant="strong">{dref.title}</Text>
                             <DataDisplay
                                 label={strings.imminentMapStatus}
@@ -105,14 +113,16 @@ function ImminentDrefMap() {
             // every filter change would tear down and re-initialise the map canvas
             pending={pending}
             errored={isDefined(error)}
-            filters={(
-                <DisasterTypeSelectInput
-                    name="disasterType"
-                    ariaLabel={strings.imminentMapDisasterTypeLabel}
-                    placeholder={strings.imminentMapDisasterTypePlaceholder}
-                    value={rawFilter.disasterType}
-                    onChange={setFilterField}
-                />
+            filterBar={(
+                <FilterBar>
+                    <DisasterTypeSelectInput
+                        name="disasterType"
+                        ariaLabel={strings.imminentMapDisasterTypeLabel}
+                        placeholder={strings.imminentMapDisasterTypePlaceholder}
+                        value={rawFilter.disasterType}
+                        onChange={setFilterField}
+                    />
+                </FilterBar>
             )}
         >
             <CountryPointsMap

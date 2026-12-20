@@ -1,5 +1,6 @@
 .navigation-tab {
-    display: flex;
+    /* NOTE: grid lets a vertical tab stretch to the list width; other tabs keep their max-content width */
+    display: grid;
     text-decoration: none;
     color: inherit;
 }

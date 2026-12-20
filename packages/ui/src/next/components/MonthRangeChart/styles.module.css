@@ -1,0 +1,137 @@
+.month-range-chart {
+    --row-padding: var(--go-ui-spacing-2xs);
+    --line: var(--go-ui-width-separator-thin) dashed var(--go-ui-color-separator);
+
+    container-type: inline-size;
+
+    /* NOTE: the bands share the columns, so the months line up across them;
+    the first column names the bands */
+    .chart {
+        display: grid;
+        grid-template-columns: fit-content(10rem) repeat(12, minmax(0, 1fr));
+    }
+
+    .group {
+        --num-rows: 1;
+
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        border-bottom: var(--line);
+        grid-template-rows: var(--row-padding) repeat(var(--num-rows), auto) var(--row-padding);
+        row-gap: var(--go-ui-spacing-4xs);
+
+        &:first-child {
+            border-top: var(--line);
+        }
+
+        .group-label {
+            grid-row: 1 / -1;
+            grid-column: 1;
+            align-self: center;
+            padding-inline-end: var(--go-ui-spacing-sm);
+            text-align: end;
+            font-size: var(--go-ui-font-size-sm);
+        }
+
+        /* NOTE: a cell per month draws its line through every row of the band */
+        .month-cell {
+            grid-row: 1 / -1;
+            border-inline-start: var(--line);
+
+            &.last-month-cell {
+                border-inline-end: var(--line);
+            }
+        }
+
+        .bar {
+            display: flex;
+            position: relative;
+            align-items: center;
+            justify-content: center;
+            margin-inline: var(--go-ui-spacing-5xs);
+            border-radius: var(--go-ui-border-radius-sm);
+            background-color: var(--go-ui-color-gray-30);
+            padding: var(--go-ui-spacing-3xs);
+            min-width: 0;
+            text-transform: uppercase;
+            line-height: var(--go-ui-line-height-sm);
+            color: var(--go-ui-color-text);
+            font-size: var(--go-ui-font-size-xs);
+            font-weight: var(--go-ui-font-weight-medium);
+
+            &:focus-visible {
+                outline: var(--go-ui-width-separator-md) solid var(--go-ui-color-primary-blue);
+            }
+
+            .bar-label {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+    }
+
+    .month-axis {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        padding-block-start: var(--go-ui-spacing-2xs);
+
+        .month-name {
+            text-align: center;
+            text-transform: uppercase;
+            font-size: var(--go-ui-font-size-xs);
+
+            .narrow-month-name {
+                display: none;
+            }
+        }
+    }
+
+    /* NOTE: each bar carries its months as text for assistive technology */
+    .visually-hidden {
+        position: absolute;
+        margin: -1px;
+        border: 0;
+        padding: 0;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    /* NOTE: on narrow widths each band's name sits above its rows, and the months are initials */
+    @container (max-width: 30rem) {
+        .chart {
+            grid-template-columns: 0 repeat(12, minmax(0, 1fr));
+        }
+
+        .group {
+            grid-template-rows: auto repeat(var(--num-rows), auto) var(--row-padding);
+
+            .group-label {
+                grid-row: 1;
+                grid-column: 2 / -1;
+                align-self: start;
+                padding: var(--row-padding) 0 0;
+                text-align: start;
+            }
+
+            .month-cell {
+                grid-row: 2 / -1;
+            }
+        }
+
+        .month-axis .month-name {
+            .short-month-name {
+                display: none;
+            }
+
+            .narrow-month-name {
+                display: inline;
+            }
+        }
+    }
+}

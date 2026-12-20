@@ -1,4 +1,6 @@
 import {
+    type ChangeEvent,
+    useCallback,
     useEffect,
     useId,
     useRef,
@@ -75,6 +77,17 @@ function CheckboxLayout<const NAME>(props: Props<NAME>) {
         }
     };
 
+    // NOTE: React reports a change on click, even when the click is prevented
+    const handleInputChange = useCallback(
+        (event: ChangeEvent<HTMLInputElement>) => {
+            if (readOnly) {
+                return;
+            }
+            onChange(event.currentTarget.checked, name);
+        },
+        [onChange, name, readOnly],
+    );
+
     return (
         <label
             htmlFor={inputId}
@@ -96,7 +109,7 @@ function CheckboxLayout<const NAME>(props: Props<NAME>) {
                     role={role}
                     name={typeof name === 'string' ? name : undefined}
                     checked={checked}
-                    onChange={(event) => onChange(event.currentTarget.checked, name)}
+                    onChange={handleInputChange}
                     onClick={handleClick}
                     disabled={disabled}
                     aria-readonly={readOnly || undefined}
@@ -109,9 +122,14 @@ function CheckboxLayout<const NAME>(props: Props<NAME>) {
             </span>
             {(label || description) && (
                 <span className={styles.content}>
-                    {label}
+                    {/* NOTE: one element, so text and links in the label flow as one line */}
+                    {label && <span>{label}</span>}
                     {description && (
-                        <TextLayout as="span" textColor="light" textSize="xs">
+                        <TextLayout
+                            as="span"
+                            textColor="light"
+                            textSize="xs"
+                        >
                             {description}
                         </TextLayout>
                     )}

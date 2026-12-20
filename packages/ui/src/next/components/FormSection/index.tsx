@@ -7,7 +7,8 @@ import {
 import FormStateContext, { type FormStateContextProps } from '#contexts/form-state';
 import HeadingLevelContext from '#contexts/heading-level';
 import ContainerLayout from '#next/base/ContainerLayout';
-import ListLayout, { type Props as ListLayoutProps } from '#next/base/ListLayout';
+import ListLayout from '#next/base/ListLayout';
+import getLayoutProps from '#next/base/ListLayout/layoutProps';
 import type { ContentLayoutProps } from '#next/utils/container';
 import { useNestedHeadingLevel } from '#next/utils/heading';
 
@@ -56,8 +57,16 @@ function FormSection(props: Props) {
     } = props;
 
     const headingId = useId();
-    const { level, contextValue } = useNestedHeadingLevel();
     const parentHeadingLevel = useContext(HeadingLevelContext);
+    // NOTE: a form section within a section, a card, a dialog or a group
+    // steps down to the card look
+    const headingVariant = (
+        parentHeadingLevel.variant === 'section'
+        || parentHeadingLevel.variant === 'category'
+        || parentHeadingLevel.variant === 'card'
+        || parentHeadingLevel.variant === 'group'
+    ) ? 'card' : 'section';
+    const { level, contextValue } = useNestedHeadingLevel(headingVariant);
     const parentFormState = useContext(FormStateContext);
 
     const formState = useMemo<FormStateContextProps>(() => ({
@@ -67,28 +76,23 @@ function FormSection(props: Props) {
     }), [disabled, readOnly, parentFormState]);
 
     // NOTE: the layout union pairs each layout with its options
-    const contentLayoutProps = { layout, ...layoutOptions } as ListLayoutProps;
-
-    const content = (
-        <ListLayout
-            // eslint-disable-next-line react/jsx-props-no-spreading
-            {...contentLayoutProps}
-            spacing="sm"
-        >
-            <HeadingLevelContext.Provider value={heading ? contextValue : parentHeadingLevel}>
-                {children}
-            </HeadingLevelContext.Provider>
-        </ListLayout>
-    );
+    const contentLayoutProps = getLayoutProps(layout, layoutOptions);
 
     return (
         <FormStateContext.Provider value={formState}>
             <ContainerLayout
-                as={heading ? 'section' : 'div'}
+                // NOTE: a section even without a heading, which names it as a region;
+                // switching the element would rebuild everything inside, such as a map
+                as="section"
                 aria-labelledby={heading ? headingId : undefined}
                 className={className}
                 heading={heading && (
-                    <FlavourHeading id={headingId} level={level} variant="card" info={info}>
+                    <FlavourHeading
+                        id={headingId}
+                        level={level}
+                        variant={headingVariant}
+                        info={info}
+                    >
                         {heading}
                     </FlavourHeading>
                 )}
@@ -98,11 +102,26 @@ function FormSection(props: Props) {
                 footer={footer}
                 footerActions={footerActions}
             >
-                {formState.disabled ? (
-                    <fieldset className={styles.fieldset} disabled>
-                        {content}
-                    </fieldset>
-                ) : content}
+                {/* NOTE: always rendered, so the fields are not rebuilt when a
+                save disables the section; an upload or an opened item inside
+                would be lost */}
+                <fieldset
+                    className={styles.fieldset}
+                    role="none"
+                    disabled={formState.disabled}
+                >
+                    <ListLayout
+                        // eslint-disable-next-line react/jsx-props-no-spreading
+                        {...contentLayoutProps}
+                        spacing="sm"
+                    >
+                        <HeadingLevelContext.Provider
+                            value={heading ? contextValue : parentHeadingLevel}
+                        >
+                            {children}
+                        </HeadingLevelContext.Provider>
+                    </ListLayout>
+                </fieldset>
             </ContainerLayout>
         </FormStateContext.Provider>
     );

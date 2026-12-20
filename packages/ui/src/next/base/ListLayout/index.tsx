@@ -7,9 +7,11 @@ import {
 import {
     _cs,
     isDefined,
+    sum,
 } from '@togglecorp/fujs';
 
 import LayoutDefaultsContext from '#contexts/layout-defaults';
+import useTranslation from '#hooks/useTranslation';
 import {
     type BackgroundColorType,
     fullSpacings,
@@ -20,6 +22,7 @@ import {
     type SpacingType,
 } from '#utils/style';
 
+import i18n from './i18n.json';
 import styles from './styles.module.css';
 
 /** Steps of the --go-ui-width-column-* scale */
@@ -35,47 +38,92 @@ interface CommonLayoutOptions {
 export interface BlockLayoutOptions extends CommonLayoutOptions {
     /** Cross-axis alignment of the items */
     align?: 'start' | 'center';
+    /** A line between the items, for a list of records */
+    withSeparators?: boolean;
+    columnProportions?: never;
     wrap?: never;
     alignItems?: never;
     numPreferredColumns?: never;
     minColumnSize?: never;
     sidebar?: never;
+    carousel?: never;
 }
 
 export interface InlineLayoutOptions extends CommonLayoutOptions {
     wrap?: boolean;
+    withSeparators?: never;
+    columnProportions?: never;
     /** Main-axis distribution of the items */
     align?: 'start' | 'center' | 'end' | 'between';
     alignItems?: 'start' | 'center' | 'end';
     numPreferredColumns?: never;
     minColumnSize?: never;
     sidebar?: never;
+    carousel?: never;
 }
 
 export interface GridLayoutOptions extends CommonLayoutOptions {
     numPreferredColumns?: NumColumns;
+    /**
+     * Narrowest a column may get before the grid drops a column; with
+     * `columnProportions`, the columns stack once one would get narrower
+     */
     minColumnSize?: ColumnSizeType;
+    /**
+     * Fixed columns with these relative widths (up to six), in place of the
+     * preferred count, so the items of rows in a list line up
+     */
+    columnProportions?: number[];
+    /** Cross-axis alignment of the items in a row; they stretch to the row by default */
+    alignItems?: 'start' | 'center' | 'end';
     sidebar?: never;
+    withSeparators?: never;
     wrap?: never;
     align?: never;
-    alignItems?: never;
+    carousel?: never;
+}
+
+/**
+ * One row that scrolls sideways, showing `numPreferredColumns` items at a
+ * time; browsers with scroll buttons show previous and next buttons beside it
+ */
+export interface GridCarouselLayoutOptions extends CommonLayoutOptions {
+    carousel: true;
+    numPreferredColumns?: NumColumns;
+    /** Narrowest an item may get before fewer items show at a time */
+    minColumnSize?: ColumnSizeType;
+    alignItems?: 'start' | 'center' | 'end';
+    columnProportions?: never;
+    sidebar?: never;
+    withSeparators?: never;
+    wrap?: never;
+    align?: never;
 }
 
 export interface GridWithSidebarLayoutOptions extends CommonLayoutOptions {
     sidebar: {
         position?: 'start' | 'end';
         size?: 'xs' | 'sm' | 'md' | 'lg';
+        /**
+         * The sidebar is as tall as the main item and adds no height of its
+         * own, for a panel beside a map; a card in it with scrollable content
+         * scrolls within that height
+         */
+        withMatchedHeight?: boolean;
     };
     numPreferredColumns?: never;
     minColumnSize?: never;
+    columnProportions?: never;
     wrap?: never;
     align?: never;
     alignItems?: never;
+    withSeparators?: never;
+    carousel?: never;
 }
 
 /** The arrangement options that apply to a given layout */
 export type LayoutOptions<L extends LayoutType> = L extends 'grid'
-    ? GridLayoutOptions | GridWithSidebarLayoutOptions
+    ? GridLayoutOptions | GridWithSidebarLayoutOptions | GridCarouselLayoutOptions
     : L extends 'inline'
         ? InlineLayoutOptions
         : BlockLayoutOptions;
@@ -101,6 +149,7 @@ export type Props = CommonProps & (
     | ({ layout: 'block' } & BlockLayoutOptions)
     | ({ layout: 'grid' } & GridLayoutOptions)
     | ({ layout: 'grid' } & GridWithSidebarLayoutOptions)
+    | ({ layout: 'grid' } & GridCarouselLayoutOptions)
 );
 
 function useFallbackRef<T>(ref?: RefObject<T | null>) {
@@ -133,21 +182,34 @@ function ListLayout(props: Props) {
         backgroundColor,
         children,
         numPreferredColumns = 2,
-        minColumnSize = 'sm',
+        minColumnSize: minColumnSizeFromProps,
         gridContentClassName,
         sidebar,
         withFullWidth,
         elementRef: elementRefFromProps,
         withoutSpacingOpticalCorrection,
+        withSeparators,
+        columnProportions,
         withOverflow,
         withGrow,
+        carousel,
         ...divElementProps
     } = props;
 
+    const strings = useTranslation(i18n);
     const defaults = useContext(LayoutDefaultsContext);
     const spacing = spacingFromProps ?? defaults.spacing ?? 'md';
     const offset = spacingOffset + defaults.spacingOffset;
     const elementRef = useFallbackRef(elementRefFromProps);
+    const minColumnSize = minColumnSizeFromProps ?? 'sm';
+    // NOTE: only proportions given a minimum stack; without one they keep
+    // their columns at any width (a bar beside its count in a narrow panel)
+    const withStackableProportions = isDefined(columnProportions)
+        && isDefined(minColumnSizeFromProps);
+    // NOTE: the columns stack where the smallest share reaches the minimum
+    const stackWidthRatio = isDefined(columnProportions)
+        ? sum(columnProportions) / Math.min(...columnProportions)
+        : 1;
 
     useLayoutEffect(() => {
         if (layout !== 'grid') {
@@ -161,6 +223,10 @@ function ListLayout(props: Props) {
         element?.style.setProperty(
             '--reserved-space',
             `calc(${getSpacingValue(spacing, offset)} * ${paddingPartitions + gapPartitions})`,
+        );
+        element?.style.setProperty(
+            '--gap-space',
+            `calc(${getSpacingValue(spacing, offset)} * ${gapPartitions})`,
         );
     }, [numPreferredColumns, minColumnSize, layout, withPadding, spacing, offset, elementRef]);
 
@@ -184,9 +250,11 @@ function ListLayout(props: Props) {
                 layout !== 'grid' && spacingClassName,
                 wrap && styles.withWrap,
                 alignItems === 'start' && styles.withStartAlignment,
+                layout === 'grid' && alignItems === 'center' && styles.withCenteredAlignment,
                 alignItems === 'end' && styles.withEndAlignment,
                 align === 'between' && styles.withSpaceBetweenContents,
                 align === 'center' && styles.withCenteredContents,
+                layout === 'block' && withSeparators && styles.withSeparators,
                 layout === 'inline' && align === 'end' && styles.withEndContents,
                 withFullWidth && styles.withFullWidth,
                 getBackgroundColorClassName(backgroundColor),
@@ -194,6 +262,7 @@ function ListLayout(props: Props) {
                 isDefined(sidebar) && styles.withSidebar,
                 withOverflow && styles.withOverflow,
                 withGrow && styles.withGrow,
+                layout === 'grid' && carousel && styles.withCarousel,
                 className,
             )}
         >
@@ -205,8 +274,28 @@ function ListLayout(props: Props) {
                         gridContentClassName,
                         isDefined(sidebar) && styles.gridContentWithSidebar,
                         sidebar?.position === 'start' && styles.sidebarPositionStart,
+                        sidebar?.withMatchedHeight && styles.sidebarWithMatchedHeight,
                         isDefined(sidebar) && sidebarSizeToClassName[sidebar.size ?? 'md'],
+                        isDefined(columnProportions) && styles.gridContentWithProportions,
+                        withStackableProportions && styles.gridContentWithStackableProportions,
+                        carousel && styles.gridContentWithCarousel,
                     )}
+                    // NOTE: the scroll buttons take their names from these
+                    data-previous-label={carousel
+                        ? strings.listLayoutCarouselPreviousLabel
+                        : undefined}
+                    data-next-label={carousel ? strings.listLayoutCarouselNextLabel : undefined}
+                    style={isDefined(columnProportions) ? {
+                        '--column-proportions': columnProportions
+                            .map((proportion) => `minmax(0, ${proportion}fr)`)
+                            .join(' '),
+                        ...(withStackableProportions ? {
+                            '--stack-width': `calc(var(--go-ui-width-column-${minColumnSize}) * ${stackWidthRatio} + ${getSpacingValue(spacing, offset)} * ${columnProportions.length - 1})`,
+                            ...Object.fromEntries(columnProportions.map(
+                                (proportion, index) => [`--column-proportion-${index + 1}`, proportion],
+                            )),
+                        } : undefined),
+                    } as React.CSSProperties : undefined}
                 >
                     {children}
                 </div>

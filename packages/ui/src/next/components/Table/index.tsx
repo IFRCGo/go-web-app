@@ -56,10 +56,11 @@ type SortingProps =
 type SubRowProps<DATUM, KEY> =
     | {
         /**
-         * The sub-rows of a row: null when it has none, undefined while they
-         * are not loaded yet (an expanded row then shows a loading row)
+         * The sub-rows of a row, an empty list when it has none; undefined
+         * while they load, for a row that `hasSubRows` lets expand (it then
+         * shows a loading row)
          */
-        getSubRows: (datum: DATUM) => DATUM[] | null | undefined;
+        getSubRows: (datum: DATUM) => DATUM[] | undefined;
         /**
          * Which rows can expand, for sub-rows loaded on expand; defaults to
          * the rows whose sub-rows are a non-empty list
@@ -142,7 +143,8 @@ function Table<DATUM, KEY extends TableKey>(props: Props<DATUM, KEY>) {
                 ...column,
                 columnClassName: styles.narrowColumn,
                 cellContainerClassName: styles.indicatorCell,
-                cellContainerRendererParams: () => ({ withoutBorder: true }),
+                // NOTE: only the sub-rows' timeline runs through the separators
+                cellContainerRendererParams: () => ({ withoutBorder: active }),
                 cellRendererParams: active
                     ? (_: KEY, __: DATUM, index: number, rows: DATUM[]) => ({
                         position: getIndicatorPosition(index, rows.length),
@@ -212,13 +214,17 @@ function Table<DATUM, KEY extends TableKey>(props: Props<DATUM, KEY>) {
                                 className={styles.subRowCell}
                                 colSpan={rowColumns.length - 1}
                             >
-                                <StateMessage pending compact />
+                                <StateMessage
+                                    pending
+                                    compact
+                                    layout="inline"
+                                />
                             </TableData>
                         </TableRow>
                     </>
                 );
             }
-            if (!subRows || subRows.length === 0) {
+            if (subRows.length === 0) {
                 return row;
             }
             return (

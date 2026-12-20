@@ -67,7 +67,10 @@ function RemovableItem<const NAME>(props: Props<NAME>) {
     };
 
     return (
-        <div ref={rowRef} className={_cs(styles.removableItem, className)}>
+        <div
+            ref={rowRef}
+            className={_cs(styles.removableItem, className)}
+        >
             {error && <InputError>{error}</InputError>}
             <InlineLayout
                 wrapBreakpoint="sm"
