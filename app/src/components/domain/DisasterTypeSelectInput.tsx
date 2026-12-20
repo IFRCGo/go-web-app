@@ -6,7 +6,7 @@ import {
 import { type DisasterTypes } from '#contexts/domain';
 import useDisasterType from '#hooks/domain/useDisasterType';
 
-export type DisasterTypeItem = NonNullable<DisasterTypes['results']>[number];
+type DisasterTypeItem = NonNullable<DisasterTypes['results']>[number];
 
 function keySelector(type: DisasterTypeItem) {
     return type.id;

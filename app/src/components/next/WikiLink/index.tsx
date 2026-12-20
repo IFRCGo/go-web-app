@@ -23,6 +23,7 @@ function WikiLink(props: Props) {
             href={`https://go-wiki.ifrc.org/${lang}/${pathName}`}
             variant="icon"
             ariaLabel={strings.wikiLinkLabel}
+            textSize="xl"
             external
         >
             <WikiHelpSectionLineIcon />

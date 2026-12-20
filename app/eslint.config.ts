@@ -170,20 +170,48 @@ const jsonConfig: Linter.Config = {
     },
 };
 
-// NOTE: guards for @ifrc-go/ui/next (decisions 5, 16 and 28 in the GO UI plan)
+// NOTE: guards for @ifrc-go/ui/next (decisions 5, 16, 28 and 75 in the GO UI plan)
+const nextImportRestrictions = [
+    {
+        name: '@ifrc-go/ui/next/base',
+        message: 'Building blocks are for app/src/components only; views use @ifrc-go/ui/next.',
+    },
+    {
+        name: '@ifrc-go/ui/next',
+        importNames: ['Link', 'MenuItem', 'NavigationTab', 'Page'],
+        message: 'Use the app wrapper from #components, which maps route keys and app concerns.',
+    },
+];
+
+const exportViewFiles = ['src/views/*Export/**/*.tsx', 'src/views/*Export/**/*.ts'];
+
 const viewsConfig: Linter.Config = {
     files: ['src/views/**/*.tsx', 'src/views/**/*.ts'],
+    ignores: exportViewFiles,
     rules: {
         'no-restricted-imports': ['error', {
             paths: [
+                ...nextImportRestrictions,
                 {
-                    name: '@ifrc-go/ui/next/base',
-                    message: 'Building blocks are for app/src/components only; views use @ifrc-go/ui/next.',
+                    name: '@ifrc-go/ui/next/print',
+                    message: 'The print family is for export views (views/*Export) only.',
                 },
+            ],
+        }],
+        'go-ui-next/no-styling-props': 'warn',
+    },
+};
+
+const exportViewsConfig: Linter.Config = {
+    files: exportViewFiles,
+    rules: {
+        'no-restricted-imports': ['error', {
+            paths: [
+                ...nextImportRestrictions,
                 {
-                    name: '@ifrc-go/ui/next',
-                    importNames: ['Link', 'MenuItem', 'NavigationTab', 'Page'],
-                    message: 'Use the app wrapper from #components, which maps route keys and app concerns.',
+                    name: '@ifrc-go/ui/next/print',
+                    importNames: ['PrintPage'],
+                    message: 'Use #components/next/PrintPage, which adds the IFRC logo and the ready marker the PDF service waits for.',
                 },
             ],
         }],
@@ -212,6 +240,7 @@ const config = tseslint.config(
     jsonConfig,
     compatConfig,
     viewsConfig,
+    exportViewsConfig,
     // i18nJsonConfig,
     ...tseslint.configs.recommended
 );

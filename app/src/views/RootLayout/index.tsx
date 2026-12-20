@@ -11,19 +11,17 @@ import {
     Outlet,
     useNavigation,
 } from 'react-router-dom';
-import { AlertInformationLineIcon } from '@ifrc-go/icons';
-import {
-    Button,
-    Container,
-    ListView,
-    PageContainer,
-} from '@ifrc-go/ui';
 import { LanguageContext } from '@ifrc-go/ui/contexts';
 import {
     useBooleanState,
     useTranslation,
 } from '@ifrc-go/ui/hooks';
-import { AlertContainer } from '@ifrc-go/ui/next';
+import {
+    AlertContainer,
+    Button,
+    ListView,
+    Section,
+} from '@ifrc-go/ui/next';
 import {
     _cs,
     isNotDefined,
@@ -32,8 +30,8 @@ import {
 } from '@togglecorp/fujs';
 
 import GlobalFooter from '#components/GlobalFooter';
-import Link from '#components/Link';
 import Navbar from '#components/Navbar';
+import Link from '#components/next/Link';
 import { environment } from '#config';
 import DomainContext, {
     type CacheKey,
@@ -442,38 +440,30 @@ export function Component() {
                 {(isCookiesBannerVisible || environment !== 'production') && (
                     <div className={styles.bannersContainer}>
                         {isCookiesBannerVisible && (
-                            <PageContainer className={styles.cookiesBanner}>
-                                <Container
-                                    // FIXME: use translation and actual heading
-                                    heading="Cookie Policy"
-                                    headerIcons={(
-                                        <AlertInformationLineIcon
-                                            className={styles.alertInfoIcon}
-                                        />
-                                    )}
-                                    headerActions={(
-                                        <ListView>
-                                            <Link
-                                                to="cookiePolicy"
-                                                colorVariant="text-on-dark"
-                                                styleVariant="translucent"
-                                                withLinkIcon
-                                            >
-                                                {strings.cookiesBannerLearnMore}
-                                            </Link>
-                                            <Button
-                                                name={undefined}
-                                                styleVariant="filled"
-                                                onClick={handleClick}
-                                            >
-                                                {strings.cookiesBannerIAccept}
-                                            </Button>
-                                        </ListView>
-                                    )}
-                                >
-                                    {strings.cookiesBannerDescription}
-                                </Container>
-                            </PageContainer>
+                            <Section
+                                surface="dark"
+                                // FIXME: use translation and actual heading
+                                heading="Cookie Policy"
+                                actions={(
+                                    <ListView>
+                                        <Link
+                                            to="cookiePolicy"
+                                            withLinkIcon
+                                        >
+                                            {strings.cookiesBannerLearnMore}
+                                        </Link>
+                                        <Button
+                                            name={undefined}
+                                            variant="primary"
+                                            onClick={handleClick}
+                                        >
+                                            {strings.cookiesBannerIAccept}
+                                        </Button>
+                                    </ListView>
+                                )}
+                            >
+                                {strings.cookiesBannerDescription}
+                            </Section>
                         )}
                         {environment !== 'production' && (
                             <div className={styles.environmentBanner}>
