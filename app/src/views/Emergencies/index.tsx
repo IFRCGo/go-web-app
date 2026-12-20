@@ -9,14 +9,15 @@ import {
     FundingIcon,
     TargetedPopulationIcon,
 } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BarChart,
-    Container,
-    KeyFigureView,
+    Card,
+    KeyFigureCard,
     ListView,
+    Text,
     TimeSeriesChart,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     getDatesSeparatedByMonths,
     getFormattedDateKey,
@@ -32,8 +33,8 @@ import {
     mapToList,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
-import Page from '#components/Page';
+import Link from '#components/next/Link';
+import Page from '#components/next/Page';
 import usePermissions from '#hooks/domain/usePermissions';
 import { useRequest } from '#utils/restRequest';
 
@@ -43,10 +44,9 @@ import FlashUpdateTable from './FlashUpdatesTable';
 import Map from './Map';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
-function timeseriesChartClassNameSelector() {
-    return styles.eventsChart ?? '';
+function timeSeriesColorSelector() {
+    return 'var(--go-ui-color-primary-red)';
 }
 
 const xAxisFormatter = (date: Date) => date.toLocaleString(
@@ -103,7 +103,7 @@ export function Component() {
     });
 
     const {
-        // pending: aggregateEventPending,
+        pending: aggregateEventPending,
         response: aggregateEventResponse,
     } = useRequest({
         url: '/api/v1/aggregate/',
@@ -221,83 +221,69 @@ export function Component() {
 
     return (
         <Page
-            className={styles.emergencies}
             title={strings.emergenciesTitle}
             heading={strings.emergenciesTableTitle}
             info={(
-                <Container pending={eventsPending}>
-                    <ListView
-                        layout="grid"
-                        numPreferredGridColumns={4}
-                    >
-                        <KeyFigureView
-                            className={styles.keyFigure}
-                            icon={<EmergenciesIcon />}
-                            value={eventsResponse?.count}
-                            valueType="number"
-                            label={strings.emergenciesStatsTitle}
-                        />
-                        <KeyFigureView
-                            className={styles.keyFigure}
-                            icon={<TargetedPopulationIcon />}
-                            value={numAffected}
-                            valueType="number"
-                            label={strings.emergenciesStatsAffected}
-                        />
-                        <KeyFigureView
-                            className={styles.keyFigure}
-                            icon={<FundingCoverageIcon />}
-                            value={amountRequested}
-                            valueType="number"
-                            label={strings.emergenciesStatsRequested}
-                        />
-                        <KeyFigureView
-                            className={styles.keyFigure}
-                            icon={<FundingIcon />}
-                            value={funding}
-                            valueType="number"
-                            label={strings.emergenciesStatsFunding}
-                        />
-                    </ListView>
-                </Container>
+                <ListView
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 4 }}
+                >
+                    <KeyFigureCard
+                        pending={eventsPending}
+                        icon={<EmergenciesIcon />}
+                        value={eventsResponse?.count}
+                        label={strings.emergenciesStatsTitle}
+                    />
+                    <KeyFigureCard
+                        pending={eventsPending}
+                        icon={<TargetedPopulationIcon />}
+                        value={numAffected}
+                        label={strings.emergenciesStatsAffected}
+                    />
+                    <KeyFigureCard
+                        pending={eventsPending}
+                        icon={<FundingCoverageIcon />}
+                        value={amountRequested}
+                        label={strings.emergenciesStatsRequested}
+                    />
+                    <KeyFigureCard
+                        pending={eventsPending}
+                        icon={<FundingIcon />}
+                        value={funding}
+                        label={strings.emergenciesStatsFunding}
+                    />
+                </ListView>
             )}
         >
             <ListView layout="grid">
-                <Container
+                <Card
                     heading={strings.emergenciesByTypeTitle}
-                    className={styles.emergenciesByType}
-                    withHeaderBorder
-                    withShadow
-                    withPadding
-                    withBackground
                     pending={eventsPending}
                 >
                     <BarChart
+                        ariaLabel={strings.emergenciesByTypeTitle}
                         data={emergenciesByType}
                         keySelector={typeSelector}
                         valueSelector={numOfEventsSelector}
                         labelSelector={typeNameSelector}
                     />
-                </Container>
-                <Container
+                </Card>
+                <Card
                     heading={strings.emergenciesOverLastYearTitle}
-                    className={styles.emergenciesOverLastYear}
-                    withHeaderBorder
-                    withShadow
-                    withPadding
-                    withBackground
+                    pending={aggregateEventPending}
                 >
                     {aggregateEventResponse && (
                         <TimeSeriesChart
-                            className={styles.timeSeriesChart}
+                            ariaLabel={strings.emergenciesOverLastYearTitle}
                             timePoints={dateList}
                             dataKeys={timeSeriesDataKeys}
                             valueSelector={timeSeriesValueSelector}
-                            classNameSelector={timeseriesChartClassNameSelector}
+                            colorSelector={timeSeriesColorSelector}
                             xAxisFormatter={xAxisFormatter}
+                            size="sm"
                         />
                     )}
-                </Container>
+                </Card>
             </ListView>
             <ListView
                 layout="block"
@@ -312,26 +298,34 @@ export function Component() {
                 <FlashUpdateTable />
             )}
             <FieldReportTable />
-            <div className={styles.tableFooter}>
-                <div className={styles.regionList}>
-                    {strings.emergencyViewAllReport}
+            <ListView
+                layout="block"
+                spacing="2xs"
+            >
+                <ListView
+                    spacing="2xs"
+                    layoutOptions={{ wrap: true }}
+                >
+                    <Text>
+                        {strings.emergencyViewAllReport}
+                    </Text>
                     {regionResponse?.results?.map((region, index) => (
                         <Fragment key={region.region_name}>
-                            {index !== 0 && '/ '}
+                            {index !== 0 && <Text>/</Text>}
                             <Link
-                                key={region.region_name}
                                 to="allFieldReports"
                                 urlSearch={`region=${region.id}`}
+                                variant="underline"
                             >
                                 {region.region_name}
                             </Link>
                         </Fragment>
                     ))}
-                </div>
-                <div>
+                </ListView>
+                <Text>
                     {strings.emergencyPerformanceProblems}
-                </div>
-            </div>
+                </Text>
+            </ListView>
         </Page>
     );
 }

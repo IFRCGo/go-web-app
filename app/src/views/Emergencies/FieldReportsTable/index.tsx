@@ -1,31 +1,35 @@
 import { useMemo } from 'react';
-import {
-    Container,
-    DateInput,
-    NumberOutput,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
-    createStringColumn,
+    DateInput,
+    FilterBar,
+    NumberDisplay,
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
+    numericIdSelector,
     resolveToComponent,
 } from '@ifrc-go/ui/utils';
-import { encodeDate } from '@togglecorp/fujs';
+import {
+    encodeDate,
+    isDefined,
+} from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
 import {
     createCountryListColumn,
-    createLinkColumn,
-} from '#utils/domain/tableHelpers';
+    createDisasterTypeColumn,
+    createEventColumn,
+    createTitleLinkColumn,
+} from '#utils/domain/tableColumns';
 import type { GoApiResponse } from '#utils/restRequest';
 import { useRequest } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type FieldReportResponse = GoApiResponse<'/api/v2/field-report/'>;
 type FieldReportListItem = NonNullable<FieldReportResponse['results']>[number];
@@ -34,31 +38,34 @@ type FieldReportListItem = NonNullable<FieldReportResponse['results']>[number];
 const thirtyDaysAgo = new Date();
 thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 thirtyDaysAgo.setHours(0, 0, 0, 0);
-
-const fieldReportKeySelector = (item: FieldReportListItem) => item.id;
+const defaultCreatedDateAfter = encodeDate(thirtyDaysAgo);
 
 function FieldReportsTable() {
     const strings = useTranslation(i18n);
+    const getRouteHref = useRouteHref();
+    const filterState = useFilterState<{
+        createdDateAfter?: string,
+        createdDateBefore?: string,
+    }>({
+        filter: {
+            createdDateAfter: defaultCreatedDateAfter,
+        },
+        pageSize: 5,
+    });
     const {
         sortState,
         ordering,
-        page,
-        setPage,
         limit,
         offset,
         rawFilter,
         filter,
         setFilterField,
-        filtered,
-    } = useFilterState<{
-        createdDateAfter?: string,
-        createdDateBefore?: string,
-    }>({
-        filter: {
-            createdDateAfter: encodeDate(thirtyDaysAgo),
-        },
-        pageSize: 5,
-    });
+    } = filterState;
+
+    // NOTE: the list starts from the last 30 days, so only a change from that
+    // counts as filtered (and offers to clear the filters)
+    const filterChanged = filter.createdDateAfter !== defaultCreatedDateAfter
+        || isDefined(filter.createdDateBefore);
 
     const columns = useMemo(
         () => ([
@@ -66,34 +73,26 @@ function FieldReportsTable() {
                 'created_at',
                 strings.fieldReportsTableCreatedAt,
                 (item) => item.start_date,
-                {
-                    sortable: true,
-                    columnClassName: styles.createdAt,
-                },
+                { sortable: true },
             ),
-            createLinkColumn<FieldReportListItem, number>(
+            createTitleLinkColumn<FieldReportListItem, number>(
                 'summary',
                 strings.fieldReportsTableName,
                 (item) => item.summary,
-                (item) => ({
+                (item) => getRouteHref({
                     to: 'fieldReportDetails',
                     urlParams: { fieldReportId: item.id },
                 }),
-                {
-                    sortable: true,
-                    columnClassName: styles.summary,
-                },
+                { sortable: true },
             ),
-            createLinkColumn<FieldReportListItem, number>(
+            createEventColumn<FieldReportListItem, number>(
                 'event_name',
                 strings.fieldReportsTableEmergency,
                 (item) => item.event_details?.name,
-                (item) => ({
-                    to: 'emergenciesLayout',
-                    urlParams: { emergencyId: item.event },
-                }),
+                (item) => item.event,
+                getRouteHref,
             ),
-            createStringColumn<FieldReportListItem, number>(
+            createDisasterTypeColumn<FieldReportListItem, number>(
                 'dtype',
                 strings.fieldReportsTableDisasterType,
                 (item) => item.dtype_details?.name,
@@ -106,6 +105,7 @@ function FieldReportsTable() {
             ),
         ]),
         [
+            getRouteHref,
             strings.fieldReportsTableCreatedAt,
             strings.fieldReportsTableName,
             strings.fieldReportsTableEmergency,
@@ -129,27 +129,22 @@ function FieldReportsTable() {
         },
     });
 
-    const heading = useMemo(
-        () => resolveToComponent(
-            strings.fieldReportsTableTitle,
-            {
-                numFieldReports: (
-                    <NumberOutput
-                        value={fieldReportResponse?.count}
-                    />
-                ),
-            },
-        ),
-        [fieldReportResponse, strings.fieldReportsTableTitle],
+    const heading = resolveToComponent(
+        strings.fieldReportsTableTitle,
+        {
+            numFieldReports: (
+                <NumberDisplay
+                    value={fieldReportResponse?.count}
+                />
+            ),
+        },
     );
 
     return (
-        <Container
-            className={styles.fieldReportsTable}
+        <Section
             heading={heading}
-            withHeaderBorder
-            filters={(
-                <>
+            filterBar={(
+                <FilterBar>
                     <DateInput
                         name="createdDateAfter"
                         label={strings.fieldReportsFilterCreatedDateAfter}
@@ -162,37 +157,35 @@ function FieldReportsTable() {
                         onChange={setFilterField}
                         value={rawFilter.createdDateBefore}
                     />
-                </>
+                </FilterBar>
             )}
-            headerActions={(
+            actions={(
                 <Link
                     to="allFieldReports"
                     withLinkIcon
-                    withUnderline
+                    variant="underline"
                 >
                     {strings.fieldReportsTableViewAllReports}
                 </Link>
             )}
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={fieldReportResponse?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
+            list={{
+                state: {
+                    ...filterState,
+                    filtered: filterChanged,
+                },
+                response: fieldReportResponse,
+                pending: fieldReportPending,
+            }}
         >
-            <SortContext.Provider value={sortState}>
-                <Table
-                    pending={fieldReportPending}
-                    filtered={filtered}
-                    className={styles.table}
-                    columns={columns}
-                    keySelector={fieldReportKeySelector}
-                    data={fieldReportResponse?.results}
-                />
-            </SortContext.Provider>
-        </Container>
+            <Table
+                caption={heading}
+                columns={columns}
+                keySelector={numericIdSelector}
+                data={fieldReportResponse?.results}
+                sorting={sortState.sorting}
+                onSortingChange={sortState.setSorting}
+            />
+        </Section>
     );
 }
 

@@ -1,5 +1,5 @@
-import { Description } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Description } from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
 import { isNotDefined } from '@togglecorp/fujs';
 
@@ -12,17 +12,16 @@ import {
 import i18n from './i18n.json';
 
 interface Props {
-    className?: string;
-    // regenerated from the latest approved revision, so the caption must name
-    // that revision rather than always the application
+    // NOTE: regenerated from the latest approved revision, so the caption must
+    // name that revision rather than always the application
     source: DrefSummarySource | undefined;
-    // localised name of the field the summary was built from
+    /** Localised name of the field the summary was built from */
     section: string;
 }
 
+/** Names the DREF revision and field an AI summary was built from */
 function DrefSummarySourceLabel(props: Props) {
     const {
-        className,
         source,
         section,
     } = props;
@@ -33,20 +32,22 @@ function DrefSummarySourceLabel(props: Props) {
         return null;
     }
 
-    let sourceName = strings.sourceApplication;
+    let sourceName = strings.drefSummarySourceLabelApplication;
     if (source === DREF_SUMMARY_SOURCE_OPERATIONAL_UPDATE) {
-        sourceName = strings.sourceOperationalUpdate;
+        sourceName = strings.drefSummarySourceLabelOperationalUpdate;
     } else if (source === DREF_SUMMARY_SOURCE_FINAL_REPORT) {
-        sourceName = strings.sourceFinalReport;
+        sourceName = strings.drefSummarySourceLabelFinalReport;
     }
 
     return (
         <Description
-            className={className}
             textSize="sm"
-            withLightText
+            variant="light"
         >
-            {resolveToString(strings.template, { source: sourceName, section })}
+            {resolveToString(
+                strings.drefSummarySourceLabelTemplate,
+                { source: sourceName, section },
+            )}
         </Description>
     );
 }

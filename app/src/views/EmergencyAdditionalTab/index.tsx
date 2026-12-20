@@ -6,10 +6,12 @@ import {
     useOutletContext,
     useParams,
 } from 'react-router-dom';
-import { HtmlOutput } from '@ifrc-go/ui';
+import {
+    HtmlDisplay,
+    TabPage,
+} from '@ifrc-go/ui/next';
 import { isDefined } from '@togglecorp/fujs';
 
-import TabPage from '#components/TabPage';
 import RouteContext from '#contexts/route';
 import { type EmergencyOutletContext } from '#utils/outletContext';
 
@@ -52,7 +54,7 @@ export function Component(props: Props) {
     return (
         <TabPage>
             {additionalTab?.snippets?.map((snippet) => (
-                <HtmlOutput
+                <HtmlDisplay
                     key={snippet.id}
                     value={snippet.snippet}
                 />

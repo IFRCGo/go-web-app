@@ -1,19 +1,19 @@
 import { useMemo } from 'react';
-import {
-    Container,
-    DateInput,
-    NumberOutput,
-    Pager,
-    SelectInput,
-    Table,
-} from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
-    createNumberColumn,
-    createProgressColumn,
+    createElementColumn,
     createStringColumn,
+    DateInput,
+    FilterBar,
+    NumberDisplay,
+    ProgressBar,
+    type ProgressBarProps,
+    Section,
+    SelectInput,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
     getPercentage,
     resolveToComponent,
 } from '@ifrc-go/ui/utils';
@@ -21,12 +21,13 @@ import { isDefined } from '@togglecorp/fujs';
 import { saveAs } from 'file-saver';
 import Papa from 'papaparse';
 
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
-import ExportButton from '#components/domain/ExportButton';
-import RegionSelectInput from '#components/domain/RegionSelectInput';
-import Page from '#components/Page';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
+import ExportButton from '#components/next/domain/ExportButton';
+import RegionSelectInput from '#components/next/domain/RegionSelectInput';
+import Page from '#components/next/Page';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useAlert from '#hooks/useAlert';
 import useFilterState, { type UrlParams } from '#hooks/useFilterState';
 import useRecursiveCsvExport from '#hooks/useRecursiveCsvRequest';
@@ -36,7 +37,13 @@ import {
     type Region,
     regionKeyList,
 } from '#utils/constants';
-import { createLinkColumn } from '#utils/domain/tableHelpers';
+import {
+    createAppealCodeColumn,
+    createBudgetColumn,
+    createCountryColumn,
+    createDisasterTypeColumn,
+    createEventColumn,
+} from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     type GoApiUrlQuery,
@@ -45,7 +52,6 @@ import {
 import urlParam from '#utils/urlParam';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type AppealResponse = GoApiResponse<'/api/v2/appeal/'>;
 type AppealQueryParams = GoApiUrlQuery<'/api/v2/appeal/'>;
@@ -54,7 +60,7 @@ type AppealListItem = NonNullable<AppealResponse['results']>[number];
 type GlobalEnumsResponse = GoApiResponse<'/api/v2/global-enums/'>;
 type AppealTypeOption = NonNullable<GlobalEnumsResponse['api_appeal_type']>[number];
 
-const appealKeySelector = (option: AppealListItem) => option.id;
+const appealKeySelector = (appeal: AppealListItem) => appeal.id;
 const appealTypeKeySelector = (option: AppealTypeOption) => option.key;
 const appealTypeLabelSelector = (option: AppealTypeOption) => option.value;
 
@@ -80,24 +86,23 @@ const appealUrlParams: UrlParams<AppealFilter> = {
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const {
-        sortState,
-        ordering,
-        page,
-        setPage,
-        limit,
-        offset,
-        rawFilter,
-        filter,
-        setFilterField,
-        filtered,
-    } = useFilterState<AppealFilter>({
+    const filterState = useFilterState<AppealFilter>({
         filter: {},
         urlParams: appealUrlParams,
         ordering: { name: 'start_date', direction: 'dsc' },
         pageSize: 10,
     });
+    const {
+        sortState,
+        ordering,
+        limit,
+        offset,
+        rawFilter,
+        filter,
+        setFilterField,
+    } = filterState;
     const alert = useAlert();
+    const getRouteHref = useRouteHref();
 
     const { api_appeal_type: appealTypeOptions } = useGlobalEnums();
 
@@ -137,10 +142,7 @@ export function Component() {
                 'start_date',
                 strings.allAppealsStartDate,
                 (item) => item.start_date,
-                {
-                    sortable: true,
-                    columnClassName: styles.startDate,
-                },
+                { sortable: true },
             ),
             createStringColumn<AppealListItem, string>(
                 'atype',
@@ -148,68 +150,58 @@ export function Component() {
                 (item) => item.atype_display,
                 {
                     sortable: true,
-                    columnClassName: styles.appealType,
+                    width: 'sm',
                 },
             ),
-            createStringColumn<AppealListItem, string>(
+            createAppealCodeColumn<AppealListItem, string>(
                 'code',
                 strings.allAppealsCode,
                 (item) => item.code,
-                {
-                    columnClassName: styles.code,
-                },
             ),
-            createLinkColumn<AppealListItem, string>(
+            createEventColumn<AppealListItem, string>(
                 'operation',
                 strings.allAppealsOperation,
                 (item) => item.name,
-                (item) => ({
-                    to: 'emergenciesLayout',
-                    urlParams: { emergencyId: item?.event },
-                }),
+                (item) => item.event,
+                getRouteHref,
                 { sortable: true },
             ),
-            createStringColumn<AppealListItem, string>(
+            createDisasterTypeColumn<AppealListItem, string>(
                 'dtype',
                 strings.allAppealsDisasterType,
                 (item) => item.dtype?.name,
                 { sortable: true },
             ),
-            createNumberColumn<AppealListItem, string>(
+            createBudgetColumn<AppealListItem, string>(
                 'amount_requested',
                 strings.allAppealsRequestedAmount,
                 (item) => item.amount_requested,
-                {
-                    sortable: true,
-                    suffix: ' CHF',
-                },
+                { sortable: true },
             ),
-            createProgressColumn<AppealListItem, string>(
+            createElementColumn<AppealListItem, string, ProgressBarProps>(
                 'amount_funded',
                 strings.allAppealsFundedAmount,
-                // FIXME: use progress function
-                (item) => (
-                    getPercentage(
-                        item.amount_funded,
-                        item.amount_requested,
-                    )
-                ),
+                ProgressBar,
+                (_, item) => ({
+                    value: getPercentage(item.amount_funded, item.amount_requested),
+                    totalValue: 100,
+                    variant: 'primary',
+                    withPercentage: true,
+                }),
                 {
                     sortable: true,
-                    columnClassName: styles.funding,
+                    width: 'sm',
                 },
             ),
-            createLinkColumn<AppealListItem, string>(
+            createCountryColumn<AppealListItem, string>(
                 'country',
                 strings.allAppealsCountry,
-                (item) => item.country?.name,
-                (item) => ({
-                    to: 'countriesLayout',
-                    urlParams: { countryId: item.country?.id },
-                }),
+                (item) => item.country,
+                getRouteHref,
             ),
         ]),
         [
+            getRouteHref,
             strings.allAppealsStartDate,
             strings.allAppealsType,
             strings.allAppealsCode,
@@ -221,18 +213,9 @@ export function Component() {
         ],
     );
 
-    const heading = useMemo(
-        () => resolveToComponent(
-            strings.allAppealsHeading,
-            {
-                numAppeals: (
-                    <NumberOutput
-                        value={appealsResponse?.count}
-                    />
-                ),
-            },
-        ),
-        [appealsResponse, strings.allAppealsHeading],
+    const heading = resolveToComponent(
+        strings.allAppealsHeading,
+        { numAppeals: <NumberDisplay value={appealsResponse?.count} /> },
     );
 
     const [
@@ -256,7 +239,6 @@ export function Component() {
         },
     });
 
-    // FIXME(frozenhelium): useCallback removed for React Compiler compatibility
     const handleExportClick = () => {
         if (!appealsResponse?.count) {
             return;
@@ -270,13 +252,21 @@ export function Component() {
 
     return (
         <Page
-            className={styles.allAppeals}
             title={strings.allAppealsTitle}
             heading={heading}
         >
-            <Container
-                filters={(
-                    <>
+            <Section
+                filterBar={(
+                    <FilterBar
+                        actions={(
+                            <ExportButton
+                                onClick={handleExportClick}
+                                progress={progress}
+                                pendingExport={pendingExport}
+                                totalCount={appealsResponse?.count}
+                            />
+                        )}
+                    >
                         <DateInput
                             name="startDateAfter"
                             label={strings.allAppealsFilterStartDateAfter}
@@ -320,36 +310,23 @@ export function Component() {
                             value={rawFilter.country}
                             onChange={setFilterField}
                         />
-                    </>
+                    </FilterBar>
                 )}
-                headerActions={(
-                    <ExportButton
-                        onClick={handleExportClick}
-                        progress={progress}
-                        pendingExport={pendingExport}
-                        totalCount={appealsResponse?.count}
-                    />
-                )}
-                footerActions={(
-                    <Pager
-                        activePage={page}
-                        itemsCount={appealsResponse?.count ?? 0}
-                        maxItemsPerPage={limit}
-                        onActivePageChange={setPage}
-                    />
-                )}
+                list={{
+                    state: filterState,
+                    response: appealsResponse,
+                    pending: appealsPending,
+                }}
             >
-                <SortContext.Provider value={sortState}>
-                    <Table
-                        pending={appealsPending}
-                        filtered={filtered}
-                        className={styles.table}
-                        columns={columns}
-                        keySelector={appealKeySelector}
-                        data={appealsResponse?.results?.filter(isDefined)}
-                    />
-                </SortContext.Provider>
-            </Container>
+                <Table
+                    caption={strings.allAppealsTitle}
+                    columns={columns}
+                    keySelector={appealKeySelector}
+                    data={appealsResponse?.results?.filter(isDefined)}
+                    sorting={sortState.sorting}
+                    onSortingChange={sortState.setSorting}
+                />
+            </Section>
         </Page>
     );
 }

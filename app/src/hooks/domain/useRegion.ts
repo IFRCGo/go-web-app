@@ -7,7 +7,7 @@ import { isDefined } from '@togglecorp/fujs';
 
 import DomainContext, { type Regions } from '#contexts/domain';
 
-export type Region = NonNullable<Regions['results']>[number];
+type Region = NonNullable<Regions['results']>[number];
 
 type PropsForId = {
     id?: number | null | undefined;

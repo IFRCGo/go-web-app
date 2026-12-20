@@ -1,34 +1,33 @@
-import {
-    Fragment,
-    useMemo,
-} from 'react';
+import { useMemo } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import {
-    Container,
-    ExpandableContainer,
-    Label,
-    ListView,
-    NumberOutput,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { DescriptionText } from '@ifrc-go/ui/printable';
+import {
+    Card,
+    createNumberColumn,
+    createStringColumn,
+    DataDisplay,
+    DataDisplayList,
+    Description,
+    ExpandableSection,
+    ListView,
+    Section,
+    Table,
+    TabPage,
+} from '@ifrc-go/ui/next';
 import {
     formatDate,
     resolveToString,
 } from '@ifrc-go/ui/utils';
 import {
-    _cs,
-    isFalsyString,
+    isDefined,
     isTruthyString,
     listToMap,
 } from '@togglecorp/fujs';
 
-import ClampedContent from '#components/ClampedContent';
-import DrefSummaryDisclaimer from '#components/domain/DrefSummaryDisclaimer';
-import DrefSummarySourceLabel from '#components/domain/DrefSummarySourceLabel';
 import SectorIcon from '#components/domain/SectorIcon';
-import TabPage from '#components/TabPage';
+import ClampedContent from '#components/next/ClampedContent';
+import DrefSummaryDisclaimer from '#components/next/domain/DrefSummaryDisclaimer';
+import DrefSummarySourceLabel from '#components/next/domain/DrefSummarySourceLabel';
 import { type components } from '#generated/types';
 import {
     type EmergencyDrefRevisionKind,
@@ -42,6 +41,7 @@ import i18n from './i18n.json';
 import styles from './styles.module.css';
 
 type PlannedIntervention = components<'read'>['schemas']['PlannedIntervention'];
+type Indicator = NonNullable<PlannedIntervention['indicators']>[number];
 type InterventionTitle = components<'read'>['schemas']['DrefPlannedInterventionTitleEnumKey'];
 type NeedTitle = components<'read'>['schemas']['DrefIdentifiedNeedTitleEnumKey'];
 
@@ -59,6 +59,41 @@ const NEED_TITLE_BY_INTERVENTION_TITLE: Partial<Record<InterventionTitle, NeedTi
     multi_purpose_cash: 'multi_purpose_cash_grants',
     environmental_sustainability: 'environment_sustainability',
 };
+
+// NOTE: an indicator's id is optional in the schema, and the list is static
+function indicatorKeySelector(_: Indicator, index: number) {
+    return index;
+}
+
+interface BoxProps {
+    heading: string;
+    content: string | null | undefined;
+}
+
+function Box(props: BoxProps) {
+    const {
+        heading,
+        content,
+    } = props;
+
+    return (
+        <DataDisplay
+            label={heading}
+            layout="block"
+            surface="contrast"
+            value={(
+                <ClampedContent
+                    size="sm"
+                    resetKey={content}
+                >
+                    <Description withLineBreaks>
+                        {content}
+                    </Description>
+                </ClampedContent>
+            )}
+        />
+    );
+}
 
 interface InterventionProps {
     data: PlannedIntervention;
@@ -112,127 +147,106 @@ function Intervention(props: InterventionProps) {
         },
     ].filter(({ content }) => hasContent(content));
 
-    const hasIndicators = (intervention.indicators?.length ?? 0) > 0;
+    // NOTE: an odd trailing box spans the whole row instead of leaving an
+    // empty track beside it
+    const trailingBox = boxes.length % 2 === 1 ? boxes[boxes.length - 1] : undefined;
+    const pairedBoxes = isDefined(trailingBox) ? boxes.slice(0, -1) : boxes;
+
+    const indicators = intervention.indicators ?? [];
+    const hasIndicators = indicators.length > 0;
+
+    const indicatorColumns = [
+        createStringColumn<Indicator, number>(
+            'title',
+            strings.plannedOperationIndicatorsLabel,
+            (indicator) => indicator.title,
+            { stretch: true },
+        ),
+        createNumberColumn<Indicator, number>(
+            'target',
+            strings.plannedOperationTargetedLabel,
+            (indicator) => indicator.target,
+        ),
+        ...(isApplication ? [] : [
+            createNumberColumn<Indicator, number>(
+                'actual',
+                strings.plannedOperationActualsLabel,
+                (indicator) => indicator.actual,
+            ),
+        ]),
+    ];
 
     return (
-        <ExpandableContainer
-            withShadow
-            withBackground
-            withPadding
-            headingLevel={5}
-            headerIcons={(
+        <ExpandableSection
+            icon={(
                 <img
                     className={styles.sectorImage}
                     src={intervention.image_url}
-                    alt={intervention.title}
+                    alt=""
                 />
             )}
             heading={intervention.title_display}
-            withHeaderBorder
-            withoutWrapInHeader
-            headerDescription={(
-                <ListView
+            withCompactHeading
+            summary={(
+                <DataDisplayList
                     layout="grid"
-                    numPreferredGridColumns={showPeopleReached ? 3 : 2}
-                    minGridColumnSize="10rem"
+                    layoutOptions={{
+                        numPreferredColumns: showPeopleReached ? 3 : 2,
+                        minColumnSize: 'sm',
+                    }}
+                    variant="strong-value"
                 >
-                    <TextOutput
+                    <DataDisplay
                         label={strings.plannedOperationBudgetLabel}
                         value={intervention.budget}
                         valueType="number"
-                        strongValue
                     />
-                    <TextOutput
+                    <DataDisplay
                         label={strings.plannedOperationPeopleTargetedLabel}
                         value={intervention.person_targeted}
                         valueType="number"
-                        strongValue
                     />
                     {showPeopleReached && (
-                        <TextOutput
+                        <DataDisplay
                             label={strings.plannedOperationPeopleReachedLabel}
                             value={intervention.person_assisted}
                             valueType="number"
-                            strongValue
                         />
                     )}
-                </ListView>
+                </DataDisplayList>
             )}
-            empty={!hasIndicators && boxes.length === 0}
         >
-            <ListView layout="block">
+            <Section empty={!hasIndicators && boxes.length === 0}>
                 {hasIndicators && (
-                    <div
-                        className={_cs(
-                            styles.indicatorTable,
-                            !isApplication && styles.withActual,
-                        )}
-                    >
-                        <Label strong>
-                            {strings.plannedOperationIndicatorsLabel}
-                        </Label>
-                        <Label strong>
-                            {strings.plannedOperationTargetedLabel}
-                        </Label>
-                        {!isApplication && (
-                            <Label strong>
-                                {strings.plannedOperationActualsLabel}
-                            </Label>
-                        )}
-                        {intervention.indicators?.map((indicator) => (
-                            <Fragment key={indicator.id}>
-                                <Label className={styles.cell}>
-                                    {indicator.title}
-                                </Label>
-                                <NumberOutput
-                                    className={styles.cell}
-                                    value={indicator.target}
-                                />
-                                {!isApplication && (
-                                    <NumberOutput
-                                        className={styles.cell}
-                                        value={indicator.actual}
-                                    />
-                                )}
-                            </Fragment>
-                        ))}
-                    </div>
+                    <Table
+                        caption={strings.plannedOperationIndicatorsLabel}
+                        data={indicators}
+                        keySelector={indicatorKeySelector}
+                        columns={indicatorColumns}
+                    />
                 )}
-                {boxes.length > 0 && (
-                    <ListView
+                {pairedBoxes.length > 0 && (
+                    <DataDisplayList
                         layout="grid"
-                        // a lone box would otherwise keep an empty second
-                        // track beside it, since the grid uses auto-fill
-                        numPreferredGridColumns={boxes.length > 1 ? 2 : 1}
-                        spacing="sm"
+                        layoutOptions={{ numPreferredColumns: 2, minColumnSize: 'md' }}
                     >
-                        {boxes.map(({ key, heading, content }, index) => (
-                            <Container
+                        {pairedBoxes.map(({ key, heading, content }) => (
+                            <Box
                                 key={key}
-                                className={_cs(
-                                    boxes.length % 2 === 1
-                                        && index === boxes.length - 1
-                                        && styles.fullWidthBox,
-                                )}
-                                withPadding
-                                withDarkBackground
                                 heading={heading}
-                                headingLevel={6}
-                            >
-                                <ClampedContent
-                                    size="sm"
-                                    resetKey={content}
-                                >
-                                    <DescriptionText>
-                                        {content}
-                                    </DescriptionText>
-                                </ClampedContent>
-                            </Container>
+                                content={content}
+                            />
                         ))}
-                    </ListView>
+                    </DataDisplayList>
                 )}
-            </ListView>
-        </ExpandableContainer>
+                {isDefined(trailingBox) && (
+                    <Box
+                        heading={trailingBox.heading}
+                        content={trailingBox.content}
+                    />
+                )}
+            </Section>
+        </ExpandableSection>
     );
 }
 
@@ -296,36 +310,28 @@ export function Component() {
                 && !isTruthyString(summaryOfChange)}
         >
             {isTruthyString(summaryOfChange) && (
-                <Container
+                <Section
                     heading={isTruthyString(opsUpdateDate)
                         ? resolveToString(
                             strings.summaryOfUpdatesHeading,
                             { date: opsUpdateDate },
                         )
                         : strings.summaryOfUpdatesHeadingWithoutDate}
-                    withHeaderBorder
-                    withBackground
-                    withPadding
                 >
-                    <DescriptionText>
+                    <Description withLineBreaks>
                         {summaryOfChange}
-                    </DescriptionText>
-                </Container>
+                    </Description>
+                </Section>
             )}
             {showStrategySummary && (
                 <ListView layout="block">
                     <ListView
                         layout="grid"
-                        numPreferredGridColumns={2}
+                        layoutOptions={{ numPreferredColumns: 2, minColumnSize: 'md' }}
                     >
                         {isTruthyString(drefSummary?.operational_strategy) && (
-                            <Container
+                            <Card
                                 heading={strings.operationStrategyHeading}
-                                headingLevel={5}
-                                withHeaderBorder
-                                withShadow
-                                withBackground
-                                withPadding
                                 footer={(
                                     <DrefSummarySourceLabel
                                         source={drefSummary?.source}
@@ -333,19 +339,14 @@ export function Component() {
                                     />
                                 )}
                             >
-                                <DescriptionText>
+                                <Description withLineBreaks>
                                     {drefSummary?.operational_strategy}
-                                </DescriptionText>
-                            </Container>
+                                </Description>
+                            </Card>
                         )}
                         {isTruthyString(drefSummary?.people_centered_approach) && (
-                            <Container
+                            <Card
                                 heading={strings.peopleCentredApproachHeading}
-                                headingLevel={5}
-                                withHeaderBorder
-                                withShadow
-                                withBackground
-                                withPadding
                                 footer={(
                                     <DrefSummarySourceLabel
                                         source={drefSummary?.source}
@@ -353,73 +354,52 @@ export function Component() {
                                     />
                                 )}
                             >
-                                <DescriptionText>
+                                <Description withLineBreaks>
                                     {drefSummary?.people_centered_approach}
-                                </DescriptionText>
-                            </Container>
+                                </Description>
+                            </Card>
                         )}
                     </ListView>
                     <DrefSummaryDisclaimer multiple />
                 </ListView>
             )}
             {showEarlyActions && earlyActions?.map((action) => (
-                <Container
+                <Section
                     key={action.id}
                     heading={action.proposed_type_display}
-                    withHeaderBorder
-                    headerActions={(
-                        <ListView spacing="sm">
-                            <TextOutput
+                    actions={(
+                        <DataDisplayList
+                            layout="inline"
+                            variant="strong-value"
+                        >
+                            <DataDisplay
                                 label={strings.plannedOperationBudgetLabel}
                                 value={action.total_budget}
                                 valueType="number"
-                                strongValue
                             />
-                        </ListView>
+                        </DataDisplayList>
                     )}
                 >
-                    <ListView
-                        layout="block"
-                        spacing="xs"
-                    >
-                        {action.activities?.map((activity) => (
-                            <ExpandableContainer
-                                key={activity.id}
-                                heading={sectorMap?.[activity.sector]?.label}
-                                headingLevel={6}
-                                headerIcons={(
-                                    <SectorIcon
-                                        className={styles.sectorIcon}
-                                        sectorId={activity.sector}
-                                    />
-                                )}
-                                withPadding
-                                withShadow
-                                withBorder
-                                withHeaderBorder
-                            >
-                                <Container
-                                    heading={strings.proposedActionActivityHeading}
-                                    headingLevel={5}
-                                    withPadding
-                                    withDarkBackground
-                                    empty={isFalsyString(activity.activity)}
-                                >
-                                    <DescriptionText>
-                                        {activity.activity}
-                                    </DescriptionText>
-                                </Container>
-                            </ExpandableContainer>
-                        ))}
-                    </ListView>
-                </Container>
+                    {action.activities?.map((activity) => (
+                        <ExpandableSection
+                            key={activity.id}
+                            heading={sectorMap?.[activity.sector]?.label}
+                            icon={<SectorIcon sectorId={activity.sector} />}
+                            withCompactHeading
+                        >
+                            <DataDisplay
+                                label={strings.proposedActionActivityHeading}
+                                layout="block"
+                                surface="contrast"
+                                value={activity.activity}
+                                valueType="text"
+                            />
+                        </ExpandableSection>
+                    ))}
+                </Section>
             ))}
             {showPlannedOperations && (
-                <Container
-                    heading={strings.plannedOperationHeading}
-                    className={styles.plannedOperations}
-                    withHeaderBorder
-                >
+                <Section heading={strings.plannedOperationHeading}>
                     {plannedInterventions?.map((intervention) => (
                         <Intervention
                             key={intervention.id}
@@ -431,7 +411,7 @@ export function Component() {
                             ]?.description ?? undefined}
                         />
                     ))}
-                </Container>
+                </Section>
             )}
         </TabPage>
     );

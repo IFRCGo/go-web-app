@@ -4,6 +4,8 @@ import {
     createLinkColumn,
     createNumberColumn,
     createStringColumn,
+    ReducedListDisplay,
+    type ReducedListDisplayProps,
 } from '@ifrc-go/ui/next';
 import {
     isDefined,
@@ -22,6 +24,18 @@ type DomainColumnOptions = Pick<ColumnOptions, 'sortable' | 'defaultSortDirectio
 interface CountryLike {
     id: number;
     name?: string | null;
+}
+
+interface NamedLike {
+    id: number;
+    name?: string | null;
+}
+
+function namedIdSelector(item: NamedLike) {
+    return item.id;
+}
+function namedNameSelector(item: NamedLike) {
+    return item.name;
 }
 
 /** The pages of a country other than its main page */
@@ -133,6 +147,27 @@ export function createCountryListColumn<DATUM, KEY>(
         CountryListDisplay,
         (_, datum) => ({
             countries: countriesSelector(datum),
+            heading: title,
+        }),
+        { ...options, width: 'sm' },
+    );
+}
+
+/** Several named records, such as provinces, with the rest behind "and N more" */
+export function createNameListColumn<DATUM, KEY>(
+    id: string,
+    title: string,
+    itemsSelector: (datum: DATUM) => NamedLike[] | null | undefined,
+    options?: DomainColumnOptions,
+) {
+    return createElementColumn<DATUM, KEY, ReducedListDisplayProps<NamedLike>>(
+        id,
+        title,
+        ReducedListDisplay,
+        (_, datum) => ({
+            data: itemsSelector(datum),
+            keySelector: namedIdSelector,
+            labelSelector: namedNameSelector,
             heading: title,
         }),
         { ...options, width: 'sm' },

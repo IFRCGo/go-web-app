@@ -1,27 +1,19 @@
 import {
     useEffect,
+    useId,
     useRef,
     useState,
 } from 'react';
+import { useBooleanState } from '@ifrc-go/ui/hooks';
 import {
-    ChevronDownLineIcon,
-    ChevronUpLineIcon,
-} from '@ifrc-go/icons';
-import {
-    Button,
-    InlineLayout,
     ListView,
-} from '@ifrc-go/ui';
-import {
-    useBooleanState,
-    useTranslation,
-} from '@ifrc-go/ui/hooks';
+    MoreToggle,
+} from '@ifrc-go/ui/next';
 import {
     _cs,
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import i18n from './i18n.json';
 import styles from './styles.module.css';
 
 type Size = 'sm' | 'md' | 'lg';
@@ -33,35 +25,36 @@ const sizeToClassName: Record<Size, string | undefined> = {
 };
 
 interface Props {
-    className?: string;
-    contentClassName?: string;
     children?: React.ReactNode;
+    /** The height the content is cut to; defaults to md */
     size?: Size;
     // NOTE: the expanded state resets when this changes, so an instance that
     // gets re-used for different content does not stay expanded
     resetKey?: string | number | null;
 }
 
+/**
+ * Content cut to a height, with a "More" toggle when it overflows by more
+ * than a couple of lines; content that only just overflows shows in full
+ */
 function ClampedContent(props: Props) {
     const {
-        className,
-        contentClassName,
         children,
         size = 'md',
         resetKey,
     } = props;
 
-    const strings = useTranslation(i18n);
-
+    const contentId = useId();
     const [
         expanded,
         {
             setFalse: collapse,
-            toggle: toggleExpanded,
+            setValue: setExpanded,
         },
     ] = useBooleanState(false);
     const contentRef = useRef<HTMLDivElement>(null);
-    const [overflows, setOverflows] = useState(false);
+    // NOTE: undefined until measured, and kept cut meanwhile so long content does not flash in full
+    const [overflows, setOverflows] = useState<boolean>();
 
     useEffect(() => {
         collapse();
@@ -75,7 +68,12 @@ function ClampedContent(props: Props) {
         // embeds load lazily, viewport resizes reflow the text), so we
         // re-measure whenever the element's box changes instead of once
         const resizeObserver = new ResizeObserver(() => {
-            setOverflows(element.scrollHeight > element.clientHeight);
+            // NOTE: content that only just overflows is shown in full, as the
+            // toggle would take about as much room as what it hides
+            const style = getComputedStyle(element);
+            const clampHeight = parseFloat(style.getPropertyValue('--clamp-height'));
+            const tolerance = parseFloat(style.getPropertyValue('--clamp-tolerance'));
+            setOverflows(element.scrollHeight > clampHeight + tolerance);
         });
         resizeObserver.observe(element);
 
@@ -85,41 +83,26 @@ function ClampedContent(props: Props) {
     }, [resetKey, collapse]);
 
     return (
-        <ListView
-            layout="block"
-            className={_cs(styles.clampedContent, className)}
-        >
+        <ListView layout="block">
             <div
+                id={contentId}
                 ref={contentRef}
                 className={_cs(
                     styles.content,
-                    contentClassName,
-                    !expanded && styles.collapsed,
-                    !expanded && sizeToClassName[size],
+                    sizeToClassName[size],
+                    !expanded && overflows !== false && styles.collapsed,
                 )}
             >
                 {children}
             </div>
-            {/* NOTE: measuring against the collapsed box means overflows reads
-              * false once expanded, so the toggle is kept while expanded */}
-            {(overflows || expanded) && (
-                <InlineLayout
-                    after={(
-                        <Button
-                            styleVariant="action"
-                            name={undefined}
-                            onClick={toggleExpanded}
-                            textSize="sm"
-                            after={expanded
-                                ? <ChevronUpLineIcon />
-                                : <ChevronDownLineIcon />}
-                        >
-                            {expanded
-                                ? strings.clampedContentSeeLess
-                                : strings.clampedContentSeeMore}
-                        </Button>
-                    )}
-                />
+            {overflows && (
+                <ListView layoutOptions={{ align: 'end' }}>
+                    <MoreToggle
+                        expanded={expanded}
+                        onExpandedChange={setExpanded}
+                        controls={contentId}
+                    />
+                </ListView>
             )}
         </ListView>
     );

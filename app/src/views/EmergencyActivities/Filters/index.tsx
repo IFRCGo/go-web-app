@@ -2,8 +2,8 @@ import {
     useCallback,
     useState,
 } from 'react';
-import { MultiSelectInput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { SelectInput } from '@ifrc-go/ui/next';
 import {
     numericIdSelector,
     stringTitleSelector,
@@ -18,9 +18,10 @@ import {
     type SetValueArg,
 } from '@togglecorp/toggle-form';
 
-import CountryMultiSelectInput from '#components/domain/CountryMultiSelectInput';
-import DistrictMultiCountrySearchMultiSelectInput, { type DistrictItem } from '#components/domain/DistrictMultiCountrySearchMultiSelectInput';
-import NationalSocietyMultiSelectInput from '#components/domain/NationalSocietyMultiSelectInput';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import DistrictMultiCountrySearchSelectInput from '#components/next/domain/DistrictMultiCountrySearchSelectInput';
+import { type DistrictItem } from '#components/next/domain/DistrictSearchSelectInput';
+import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import type { GoApiResponse } from '#utils/restRequest';
 import { useRequest } from '#utils/restRequest';
@@ -97,25 +98,32 @@ function Filters(props: Props) {
         [onChange],
     );
 
+    // NOTE: the filters have no visible label, so the placeholder also names them
     return (
         <>
-            <NationalSocietyMultiSelectInput
+            <NationalSocietySelectInput
                 name="reporting_ns"
+                ariaLabel={strings.emergencyActivityFilterReportingNs}
                 placeholder={strings.emergencyActivityFilterReportingNs}
+                multiple
                 value={value.reporting_ns}
                 onChange={handleInputChange}
                 disabled={disabled}
             />
-            <NationalSocietyMultiSelectInput
+            <NationalSocietySelectInput
                 name="deployed_eru"
+                ariaLabel={strings.emergencyActivityFilterEru}
                 placeholder={strings.emergencyActivityFilterEru}
+                multiple
                 value={value.deployed_eru}
                 onChange={handleInputChange}
                 disabled={disabled}
             />
-            <MultiSelectInput
+            <SelectInput
                 name="sector"
+                ariaLabel={strings.emergencyActivityFilterSector}
                 placeholder={strings.emergencyActivityFilterSector}
+                multiple
                 options={emergencyProjectOptions?.sectors}
                 value={value.sector}
                 keySelector={numericIdSelector}
@@ -123,9 +131,11 @@ function Filters(props: Props) {
                 onChange={handleInputChange}
                 disabled={disabled || emergencyProjectOptionsPending}
             />
-            <MultiSelectInput
+            <SelectInput
                 name="status"
+                ariaLabel={strings.emergencyActivityFilterStatus}
                 placeholder={strings.emergencyActivityFilterStatus}
+                multiple
                 options={emergencyProjectStatusOptions}
                 value={value.status}
                 keySelector={emergencyProjectStatusSelector}
@@ -133,16 +143,20 @@ function Filters(props: Props) {
                 onChange={handleInputChange}
                 disabled={disabled}
             />
-            <CountryMultiSelectInput
+            <CountrySelectInput
                 name="country"
+                ariaLabel={strings.emergencyActivityFilterCountry}
                 placeholder={strings.emergencyActivityFilterCountry}
+                multiple
                 value={value.country}
                 onChange={handleCountryInputChange}
                 disabled={disabled}
             />
-            <DistrictMultiCountrySearchMultiSelectInput
-                placeholder={strings.emergencyActivityFilterDistrict}
+            <DistrictMultiCountrySearchSelectInput
                 name="districts"
+                ariaLabel={strings.emergencyActivityFilterDistrict}
+                placeholder={strings.emergencyActivityFilterDistrict}
+                multiple
                 disabled={isNotDefined(value.country) || disabled
                     || (isDefined(value.country) && value.country.length < 1)}
                 countryIds={value?.country}

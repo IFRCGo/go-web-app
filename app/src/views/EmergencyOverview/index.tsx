@@ -1,23 +1,22 @@
 import { useMemo } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { DownloadFillIcon } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    BlockView,
-    Container,
-    DateOutput,
+    Card,
+    DataDisplay,
+    DataDisplayList,
+    DateDisplay,
     Description,
-    DropdownMenu,
-    HtmlOutput,
-    InfoPopup,
-    InlineLayout,
-    KeyFigureView,
-    Label,
+    Dropdown,
+    HtmlDisplay,
+    KeyFigureCard,
     ListView,
     Message,
-    TextOutput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
-import { DescriptionText } from '@ifrc-go/ui/printable';
+    MoreInfo,
+    Section,
+    TabPage,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     resolveToComponent,
     resolveToString,
@@ -28,19 +27,17 @@ import {
     isFalsyString,
     isNotDefined,
     isTruthyString,
-    listToGroupList,
     listToMap,
 } from '@togglecorp/fujs';
 
-import ClampedContent from '#components/ClampedContent';
-import DrefSummaryDisclaimer from '#components/domain/DrefSummaryDisclaimer';
-import DrefSummarySourceLabel from '#components/domain/DrefSummarySourceLabel';
-import EmergencyLessonsLearnedFromPreviousOperations from '#components/domain/EmergencyLessonsLearnedFromPreviousOperations';
 import EmergencyOperationType from '#components/domain/EmergencyOperationType';
-import SeverityIndicator from '#components/domain/SeverityIndicator';
 import EventTimeline, { type EventTimelineItem } from '#components/EventTimeline';
-import Link from '#components/Link';
-import TabPage from '#components/TabPage';
+import ClampedContent from '#components/next/ClampedContent';
+import DrefSummaryDisclaimer from '#components/next/domain/DrefSummaryDisclaimer';
+import DrefSummarySourceLabel from '#components/next/domain/DrefSummarySourceLabel';
+import EmergencyLessonsLearnedFromPreviousOperations from '#components/next/domain/EmergencyLessonsLearnedFromPreviousOperations';
+import SeverityIndicator from '#components/next/domain/SeverityIndicator';
+import Link from '#components/next/Link';
 import useAuth from '#hooks/domain/useAuth';
 import useDisasterType from '#hooks/domain/useDisasterType';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -71,14 +68,31 @@ import CustomKeyFigure from './CustomKeyFigure';
 import EmergencyMap from './EmergencyMap';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 const IFRC_EMAIL_DOMAIN = 'ifrc.org';
+
+// NOTE: about the length that stays within the map's height beside it at two
+// fifths of the row
+const SHORT_SITUATIONAL_OVERVIEW_LENGTH = 1200;
+
+// NOTE: a field report summary is HTML, so its tags are left out of the count
+function getPlainTextLength(text: string | null | undefined) {
+    return text?.replace(/<[^>]*>/g, '').trim().length ?? 0;
+}
 
 // NOTE: the domain is compared whole rather than matched as a suffix, so a
 // look-alike domain such as "notifrc.org" is not grouped under IFRC
 function isIfrcEmail(email: string) {
     return email.slice(email.lastIndexOf('@') + 1).toLowerCase() === IFRC_EMAIL_DOMAIN;
+}
+
+interface DisplayContact {
+    id: string | number;
+    ctype: string;
+    name: string;
+    title: string;
+    email: string;
+    phone: string | null | undefined;
 }
 
 interface TimelineDocumentProps {
@@ -99,11 +113,39 @@ function TimelineDocument(props: TimelineDocumentProps) {
         <Link
             external
             href={url}
-            after={<DownloadFillIcon />}
-            spacing="lg"
+            download
         >
             {label}
         </Link>
+    );
+}
+
+interface TimelineFiguresProps {
+    targetedPopulation: number | null | undefined;
+    fundingRequirements: number | null | undefined;
+}
+
+function TimelineFigures(props: TimelineFiguresProps) {
+    const {
+        targetedPopulation,
+        fundingRequirements,
+    } = props;
+
+    const strings = useTranslation(i18n);
+
+    return (
+        <DataDisplayList variant="strong-value">
+            <DataDisplay
+                label={strings.timelineTargetedPopulationLabel}
+                value={targetedPopulation}
+                valueType="number"
+            />
+            <DataDisplay
+                label={strings.timelineFundingRequirementsLabel}
+                value={fundingRequirements}
+                valueType="number"
+            />
+        </DataDisplayList>
     );
 }
 
@@ -124,37 +166,19 @@ function TimelineDrefApplication(props: TimelineDrefApplicationProps) {
         fundingRequirements,
     } = props;
 
-    const strings = useTranslation(i18n);
-
     return (
-        <DropdownMenu
-            labelColorVariant="text"
-            labelStyleVariant="translucent"
-            withoutDropdownIcon
-            labelWithoutAdditionalInlinePadding
-            withoutPopupPadding
+        <Dropdown
             label={label}
-            preferredPopupWidth={26}
+            variant="tertiary"
+            popupSize="md"
         >
-            <Container
-                heading={popupHeading}
-                withHeaderBorder
-                withPadding
-            >
-                <TextOutput
-                    label={strings.timelineTargetedPopulationLabel}
-                    value={targetedPopulation}
-                    valueType="number"
-                    strongValue
+            <Section heading={popupHeading}>
+                <TimelineFigures
+                    targetedPopulation={targetedPopulation}
+                    fundingRequirements={fundingRequirements}
                 />
-                <TextOutput
-                    label={strings.timelineFundingRequirementsLabel}
-                    value={fundingRequirements}
-                    valueType="number"
-                    strongValue
-                />
-            </Container>
-        </DropdownMenu>
+            </Section>
+        </Dropdown>
     );
 }
 
@@ -401,6 +425,18 @@ export function Component() {
     // empty summary would leave a bare heading behind.
     const showSituationalOverview = showEmergencyMap
         || !isFalsyString(displayedSituationalOverview);
+    const showSituationalOverviewBesideMap = showEmergencyMap
+        && !isFalsyString(displayedSituationalOverview);
+    // NOTE: a short overview gives the map beside it more room
+    const isShortSituationalOverview = getPlainTextLength(displayedSituationalOverview)
+        < SHORT_SITUATIONAL_OVERVIEW_LENGTH;
+    const situationalOverviewContent = isDrefStage ? (
+        <Description withLineBreaks>
+            {displayedSituationalOverview}
+        </Description>
+    ) : (
+        <HtmlDisplay value={emergencyResponse?.summary} />
+    );
 
     // The new endpoint encodes the first field report's assistance flags on the
     // attached field_report via `first_fr_*` fields.
@@ -419,26 +455,16 @@ export function Component() {
 
     const emergencyContacts = emergencyResponse?.contacts;
 
-    const groupedContacts = useMemo(
-        () => {
-            interface DisplayContact {
-                id: string | number;
-                ctype: string;
-                name: string;
-                title: string;
-                email: string;
-                phone: string | null | undefined;
-            }
-
+    const displayContacts = useMemo(
+        (): DisplayContact[] => {
             // DREF-origin emergencies have no event/field-report contacts, so
             // fall back to the dref payload's contacts
             const eventContacts = (emergencyContacts && emergencyContacts.length > 0)
                 ? emergencyContacts
                 : latestFieldReport?.contacts;
 
-            let displayContacts: DisplayContact[] | undefined;
             if (eventContacts && eventContacts.length > 0) {
-                displayContacts = eventContacts
+                return eventContacts
                     .map((contact) => {
                         if (isNotDefined(contact) || isNotDefined(contact.ctype)) {
                             return undefined;
@@ -453,30 +479,34 @@ export function Component() {
                         };
                     })
                     .filter(isDefined);
-            } else {
-                // contacts edited in a revision are not synced back to the
-                // dref, so read the latest non-empty revision
-                displayContacts = [
-                    drefFinalReport?.dref_contacts,
-                    drefOpsUpdate?.dref_contacts,
-                    dref?.dref_contacts,
-                ].find((contacts) => isDefined(contacts) && contacts.length > 0);
             }
 
-            return listToGroupList(
-                displayContacts ?? [],
-                (contact) => (
-                    // FIXME: dref_contacts already carry their group in `ctype`
-                    // (IFRC Appeal Manager, National Society Contact, ...), so
-                    // those should be grouped on that instead of the email domain
-                    isIfrcEmail(contact.email)
-                        ? 'IFRC'
-                        : 'National Societies'
-                ),
-            );
+            // contacts edited in a revision are not synced back to the
+            // dref, so read the latest non-empty revision
+            return [
+                drefFinalReport?.dref_contacts,
+                drefOpsUpdate?.dref_contacts,
+                dref?.dref_contacts,
+            ].find((contacts) => isDefined(contacts) && contacts.length > 0) ?? [];
         },
         [emergencyContacts, latestFieldReport, dref, drefOpsUpdate, drefFinalReport],
     );
+
+    // FIXME: dref_contacts already carry their group in `ctype` (IFRC Appeal
+    // Manager, National Society Contact, ...), so those should be grouped on
+    // that instead of the email domain
+    const contactGroups = [
+        {
+            key: 'ifrc',
+            heading: strings.contactsIfrcHeading,
+            contacts: displayContacts.filter((contact) => isIfrcEmail(contact.email)),
+        },
+        {
+            key: 'nationalSocieties',
+            heading: strings.contactsNationalSocietiesHeading,
+            contacts: displayContacts.filter((contact) => !isIfrcEmail(contact.email)),
+        },
+    ].filter((group) => group.contacts.length > 0);
 
     const timelineEvents = useMemo(
         () => {
@@ -494,17 +524,16 @@ export function Component() {
                     date: new Date(dref.date_of_approval),
                     label: (
                         <>
-                            {/* FIXME: add new component/variant for this */}
-                            <div className={styles.primaryLabel}>
+                            <Text variant="brand" textSize="md">
                                 {strings.timelineImminentDrefStart}
-                            </div>
+                            </Text>
                             <TimelineDrefApplication
                                 label={strings.timelineImminentDrefApplication}
                                 popupHeading={resolveToComponent(
                                     strings.timelineImminentDrefApplicationPopupHeading,
                                     {
                                         date: (
-                                            <DateOutput
+                                            <DateDisplay
                                                 value={dref.date_of_approval}
                                             />
                                         ),
@@ -530,9 +559,9 @@ export function Component() {
                     key: `event-forecasted-${dref.id}`,
                     date: new Date(dref.hazard_date),
                     label: (
-                        <Label strong>
+                        <Text variant="strong">
                             {strings.timelineForecastedEvent}
-                        </Label>
+                        </Text>
                     ),
                 });
             }
@@ -544,16 +573,16 @@ export function Component() {
                         date: new Date(fr.report_date),
                         label: (
                             <>
-                                <Label strong>
+                                <Text variant="strong">
                                     {resolveToString(
                                         strings.timelineFieldReport,
                                         { fieldReportNumber: fr.fr_num ?? 1 },
                                     )}
-                                </Label>
+                                </Text>
                                 <Link
                                     to="fieldReportDetails"
                                     urlParams={{ fieldReportId: fr.id }}
-                                    withUnderline
+                                    variant="underline"
                                     withLinkIcon
                                 >
                                     {strings.timelineViewFieldReport}
@@ -572,9 +601,9 @@ export function Component() {
                         key: `ea-start-${emergencyResponse.id}`,
                         date: new Date(emergencyResponse.disaster_start_date),
                         label: (
-                            <Label strong>
+                            <Text variant="strong">
                                 {strings.timelineDisasterStart}
-                            </Label>
+                            </Text>
                         ),
                     });
                 }
@@ -584,9 +613,9 @@ export function Component() {
                         key: `ea-operation-start-${latestAppeal.id}`,
                         date: new Date(latestAppeal.start_date),
                         label: (
-                            <div className={styles.primaryLabel}>
+                            <Text variant="brand" textSize="md">
                                 {strings.timelineOperationStart}
-                            </div>
+                            </Text>
                         ),
                     });
                 }
@@ -599,11 +628,11 @@ export function Component() {
                         date: new Date(emergencyAppealDocuments.appeal.date),
                         label: (
                             <>
-                                <Label strong>
+                                <Text variant="strong">
                                     {isErpOnlyDrefAppeal
                                         ? strings.timelineDrefApplication
                                         : strings.timelineEmergencyAppealApplication}
-                                </Label>
+                                </Text>
                                 <TimelineDocument
                                     label={strings.timelineDownloadFile}
                                     url={emergencyAppealDocuments.appeal.url}
@@ -618,9 +647,9 @@ export function Component() {
                         key: `ea-operation-end-${latestAppeal.id}`,
                         date: new Date(latestAppeal.end_date),
                         label: (
-                            <div className={styles.primaryLabel}>
+                            <Text variant="brand" textSize="md">
                                 {strings.timelineOperationEnd}
-                            </div>
+                            </Text>
                         ),
                     });
                 }
@@ -631,11 +660,11 @@ export function Component() {
                         date: new Date(emergencyAppealDocuments.finalReport.date),
                         label: (
                             <>
-                                <Label strong>
+                                <Text variant="strong">
                                     {isErpOnlyDrefAppeal
                                         ? strings.timelineDrefFinalReport
                                         : strings.timelineEmergencyAppealFinalReport}
-                                </Label>
+                                </Text>
                                 <TimelineDocument
                                     label={strings.timelineDownloadFile}
                                     url={emergencyAppealDocuments.finalReport.url}
@@ -654,9 +683,9 @@ export function Component() {
                         key: `dref-event-start-${dref.id}`,
                         date: new Date(drefDisasterStartDate),
                         label: (
-                            <Label strong>
+                            <Text variant="strong">
                                 {strings.timelineDisasterStart}
-                            </Label>
+                            </Text>
                         ),
                     });
                 }
@@ -669,16 +698,16 @@ export function Component() {
                         date: new Date(dref.date_of_approval),
                         label: (
                             <>
-                                <div className={styles.primaryLabel}>
+                                <Text variant="brand" textSize="md">
                                     {strings.timelineOperationStart}
-                                </div>
+                                </Text>
                                 <TimelineDrefApplication
                                     label={strings.timelineDrefApplication}
                                     popupHeading={resolveToComponent(
                                         strings.timelineDrefApplicationPopupHeading,
                                         {
                                             date: (
-                                                <DateOutput
+                                                <DateDisplay
                                                     value={dref.date_of_approval}
                                                 />
                                             ),
@@ -706,12 +735,7 @@ export function Component() {
                             date: new Date(opsUpdateDate),
                             label: (
                                 <>
-                                    <DropdownMenu
-                                        labelColorVariant="text"
-                                        labelStyleVariant="translucent"
-                                        withoutDropdownIcon
-                                        labelWithoutAdditionalInlinePadding
-                                        withoutPopupPadding
+                                    <Dropdown
                                         label={resolveToString(
                                             strings.timelineOperationalUpdate,
                                             {
@@ -719,65 +743,39 @@ export function Component() {
                                                     opsUpdate.operational_update_number ?? 1,
                                             },
                                         )}
-                                        preferredPopupWidth={hasSummary ? 34 : 26}
+                                        variant="tertiary"
+                                        popupSize="md"
                                     >
-                                        <Container
+                                        <Section
                                             heading={resolveToComponent(
                                                 strings.timelineOperationalUpdatePopupHeading,
                                                 {
                                                     updateNumber:
                                                         opsUpdate.operational_update_number ?? 1,
                                                     date: (
-                                                        <DateOutput
+                                                        <DateDisplay
                                                             value={opsUpdateDate}
                                                         />
                                                     ),
                                                 },
                                             )}
-                                            withHeaderBorder
-                                            withPadding
-                                            withOverflow
-                                            withContentOverflow
                                         >
-                                            <BlockView
-                                                before={(
-                                                    <ListView
-                                                        layout="block"
-                                                        withSpacingOpticalCorrection
-                                                    >
-                                                        <TextOutput
-                                                            label={strings
-                                                                .timelineTargetedPopulationLabel}
-                                                            value={opsUpdate
-                                                                .total_targeted_population}
-                                                            valueType="number"
-                                                            strongValue
-                                                        />
-                                                        <TextOutput
-                                                            label={strings
-                                                                .timelineFundingRequirementsLabel}
-                                                            value={opsUpdate.total_dref_allocation}
-                                                            valueType="number"
-                                                            strongValue
-                                                        />
-                                                    </ListView>
-                                                )}
-                                                withBeforeSeparator={hasSummary}
-                                            >
-                                                {hasSummary && (
-                                                    <Container
-                                                        heading="Summary of Updates"
-                                                        headingLevel={6}
-                                                        spacing="sm"
-                                                    >
-                                                        <DescriptionText>
-                                                            {opsUpdate.summary_of_change}
-                                                        </DescriptionText>
-                                                    </Container>
-                                                )}
-                                            </BlockView>
-                                        </Container>
-                                    </DropdownMenu>
+                                            <TimelineFigures
+                                                targetedPopulation={opsUpdate
+                                                    .total_targeted_population}
+                                                fundingRequirements={opsUpdate
+                                                    .total_dref_allocation}
+                                            />
+                                            {hasSummary && (
+                                                <DataDisplay
+                                                    label="Summary of Updates"
+                                                    layout="block"
+                                                    value={opsUpdate.summary_of_change}
+                                                    valueType="text"
+                                                />
+                                            )}
+                                        </Section>
+                                    </Dropdown>
                                     <TimelineDocument
                                         label={resolveToString(
                                             strings.timelineOperationalUpdateDownload,
@@ -805,9 +803,9 @@ export function Component() {
                         key: 'end-of-dref-operations',
                         date: new Date(endDate),
                         label: (
-                            <div className={styles.primaryLabel}>
+                            <Text variant="brand" textSize="md">
                                 {strings.timelineOperationEnd}
-                            </div>
+                            </Text>
                         ),
                     });
                 }
@@ -821,46 +819,31 @@ export function Component() {
                         date: new Date(lastFinalReportUpdate),
                         label: (
                             <>
-                                <DropdownMenu
-                                    labelColorVariant="text"
-                                    labelStyleVariant="translucent"
-                                    withoutDropdownIcon
-                                    labelWithoutAdditionalInlinePadding
-                                    withoutPopupPadding
+                                <Dropdown
                                     label={strings.timelineDrefFinalReport}
-                                    preferredPopupWidth={22}
+                                    variant="tertiary"
+                                    popupSize="sm"
                                 >
-                                    <Container
+                                    <Section
                                         heading={resolveToComponent(
                                             strings.timelineDrefFinalReportPopupHeading,
                                             {
                                                 date: (
-                                                    <DateOutput
+                                                    <DateDisplay
                                                         value={lastFinalReportUpdate}
                                                     />
                                                 ),
                                             },
                                         )}
-                                        withHeaderBorder
-                                        withPadding
                                     >
-                                        <TextOutput
-                                            label={strings
-                                                .timelineTargetedPopulationLabel}
-                                            value={drefFinalReport
+                                        <TimelineFigures
+                                            targetedPopulation={drefFinalReport
                                                 .total_targeted_population}
-                                            valueType="number"
-                                            strongValue
+                                            fundingRequirements={drefFinalReport
+                                                .total_dref_allocation}
                                         />
-                                        <TextOutput
-                                            label={strings
-                                                .timelineFundingRequirementsLabel}
-                                            value={drefFinalReport.total_dref_allocation}
-                                            valueType="number"
-                                            strongValue
-                                        />
-                                    </Container>
-                                </DropdownMenu>
+                                    </Section>
+                                </Dropdown>
                                 <TimelineDocument
                                     label={strings.timelineDrefFinalReportDownload}
                                     url={drefDocumentUrls.finalReport}
@@ -945,360 +928,282 @@ export function Component() {
     }
 
     return (
-        <TabPage>
-            {showCreateDrefApplication && (
-                <InlineLayout
-                    after={(
-                        <Link
-                            to="newDrefApplicationForm"
-                            state={{ event: emergencyResponse.id }}
-                            colorVariant="primary"
-                            styleVariant="filled"
-                        >
-                            {strings.createDrefApplicationLink}
-                        </Link>
-                    )}
-                />
-            )}
-            {showKeyFigures && (
-                <Container
-                    heading={strings.emergencyKeyFiguresTitle}
-                    withHeaderBorder
-                >
-                    <ListView
-                        layout="grid"
-                        numPreferredGridColumns={5}
-                        spacing="sm"
+        <TabPage
+            actions={isFieldReportStage ? (
+                showCreateDrefApplication && (
+                    <Link
+                        to="newDrefApplicationForm"
+                        state={{ event: emergencyResponse.id }}
+                        variant="primary"
                     >
-                        {showEarlyWarningKeyFigures && (
-                            <>
-                                <KeyFigureView
-                                    label={strings.keyFigurePotentiallyAffectedLabel}
-                                    value={numPotentiallyAffected}
-                                    valueType="number"
-                                    withShadow
-                                />
-                                <KeyFigureView
-                                    label={strings.keyFigureHighestRiskLabel}
-                                    value={numHighestRisk}
-                                    valueType="number"
-                                    withShadow
-                                />
-                            </>
-                        )}
-                        {showEventKeyFigures && (
-                            <>
-                                <KeyFigureView
-                                    label={strings.keyFigureInjuredLabel}
-                                    value={numInjured}
-                                    valueType="number"
-                                    withShadow
-                                />
-                                <KeyFigureView
-                                    label={strings.keyFigureDeadLabel}
-                                    value={numDead}
-                                    valueType="number"
-                                    withShadow
-                                />
-                                <KeyFigureView
-                                    label={strings.keyFigureMissingLabel}
-                                    value={numMissing}
-                                    valueType="number"
-                                    withShadow
-                                />
-                                <KeyFigureView
-                                    label={strings.keyFigureAffectedLabel}
-                                    value={numAffected}
-                                    valueType="number"
-                                    withShadow
-                                />
-                                <KeyFigureView
-                                    label={strings.keyFigureDisplacedLabel}
-                                    value={numDisplaced}
-                                    valueType="number"
-                                    withShadow
-                                />
-                            </>
-                        )}
-                        {showCustomKeyFigures && customKeyFigures.map((keyFigure) => (
-                            <CustomKeyFigure
-                                key={keyFigure.id}
-                                keyFigure={keyFigure}
-                            />
-                        ))}
-                    </ListView>
-                </Container>
-            )}
-            {!isFieldReportStage && (
-                <InlineLayout
-                    after={(
-                        <ListView
-                            layout="block"
-                            withSpacingOpticalCorrection
-                        >
-                            <TextOutput
-                                label={strings.MDRCode}
-                                value={mdrCode}
-                                strongValue
-                            />
-                            <TextOutput
-                                label={strings.GLIDENumber}
-                                value={glideNumber}
-                                strongValue
-                            />
-                        </ListView>
-                    )}
-                />
-            )}
-            <Container
-                heading={strings.emergencyOverviewTitle}
-                headerActions={(
-                    <TextOutput
-                        label={strings.overviewLastUpdateLabel}
-                        value={emergencyResponse.updated_at}
-                        valueType="date"
-                        textSize="sm"
-                        withLightText
+                        {strings.createDrefApplicationLink}
+                    </Link>
+                )
+            ) : (
+                <DataDisplayList variant="strong-value">
+                    <DataDisplay
+                        label={strings.GLIDENumber}
+                        value={glideNumber}
+                        valueType="text"
                     />
-                )}
-                withHeaderBorder
-            >
-                <ListView
+                    <DataDisplay
+                        label={strings.MDRCode}
+                        value={mdrCode}
+                        valueType="text"
+                    />
+                </DataDisplayList>
+            )}
+        >
+            {showKeyFigures && (
+                <Section
+                    heading={strings.emergencyKeyFiguresTitle}
                     layout="grid"
-                    withSpacingOpticalCorrection
-                    numPreferredGridColumns={3}
+                    layoutOptions={{
+                        numPreferredColumns: 5,
+                        // NOTE: cards have visible edges, so their rows need no text correction
+                        withoutSpacingOpticalCorrection: true,
+                    }}
                 >
-                    <ListView layout="block">
-                        <TextOutput
-                            label={strings.overviewCountryLabel}
-                            value={country?.name}
-                            strongValue
+                    {showEarlyWarningKeyFigures && (
+                        <>
+                            <KeyFigureCard
+                                label={strings.keyFigurePotentiallyAffectedLabel}
+                                value={numPotentiallyAffected}
+                                textSize="xl"
+                            />
+                            <KeyFigureCard
+                                label={strings.keyFigureHighestRiskLabel}
+                                value={numHighestRisk}
+                                textSize="xl"
+                            />
+                        </>
+                    )}
+                    {showEventKeyFigures && (
+                        <>
+                            <KeyFigureCard
+                                label={strings.keyFigureInjuredLabel}
+                                value={numInjured}
+                                textSize="xl"
+                            />
+                            <KeyFigureCard
+                                label={strings.keyFigureDeadLabel}
+                                value={numDead}
+                                textSize="xl"
+                            />
+                            <KeyFigureCard
+                                label={strings.keyFigureMissingLabel}
+                                value={numMissing}
+                                textSize="xl"
+                            />
+                            <KeyFigureCard
+                                label={strings.keyFigureAffectedLabel}
+                                value={numAffected}
+                                textSize="xl"
+                            />
+                            <KeyFigureCard
+                                label={strings.keyFigureDisplacedLabel}
+                                value={numDisplaced}
+                                textSize="xl"
+                            />
+                        </>
+                    )}
+                    {showCustomKeyFigures && customKeyFigures.map((keyFigure) => (
+                        <CustomKeyFigure
+                            key={keyFigure.id}
+                            keyFigure={keyFigure}
                         />
-                        <TextOutput
-                            label={strings.disasterType}
-                            value={isFieldReportStage ? lfrDisasterTypeName : disasterType?.name}
-                            strongValue
-                        />
-                        {!isFieldReportStage && (
-                            <>
-                                <TextOutput
-                                    label={strings.overviewOperationTypeLabel}
-                                    value={isDefined(operationType) ? (
-                                        <EmergencyOperationType type={operationType} />
-                                    ) : undefined}
-                                    strongValue
-                                />
-                                <TextOutput
-                                    label={strings.disasterCategorization}
-                                    value={hasDisasterCategory ? (
-                                        <ListView
-                                            withWrap
-                                            withSpacingOpticalCorrection
-                                            spacing="2xs"
-                                        >
-                                            <SeverityIndicator
-                                                level={disasterCategoryLevel}
-                                            />
-                                            {disasterCategoryDisplay}
-                                            {emergencyResponse.ifrc_severity_level_update_date && (
-                                                <InfoPopup
-                                                    description={(
-                                                        <TextOutput
-                                                            label={strings
-                                                                .severityLevelUpdateDateLabel}
-                                                            value={
-                                                                emergencyResponse
-                                                                    .ifrc_severity_level_update_date
-                                                            }
-                                                            valueType="date"
-                                                        />
-                                                    )}
+                    ))}
+                </Section>
+            )}
+            <Section
+                heading={strings.emergencyOverviewTitle}
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 3 }}
+            >
+                <DataDisplayList variant="strong-value">
+                    <DataDisplay
+                        label={strings.overviewCountryLabel}
+                        value={country?.name}
+                        valueType="text"
+                    />
+                    <DataDisplay
+                        label={strings.disasterType}
+                        value={isFieldReportStage ? lfrDisasterTypeName : disasterType?.name}
+                        valueType="text"
+                    />
+                    {!isFieldReportStage && (
+                        <>
+                            <DataDisplay
+                                label={strings.overviewOperationTypeLabel}
+                                value={isDefined(operationType) ? (
+                                    <EmergencyOperationType type={operationType} />
+                                ) : undefined}
+                            />
+                            <DataDisplay
+                                label={strings.disasterCategorization}
+                                value={hasDisasterCategory ? (
+                                    <ListView
+                                        spacing="2xs"
+                                        layoutOptions={{ wrap: true }}
+                                    >
+                                        <SeverityIndicator
+                                            level={disasterCategoryLevel}
+                                        />
+                                        {disasterCategoryDisplay}
+                                        {emergencyResponse.ifrc_severity_level_update_date && (
+                                            <MoreInfo heading={strings.disasterCategorization}>
+                                                <DataDisplay
+                                                    label={strings.severityLevelUpdateDateLabel}
+                                                    value={
+                                                        emergencyResponse
+                                                            .ifrc_severity_level_update_date
+                                                    }
+                                                    valueType="date"
+                                                    variant="plain"
                                                 />
-                                            )}
-                                        </ListView>
-                                    ) : undefined}
-                                    strongValue
-                                />
-                            </>
-                        )}
-                    </ListView>
-                    <ListView layout="block">
-                        <TextOutput
-                            label={strings.startDate}
+                                            </MoreInfo>
+                                        )}
+                                    </ListView>
+                                ) : undefined}
+                            />
+                        </>
+                    )}
+                </DataDisplayList>
+                <DataDisplayList variant="strong-value">
+                    <DataDisplay
+                        label={strings.startDate}
+                        valueType="date"
+                        value={startDate}
+                    />
+                    {isDrefStage && (
+                        <DataDisplay
+                            label={strings.endDate}
                             valueType="date"
-                            value={startDate}
-                            strongValue
+                            value={drefEndDate}
                         />
-                        {isDrefStage && (
-                            <TextOutput
-                                label={strings.endDate}
-                                valueType="date"
-                                value={drefEndDate}
-                                strongValue
-                            />
-                        )}
-                        {isFieldReportStage && (
-                            <>
-                                <TextOutput
-                                    label={strings.overviewDREFLabel}
-                                    value={isDefined(latestFieldReport?.dref)
-                                        ? requestMap?.[latestFieldReport.dref]
-                                        : undefined}
-                                    strongValue
-                                />
-                                <TextOutput
-                                    label={strings.overviewEmergencyAppealLabel}
-                                    value={isDefined(latestFieldReport?.appeal)
-                                        ? requestMap?.[latestFieldReport.appeal]
-                                        : undefined}
-                                    strongValue
-                                />
-                            </>
-                        )}
-                        {isDrefStage && (
-                            <TextOutput
-                                label={strings.overviewEmergencyAppealLabel}
-                                value={isDefined(dref?.emergency_appeal_planned)
-                                    // NOTE: in api_request_choices, 2 is
-                                    // 'Planned' and 0 is 'No'
-                                    ? requestMap?.[dref.emergency_appeal_planned ? 2 : 0]
+                    )}
+                    {isFieldReportStage && (
+                        <>
+                            <DataDisplay
+                                label={strings.overviewDREFLabel}
+                                value={isDefined(latestFieldReport?.dref)
+                                    ? requestMap?.[latestFieldReport.dref]
                                     : undefined}
-                                strongValue
+                                valueType="text"
                             />
-                        )}
-                        <TextOutput
-                            label={strings.visibility}
-                            value={isDefined(emergencyResponse.visibility)
-                                ? visibilityMap?.[emergencyResponse.visibility]
-                                : '--'}
-                            strongValue
+                            <DataDisplay
+                                label={strings.overviewEmergencyAppealLabel}
+                                value={isDefined(latestFieldReport?.appeal)
+                                    ? requestMap?.[latestFieldReport.appeal]
+                                    : undefined}
+                                valueType="text"
+                            />
+                        </>
+                    )}
+                    {isDrefStage && (
+                        <DataDisplay
+                            label={strings.overviewEmergencyAppealLabel}
+                            value={isDefined(dref?.emergency_appeal_planned)
+                                // NOTE: in api_request_choices, 2 is
+                                // 'Planned' and 0 is 'No'
+                                ? requestMap?.[dref.emergency_appeal_planned ? 2 : 0]
+                                : undefined}
+                            valueType="text"
                         />
-                    </ListView>
-                    <ListView layout="block">
-                        <TextOutput
-                            label={strings.assistanceRequestedByGovernment}
-                            valueType="boolean"
-                            value={assistanceIsRequestedByCountry}
-                            strongValue
-                        />
-                        <TextOutput
-                            label={strings.assistanceRequestedByNS}
-                            valueType="boolean"
-                            value={assistanceIsRequestedByNS}
-                            strongValue
-                        />
-                    </ListView>
-                </ListView>
-            </Container>
-
+                    )}
+                    <DataDisplay
+                        label={strings.visibility}
+                        value={isDefined(emergencyResponse.visibility)
+                            ? visibilityMap?.[emergencyResponse.visibility]
+                            : '--'}
+                        valueType="text"
+                    />
+                </DataDisplayList>
+                <DataDisplayList variant="strong-value">
+                    <DataDisplay
+                        label={strings.assistanceRequestedByGovernment}
+                        valueType="boolean"
+                        value={assistanceIsRequestedByCountry}
+                    />
+                    <DataDisplay
+                        label={strings.assistanceRequestedByNS}
+                        valueType="boolean"
+                        value={assistanceIsRequestedByNS}
+                    />
+                </DataDisplayList>
+            </Section>
             {isDefined(timelineEvents) && timelineEvents.length > 0 && (
-                <Container
-                    heading={strings.operationalTimelineTitle}
-                    withHeaderBorder
-                >
+                <Section heading={strings.operationalTimelineTitle}>
                     <EventTimeline
                         events={timelineEvents}
                     />
-                </Container>
+                </Section>
             )}
             {showLearnings && (
-                <Container
-                    heading={strings.learningsFromOperationTitle}
-                    withHeaderBorder
-                >
+                <Section heading={strings.learningsFromOperationTitle}>
                     <ListView
                         layout="grid"
-                        numPreferredGridColumns={2}
+                        layoutOptions={{ numPreferredColumns: 2, minColumnSize: 'md' }}
                     >
                         {isTruthyString(drefSummary?.challenges_identified) && (
-                            <Container
-                                heading={strings.challengesIdentifiedHeading}
-                                headingLevel={5}
-                                withHeaderBorder
-                                withShadow
-                                withBackground
-                                withPadding
-                            >
-                                <DescriptionText>
+                            <Card heading={strings.challengesIdentifiedHeading}>
+                                <Description withLineBreaks>
                                     {drefSummary?.challenges_identified}
-                                </DescriptionText>
-                            </Container>
+                                </Description>
+                            </Card>
                         )}
                         {isTruthyString(drefSummary?.lessons_learned) && (
-                            <Container
-                                heading={strings.lessonsLearnedHeading}
-                                headingLevel={5}
-                                withHeaderBorder
-                                withShadow
-                                withBackground
-                                withPadding
-                            >
-                                <DescriptionText>
+                            <Card heading={strings.lessonsLearnedHeading}>
+                                <Description withLineBreaks>
                                     {drefSummary?.lessons_learned}
-                                </DescriptionText>
-                            </Container>
+                                </Description>
+                            </Card>
                         )}
                     </ListView>
                     <DrefSummaryDisclaimer multiple />
-                </Container>
+                </Section>
             )}
             {showSituationalOverview && (
-                <Container
+                <Section
                     heading={strings.situationalOverviewTitle}
-                    withHeaderBorder
+                    layout="grid"
+                    layoutOptions={showSituationalOverviewBesideMap ? {
+                        columnProportions: isShortSituationalOverview ? [2, 3] : [1, 1],
+                        minColumnSize: 'md',
+                    } : {
+                        numPreferredColumns: 1,
+                    }}
                 >
                     {/* FIXME(frozenhelium): handle condition where there is no summary */}
-                    <ListView
-                        layout="grid"
-                        gridContentClassName={styles.situationalOverviewContent}
-                        numPreferredGridColumns={isFalsyString(displayedSituationalOverview)
-                            || !showEmergencyMap ? 1 : 2}
-                    >
-                        <ListView layout="block">
+                    <ListView layout="block">
+                        {showSituationalOverviewSummary && (isAnticipatoryPhase ? (
+                            <Description
+                                textSize="sm"
+                                variant="light"
+                            >
+                                {strings.situationalOverviewSourceImminent}
+                            </Description>
+                        ) : (
+                            <DrefSummarySourceLabel
+                                source={drefSummary?.source}
+                                section={strings.situationalOverviewSource}
+                            />
+                        ))}
+                        {/* NOTE: the clamp keeps the text level with the map */}
+                        {showEmergencyMap ? (
                             <ClampedContent
                                 size="lg"
                                 resetKey={displayedSituationalOverview}
                             >
-                                {isDrefStage && (
-                                    // Description collapses the summaries'
-                                    // blank-line paragraph breaks
-                                    <DescriptionText>
-                                        {displayedSituationalOverview}
-                                    </DescriptionText>
-                                )}
-                                {!isDrefStage && (
-                                    <HtmlOutput
-                                        value={emergencyResponse.summary}
-                                    />
-                                )}
+                                {situationalOverviewContent}
                             </ClampedContent>
-                            {showSituationalOverviewSummary && (
-                                <ListView
-                                    layout="block"
-                                    spacing="2xs"
-                                >
-                                    {isAnticipatoryPhase ? (
-                                        <Description
-                                            textSize="sm"
-                                            withLightText
-                                        >
-                                            {strings.situationalOverviewSourceImminent}
-                                        </Description>
-                                    ) : (
-                                        <DrefSummarySourceLabel
-                                            source={drefSummary?.source}
-                                            section={strings.situationalOverviewSource}
-                                        />
-                                    )}
-                                    <DrefSummaryDisclaimer />
-                                </ListView>
-                            )}
-                        </ListView>
-                        {showEmergencyMap && (
-                            <EmergencyMap event={emergencyResponse} />
-                        )}
+                        ) : situationalOverviewContent}
+                        {showSituationalOverviewSummary && <DrefSummaryDisclaimer />}
                     </ListView>
-                </Container>
+                    {showEmergencyMap && (
+                        <EmergencyMap event={emergencyResponse} />
+                    )}
+                </Section>
             )}
             {isFieldReportStage
                 && isDefined(country) && (
@@ -1310,120 +1215,87 @@ export function Component() {
             {isDefined(emergencyResponse?.links)
                 && emergencyResponse.links.length > 0
                 && (
-                    <Container
+                    <Section
                         heading={strings.linksTitle}
-                        withHeaderBorder
+                        layout="grid"
+                        layoutOptions={{ minColumnSize: 'md' }}
                     >
-                        <ListView
-                            layout="grid"
-                            withSpacingOpticalCorrection
-                        >
-                            {emergencyResponse.links.map((link) => (
-                                <ListView
-                                    key={link.id}
-                                    layout="block"
-                                    withSpacingOpticalCorrection
-                                    spacing="sm"
+                        {emergencyResponse.links.map((link) => (
+                            <ListView
+                                key={link.id}
+                                layout="block"
+                                spacing="sm"
+                            >
+                                <Link
+                                    href={link.url}
+                                    external
                                 >
-                                    <Link
-                                        href={link.url}
-                                        external
-                                        withLinkIcon
-                                    >
-                                        {link.title}
-                                    </Link>
-                                    <Description
-                                        textSize="sm"
-                                        withLightText
-                                    >
-                                        {link.description}
-                                    </Description>
-                                </ListView>
-                            ))}
-                        </ListView>
-                    </Container>
+                                    {link.title}
+                                </Link>
+                                <Description
+                                    textSize="sm"
+                                    variant="light"
+                                >
+                                    {link.description}
+                                </Description>
+                            </ListView>
+                        ))}
+                    </Section>
                 )}
-            {isDefined(groupedContacts) && Object.keys(groupedContacts).length > 0
-                && (
-                    <Container
-                        heading={strings.contactsTitle}
-                        withHeaderBorder
-                    >
-                        <ListView layout="block">
-                            {/* FIXME: lets not use Object.entries here */}
-                            {Object.entries(groupedContacts).map(([contactGroup, contacts]) => (
-                                <Container
-                                    key={contactGroup}
-                                    heading={contactGroup}
-                                    headingLevel={5}
+            {contactGroups.length > 0 && (
+                <Section
+                    heading={strings.contactsTitle}
+                    contentSpacing="xl"
+                >
+                    {contactGroups.map((group) => (
+                        <Section
+                            key={group.key}
+                            heading={group.heading}
+                            layout="grid"
+                            layoutOptions={{ numPreferredColumns: 4, minColumnSize: 'md' }}
+                        >
+                            {group.contacts.map((contact) => (
+                                <Card
+                                    key={contact.id}
+                                    heading={contact.name}
+                                    withCompactHeading
+                                    withoutHeaderBorder
                                 >
+                                    <ListView layout="block" spacing="3xs">
+                                        <Description>{contact.title}</Description>
+                                        <Description textSize="sm" variant="light">
+                                            {contact.ctype}
+                                        </Description>
+                                    </ListView>
                                     <ListView
-                                        layout="grid"
-                                        numPreferredGridColumns={4}
+                                        layout="block"
                                         spacing="sm"
                                     >
-                                        {contacts.map((contact) => (
-                                            <Container
-                                                key={contact.id}
-                                                headingLevel={6}
-                                                heading={contact.name}
-                                                withPadding
-                                                withShadow
-                                                withBackground
+                                        {isTruthyString(contact.email) && (
+                                            <Link
+                                                href={`mailto:${contact.email}`}
+                                                variant="underline"
+                                                withEllipsis
                                             >
-                                                <ListView
-                                                    layout="block"
-                                                    withSpacingOpticalCorrection
-                                                >
-                                                    <Description
-                                                        textSize="sm"
-                                                        withLightText
-                                                    >
-                                                        {contact.title}
-                                                    </Description>
-                                                    <ListView
-                                                        layout="block"
-                                                        withSpacingOpticalCorrection
-                                                        spacing="sm"
-                                                    >
-                                                        <Description
-                                                            textSize="sm"
-                                                            withLightText
-                                                        >
-                                                            {contact.ctype}
-                                                        </Description>
-                                                        {isTruthyString(contact.email) && (
-                                                            <Link
-                                                                href={`mailto:${contact.email}`}
-                                                                external
-                                                                withLinkIcon
-                                                                textSize="sm"
-                                                                withEllipsizedContent
-                                                            >
-                                                                {contact.email}
-                                                            </Link>
-                                                        )}
-                                                        {isTruthyString(contact.phone) && (
-                                                            <Link
-                                                                href={`tel:${contact.phone}`}
-                                                                withLinkIcon
-                                                                external
-                                                                textSize="sm"
-                                                                withEllipsizedContent
-                                                            >
-                                                                {contact.phone}
-                                                            </Link>
-                                                        )}
-                                                    </ListView>
-                                                </ListView>
-                                            </Container>
-                                        ))}
+                                                {contact.email}
+                                            </Link>
+                                        )}
+                                        {isTruthyString(contact.phone) && (
+                                            <Link
+                                                href={`tel:${contact.phone}`}
+                                                variant="underline"
+                                                withEllipsis
+                                            >
+                                                {contact.phone}
+                                            </Link>
+                                        )}
                                     </ListView>
-                                </Container>
+                                </Card>
                             ))}
-                        </ListView>
-                    </Container>
-                )}
+                        </Section>
+                    ))}
+                </Section>
+            )}
         </TabPage>
     );
 }

@@ -1,14 +1,14 @@
-import {
-    useMemo,
-    useState,
-} from 'react';
-import { Container } from '@ifrc-go/ui';
+import { useState } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Section,
+    Text,
+} from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 import { isNotDefined } from '@togglecorp/fujs';
 
-import OpsLearningKeyInsights from '#components/domain/OpsLearningKeyInsights';
-import Link from '#components/Link';
+import OpsLearningKeyInsights from '#components/next/domain/OpsLearningKeyInsights';
+import Link from '#components/next/Link';
 import { PER_LEARNING_LESSONS_LEARNED } from '#utils/constants';
 import {
     getOpsLearningRouteState,
@@ -32,6 +32,7 @@ interface Props {
     disasterType: number | null | undefined;
 }
 
+/** The key insights from the lessons learned in a country's previous operations */
 function EmergencyLessonsLearnedFromPreviousOperations(props: Props) {
     const {
         country,
@@ -71,60 +72,56 @@ function EmergencyLessonsLearnedFromPreviousOperations(props: Props) {
         preserveResponse: true,
     });
 
-    const emptyMessage = useMemo(
-        () => resolveToComponent(
-            strings.emptyMessage,
-            {
-                link: (
-                    <Link
-                        to="operationalLearning"
-                        // NOTE: this country has no learnings, so only the hazard type is kept
-                        state={getOpsLearningRouteState({ disasterType })}
-                        withUnderline
-                    >
-                        {strings.emptyMessageLinkLabel}
-                    </Link>
-                ),
-            },
-        ),
-        [strings.emptyMessage, strings.emptyMessageLinkLabel, disasterType],
+    const emptyMessage = resolveToComponent(
+        strings.emergencyLessonsLearnedEmptyMessage,
+        {
+            link: (
+                <Link
+                    to="operationalLearning"
+                    // NOTE: this country has no learnings, so only the hazard type is kept
+                    state={getOpsLearningRouteState({ disasterType })}
+                    variant="underline"
+                >
+                    {strings.emergencyLessonsLearnedLinkLabel}
+                </Link>
+            ),
+        },
     );
 
     return (
-        <Container
-            heading={strings.heading}
-            withHeaderBorder
+        <Section
+            heading={strings.emergencyLessonsLearnedHeading}
             pending={summaryPending || summaryResponse?.status === SUMMARY_STATUS_PENDING}
             errored={summaryResponse?.status === SUMMARY_STATUS_FAILED}
             // FIXME(frozenhelium): it should be enough to only check insight 1
             empty={isNotDefined(summaryResponse?.insights1_title)
                 && isNotDefined(summaryResponse?.insights2_title)
                 && isNotDefined(summaryResponse?.insights3_title)}
-            emptyMessage={emptyMessage}
+            messages={{ empty: emptyMessage }}
         >
             <OpsLearningKeyInsights
                 opsLearningSummaryResponse={summaryResponse}
                 beforeDisclaimer={(
-                    <div>
+                    <Text>
                         {resolveToComponent(
-                            strings.viewMoreMessage,
+                            strings.emergencyLessonsLearnedViewMoreMessage,
                             {
                                 link: (
                                     <Link
                                         to="operationalLearning"
                                         state={getOpsLearningRouteState({ country, disasterType })}
-                                        withUnderline
+                                        variant="underline"
                                         withLinkIcon
                                     >
-                                        {strings.emptyMessageLinkLabel}
+                                        {strings.emergencyLessonsLearnedLinkLabel}
                                     </Link>
                                 ),
                             },
                         )}
-                    </div>
+                    </Text>
                 )}
             />
-        </Container>
+        </Section>
     );
 }
 

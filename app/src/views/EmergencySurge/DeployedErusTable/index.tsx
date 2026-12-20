@@ -2,16 +2,14 @@ import {
     useCallback,
     useMemo,
 } from 'react';
-import {
-    Container,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createNumberColumn,
     createStringColumn,
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
     numericIdSelector,
     resolveToComponent,
 } from '@ifrc-go/ui/utils';
@@ -20,10 +18,11 @@ import {
     listToMap,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
-import { createLinkColumn } from '#utils/domain/tableHelpers';
+import { createCountryColumn } from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     useRequest,
@@ -40,17 +39,17 @@ interface Props {
 export default function DeployedErusTable(props: Props) {
     const { emergencyId } = props;
     const strings = useTranslation(i18n);
+    const getRouteHref = useRouteHref();
+    const filterState = useFilterState<object>({
+        filter: {},
+        pageSize: 10,
+    });
     const {
-        page,
-        setPage,
         sortState,
         ordering,
         limit,
         offset,
-    } = useFilterState<object>({
-        filter: {},
-        pageSize: 10,
-    });
+    } = filterState;
 
     const {
         deployments_eru_type,
@@ -99,63 +98,56 @@ export default function DeployedErusTable(props: Props) {
                 strings.eruTableName,
                 (item) => item.eru_owner.national_society_country.society_name
                     ?? item.eru_owner.national_society_country.name,
-                { sortable: true },
+                {
+                    sortable: true,
+                    stretch: true,
+                },
             ),
             createStringColumn<EruTableItem, number>(
                 'type',
                 strings.eruTableType,
                 (item) => getEruType(item.type),
-                { sortable: true },
+                {
+                    sortable: true,
+                    width: 'sm',
+                },
             ),
             createNumberColumn<EruTableItem, number>(
                 'units',
                 strings.eruTablePersonnel,
                 (item) => item.units,
-                { sortable: true },
+                {
+                    sortable: true,
+                },
             ),
             createNumberColumn<EruTableItem, number>(
                 'equipment_units',
                 strings.eruTableEquipment,
                 (item) => item.equipment_units,
-                { sortable: true },
+                {
+                    sortable: true,
+                },
             ),
-            createLinkColumn<EruTableItem, number>(
+            createCountryColumn<EruTableItem, number>(
                 'deployed_to__society_name',
                 strings.eruTableCountry,
-                (item) => item.deployed_to.name,
-                (item) => ({
-                    to: 'countriesLayout',
-                    urlParams: {
-                        countryId: item.deployed_to?.id,
-                    },
-                }),
-                { sortable: true },
-            ),
-            createLinkColumn<EruTableItem, number>(
-                'event__name',
-                strings.eruTableEmergency,
-                (item) => item.event?.name,
-                (item) => ({
-                    to: 'emergenciesLayout',
-                    urlParams: {
-                        emergencyId: item.event?.id,
-                    },
-                }),
+                (item) => item.deployed_to,
+                getRouteHref,
                 { sortable: true },
             ),
         ]),
         [
+            getRouteHref,
             strings.eruTableName,
             strings.eruTableType,
             strings.eruTablePersonnel,
             strings.eruTableEquipment,
             strings.eruTableCountry,
-            strings.eruTableEmergency,
             getEruType,
         ],
     );
 
-    const containerHeading = resolveToComponent(
+    const heading = resolveToComponent(
         strings.containerHeading,
         {
             count: eruResponse?.count ?? 0,
@@ -163,36 +155,31 @@ export default function DeployedErusTable(props: Props) {
     );
 
     return (
-        <Container
-            heading={containerHeading}
-            withHeaderBorder
-            headerActions={(
+        <Section
+            heading={heading}
+            actions={(
                 <Link
                     to="allDeployedEmergencyResponseUnits"
                     withLinkIcon
-                    withUnderline
+                    variant="underline"
                 >
                     {strings.deployedErusViewAll}
                 </Link>
             )}
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={eruResponse?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
+            list={{
+                state: filterState,
+                response: eruResponse,
+                pending: eruPending,
+            }}
         >
-            <SortContext.Provider value={sortState}>
-                <Table
-                    filtered={false}
-                    pending={eruPending}
-                    data={eruResponse?.results}
-                    keySelector={numericIdSelector}
-                    columns={columns}
-                />
-            </SortContext.Provider>
-        </Container>
+            <Table
+                caption={heading}
+                data={eruResponse?.results}
+                keySelector={numericIdSelector}
+                columns={columns}
+                sorting={sortState.sorting}
+                onSortingChange={sortState.setSorting}
+            />
+        </Section>
     );
 }
