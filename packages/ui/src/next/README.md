@@ -8,7 +8,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 
 | Entry point | Holds | Used by |
 |---|---|---|
-| `@ifrc-go/ui/next` | Exposed components: layouts (`ListView`, `InlineView`), container flavours (`Page`, `TabPage`, `Section`, `Card`, `FormSection`, `FieldGroup`, `ExpandableSection`, `Dialog`), text, values, actions, inputs, filters (`FilterBar`), tables, charts, feedback, navigation, and helpers such as `useListState` and `useRepeatableList` | Views |
+| `@ifrc-go/ui/next` | Exposed components: layouts (`ListView`, `InlineView`), container flavours (`Page`, `TabPage`, `Section`, `Card`, `FormSection`, `FieldGroup`, `ExpandableSection`, `Dialog`), lists of records (`ListItem`, `FactGroup`, `DrillDownList`), text, values, actions, inputs, filters (`FilterBar`), tables, charts, feedback, navigation, and helpers such as `useListState` and `useRepeatableList` | Views |
 | `@ifrc-go/ui/next/base` | Building blocks: `Raw*` primitives and `*Layout` parts (`ButtonLayout`, `ContainerLayout`, `InputContainer`, `TableLayout`, ...) | The library itself, and app wrappers in `app/src/components/**` |
 | `@ifrc-go/ui/next/print` | The print family for exports: `PrintPage`, `PrintSection`, `PrintHeading`, `PrintTableOfContents`, `PrintGrid`, `PrintCell`, `PrintDataDisplay`, `PrintDescription`, `PrintDiffText`, `PrintImage`, `PrintLink`, `PrintSignature` | Export views, the app's `PrintPage` wrapper and the app's print components |
 
@@ -67,12 +67,18 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 - Filters apply as they change, and Clear Filters shows while a filter is set. With `onApply`, the inputs wait for Apply Filters, which is enabled while `withUnappliedChanges` is set; Clear Filters then always shows, disabled while no filter is set.
 - `selectedFilters` shows the applied filters as tags that each remove their filter.
 
+### Lists of records
+
+- Records inside a panel or a card are `ListItem`s in a block `ListView` with `withSeparators`: the flat counterpart of a `Card`. A `ListItem`'s `details` open on demand with the More toggle (`MoreToggle`, which also opens clamped content elsewhere).
+- `FactGroup` holds the facts about one part of a record (one activity of a project, say) under its name.
+- `DrillDownList` holds `DrillDownItem`s that open into their details in place of the list, such as the events in a panel beside a map. While an item is open, the view passes only that item to the list; its back button brings the list back.
+
 ### Text, figures and charts
 
 - A note, such as how a summary was made, is a light `Description` with an `icon`: the icon is a size larger than the text and the lines wrap beside it.
 - `SourceDisplay` credits the data of a section, chart or table on a quiet "Source:" line (`withMultipleSources` for "Sources:"); `LastUpdated` gives a small last-updated date for a heading row.
 - `KeyFigure` and `KeyFigureCard` show `pending` with a spinner in place of the value, so the figure keeps its size.
-- A `BarChart` label keeps to one line, cut short with its full text on hover, so every row has the same height. A `Legend` puts its label above the items (`block`) or before them on one line (`inline`).
+- A `BarChart` label keeps to one line, cut short with its full text on hover, so every row has the same height. A `Legend` puts its label above the items (`block`) or before them on one line (`inline`). `MonthRangeChart` shows periods that recur each year, such as seasons, in named bands.
 
 ### Change highlighting
 
