@@ -1,152 +1,181 @@
-import { useState } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    _cs,
-    isDefined,
-} from '@togglecorp/fujs';
+    LegendItem,
+    ListView,
+    ProgressBar,
+    RadioInput,
+    Text,
+} from '@ifrc-go/ui/next';
+import { resolveToString } from '@ifrc-go/ui/utils';
+import { isDefined } from '@togglecorp/fujs';
+
+import {
+    PER_PHASE_ACTION,
+    PER_PHASE_ASSESSMENT,
+    PER_PHASE_OVERVIEW,
+} from '#utils/domain/per';
+
+import { type SummaryKpiKey } from '../PERSummaryDashboard/dataHandler';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 interface KPI {
-    /**
-     * Unique identifier for the KPI
-     */
-    key: string;
-
-    /**
-     * Numeric value to display
-     */
+    key: SummaryKpiKey;
     value: number;
-
-    /**
-     * Description text below the value
-     */
-    description: string;
-
-    /**
-     * Optional color for the value and underline
-     */
+    /** The colour of the phase the figure counts */
     color?: string;
 }
 
 interface Props {
-    /**
-     * Array of KPI items to display
-     */
     kpis: KPI[];
-
-    /**
-     * Whether to disable tab interaction
-     * @default false
-     */
-    disableTabs?: boolean;
-
-    /**
-     * Callback when a tab is clicked
-     */
-    onTabClick?: (key: string) => void;
-
-    /**
-     * Controlled active tab index
-     */
-    activeIndex?: number;
-
-    /**
-     * Callback when active tab changes
-     */
-    onActiveIndexChange?: (index: number) => void;
-
-    /**
-     * Additional CSS class names
-     */
-    className?: string;
+    activeKey: SummaryKpiKey;
+    /** Called with the chosen KPI, and with the active KPI when it is chosen again */
+    onKpiClick: (key: SummaryKpiKey) => void;
+    /** What the overall figure covers, such as the chosen region; all regions by default */
+    scopeLabel?: string;
 }
 
-function PERKPITabs({
-    kpis,
-    disableTabs = false,
-    onTabClick,
-    activeIndex: externalActiveIndex,
-    onActiveIndexChange,
-    className,
-}: Props) {
-    // Internal state to manage activeIndex when not controlled externally
-    const [internalActiveIndex, setInternalActiveIndex] = useState<number>(0);
+interface KpiCard {
+    key: SummaryKpiKey;
+    value: number;
+    content: React.ReactNode;
+    footer: React.ReactNode;
+}
 
-    // Determine whether the component is controlled
-    const isControlled = externalActiveIndex !== undefined;
+const kpiPhase: Partial<Record<SummaryKpiKey, number>> = {
+    orientation: PER_PHASE_OVERVIEW,
+    assessment: PER_PHASE_ASSESSMENT,
+    action: PER_PHASE_ACTION,
+};
 
-    // Current active index: controlled or internal
-    const activeIndex = isControlled ? externalActiveIndex : internalActiveIndex;
+function kpiKeySelector(kpi: KpiCard) {
+    return kpi.key;
+}
+function kpiContentSelector(kpi: KpiCard) {
+    return kpi.content;
+}
+function kpiFooterSelector(kpi: KpiCard) {
+    return kpi.footer;
+}
+// NOTE: a phase with no National Society in it filters to nothing
+function kpiDisabledSelector(kpi: KpiCard) {
+    return kpi.key !== 'total-engaged' && kpi.value === 0;
+}
+
+function PERKPITabs(props: Props) {
+    const {
+        kpis,
+        activeKey,
+        onKpiClick,
+        scopeLabel,
+    } = props;
 
     const strings = useTranslation(i18n);
 
-    // Handle tab click
-    const handleTabClick = (index: number): void => {
-        if (disableTabs) {
-            // Do nothing if tabs are disabled
-            return;
-        }
-
-        if (isControlled) {
-            // If controlled, notify the parent via callback
-            onActiveIndexChange?.(index);
-        } else {
-            // If uncontrolled, update internal state
-            setInternalActiveIndex(index);
-        }
-
-        // Always notify via onTabClick callback if provided
-        const clickedKey = kpis[index]?.key;
-        if (isDefined(clickedKey)) {
-            onTabClick?.(clickedKey);
-        }
+    const kpiLabels: Record<SummaryKpiKey, string> = {
+        'total-engaged': strings.kpiTotalEngagedLabel,
+        orientation: strings.kpiOrientationLabel,
+        assessment: strings.kpiAssessmentLabel,
+        action: strings.kpiActionLabel,
+        completed: strings.kpiCompletedLabel,
     };
 
-    return (
-        <div
-            className={_cs(
-                styles.kpiTabsContainer,
-                className,
-            )}
-            aria-label={strings.kpiTabsContainerLabel}
-        >
-            {kpis.map((kpi, index) => (
-                <button
-                    key={kpi.key}
-                    className={_cs(
-                        styles.kpiTab,
-                        !disableTabs && styles.kpiTabEnabled,
-                        activeIndex === index && styles.kpiTabActive,
-                    )}
-                    onClick={() => handleTabClick(index)}
-                    disabled={disableTabs}
-                    type="button"
-                    aria-pressed={activeIndex === index}
+    const total = kpis.find((kpi) => kpi.key === 'total-engaged')?.value ?? 0;
+
+    const cards = kpis.map((kpi): KpiCard => {
+        const phase = kpiPhase[kpi.key];
+        let title: React.ReactNode;
+        if (isDefined(phase)) {
+            title = (
+                <LegendItem
+                    color={kpi.color ?? ''}
+                    label={resolveToString(strings.kpiPhaseTitle, { number: phase })}
+                />
+            );
+        } else {
+            title = (
+                <Text textSize="sm">
+                    {kpi.key === 'total-engaged'
+                        ? strings.kpiOverallTitle
+                        : strings.kpiRepeatCyclesTitle}
+                </Text>
+            );
+        }
+
+        let footer: React.ReactNode;
+        if (kpi.key === 'total-engaged') {
+            footer = (
+                <Text
+                    variant="light"
+                    textSize="sm"
                 >
-                    <div
-                        className={styles.kpiValue}
-                        style={{ color: kpi.color }}
+                    {scopeLabel ?? strings.kpiAcrossRegions}
+                </Text>
+            );
+        } else if (kpi.value === 0) {
+            footer = (
+                <Text
+                    variant="light"
+                    textSize="sm"
+                >
+                    {strings.kpiNoneInPhase}
+                </Text>
+            );
+        } else {
+            footer = (
+                <ProgressBar
+                    heading={<Text textSize="sm">{strings.kpiShareOfEngaged}</Text>}
+                    value={kpi.value}
+                    totalValue={total}
+                    color={kpi.color}
+                    withPercentage
+                />
+            );
+        }
+
+        return {
+            key: kpi.key,
+            value: kpi.value,
+            content: (
+                <ListView
+                    layout="block"
+                    spacing="2xs"
+                >
+                    {title}
+                    <Text
+                        variant="strong"
+                        textSize="2xl"
                     >
                         {kpi.value}
-                    </div>
-                    <div
-                        className={styles.kpiDescription}
+                    </Text>
+                    <Text
+                        variant="light"
+                        textSize="sm"
                     >
-                        {kpi.description}
-                    </div>
-                    <div
-                        className={_cs(
-                            styles.kpiUnderline,
-                            activeIndex === index && styles.kpiUnderlineActive,
-                        )}
-                        style={{ backgroundColor: kpi.color }}
-                    />
-                </button>
-            ))}
-            <div className={styles.kpiTabsBottomBorder} />
-        </div>
+                        {kpiLabels[kpi.key]}
+                    </Text>
+                </ListView>
+            ),
+            footer,
+        };
+    });
+
+    return (
+        <RadioInput
+            name={undefined}
+            ariaLabel={strings.kpiTabsContainerLabel}
+            options={cards}
+            keySelector={kpiKeySelector}
+            labelSelector={kpiContentSelector}
+            descriptionSelector={kpiFooterSelector}
+            disabledSelector={kpiDisabledSelector}
+            value={activeKey}
+            onChange={(key) => onKpiClick(key ?? activeKey)}
+            withDeselect
+            variant="card"
+            layout="grid"
+            layoutOptions={{ numPreferredColumns: 5 }}
+        />
     );
 }
 

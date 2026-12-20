@@ -4,22 +4,23 @@ import {
     useRef,
     useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
     useOutletContext,
     useParams,
 } from 'react-router-dom';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    Alert,
     Button,
-    ConfirmButton,
-    Container,
     ListView,
-    Portal,
+    Section,
     Tab,
     TabList,
+    TabPage,
     TabPanel,
     Tabs,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     compareNumber,
     isDefined,
@@ -31,16 +32,16 @@ import {
 import {
     createSubmitHandler,
     getErrorObject,
+    getErrorString,
     type PartialForm,
     removeNull,
     useForm,
     useFormArray,
 } from '@togglecorp/toggle-form';
 
-import FormFailedToLoadMessage from '#components/domain/FormFailedToLoadMessage';
-import PerAssessmentSummary from '#components/domain/PerAssessmentSummary';
-import NonFieldError from '#components/NonFieldError';
-import TabPage from '#components/TabPage';
+import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
+import PerAssessmentSummary from '#components/next/domain/PerAssessmentSummary';
+import FormErrorAlert from '#components/next/FormErrorAlert';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
 import { PER_PHASE_ASSESSMENT } from '#utils/domain/per';
@@ -382,6 +383,8 @@ export function Component() {
         [error],
     );
 
+    const areaErrorMessage = getErrorString(error?.area_responses);
+
     if (!dataPending && isNotDefined(assessmentId)) {
         return (
             <FormFailedToLoadMessage
@@ -393,19 +396,18 @@ export function Component() {
     return (
         <TabPage>
             {/* eslint-disable-next-line max-len */}
-            {/* FIXME(frozenhelium): actionDivRef.current read in render to conditionally mount a Portal — valid DOM pattern */}
+            {/* FIXME(frozenhelium): actionDivRef.current is read in render to mount the portal; valid DOM pattern */}
             {/* eslint-disable-next-line react-hooks/refs */}
-            {actionDivRef.current && (
+            {actionDivRef.current && createPortal(
+                <Button
+                    name={undefined}
+                    onClick={handleFormSubmit}
+                    disabled={savePerPending || readOnlyMode}
+                >
+                    {strings.saveAssessmentButtonLabel}
+                </Button>,
                 // eslint-disable-next-line react-hooks/refs
-                <Portal container={actionDivRef.current}>
-                    <Button
-                        name={undefined}
-                        onClick={handleFormSubmit}
-                        disabled={savePerPending || readOnlyMode}
-                    >
-                        {strings.saveAssessmentButtonLabel}
-                    </Button>
-                </Portal>
+                actionDivRef.current,
             )}
             <PerAssessmentSummary
                 perOptionsResponse={perOptionsResponse}
@@ -413,113 +415,107 @@ export function Component() {
                 totalQuestionCount={questionsResponse?.count}
                 areaIdToTitleMap={areaIdToTitleMap}
             />
-            <Container
+            <ListView
+                layout="block"
                 elementRef={formContentRef}
-                heading={strings.assessmentHeading}
-                withCenteredHeading
-                pending={dataPending}
-                errored={isDefined(perAssessmentResponseError)}
-                errorMessage={perAssessmentResponseError?.value.messageForNotification}
-                headingLevel={2}
-                spacing="xl"
-                footerActions={isDefined(currentArea) && (
-                    <ListView spacing="lg">
-                        <ListView spacing="sm">
+            >
+                <Section
+                    heading={strings.assessmentHeading}
+                    withCenteredHeader
+                    pending={dataPending}
+                    errored={isDefined(perAssessmentResponseError)}
+                    messages={{
+                        errored: perAssessmentResponseError?.value.messageForNotification,
+                    }}
+                    footerActions={isDefined(currentArea) && (
+                        <ListView spacing="lg">
+                            <ListView spacing="sm">
+                                <Button
+                                    name={currentArea - 1}
+                                    onClick={handlePrevNextButtonClick}
+                                    disabled={currentArea <= minArea}
+                                >
+                                    {strings.prevButtonLabel}
+                                </Button>
+                                <Button
+                                    name={currentArea + 1}
+                                    onClick={handlePrevNextButtonClick}
+                                    disabled={currentArea >= maxArea}
+                                >
+                                    {strings.nextButtonLabel}
+                                </Button>
+                            </ListView>
                             <Button
-                                name={currentArea - 1}
-                                onClick={handlePrevNextButtonClick}
-                                disabled={isNotDefined(currentArea)
-                                    || currentArea <= minArea}
+                                name={undefined}
+                                onConfirm={handleFormFinalSubmit}
+                                confirmHeading={strings.submitAssessmentConfirmHeading}
+                                confirmMessage={strings.submitAssessmentConfirmMessage}
+                                disabled={savePerPending || readOnlyMode}
                             >
-                                {strings.prevButtonLabel}
-                            </Button>
-                            <Button
-                                name={currentArea + 1}
-                                onClick={handlePrevNextButtonClick}
-                                disabled={isNotDefined(currentArea)
-                                    || currentArea >= maxArea}
-                            >
-                                {strings.nextButtonLabel}
+                                {strings.submitAssessmentButtonLabel}
                             </Button>
                         </ListView>
-                        <ConfirmButton
-                            name={undefined}
-                            onConfirm={handleFormFinalSubmit}
-                            confirmHeading={strings.submitAssessmentConfirmHeading}
-                            confirmMessage={strings.submitAssessmentConfirmMessage}
-                            disabled={savePerPending || readOnlyMode}
-                        >
-                            {strings.submitAssessmentButtonLabel}
-                        </ConfirmButton>
-                    </ListView>
-                )}
-            >
-                <ListView
-                    layout="block"
-                    spacing="xl"
+                    )}
                 >
-                    <NonFieldError
-                        error={error}
-                        withFallbackError
-                    />
+                    <FormErrorAlert error={formError} />
                     {isDefined(currentArea) && (
                         <Tabs
-                            disabled={undefined}
                             onChange={setCurrentArea}
                             value={currentArea}
-                            styleVariant="tab"
+                            variant="tab"
                         >
                             <TabList>
                                 {areas.map((area) => (
                                     <Tab
                                         key={area.id}
                                         name={area.id}
-                                        step={area?.area_num}
                                     >
                                         {`${area.area_num}. ${area.title}`}
                                     </Tab>
                                 ))}
                             </TabList>
-                            <NonFieldError error={areaInputError} />
+                            {isDefined(areaErrorMessage) && (
+                                <Alert
+                                    name="area-error"
+                                    status="negative"
+                                    heading={areaErrorMessage}
+                                    withoutCloseButton
+                                />
+                            )}
                             {areas.map((area) => (
                                 <TabPanel
                                     name={area.id}
                                     key={area.id}
                                 >
-                                    <ListView
-                                        layout="block"
-                                        spacing="lg"
-                                    >
-                                        <AreaInput
-                                            key={area.id}
-                                            area={area}
-                                            readOnly={readOnlyMode}
-                                            questions={questionListByAreaId?.[area.id]}
-                                            components={componentListByAreaId?.[area.id]}
-                                            questionGroups={questionGroupResponse?.results}
-                                            index={areaResponseMapping[area.id]?.index}
-                                            value={areaResponseMapping[area.id]?.value}
-                                            disabled={savePerPending}
-                                            error={areaInputError?.[area.id]}
-                                            onChange={setAreaResponsesValue}
-                                            ratingOptions={perOptionsResponse
-                                                ?.componentratings}
-                                            epi_considerations={perOverviewResponse
-                                                ?.assess_preparedness_of_country}
-                                            urban_considerations={perOverviewResponse
-                                                ?.assess_urban_aspect_of_country}
-                                            // eslint-disable-next-line max-len
-                                            climate_environmental_considerations={perOverviewResponse?.assess_climate_environment_of_country}
-                                            // eslint-disable-next-line max-len
-                                            migration_considerations={perOverviewResponse?.assess_migration_aspect_of_country}
-                                        />
-                                    </ListView>
+                                    <AreaInput
+                                        key={area.id}
+                                        area={area}
+                                        readOnly={readOnlyMode}
+                                        questions={questionListByAreaId?.[area.id]}
+                                        components={componentListByAreaId?.[area.id]}
+                                        questionGroups={questionGroupResponse?.results}
+                                        index={areaResponseMapping[area.id]?.index}
+                                        value={areaResponseMapping[area.id]?.value}
+                                        disabled={savePerPending}
+                                        error={areaInputError?.[area.id]}
+                                        onChange={setAreaResponsesValue}
+                                        ratingOptions={perOptionsResponse
+                                            ?.componentratings}
+                                        epi_considerations={perOverviewResponse
+                                            ?.assess_preparedness_of_country}
+                                        urban_considerations={perOverviewResponse
+                                            ?.assess_urban_aspect_of_country}
+                                        // eslint-disable-next-line max-len
+                                        climate_environmental_considerations={perOverviewResponse?.assess_climate_environment_of_country}
+                                        // eslint-disable-next-line max-len
+                                        migration_considerations={perOverviewResponse?.assess_migration_aspect_of_country}
+                                    />
                                 </TabPanel>
                             ))}
                         </Tabs>
                     )}
-                </ListView>
-            </Container>
+                </Section>
+            </ListView>
         </TabPage>
     );
 }

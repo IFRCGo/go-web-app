@@ -1,24 +1,37 @@
 import { useState } from 'react';
-import { useTranslation } from '@ifrc-go/ui/hooks';
-import { resolveToString } from '@ifrc-go/ui/utils';
 import {
-    _cs,
-    isDefined,
-} from '@togglecorp/fujs';
+    ArrowDropDownLineIcon,
+    ArrowDropUpLineIcon,
+    TableSortingLineIcon,
+} from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    ListView,
+    RadioInput,
+    Section,
+    Text,
+} from '@ifrc-go/ui/next';
+import { isDefined } from '@togglecorp/fujs';
 
 import { getPerRatingColor } from '#utils/domain/per';
 
-import RatingBarComponent from './RatingBar';
-import RatingChange from './RatingChange';
+import RatingRow from './RatingRow';
 import { getPERRatingLevel } from './ratingScale';
-import RatingStatusBadge from './RatingStatusBadge';
-import Sparkline from './Sparkline';
 import type { Props } from './types';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 export type { Props } from './types';
+
+type SortBy = 'number' | 'rating';
+type SortDirection = 'asc' | 'desc';
+
+interface SortOption {
+    key: SortBy;
+    label: string;
+}
+
+const sortKeySelector = (option: SortOption) => option.key;
 
 // NOTE: The same format as `getFormattedComponentName` on the other PER pages, e.g. "14 A"
 function getComponentNumber(component: { id: number; letter: string | null }): string {
@@ -29,18 +42,18 @@ function PERRatingAnalysis({
     overallRating,
     areaData,
     componentData,
-    className,
 }: Props) {
     const strings = useTranslation(i18n);
-    const [sortBy, setSortBy] = useState<'number' | 'rating'>('number');
-    const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+    const [sortBy, setSortBy] = useState<SortBy>('number');
+    const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
-    const handleSortChange = (newSortBy: 'number' | 'rating', newDirection: 'asc' | 'desc') => {
-        if (newSortBy !== sortBy) {
-            setSortDirection(newSortBy === 'rating' ? 'desc' : 'asc');
-        } else {
-            setSortDirection(newDirection);
+    // NOTE: choosing the active sort again (reported as undefined) flips its direction
+    const handleSortChange = (newSortBy: SortBy | undefined) => {
+        if (newSortBy === undefined || newSortBy === sortBy) {
+            setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+            return;
         }
+        setSortDirection(newSortBy === 'rating' ? 'desc' : 'asc');
         setSortBy(newSortBy);
     };
 
@@ -54,216 +67,111 @@ function PERRatingAnalysis({
             : Number(b.rating ?? 0) - Number(a.rating ?? 0);
     });
 
+    const sortDirectionIcon = sortDirection === 'asc'
+        ? <ArrowDropUpLineIcon />
+        : <ArrowDropDownLineIcon />;
+    const sortOptions: SortOption[] = [
+        { key: 'number', label: strings.ratingSortComponent },
+        { key: 'rating', label: strings.ratingSortRating },
+    ];
+    // NOTE: the icons of a sortable table column header
+    const sortLabelSelector = (option: SortOption) => (
+        <ListView spacing="4xs">
+            {option.label}
+            {option.key === sortBy ? sortDirectionIcon : <TableSortingLineIcon />}
+        </ListView>
+    );
+
     return (
-        <div
-            className={_cs(styles.container, className)}
-            aria-label={strings.ratingContainerLabel}
+        <ListView
+            layout="block"
+            spacing="xl"
         >
-            <div className={styles.ratingItem}>
-                <span
-                    className={styles.ratingName}
-                    title={strings.ratingAverageLabel}
-                >
-                    <h3 className={styles.sectionTitle}>
+            <RatingRow
+                name={(
+                    <Text
+                        variant="strong"
+                        textSize="sm"
+                    >
                         {strings.ratingAverageLabel}
-                    </h3>
-                </span>
-                <div className={styles.ratingContent}>
-                    <div className={styles.barContainer}>
-                        <RatingBarComponent
-                            value={Number(overallRating.rating)}
-                            maxValue={5}
-                            color={getPerRatingColor(getPERRatingLevel(overallRating.rating))}
-                            backgroundColor="var(--go-ui-color-gray-30)"
-                        />
-                    </div>
-                    <div className={styles.ratingValueContainer}>
-                        <span
-                            className={styles.ratingValue}
-                            aria-label={resolveToString(
-                                strings.ratingValueLabel,
-                                { value: Number(overallRating.rating).toFixed(2) },
-                            )}
-                        >
-                            {overallRating?.rating ? Number(overallRating.rating).toFixed(2) : '-'}
-                        </span>
-                        <RatingStatusBadge
-                            rating={Number(overallRating.rating)}
-                        />
-                        <Sparkline
-                            name={strings.ratingAverageLabel}
-                            cycleRatings={overallRating.cycleRatings}
-                            ariaLabel={strings.ratingSparklineLabel}
-                        />
-                        {overallRating.change !== 0 ? (
-                            <RatingChange
-                                value={overallRating.change}
-                                direction={overallRating.changeDirection}
-                            />
-                        ) : (
-                            <div className={styles.ratingChangePlaceholder} aria-hidden="true" />
-                        )}
-                    </div>
-                </div>
-            </div>
-
-            <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                    <h3 className={styles.sectionTitle}>
-                        {strings.ratingAreasHeading}
-                    </h3>
-                </div>
-                <div className={styles.ratingList}>
+                    </Text>
+                )}
+                trendName={strings.ratingAverageLabel}
+                rating={overallRating.rating}
+                color={getPerRatingColor(getPERRatingLevel(overallRating.rating))}
+                cycleRatings={overallRating.cycleRatings}
+                change={overallRating.change}
+                changeDirection={overallRating.changeDirection}
+            />
+            <Section heading={strings.ratingAreasHeading}>
+                <ListView
+                    layout="block"
+                    spacing="lg"
+                >
                     {areaData.map((area) => (
-                        <div key={area.name} className={styles.ratingItem}>
-                            <span
-                                className={styles.ratingName}
-                                title={area.name}
-                            >
-                                {area.name}
-                            </span>
-                            <div className={styles.ratingContent}>
-                                <div className={styles.barContainer}>
-                                    <RatingBarComponent
-                                        value={Number(area.rating)}
-                                        maxValue={5}
-                                        color={area.areaColor ?? 'gray'}
-                                        backgroundColor="var(--go-ui-color-gray-30)"
-                                    />
-                                </div>
-                                <div className={styles.ratingValueContainer}>
-                                    <span
-                                        className={styles.ratingValue}
-                                        aria-label={resolveToString(
-                                            strings.ratingValueLabel,
-                                            { value: Number(area.rating).toFixed(2) },
-                                        )}
-                                    >
-                                        {area?.rating ? Number(area.rating).toFixed(2) : '-'}
-                                    </span>
-                                    <RatingStatusBadge
-                                        rating={Number(area.rating)}
-                                    />
-                                    <Sparkline
-                                        name={area.name}
-                                        cycleRatings={area.cycleRatings}
-                                        ariaLabel={strings.ratingSparklineLabel}
-                                    />
-                                    {area.change !== 0 ? (
-                                        <RatingChange
-                                            value={area.change}
-                                            direction={area.changeDirection}
-                                        />
-                                    ) : (
-                                        <div className={styles.ratingChangePlaceholder} aria-hidden="true" />
-                                    )}
-                                </div>
-                            </div>
-                        </div>
+                        <RatingRow
+                            key={area.name}
+                            name={<Text textSize="sm">{area.name}</Text>}
+                            trendName={area.name}
+                            rating={area.rating}
+                            color={area.areaColor ?? 'gray'}
+                            cycleRatings={area.cycleRatings}
+                            change={area.change}
+                            changeDirection={area.changeDirection}
+                        />
                     ))}
-                </div>
-            </div>
-
-            <div className={styles.section}>
-                <div className={styles.sectionHeader}>
-                    <h3 className={styles.sectionTitle}>
-                        {strings.ratingComponentsHeading}
-                    </h3>
-                    <div className={styles.sortButtons}>
-                        <button
-                            type="button"
-                            className={_cs(
-                                styles.button,
-                                styles.compact,
-                            )}
-                            onClick={() => handleSortChange('number', sortDirection === 'asc' ? 'desc' : 'asc')}
-                        >
-                            {strings.ratingSortByComponent}
-                            {' '}
-                            {sortDirection === 'asc' ? ('↑') : ('↓')}
-                        </button>
-                        <button
-                            type="button"
-                            className={_cs(
-                                styles.button,
-                                styles.compact,
-                            )}
-                            onClick={() => handleSortChange('rating', sortDirection === 'asc' ? 'desc' : 'asc')}
-                            aria-label={resolveToString(
-                                strings.ratingSortButtonLabel,
-                                {
-                                    type: strings.ratingSortByRating,
-                                    direction: sortDirection === 'asc' ? '↑' : '↓',
-                                },
-                            )}
-                        >
-                            {strings.ratingSortByRating}
-                            {' '}
-                            {sortDirection === 'asc' ? ('↑') : ('↓')}
-                        </button>
-                    </div>
-                </div>
-                <div className={styles.ratingList}>
+                </ListView>
+            </Section>
+            <Section
+                heading={strings.ratingComponentsHeading}
+                actions={(
+                    <ListView
+                        layout="inline"
+                        spacing="xs"
+                    >
+                        <Text>{strings.ratingSortByLabel}</Text>
+                        <RadioInput
+                            name={undefined}
+                            ariaLabel={strings.ratingSortByLabel}
+                            options={sortOptions}
+                            keySelector={sortKeySelector}
+                            labelSelector={sortLabelSelector}
+                            value={sortBy}
+                            onChange={handleSortChange}
+                            withDeselect
+                            variant="text"
+                        />
+                    </ListView>
+                )}
+            >
+                <ListView
+                    layout="block"
+                    spacing="lg"
+                >
                     {sortedComponentData.map((component) => (
-                        <div key={component.key} className={styles.ratingItem}>
-                            <span
-                                className={styles.ratingName}
-                                title={`${getComponentNumber(component)}: ${component.name}`}
-                            >
-                                <span
-                                    className={styles.ratingPrefix}
-                                    aria-label={resolveToString(
-                                        strings.ratingComponentPrefixLabel,
-                                        { number: getComponentNumber(component) },
-                                    )}
-                                >
-                                    {getComponentNumber(component)}
-                                    :
-                                </span>
-                                {component.name}
-                            </span>
-                            <div className={styles.ratingContent}>
-                                <div className={styles.barContainer}>
-                                    <RatingBarComponent
-                                        value={Number(component.rating)}
-                                        maxValue={5}
-                                        color={component.areaColor ?? 'gray'}
-                                        backgroundColor="var(--go-ui-color-gray-30)"
-                                    />
-                                </div>
-                                <div className={styles.ratingValueContainer}>
-                                    <span
-                                        className={styles.ratingValue}
-                                        aria-label={resolveToString(
-                                            strings.ratingValueLabel,
-                                            { value: Number(component.rating).toFixed(2) },
-                                        )}
-                                    >
-                                        {Number(component.rating).toFixed(2)}
-                                    </span>
-                                    <RatingStatusBadge
-                                        rating={Number(component.rating)}
-                                    />
-                                    <Sparkline
-                                        name={component.name}
-                                        cycleRatings={component.cycleRatings}
-                                        ariaLabel={strings.ratingSparklineLabel}
-                                    />
-                                    {component.change !== 0 ? (
-                                        <RatingChange
-                                            value={component.change}
-                                            direction={component.changeDirection}
-                                        />
-                                    ) : (
-                                        <div className={styles.ratingChangePlaceholder} aria-hidden="true" />
-                                    )}
-                                </div>
-                            </div>
-                        </div>
+                        <RatingRow
+                            key={component.key}
+                            name={(
+                                <Text textSize="sm">
+                                    <Text variant="strong">
+                                        {getComponentNumber(component)}
+                                        :
+                                    </Text>
+                                    {' '}
+                                    {component.name}
+                                </Text>
+                            )}
+                            trendName={component.name}
+                            rating={component.rating}
+                            color={component.areaColor ?? 'gray'}
+                            cycleRatings={component.cycleRatings}
+                            change={component.change}
+                            changeDirection={component.changeDirection}
+                        />
                     ))}
-                </div>
-            </div>
-        </div>
+                </ListView>
+            </Section>
+        </ListView>
     );
 }
 

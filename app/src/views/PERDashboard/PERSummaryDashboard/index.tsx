@@ -2,30 +2,31 @@ import {
     useMemo,
     useState,
 } from 'react';
-import {
-    Button,
-    Container,
-    Description,
-    ExpandableContainer,
-    ListView,
-    SelectInput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    formatDate,
-    numericKeySelector,
-    resolveToString,
-    stringLabelSelector,
-} from '@ifrc-go/ui/utils';
+    Button,
+    Card,
+    FilterBar,
+    ListView,
+    Section,
+    TabPage,
+} from '@ifrc-go/ui/next';
 import { isDefined } from '@togglecorp/fujs';
 
+import ExportButton from '#components/next/domain/ExportButton';
 import { mbtoken } from '#config';
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useAlert from '#hooks/useAlert';
+import {
+    PER_PHASE_ACTION,
+    PER_PHASE_ASSESSMENT,
+    PER_PHASE_OVERVIEW,
+} from '#utils/domain/per';
 import { defaultMapStyle } from '#utils/map';
 import { useRequest } from '#utils/restRequest';
 
+import { PER_ASSESSMENT_TYPE_KEYS } from '../assessmentPalette';
 import {
     ASSESSMENT_TYPE_COLORS,
     type DashboardFilterState,
@@ -47,8 +48,9 @@ import usePERAssessmentTypeLabels from '../PERConsiderations/usePERAssessmentTyp
 import PERDonutChart from '../PERDonutChart';
 import PERKPITabs from '../PERKPITabs';
 import PERMap from '../PERMap';
-import PERRegionToggle from '../PERRegionToggle';
+import PERRegionFilter from '../PERRegionFilter';
 import PERStackedBarChart from '../PERStackedBarChart';
+import PERSummaryFilters from '../PERSummaryFilters';
 import PERTreemapChart from '../PERTreemapChart';
 import retryTemporaryFailure from '../retryTemporaryFailure';
 import {
@@ -73,6 +75,9 @@ import {
 import i18n from './i18n.json';
 
 type ActiveFilters = DashboardFilterState;
+
+// NOTE: a phase cohort is named after the phase it starts at
+const COHORT_START_PHASES: number[] = [PER_PHASE_OVERVIEW, PER_PHASE_ASSESSMENT, PER_PHASE_ACTION];
 
 function considerationKeyFromChartKey(key: string): ActiveFilters['consideration'] {
     if (key === 'epi_considerations') return 'epi';
@@ -154,21 +159,9 @@ function PERSummaryDashboard() {
         () => getPERConsiderations(filteredState),
         [filteredState],
     );
-    const hasActiveFilters = Object.values(activeFilters).some((value) => value !== null);
 
-    const kpiDescriptions: Record<SummaryKpiKey, string> = {
-        'total-engaged': strings.kpiTotalEngagedDescription,
-        orientation: strings.kpiOrientationDescription,
-        assessment: strings.kpiAssessmentDescription,
-        action: strings.kpiActionDescription,
-        completed: strings.kpiCompletedDescription,
-    };
-    const kpiTabData = kpiData.map((kpi) => ({
-        ...kpi,
-        description: kpiDescriptions[kpi.key],
-    }));
+    const hasActiveFilters = Object.values(activeFilters).some((value) => value !== null);
     const activeKpiKey = getActiveKpiKey(activeFilters);
-    const activeKpiIndex = kpiTabData.findIndex((kpi) => kpi.key === activeKpiKey);
 
     // NOTE: `label` / `name` identify an item and are used for filtering. Only
     // `displayLabel` / `displayName` are shown, and they are translated.
@@ -217,6 +210,16 @@ function PERSummaryDashboard() {
         })),
         [assessmentTypeData, assessmentTypeLabels],
     );
+    const phaseCohortOptions = PHASE_COLORS
+        .filter((phase) => COHORT_START_PHASES.includes(phase.phaseNumber))
+        .map((phase) => ({
+            key: getPhaseCohort(phase.phaseNumber),
+            label: getPhaseLabel(phase, phaseOptions),
+        }));
+    const assessmentTypeOptions = PER_ASSESSMENT_TYPE_KEYS.map((key) => ({
+        key,
+        label: assessmentTypeLabels[key],
+    }));
     const considerationChartData = useMemo(
         () => ({
             ...considerationData,
@@ -238,15 +241,6 @@ function PERSummaryDashboard() {
         }));
     };
 
-    // NOTE: The year bars are drawn on a canvas and cannot be reached with the keyboard,
-    // so the dropdown sets the same year filter
-    const handleYearChange = (year: number | undefined) => {
-        setActiveFilters((prev) => ({
-            ...prev,
-            year: year ?? null,
-        }));
-    };
-
     const handleRegionStackedClick = (item: { label: string; year?: string | number | null }) => {
         if (item.year !== undefined && item.year !== null) {
             updateFilter('year', Number(item.year));
@@ -255,7 +249,7 @@ function PERSummaryDashboard() {
         }
     };
 
-    const handleTabClick = (key: string): void => {
+    const handleKpiClick = (key: SummaryKpiKey): void => {
         setActiveFilters((prev) => {
             if (key === 'orientation') {
                 return {
@@ -327,237 +321,194 @@ function PERSummaryDashboard() {
             setExporting(false);
         }
     };
-    const exportButton = (
-        <Button
-            name={undefined}
-            onClick={handleExport}
-            disabled={exporting || workbookData.nationalSocietyCount === 0}
-            aria-label={strings.summaryExportAriaLabel}
-        >
-            {strings.summaryExport}
-        </Button>
-    );
+    // NOTE: each chart clears the filters it sets, shown while any of them is active
+    const renderClearFilterButton = (keys: Array<keyof ActiveFilters>) => {
+        if (!keys.some((key) => isDefined(activeFilters[key]))) {
+            return undefined;
+        }
+        const handleClick = () => setActiveFilters((prev) => {
+            const next = { ...prev };
+            keys.forEach((key) => {
+                next[key] = null;
+            });
+            return next;
+        });
+        return (
+            <Button
+                name={undefined}
+                onClick={handleClick}
+                variant="tertiary"
+            >
+                {strings.summaryResetFilter}
+            </Button>
+        );
+    };
 
     return (
-        <Container
-            aria-label={strings.summaryContainerAriaLabel}
-            headerDescription={isDefined(lastUpdate) ? resolveToString(
-                strings.summaryLastUpdate,
-                { date: formatDate(lastUpdate) },
-            ) : undefined}
+        <TabPage
             pending={mapDataPending}
             errored={isDefined(mapDataError)}
-            errorMessage={strings.summaryFetchFailedError}
+            messages={{ errored: strings.summaryFetchFailedError }}
         >
-            <ListView layout="block">
-                <ExpandableContainer heading={strings.summaryAboutDashboard}>
-                    <Description>{strings.summaryHeaderDescription}</Description>
-                </ExpandableContainer>
-                <ListView
-                    layout="block"
-                    withBackground
-                    withPadding
-                >
-                    <PERKPITabs
-                        kpis={kpiTabData}
-                        activeIndex={activeKpiIndex}
-                        onTabClick={handleTabClick}
-                        disableTabs={false}
-                    />
-
-                    <PERRegionToggle
-                        activeRegion={activeFilters?.region}
-                        onRegionClick={(region) => {
-                            if (region === null || isRegionName(region)) {
-                                updateFilter('region', region);
-                            }
-                        }}
-                        regions={regionToggleData}
-                    />
-
-                    <Container
-                        heading={strings.mapHeading}
-                        headerDescription={strings.mapDescription}
-                        withHeaderBorder
-                        headerActions={hasActiveFilters ? (
-                            <>
-                                {exportButton}
-                                <Button
-                                    name={undefined}
-                                    onClick={() => setActiveFilters({ ...EMPTY_FILTERS })}
-                                >
-                                    {strings.summaryClearAllFilters}
-                                </Button>
-                            </>
-                        ) : null}
+            <Section
+                description={strings.summaryHeaderDescription}
+                lastUpdated={lastUpdate}
+                withCenteredHeader
+            />
+            <ListView
+                layout="inline"
+                layoutOptions={{ align: 'center' }}
+            >
+                <PERRegionFilter
+                    regions={regionToggleData}
+                    value={activeFilters.region}
+                    onChange={(region) => setActiveFilters((prev) => ({ ...prev, region }))}
+                />
+            </ListView>
+            <Section
+                filterBar={(
+                    <FilterBar
+                        actions={(
+                            <ExportButton
+                                onClick={handleExport}
+                                pendingExport={exporting}
+                                totalCount={workbookData.nationalSocietyCount}
+                            />
+                        )}
                     >
-                        <PERMap
-                            data={filteredMapData}
-                            onClick={(record) => {
-                                if (record.countryId !== null) {
-                                    updateFilter('countryId', record.countryId);
-                                }
-                            }}
-                            valueField="assessmentNumber"
-                            enableClickToFilter
-                            accessToken={mbtoken}
-                            mapboxStyle={defaultMapStyle}
-                            minRadius={4}
-                            maxRadius={7}
+                        <PERSummaryFilters
+                            filters={activeFilters}
+                            onFiltersChange={setActiveFilters}
+                            phaseOptions={phaseCohortOptions}
+                            assessmentTypeOptions={assessmentTypeOptions}
+                            yearOptions={yearOptions}
                         />
+                    </FilterBar>
+                )}
+                filtered={hasActiveFilters}
+                onFiltersClear={() => setActiveFilters({ ...EMPTY_FILTERS })}
+                contentSpacing="xl"
+                // NOTE: the blocks are cards, whose edges need no correction for text spacing
+                layoutOptions={{ withoutSpacingOpticalCorrection: true }}
+            >
+                <PERKPITabs
+                    kpis={kpiData}
+                    activeKey={activeKpiKey}
+                    onKpiClick={handleKpiClick}
+                    scopeLabel={isDefined(activeFilters.region)
+                        ? getRegionLabel(activeFilters.region, regionOptions, currentLanguage)
+                        : undefined}
+                />
+                <Card
+                    heading={strings.mapHeading}
+                    description={strings.mapDescription}
+                    actions={renderClearFilterButton(['phaseCohort', 'countryId'])}
+                    footer={(
                         <PERChartLegend
                             data={phaseLegendData}
-                            onClick={(item) => {
-                                const phaseItem = item as {
-                                    label: string;
-                                    color: string;
-                                    phaseNumber: number;
-                                };
-                                handlePhaseClick(phaseItem);
-                            }}
+                            onClick={handlePhaseClick}
                             activeIndex={getActivePhaseLabel(activeFilters)}
-                            layout="horizontal"
                         />
-                    </Container>
-
-                    <ListView
-                        layout="grid"
-                        numPreferredGridColumns={2}
-                        minGridColumnSize="20rem"
-                    >
-                        <Container
-                            heading={strings.assessmentTypeHeading}
-                            headerDescription={strings.assessmentTypeDescription}
-                            withHeaderBorder
-                            headerActions={activeFilters?.assessmentType !== null && (
-                                <Button
-                                    name={undefined}
-                                    onClick={() => updateFilter('assessmentType', null)}
-                                >
-                                    {strings.summaryResetFilter}
-                                </Button>
-                            )}
-                        >
-                            <PERDonutChart
-                                data={assessmentTypeChartData}
-                                height={210}
-                                width={400}
-                                cutout="70%"
-                                tooltipEnabled
-                                onClick={handleAssessmentTypeClick}
-                                colors={Object.values(ASSESSMENT_TYPE_COLORS)}
-                            />
+                    )}
+                >
+                    <PERMap
+                        data={filteredMapData}
+                        onClick={(record) => {
+                            if (record.countryId !== null) {
+                                updateFilter('countryId', record.countryId);
+                            }
+                        }}
+                        valueField="assessmentNumber"
+                        enableClickToFilter
+                        accessToken={mbtoken}
+                        mapboxStyle={defaultMapStyle}
+                        minRadius={4}
+                        maxRadius={7}
+                    />
+                </Card>
+                <ListView
+                    layout="grid"
+                    spacing="xl"
+                    layoutOptions={{
+                        numPreferredColumns: 2,
+                        minColumnSize: 'md',
+                        withoutSpacingOpticalCorrection: true,
+                    }}
+                >
+                    <Card
+                        heading={strings.assessmentTypeHeading}
+                        description={strings.assessmentTypeDescription}
+                        actions={renderClearFilterButton(['assessmentType'])}
+                        footer={(
                             <PERChartLegend
                                 data={assessmentTypeLegendData}
                                 onClick={handleAssessmentTypeClick}
-                                activeIndex={activeFilters?.assessmentType}
-                                layout="horizontal"
+                                activeIndex={activeFilters.assessmentType}
                             />
-                        </Container>
-
-                        <Container
-                            heading={strings.yearAndRegionHeading}
-                            headerDescription={strings.yearAndRegionDescription}
-                            withHeaderBorder
-                            headerActions={(
-                                activeFilters?.region !== null
-                                || activeFilters?.year !== null
-                            ) && (
-                                <Button
-                                    name={undefined}
-                                    onClick={() => {
-                                        updateFilter('region', null);
-                                        updateFilter('year', null);
-                                    }}
-                                >
-                                    {strings.summaryResetFilter}
-                                </Button>
-                            )}
-                            filters={(
-                                <SelectInput
-                                    name="year"
-                                    label={strings.summaryYearFilterLabel}
-                                    placeholder={strings.summaryYearFilterPlaceholder}
-                                    options={yearOptions}
-                                    keySelector={numericKeySelector}
-                                    labelSelector={stringLabelSelector}
-                                    value={activeFilters.year}
-                                    onChange={handleYearChange}
-                                />
-                            )}
-                        >
-                            <PERStackedBarChart
-                                data={yearRegionData}
-                                onClick={handleRegionStackedClick}
-                                categories={regionCategories}
-                                height={250}
-                                tooltipEnabled
-                                showDataLabels={false}
-                                activeYear={activeFilters.year?.toString()}
-                            />
+                        )}
+                    >
+                        <PERDonutChart
+                            data={assessmentTypeChartData}
+                            cutout="70%"
+                            tooltipEnabled
+                            onClick={handleAssessmentTypeClick}
+                            colors={Object.values(ASSESSMENT_TYPE_COLORS)}
+                        />
+                    </Card>
+                    <Card
+                        heading={strings.yearAndRegionHeading}
+                        description={strings.yearAndRegionDescription}
+                        actions={renderClearFilterButton(['region', 'year'])}
+                        footer={(
                             <PERChartLegend
                                 data={regionLegendData}
                                 onClick={handleRegionStackedClick}
-                                activeIndex={activeFilters?.region}
-                                layout="horizontal"
+                                activeIndex={activeFilters.region}
                             />
-                        </Container>
-                    </ListView>
-
-                    <Container
-                        heading={
-                            strings.highPriorityComponentsHeading
-                        }
-                        headerDescription={strings.highPriorityComponentsDescription}
-                        withHeaderBorder
-                        headerActions={activeFilters?.highPriorityComponent !== null && (
-                            <Button
-                                name={undefined}
-                                onClick={() => updateFilter('highPriorityComponent', null)}
-                            >
-                                {strings.summaryResetFilter}
-                            </Button>
                         )}
                     >
-                        <PERTreemapChart
-                            d={componentSummary}
-                            activeIndex={activeFilters?.highPriorityComponent}
-                            onClick={handleHighPriorityComponentClick}
+                        <PERStackedBarChart
+                            data={yearRegionData}
+                            onClick={handleRegionStackedClick}
+                            categories={regionCategories}
+                            tooltipEnabled
+                            showDataLabels={false}
+                            activeYear={activeFilters.year?.toString()}
                         />
-                    </Container>
-
-                    <Container
-                        heading={strings.perConsiderationsHeading}
-                        headerDescription={strings.perConsiderationsDescription}
-                        withHeaderBorder
-                        headerActions={activeFilters.consideration !== null && (
-                            <Button
-                                name={undefined}
-                                onClick={() => {
-                                    updateFilter('consideration', null);
-                                }}
-                            >
-                                {strings.summaryResetFilter}
-                            </Button>
-                        )}
-                    >
-                        <PERConsiderations
-                            data={considerationChartData}
-                            onClickAssessmentType={(assessmentType) => updateFilter(
-                                'assessmentType',
-                                assessmentType,
-                            )}
-                            onClickPER={(key) => updateFilter(
-                                'consideration',
-                                considerationKeyFromChartKey(key),
-                            )}
-                            activeIndex={activeFilters?.assessmentType}
-                            activePERFilter={considerationChartKey(activeFilters.consideration)}
-                        />
-                    </Container>
+                    </Card>
                 </ListView>
-            </ListView>
-        </Container>
+                <Card
+                    heading={strings.highPriorityComponentsHeading}
+                    description={strings.highPriorityComponentsDescription}
+                    actions={renderClearFilterButton(['highPriorityComponent'])}
+                >
+                    <PERTreemapChart
+                        d={componentSummary}
+                        activeIndex={activeFilters.highPriorityComponent}
+                        onClick={handleHighPriorityComponentClick}
+                    />
+                </Card>
+                <Card
+                    heading={strings.perConsiderationsHeading}
+                    description={strings.perConsiderationsDescription}
+                    actions={renderClearFilterButton(['consideration', 'assessmentType'])}
+                >
+                    <PERConsiderations
+                        data={considerationChartData}
+                        onClickAssessmentType={(assessmentType) => updateFilter(
+                            'assessmentType',
+                            assessmentType,
+                        )}
+                        onClickPER={(key) => updateFilter(
+                            'consideration',
+                            considerationKeyFromChartKey(key),
+                        )}
+                        activeIndex={activeFilters.assessmentType}
+                        activePERFilter={considerationChartKey(activeFilters.consideration)}
+                    />
+                </Card>
+            </Section>
+        </TabPage>
     );
 }
 

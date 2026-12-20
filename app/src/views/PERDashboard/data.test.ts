@@ -902,6 +902,25 @@ describe('PER dashboard country identity selector', () => {
         ]);
     });
 
+    test('keeps every cycle listed when one is chosen, with the total following the choice', () => {
+        const data = performanceData(
+            [
+                componentAssessment({ assessmentId: 11, assessmentNumber: 1, ratingValue: 3 }),
+                componentAssessment({ assessmentId: 12, assessmentNumber: 2, ratingValue: 4 }),
+            ],
+            [
+                countryAssessment({ assessmentId: 11, assessmentNumber: 1 }),
+                countryAssessment({ assessmentId: 12, assessmentNumber: 2 }),
+            ],
+        );
+
+        const all = getPerformanceCycles(data, NO_PERFORMANCE_FILTERS);
+        const chosen = getPerformanceCycles(data, { ...NO_PERFORMANCE_FILTERS, cycle: 2 });
+
+        expect(chosen.cycles.map((cycle) => cycle.cycleNumber)).toEqual([1, 2]);
+        expect(chosen.total_cycles).toBe(all.cycles[1]?.totalNS);
+    });
+
     test('rates a cycle like the header, with every component counting equally', () => {
         const component = (
             componentId: number,

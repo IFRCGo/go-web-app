@@ -1,0 +1,8 @@
+{
+    "namespace": "perDashboard",
+    "strings": {
+        "regionFilterLabel": "Region",
+        "regionFilterAllRegions": "All regions",
+        "regionFilterOptionWithCount": "{label} · {count}"
+    }
+}

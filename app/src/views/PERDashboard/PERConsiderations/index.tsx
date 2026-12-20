@@ -1,7 +1,11 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    ListView,
+    Text,
+} from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
 import {
-    _cs,
+    isDefined,
     isNotDefined,
 } from '@togglecorp/fujs';
 
@@ -22,7 +26,6 @@ import urbanIcon from './assets/urban.png';
 import usePERAssessmentTypeLabels from './usePERAssessmentTypeLabels';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 interface PercentageData {
     epiPercentage: number;
@@ -63,6 +66,35 @@ interface Props {
     activePERFilter?: string;
 }
 
+const CONSIDERATION_KEYS = [
+    'epi_considerations',
+    'climate_environmental_considerations',
+    'urban_considerations',
+    'migration_considerations',
+];
+
+const CONSIDERATION_ICONS = [
+    epidemicIcon,
+    environmentIcon,
+    urbanIcon,
+    migrationIcon,
+];
+
+const CONSIDERATION_SINCE_YEARS = [2018, 2021, 2021, 2023];
+
+function getGlobalMaxValue(allData: ChartData[]): number {
+    return Math.max(
+        ...allData
+            .flat()
+            .map((item) => (
+                item.SelfAssessment
+                + item.Simulation
+                + item.PostOperational
+                + item.Operational
+            )),
+    );
+}
+
 function PERConsiderations({
     data,
     activeIndex,
@@ -80,40 +112,18 @@ function PERConsiderations({
         color: PER_ASSESSMENT_TYPE_COLORS[assessmentType],
     }));
 
-    // Calculate global maxValue across all charts
-    const calculateGlobalMaxValue = (allData: ChartData[]): number => Math.max(
-        ...allData
-            .flatMap((chart) => chart)
-            .map(
-                (item) => item.SelfAssessment
-            + item.Simulation
-            + item.PostOperational
-            + item.Operational,
-            ),
-    );
-
-    const percentageArray = [
+    const percentages = [
         data.percentages.epiPercentage,
         data.percentages.climatePercentage,
         data.percentages.urbanPercentage,
         data.percentages.migrationPercentage,
     ];
 
-    const countArray = [
+    const counts = [
         data.totals.totalEpiConsiderations,
         data.totals.totalClimateConsiderations,
         data.totals.totalUrbanConsiderations,
         data.totals.totalMigrationConsiderations,
-    ];
-
-    const globalMaxValue = calculateGlobalMaxValue(data.data);
-
-    // Define icons and labels for each chart
-    const icons = [
-        epidemicIcon,
-        environmentIcon,
-        urbanIcon,
-        migrationIcon,
     ];
 
     const labels = [
@@ -123,90 +133,80 @@ function PERConsiderations({
         strings.considerationMigrationReady,
     ];
 
-    const sinceYears = [2018, 2021, 2021, 2023];
-
-    const key = [
-        'epi_considerations',
-        'climate_environmental_considerations',
-        'urban_considerations',
-        'migration_considerations',
-    ];
+    const globalMaxValue = getGlobalMaxValue(data.data);
 
     return (
-        <div className={styles.chartWrapper}>
-            <div className={styles.perConsiderationsContainer}>
+        <ListView layout="block">
+            <ListView
+                layout="grid"
+                layoutOptions={{
+                    numPreferredColumns: 4,
+                    minColumnSize: 'sm',
+                }}
+            >
                 {data.data.map((chartData, index) => {
-                    const currentKey = key[index];
-                    if (isNotDefined(currentKey)) {
+                    const considerationKey = CONSIDERATION_KEYS[index];
+                    const label = labels[index];
+                    if (isNotDefined(considerationKey) || isNotDefined(label)) {
                         return null;
                     }
-                    // Only set inactive if there's an active filter and it's not this one
-                    const isInactive = activePERFilter ? currentKey !== activePERFilter : false;
+                    // NOTE: only dimmed while another consideration is the active filter
+                    const isInactive = isDefined(activePERFilter)
+                        && considerationKey !== activePERFilter;
 
                     return (
-                        <div
-                            className={_cs(
-                                styles.column,
-                                isInactive && styles.inactiveColumn,
-                            )}
-                            key={`per-consideration-${currentKey}`}
-                            aria-label={resolveToString(
-                                strings.considerationColumnLabel,
-                                { type: labels[index] },
-                            )}
+                        <ListView
+                            key={considerationKey}
+                            layout="block"
                         >
                             <PERGaugeChart
+                                name={considerationKey}
                                 title={resolveToString(
                                     strings.considerationTitleTemplate,
-                                    { type: labels[index] },
+                                    { type: label },
                                 )}
                                 subtitle={resolveToString(
                                     strings.considerationSinceYear,
-                                    { year: sinceYears[index] },
+                                    { year: CONSIDERATION_SINCE_YEARS[index] },
                                 )}
-                                percentage={percentageArray[index]}
-                                count={countArray[index]}
-                                icon={icons[index]}
-                                label={labels[index]}
+                                percentage={percentages[index] ?? 0}
+                                count={counts[index]}
+                                icon={CONSIDERATION_ICONS[index]}
+                                label={label}
                                 gaugeColor={isInactive
                                     ? PER_INACTIVE_COLOR
                                     : PER_CONSIDERATION_GAUGE_COLOR}
-                                backgroundColor="#F2F2F2"
                                 transitionSpeed={750}
-                                onClick={() => onClickPER(currentKey)}
-                                active={currentKey === activePERFilter}
+                                onClick={onClickPER}
+                                active={considerationKey === activePERFilter}
                             />
-
-                            <div className={styles.spacer} />
-
-                            {/* Conditionally render the title for the first column */}
-                            <div className={styles.stackedBarTitle}>
-                                {index === 0 ? strings.considerationByRegionTypeLabel : ''}
-                            </div>
-
-                            <PERStackedHorizontalBarChart
-                                data={chartData}
-                                maxValue={globalMaxValue}
-                                transitionSpeed={1000}
-                            />
-                        </div>
+                            <ListView
+                                layout="block"
+                                spacing="none"
+                            >
+                                <Text
+                                    variant="light"
+                                    textSize="sm"
+                                >
+                                    {strings.considerationByRegionTypeLabel}
+                                </Text>
+                                <PERStackedHorizontalBarChart
+                                    data={chartData}
+                                    maxValue={globalMaxValue}
+                                    transitionSpeed={1000}
+                                    inactive={isInactive}
+                                />
+                            </ListView>
+                        </ListView>
                     );
                 })}
-            </div>
+            </ListView>
             <PERChartLegend
                 data={assessmentTypeOptions}
                 activeIndex={activeIndex}
-                onClick={(item) => {
-                    const assessmentType = PER_ASSESSMENT_TYPE_KEYS.find(
-                        (typeKey) => typeKey === item.label,
-                    );
-                    if (assessmentType) {
-                        onClickAssessmentType(assessmentType);
-                    }
-                }}
-                layout="horizontal"
+                onClick={(item) => onClickAssessmentType(item.label)}
             />
-        </div>
+        </ListView>
     );
 }
 

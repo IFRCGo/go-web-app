@@ -1,12 +1,13 @@
-import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { resolveToString } from '@ifrc-go/ui/utils';
-import { _cs } from '@togglecorp/fujs';
+import {
+    LegendItem,
+    RadioInput,
+} from '@ifrc-go/ui/next';
+import { isDefined } from '@togglecorp/fujs';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
-interface LegendItem {
+interface LegendItemData {
     /** Identifies the item. It is used for the active state and returned on click */
     label: string;
     /** Text shown to the user. Falls back to `label` */
@@ -14,90 +15,55 @@ interface LegendItem {
     color: string;
 }
 
-interface Props {
-    className?: string;
-    data: LegendItem[];
-    onClick?: (item: LegendItem) => void;
-    layout?: 'horizontal' | 'vertical';
+interface Props<ITEM extends LegendItemData> {
+    data: ITEM[];
+    /** Called with the chosen item, and with the active item when it is chosen again */
+    onClick?: (item: ITEM) => void;
+    /** Label of the active item */
     activeIndex?: string | number | null;
-    disabledIndices?: number[];
 }
 
-function PERChartLegend(props: Props) {
+const legendKeySelector = (item: LegendItemData) => item.label;
+const legendLabelSelector = (item: LegendItemData) => (
+    <LegendItem
+        color={item.color}
+        label={item.displayLabel ?? item.label}
+    />
+);
+
+// NOTE: the legend is also the keyboard way to filter by the items of charts drawn on a canvas
+function PERChartLegend<ITEM extends LegendItemData>(props: Props<ITEM>) {
     const strings = useTranslation(i18n);
     const {
-        className,
         data,
         onClick,
-        layout = 'horizontal',
         activeIndex = null,
-        disabledIndices = [],
     } = props;
 
-    const handleClick = useCallback((index: number, item: LegendItem) => {
-        if (onClick && !disabledIndices.includes(index)) {
-            onClick(item);
+    const activeItem = data.find((item) => item.label === activeIndex);
+
+    const handleChange = (label: string | undefined) => {
+        // NOTE: choosing the active item again clears it, as the callers toggle the filter
+        const item = isDefined(label)
+            ? data.find((dataItem) => dataItem.label === label)
+            : activeItem;
+        if (isDefined(item)) {
+            onClick?.(item);
         }
-    }, [onClick, disabledIndices]);
+    };
 
     return (
-        <div
-            className={_cs(
-                styles.legend,
-                layout === 'vertical' && styles.vertical,
-                className,
-            )}
-            aria-label={strings.legendContainerLabel}
-        >
-            {data.map((item, index) => {
-                const isActive = activeIndex === item.label;
-                const isDisabled = disabledIndices.includes(index);
-                const displayLabel = item.displayLabel ?? item.label;
-                const getAriaLabel = () => {
-                    if (isDisabled) {
-                        return resolveToString(
-                            strings.legendItemDisabledLabel,
-                            { label: displayLabel },
-                        );
-                    }
-                    if (isActive) {
-                        return resolveToString(
-                            strings.legendItemActiveLabel,
-                            { label: displayLabel },
-                        );
-                    }
-                    return resolveToString(strings.legendItemLabel, { label: displayLabel });
-                };
-                const ariaLabel = getAriaLabel();
-
-                return (
-                    <button
-                        key={item.label}
-                        className={_cs(
-                            styles.item,
-                            isActive && styles.active,
-                            isDisabled && styles.disabled,
-                        )}
-                        onClick={() => handleClick(index, item)}
-                        type="button"
-                        disabled={isDisabled}
-                        aria-label={ariaLabel}
-                    >
-                        <div
-                            className={styles.color}
-                            style={{ backgroundColor: item.color }}
-                            aria-label={resolveToString(
-                                strings.legendColorIndicatorLabel,
-                                { label: displayLabel },
-                            )}
-                        />
-                        <span className={styles.label}>
-                            {displayLabel}
-                        </span>
-                    </button>
-                );
-            })}
-        </div>
+        <RadioInput
+            name={undefined}
+            ariaLabel={strings.legendContainerLabel}
+            options={data}
+            keySelector={legendKeySelector}
+            labelSelector={legendLabelSelector}
+            value={activeItem?.label}
+            onChange={handleChange}
+            withDeselect
+            variant="chip"
+        />
     );
 }
 

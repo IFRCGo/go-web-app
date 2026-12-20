@@ -1,31 +1,23 @@
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    useCallback,
-    useMemo,
-} from 'react';
-import { DeleteBinLineIcon } from '@ifrc-go/icons';
-import {
-    Button,
-    Container,
     DateInput,
+    Heading,
     ListView,
+    RemovableItem,
     SelectInput,
     TextArea,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     resolveToString,
     stringValueSelector,
 } from '@ifrc-go/ui/utils';
-import { randomString } from '@togglecorp/fujs';
 import {
     type Error,
     getErrorObject,
-    type SetValueArg,
-    useFormObject,
+    getErrorString,
 } from '@togglecorp/toggle-form';
 
-import NationalSocietySelectInput from '#components/domain/NationalSocietySelectInput';
-import NonFieldError from '#components/NonFieldError';
+import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import { NATIONAL_SOCIETY } from '#utils/constants';
 import { type GoApiResponse } from '#utils/restRequest';
@@ -48,147 +40,108 @@ function organizationTypeKeySelector(option: PerWorkPlanOrganizationTypeOption) 
 }
 
 interface Props {
-    value: Value | undefined;
-    onChange: (value: SetValueArg<Value>, index: number | undefined) => void;
+    value: Value;
+    /** The row's own error (the list error keyed by its client_id) */
     error: Error<Value> | undefined;
-    index: number | undefined;
-    onRemove: (index: number) => void;
+    onChange: (clientId: string, value: Value) => void;
+    onRemove: (clientId: string) => void;
     actionNumber: number;
-    readOnly?: boolean;
-    disabled?: boolean
 }
 
 function AdditionalActionInput(props: Props) {
     const {
-        onChange,
-        index,
-        onRemove,
         value,
-        error: formError,
+        error: errorFromProps,
+        onChange,
+        onRemove,
         actionNumber,
-        readOnly,
-        disabled,
     } = props;
 
     const strings = useTranslation(i18n);
-    const error = getErrorObject(formError);
+    const error = getErrorObject(errorFromProps);
     const { per_workplanstatus, per_supported_by_organization_type } = useGlobalEnums();
 
-    const defaultValue = useMemo(
-        () => ({
-            client_id: randomString(),
-        }),
-        [],
-    );
-
-    const onFieldChange = useFormObject(
-        index,
-        onChange,
-        defaultValue,
-    );
-
-    const handleOrganizationTypeChange = useCallback((
-        organizationType: PerWorkPlanOrganizationTypeOption['key'] | undefined,
+    const handleFieldChange = <K extends keyof Value>(
+        fieldValue: Value[K],
+        fieldName: K,
     ) => {
-        onFieldChange(organizationType, 'supported_by_organization_type' as const);
-        /* if (organizationType !== NATIONAL_SOCIETY) {
-*     onFieldChange(undefined, 'supported_by');
-* } */
-    }, [onFieldChange]);
+        onChange(value.client_id, { ...value, [fieldName]: fieldValue });
+    };
 
     return (
-        <Container
-            heading={resolveToString(
-                strings.actionInputHeading,
-                { actionNumber },
-            )}
-            headingLevel={5}
-            headerActions={(
-                <Button
-                    name={index ?? -1}
-                    onClick={onRemove}
-                    styleVariant="action"
-                    title={strings.actionInputRemoveButtonLabel}
-                >
-                    <DeleteBinLineIcon />
-                </Button>
-            )}
-            headerDescription={(
-                <NonFieldError error={error} />
-            )}
-            withBackground
-            withPadding
+        <RemovableItem
+            name={value.client_id}
+            onRemove={onRemove}
+            removeLabel={strings.actionInputRemoveButtonLabel}
+            error={getErrorString(errorFromProps)}
         >
             <ListView
-                layout="grid"
-                numPreferredGridColumns={value
-                    ?.supported_by_organization_type === NATIONAL_SOCIETY ? 5 : 4}
+                layout="block"
+                spacing="sm"
             >
-                <TextArea
-                    // FIXME: use translations
-                    label="Actions"
-                    name="actions"
-                    value={value?.actions}
-                    onChange={onFieldChange}
-                    placeholder={strings.actionInputActionsPlaceholder}
-                    rows={2}
-                    withAsterisk
-                    error={error?.actions}
-                    readOnly={readOnly}
-                    disabled={disabled}
-                />
-                <DateInput
-                    label={strings.actionInputDueDateLabel}
-                    name="due_date"
-                    value={value?.due_date}
-                    onChange={onFieldChange}
-                    error={error?.due_date}
-                    readOnly={readOnly}
-                    disabled={disabled}
-                />
-                <SelectInput
-                    name="supported_by_organization_type"
-                    label={strings.actionSupportedByOrganizationInputLabel}
-                    placeholder={
-                        strings.actionSupportedByOrganizationInputPlaceholder
-                    }
-                    options={per_supported_by_organization_type}
-                    onChange={handleOrganizationTypeChange}
-                    keySelector={organizationTypeKeySelector}
-                    labelSelector={stringValueSelector}
-                    value={value?.supported_by_organization_type}
-                    error={error?.supported_by_organization_type}
-                    readOnly={readOnly}
-                    disabled={disabled}
-                />
-                {value?.supported_by_organization_type === NATIONAL_SOCIETY && (
-                    <NationalSocietySelectInput
-                        name="supported_by"
-                        label={strings.actionInputSupportedByLabel}
-                        placeholder={strings.actionInputSupportedByLabel}
-                        onChange={onFieldChange}
-                        value={value?.supported_by}
-                        error={error?.supported_by}
-                        readOnly={readOnly}
-                        disabled={disabled}
+                <Heading>
+                    {resolveToString(
+                        strings.actionInputHeading,
+                        { actionNumber },
+                    )}
+                </Heading>
+                <ListView
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <TextArea
+                        name="actions"
+                        label={strings.actionInputActionsLabel}
+                        value={value.actions}
+                        onChange={handleFieldChange}
+                        placeholder={strings.actionInputActionsPlaceholder}
+                        rows={2}
+                        required
+                        error={getErrorString(error?.actions)}
                     />
-                )}
-                <SelectInput
-                    name="status"
-                    label={strings.actionInputStatusLabel}
-                    placeholder={strings.actionStatusInputPlaceholder}
-                    options={per_workplanstatus}
-                    withAsterisk
-                    onChange={onFieldChange}
-                    keySelector={statusKeySelector}
-                    labelSelector={stringValueSelector}
-                    value={value?.status}
-                    error={error?.status}
-                    readOnly={readOnly}
-                    disabled={disabled}
-                />
+                    <DateInput
+                        label={strings.actionInputDueDateLabel}
+                        name="due_date"
+                        value={value.due_date}
+                        onChange={handleFieldChange}
+                        error={getErrorString(error?.due_date)}
+                    />
+                    <SelectInput
+                        name="supported_by_organization_type"
+                        label={strings.actionSupportedByOrganizationInputLabel}
+                        placeholder={strings.actionSupportedByOrganizationInputPlaceholder}
+                        options={per_supported_by_organization_type}
+                        onChange={handleFieldChange}
+                        keySelector={organizationTypeKeySelector}
+                        labelSelector={stringValueSelector}
+                        value={value.supported_by_organization_type}
+                        error={getErrorString(error?.supported_by_organization_type)}
+                    />
+                    {value.supported_by_organization_type === NATIONAL_SOCIETY && (
+                        <NationalSocietySelectInput
+                            name="supported_by"
+                            label={strings.actionInputSupportedByLabel}
+                            placeholder={strings.actionInputSupportedByLabel}
+                            onChange={handleFieldChange}
+                            value={value.supported_by}
+                            error={getErrorString(error?.supported_by)}
+                        />
+                    )}
+                    <SelectInput
+                        name="status"
+                        label={strings.actionInputStatusLabel}
+                        placeholder={strings.actionStatusInputPlaceholder}
+                        options={per_workplanstatus}
+                        required
+                        onChange={handleFieldChange}
+                        keySelector={statusKeySelector}
+                        labelSelector={stringValueSelector}
+                        value={value.status}
+                        error={getErrorString(error?.status)}
+                    />
+                </ListView>
             </ListView>
-        </Container>
+        </RemovableItem>
     );
 }
 

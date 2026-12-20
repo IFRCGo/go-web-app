@@ -1,19 +1,18 @@
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    ExpandableContainer,
-    Label,
+    BarChart,
+    DataDisplay,
+    DataDisplayList,
+    ExpandableSection,
     ListView,
     ProgressBar,
     StackedProgressBar,
-    TextOutput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
-    getPercentage,
     resolveToString,
     sumSafe,
 } from '@ifrc-go/ui/utils';
 import {
-    _cs,
     compareNumber,
     isDefined,
     isNotDefined,
@@ -30,7 +29,6 @@ import {
 import { type GoApiResponse } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type PerOptionsResponse = GoApiResponse<'/api/v2/per-options/'>;
 type AssessmentRequestBody = GoApiResponse<'/api/v2/per-assessment/{id}/', 'PATCH'>;
@@ -41,34 +39,59 @@ type PartialAssessment = PartialForm<
 >;
 
 interface Props {
-    className?: string;
     perOptionsResponse: PerOptionsResponse | undefined;
     areaResponses: PartialAssessment['area_responses'] | undefined;
     totalQuestionCount: number | undefined;
+    /** The areas to show the average rating of */
     areaIdToTitleMap: Record<number, string | undefined>;
 }
 
-function numberOfComponentsSelector({ components } : { components: unknown[]}) {
+interface RatingGroup {
+    ratingValue: number | undefined;
+    ratingDisplay: string | undefined;
+    components: unknown[];
+}
+
+function numberOfComponentsSelector({ components }: RatingGroup) {
     return components.length;
 }
 
-function perRatingColorSelector({ ratingValue }: { ratingValue: number | undefined }) {
+function perRatingColorSelector({ ratingValue }: RatingGroup) {
     return getPerRatingColor(ratingValue);
 }
 
-function perRatingLabelSelector({
-    ratingValue,
-    ratingDisplay,
-}: {
-    ratingValue?: number;
-    ratingDisplay?: string;
-}): string {
+function perRatingLabelSelector({ ratingValue, ratingDisplay }: RatingGroup) {
     return `${ratingValue}-${ratingDisplay}`;
 }
 
+interface AreaRating {
+    areaId: string;
+    rating: number;
+    areaDisplay: string;
+}
+
+function areaKeySelector({ areaId }: AreaRating) {
+    return areaId;
+}
+
+function areaRatingSelector({ rating }: AreaRating) {
+    return rating;
+}
+
+function areaLabelSelector({ areaDisplay }: AreaRating) {
+    return areaDisplay;
+}
+
+function areaColorSelector({ areaId }: AreaRating) {
+    return getPerAreaColor(Number(areaId));
+}
+
+/**
+ * A collapsible summary of a PER assessment: the benchmarks assessed with
+ * their answers, the components per rating and the average rating per area
+ */
 function PerAssessmentSummary(props: Props) {
     const {
-        className,
         perOptionsResponse,
         areaResponses,
         totalQuestionCount,
@@ -138,17 +161,16 @@ function PerAssessmentSummary(props: Props) {
         (component) => component?.rating ?? 0,
     );
 
-    const statusGroupedComponentList = mapToList(
+    const statusGroupedComponentList: RatingGroup[] = mapToList(
         ratingGroupedComponents,
         (components, rating) => ({
-            ratingId: Number(rating),
             ratingValue: ratingIdToValueMap?.[Number(rating)],
             ratingDisplay: ratingIdToTitleMap?.[Number(rating)],
             components,
         }),
     )?.sort(
         (a, b) => compareNumber(a.ratingValue, b.ratingValue, -1),
-    );
+    ) ?? [];
 
     const averageRatingByAreaMap = listToMap(
         areaResponses ?? [],
@@ -175,52 +197,49 @@ function PerAssessmentSummary(props: Props) {
             );
 
             const ratingSum = sumSafe(ratings) ?? 0;
-            const avgRating = ratingSum / filteredComponents.length;
-
-            return avgRating;
+            return ratingSum / filteredComponents.length;
         },
     );
 
     // FIXME: It does not make sense to receive a map to only use it's key
-    const averageRatingByAreaList = mapToList(
+    const averageRatingByAreaList: AreaRating[] = mapToList(
         areaIdToTitleMap,
         (_, areaId) => ({
             areaId,
             rating: averageRatingByAreaMap[Number(areaId)] ?? 0,
             areaDisplay: resolveToString(
-                strings.perArea,
+                strings.perAssessmentSummaryArea,
                 { areaId },
             ),
         }),
     );
 
+    // NOTE: the bars are drawn against the number of areas, as they always were
+    const maxAreaRating = averageRatingByAreaList.length;
+
     const description = isDefined(allAnsweredResponses) && isDefined(totalQuestionCount)
-        ? `${allAnsweredResponses?.length ?? 0} / ${resolveToString(
-            strings.benchmarksAssessed,
-            { totalQuestionCount },
-        )}`
+        ? resolveToString(
+            strings.perAssessmentSummaryDescription,
+            {
+                numAnsweredResponses: allAnsweredResponses.length,
+                totalQuestionCount,
+            },
+        )
         : undefined;
 
-    // NOTE: We need to discuss UI of this component
     return (
-        <ExpandableContainer
-            className={_cs(styles.perAssessmentSummary, className)}
+        <ExpandableSection
             heading={strings.perAssessmentSummaryHeading}
-            headerDescription={description}
-            withHeaderBorder
-            withPadding
-            withBackground
-            spacing="lg"
+            description={description}
         >
             <ListView
                 layout="grid"
-                numPreferredGridColumns={3}
+                layoutOptions={{ numPreferredColumns: 3, minColumnSize: 'lg' }}
                 spacing="lg"
-                minGridColumnSize="20rem"
             >
                 <ProgressBar
-                    title={isDefined(totalQuestionCount) && resolveToString(
-                        strings.benchmarksAssessedTitle,
+                    heading={isDefined(totalQuestionCount) && resolveToString(
+                        strings.perAssessmentSummaryBenchmarksAssessedTitle,
                         {
                             allAnsweredResponses: (
                                 allAnsweredResponses?.length ?? '--'
@@ -230,64 +249,43 @@ function PerAssessmentSummary(props: Props) {
                     )}
                     value={allAnsweredResponses?.length ?? 0}
                     totalValue={totalQuestionCount}
-                    description={(
-                        <ListView>
+                    description={groupedResponseList.length > 0 && (
+                        <DataDisplayList
+                            layout="inline"
+                            variant="strong-value"
+                        >
                             {groupedResponseList.map(
                                 (groupedResponse) => (
-                                    <TextOutput
+                                    <DataDisplay
                                         key={groupedResponse.answer}
                                         label={groupedResponse.answerDisplay}
                                         value={groupedResponse.responses.length}
-                                        strongValue
+                                        valueType="number"
                                     />
                                 ),
                             )}
-                        </ListView>
+                        </DataDisplayList>
                     )}
                 />
                 <StackedProgressBar
-                    className={styles.componentRating}
-                    data={statusGroupedComponentList ?? []}
+                    data={statusGroupedComponentList}
                     valueSelector={numberOfComponentsSelector}
                     colorSelector={perRatingColorSelector}
                     labelSelector={perRatingLabelSelector}
                 />
-                <ListView>
-                    {averageRatingByAreaList.map(
-                        (rating) => (
-                            <ListView
-                                key={rating.areaId}
-                                layout="block"
-                                spacing="none"
-                                className={styles.rating}
-                            >
-                                <TextOutput
-                                    value={rating.rating}
-                                    valueType="number"
-                                    strongValue
-                                    textSize="sm"
-                                />
-                                <div className={styles.barContainer}>
-                                    <div
-                                        className={styles.filledBar}
-                                        style={{
-                                            height: `${getPercentage(rating.rating, averageRatingByAreaList.length)}%`,
-                                            backgroundColor: getPerAreaColor(Number(rating.areaId)),
-                                        }}
-                                    />
-                                </div>
-                                <Label
-                                    strong
-                                    textSize="sm"
-                                >
-                                    {rating.areaDisplay}
-                                </Label>
-                            </ListView>
-                        ),
-                    )}
-                </ListView>
+                <BarChart
+                    ariaLabel={strings.perAssessmentSummaryAverageRatingLabel}
+                    data={averageRatingByAreaList}
+                    keySelector={areaKeySelector}
+                    valueSelector={areaRatingSelector}
+                    labelSelector={areaLabelSelector}
+                    colorSelector={areaColorSelector}
+                    maxValue={maxAreaRating}
+                    maxRows={averageRatingByAreaList.length}
+                    withoutSorting
+                />
             </ListView>
-        </ExpandableContainer>
+        </ExpandableSection>
     );
 }
 
