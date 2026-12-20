@@ -2,10 +2,10 @@ import {
     PencilFillIcon,
     ShareBoxLineIcon,
 } from '@ifrc-go/icons';
-import { TableActions } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { TableActions } from '@ifrc-go/ui/next';
 
-import DropdownMenuItem from '#components/DropdownMenuItem';
+import MenuItem from '#components/next/MenuItem';
 
 import i18n from './i18n.json';
 
@@ -21,28 +21,22 @@ function FlashUpdatesTableActions(props: Props) {
     const strings = useTranslation(i18n);
 
     return (
-        <TableActions
-            extraActions={(
-                <>
-                    <DropdownMenuItem
-                        type="link"
-                        to="flashUpdateFormDetails"
-                        urlParams={{ flashUpdateId }}
-                        before={<ShareBoxLineIcon />}
-                    >
-                        {strings.flashUpdateViewDetails}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        type="link"
-                        to="flashUpdateFormEdit"
-                        urlParams={{ flashUpdateId }}
-                        before={<PencilFillIcon />}
-                    >
-                        {strings.flashUpdateEdit}
-                    </DropdownMenuItem>
-                </>
-            )}
-        />
+        <TableActions>
+            <MenuItem
+                to="flashUpdateFormDetails"
+                urlParams={{ flashUpdateId }}
+                before={<ShareBoxLineIcon />}
+            >
+                {strings.flashUpdateViewDetails}
+            </MenuItem>
+            <MenuItem
+                to="flashUpdateFormEdit"
+                urlParams={{ flashUpdateId }}
+                before={<PencilFillIcon />}
+            >
+                {strings.flashUpdateEdit}
+            </MenuItem>
+        </TableActions>
     );
 }
 

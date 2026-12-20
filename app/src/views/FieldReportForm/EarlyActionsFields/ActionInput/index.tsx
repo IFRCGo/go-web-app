@@ -1,21 +1,17 @@
-import React from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Checklist,
-    Container,
-    ListView,
+    FieldGroup,
     TextArea,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     type Error,
     getErrorObject,
-    getErrorString as listErrorToString,
+    getErrorString,
     type SetValueArg,
     useFormObject,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
-import TabPage from '#components/TabPage';
 import {
     type CategoryType,
     type OrganizationType,
@@ -28,14 +24,32 @@ import i18n from './i18n.json';
 
 export type ActionValue = NonNullable<PartialFormValue['actions_taken']>[number];
 
+interface ActionOption {
+    id: number;
+    name?: string | null;
+    category?: CategoryType;
+}
+
+function actionKeySelector(option: ActionOption) {
+    return option.id;
+}
+function actionNameSelector(option: ActionOption) {
+    return option.name ?? '?';
+}
+function actionNameOrIdSelector(option: ActionOption) {
+    return option.name ?? String(option.id);
+}
+
 interface ActionInputProps {
     name: number | undefined;
     organizationType: OrganizationType;
+    /** The organization that took the actions */
+    heading: string;
+    description?: React.ReactNode;
     error: Error<ActionValue> | undefined;
     onChange: (value: SetValueArg<ActionValue>, index: number | undefined) => void;
     value: ActionValue | undefined;
-    disabled?: boolean;
-    actionOptions: { id: number; name?: string | null, category?: CategoryType }[] | undefined;
+    actionOptions: ActionOption[] | undefined;
     reportType: ReportType;
 
     healthNotes?: React.ReactNode;
@@ -47,10 +61,11 @@ function ActionInput(props: ActionInputProps) {
     const {
         name,
         organizationType,
+        heading,
+        description,
         error: formError,
         onChange,
         value,
-        disabled,
         actionOptions,
         reportType,
 
@@ -69,103 +84,77 @@ function ActionInput(props: ActionInputProps) {
         }),
     );
 
-    const error = React.useMemo(
-        () => getErrorObject(formError),
-        [formError],
-    );
+    const error = getErrorObject(formError);
+    const actionsError = getErrorString(error?.actions);
 
-    // FIXME: use memo
     const actionOptionsForHealth = actionOptions?.filter((item) => item.category === 'Health');
     const actionOptionsForNs = actionOptions?.filter((item) => item.category === 'NS Institutional Strengthening');
     const actionOptionsForSocioeco = actionOptions?.filter((item) => item.category === 'Socioeconomic Interventions');
 
-    // FIXME: add non-field errors
     return (
-        <TabPage>
-            <NonFieldError error={error} />
+        <FieldGroup
+            heading={heading}
+            description={description}
+            error={getErrorString(formError)}
+        >
             {reportType === 'COVID' && organizationType === 'NTLS' && (
                 <>
-                    <Container
+                    <Checklist
+                        name="actions"
                         // FIXME: Use label from ENUM
-                        heading="Health"
-                        headingLevel={4}
-                    >
-                        <ListView layout="block">
-                            <Checklist
-                                name="actions"
-                                onChange={setFieldValue}
-                                options={actionOptionsForHealth}
-                                // FIXME: do not use inline functions
-                                labelSelector={(item) => item.name ?? '?'}
-                                keySelector={(item) => item.id}
-                                value={value?.actions}
-                                error={listErrorToString(error?.actions)}
-                                disabled={disabled}
-                                checkListLayout="grid"
-                                checkListLayoutPreferredGridColumns={3}
-                            />
-                            {healthNotes}
-                        </ListView>
-                    </Container>
-                    <Container
+                        label="Health"
+                        onChange={setFieldValue}
+                        options={actionOptionsForHealth}
+                        keySelector={actionKeySelector}
+                        labelSelector={actionNameSelector}
+                        value={value?.actions}
+                        error={actionsError}
+                        layout="grid"
+                        layoutOptions={{ numPreferredColumns: 3 }}
+                    />
+                    {healthNotes}
+                    <Checklist
+                        name="actions"
                         // FIXME: Use label from ENUM
-                        heading="NS Institutional Strengthening"
-                        headingLevel={4}
-                    >
-                        <ListView layout="block">
-                            <Checklist
-                                name="actions"
-                                onChange={setFieldValue}
-                                options={actionOptionsForNs}
-                                // FIXME: do not use inline functions
-                                labelSelector={(item) => item.name ?? '?'}
-                                keySelector={(item) => item.id}
-                                value={value?.actions}
-                                error={listErrorToString(error?.actions)}
-                                disabled={disabled}
-                                checkListLayout="grid"
-                                checkListLayoutPreferredGridColumns={3}
-                            />
-                            {nsNotes}
-                        </ListView>
-                    </Container>
-                    <Container
+                        label="NS Institutional Strengthening"
+                        onChange={setFieldValue}
+                        options={actionOptionsForNs}
+                        keySelector={actionKeySelector}
+                        labelSelector={actionNameSelector}
+                        value={value?.actions}
+                        error={actionsError}
+                        layout="grid"
+                        layoutOptions={{ numPreferredColumns: 3 }}
+                    />
+                    {nsNotes}
+                    <Checklist
+                        name="actions"
                         // FIXME: Use label from ENUM
-                        heading="Socioeconomic Interventions"
-                        headingLevel={4}
-                    >
-                        <ListView layout="block">
-                            <Checklist
-                                name="actions"
-                                onChange={setFieldValue}
-                                options={actionOptionsForSocioeco}
-                                // FIXME: do not use inline functions
-                                labelSelector={(item) => item.name ?? '?'}
-                                keySelector={(item) => item.id}
-                                value={value?.actions}
-                                error={listErrorToString(error?.actions)}
-                                disabled={disabled}
-                                checkListLayout="grid"
-                                checkListLayoutPreferredGridColumns={3}
-                            />
-                            {socioecoNotes}
-                        </ListView>
-                    </Container>
+                        label="Socioeconomic Interventions"
+                        onChange={setFieldValue}
+                        options={actionOptionsForSocioeco}
+                        keySelector={actionKeySelector}
+                        labelSelector={actionNameSelector}
+                        value={value?.actions}
+                        error={actionsError}
+                        layout="grid"
+                        layoutOptions={{ numPreferredColumns: 3 }}
+                    />
+                    {socioecoNotes}
                 </>
             )}
             {reportType !== 'COVID' && (
                 <Checklist
                     name="actions"
+                    ariaLabel={heading}
                     onChange={setFieldValue}
                     options={actionOptions}
-                    // FIXME: do not use inline functions
-                    labelSelector={(item) => item.name ?? String(item.id)}
-                    keySelector={(item) => item.id}
+                    keySelector={actionKeySelector}
+                    labelSelector={actionNameOrIdSelector}
                     value={value?.actions}
-                    error={listErrorToString(error?.actions)}
-                    disabled={disabled}
-                    checkListLayout="grid"
-                    checkListLayoutPreferredGridColumns={3}
+                    error={actionsError}
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 3 }}
                 />
             )}
             <TextArea
@@ -173,12 +162,11 @@ function ActionInput(props: ActionInputProps) {
                 name="summary"
                 onChange={setFieldValue}
                 value={value?.summary}
-                error={error?.summary}
-                // eslint-disable-next-line max-len
-                placeholder={strings.fieldsStep3CheckboxSectionsFederationActionsEVTEPIEWPlaceholder}
-                disabled={disabled}
+                error={getErrorString(error?.summary)}
+                placeholder={strings
+                    .fieldsStep3CheckboxSectionsFederationActionsEVTEPIEWPlaceholder}
             />
-        </TabPage>
+        </FieldGroup>
     );
 }
 

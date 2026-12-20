@@ -1,35 +1,33 @@
 import {
     type Dispatch,
     type SetStateAction,
-    useCallback,
 } from 'react';
-import { DeleteBinLineIcon } from '@ifrc-go/icons';
-import { IconButton } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    ListView,
+    RemovableItem,
+} from '@ifrc-go/ui/next';
 import { randomString } from '@togglecorp/fujs';
 import {
-    type ArrayError,
+    type Error,
     getErrorObject,
     getErrorString,
 } from '@togglecorp/toggle-form';
 
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import DistrictSearchMultiSelectInput, { type DistrictItem } from '#components/domain/DistrictSearchMultiSelectInput';
-import NonFieldError from '#components/NonFieldError';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import DistrictSearchSelectInput, { type DistrictItem } from '#components/next/domain/DistrictSearchSelectInput';
 
 import { type PartialCountryDistrict } from '../../schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 interface Props {
     value: PartialCountryDistrict;
-    // FIXME: Only pass error for this object
-    error: ArrayError<PartialCountryDistrict> | undefined;
+    /** The row's own error (the list error keyed by its client_id) */
+    error: Error<PartialCountryDistrict> | undefined;
     onChange: (value: PartialCountryDistrict, index: number) => void;
     onRemove: (index: number) => void;
     index: number;
-    disabled?: boolean;
     districtOptions: DistrictItem[] | null | undefined;
     setDistrictOptions: Dispatch<SetStateAction<DistrictItem[] | null | undefined>>;
 }
@@ -41,77 +39,59 @@ function CountryProvinceInput(props: Props) {
         value,
         index,
         onRemove,
-        disabled,
         districtOptions,
         setDistrictOptions,
     } = props;
 
     const strings = useTranslation(i18n);
+    const error = getErrorObject(errorFromProps);
 
-    const error = (value && value.client_id && errorFromProps)
-        ? getErrorObject(errorFromProps?.[value.client_id])
-        : undefined;
-
-    const handleCountryChange = useCallback((newValue: number | undefined) => {
+    const handleCountryChange = (newValue: number | undefined) => {
         onChange({
             ...value,
             client_id: value?.client_id ?? randomString(),
             country: newValue,
             district: [],
         }, index);
-    }, [
-        value,
-        onChange,
-        index,
-    ]);
+    };
 
-    const handleDistrictChange = useCallback((newValue: number[] | undefined) => {
+    const handleDistrictChange = (newValue: number[] | undefined) => {
         onChange({
             ...value,
             client_id: value?.client_id ?? randomString(),
             district: newValue,
         }, index);
-    }, [
-        value,
-        onChange,
-        index,
-    ]);
+    };
 
     return (
-        <div className={styles.countryDistrictInput}>
-            <NonFieldError error={error} />
-            <CountrySelectInput
-                error={error?.country}
-                label={strings.flashUpdateFormContextCountryLabel}
-                name="country"
-                onChange={handleCountryChange}
-                value={value.country}
-                disabled={disabled}
-                withAsterisk
-            />
-            <DistrictSearchMultiSelectInput
-                error={getErrorString(error?.district)}
-                label={strings.flashUpdateFormContextProvinceLabel}
-                name="district"
-                countryId={value?.country}
-                onChange={handleDistrictChange}
-                options={districtOptions}
-                onOptionsChange={setDistrictOptions}
-                value={value.district}
-                disabled={disabled}
-            />
-            <IconButton
-                className={styles.removeButton}
-                name={index}
-                onClick={onRemove}
-                title={strings.flashUpdateRemove}
-                ariaLabel={strings.flashUpdateRemove}
-                styleVariant="action"
-                disabled={disabled}
-            >
-                <DeleteBinLineIcon />
-            </IconButton>
-        </div>
+        <RemovableItem
+            name={index}
+            onRemove={onRemove}
+            removeLabel={strings.flashUpdateRemove}
+            error={getErrorString(errorFromProps)}
+        >
+            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+                <CountrySelectInput
+                    name="country"
+                    label={strings.flashUpdateFormContextCountryLabel}
+                    value={value.country}
+                    onChange={handleCountryChange}
+                    error={getErrorString(error?.country)}
+                    required
+                />
+                <DistrictSearchSelectInput
+                    name="district"
+                    label={strings.flashUpdateFormContextProvinceLabel}
+                    multiple
+                    countryId={value.country}
+                    options={districtOptions}
+                    onOptionsChange={setDistrictOptions}
+                    value={value.district}
+                    onChange={handleDistrictChange}
+                    error={getErrorString(error?.district)}
+                />
+            </ListView>
+        </RemovableItem>
     );
 }
 

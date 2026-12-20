@@ -1,37 +1,38 @@
-import React from 'react';
-import { DeleteBinLineIcon } from '@ifrc-go/icons';
+import {
+    type Dispatch,
+    type SetStateAction,
+} from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DateInput,
-    IconButton,
+    ListView,
+    RemovableItem,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { randomString } from '@togglecorp/fujs';
 import {
-    type ArrayError,
+    type Error,
     getErrorObject,
+    getErrorString,
     type SetValueArg,
     useFormObject,
 } from '@togglecorp/toggle-form';
 
-import GoSingleFileInput from '#components/domain/GoSingleFileInput';
-import NonFieldError from '#components/NonFieldError';
+import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 
 import { type PartialReferenceType } from '../../schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 interface Props {
     value: PartialReferenceType;
-    // FIXME: Only pass error for this object
-    error: ArrayError<PartialReferenceType> | undefined;
+    /** The row's own error (the list error keyed by its client_id) */
+    error: Error<PartialReferenceType> | undefined;
     onChange: (value: SetValueArg<PartialReferenceType>, index: number) => void;
     onRemove: (index: number) => void;
     index: number;
     fileIdToUrlMap: Record<number, string>;
-    setFileIdToUrlMap?: React.Dispatch<React.SetStateAction<Record<number, string>>>;
-    disabled?: boolean;
+    setFileIdToUrlMap?: Dispatch<SetStateAction<Record<number, string>>>;
 }
 
 function ReferenceInput(props: Props) {
@@ -41,7 +42,6 @@ function ReferenceInput(props: Props) {
         value,
         index,
         onRemove,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
     } = props;
@@ -51,73 +51,53 @@ function ReferenceInput(props: Props) {
         client_id: randomString(),
     }));
 
-    const error = (value && value?.client_id && errorFromProps)
-        ? getErrorObject(errorFromProps?.[value?.client_id])
-        : undefined;
+    const error = getErrorObject(errorFromProps);
 
     return (
-        <div className={styles.reference}>
-            <NonFieldError error={error} />
-            <div className={styles.firstColumn}>
+        <RemovableItem
+            name={index}
+            onRemove={onRemove}
+            removeLabel={strings.deleteButtonTitle}
+            error={getErrorString(errorFromProps)}
+        >
+            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
                 <DateInput
-                    className={styles.inputDate}
                     name="date"
-                    value={value?.date}
-                    onChange={onValueChange}
-                    error={error?.date}
                     label={strings.flashUpdateFormContextReferenceDateLabel}
-                    disabled={disabled}
-                    withAsterisk
+                    value={value.date}
+                    onChange={onValueChange}
+                    error={getErrorString(error?.date)}
+                    required
                 />
                 <TextInput
-                    className={styles.inputName}
                     name="source_description"
-                    value={value?.source_description}
-                    onChange={onValueChange}
-                    error={error?.source_description}
                     label={strings.flashUpdateFormContextReferenceNameLabel}
-                    disabled={disabled}
-                    withAsterisk
+                    value={value.source_description}
+                    onChange={onValueChange}
+                    error={getErrorString(error?.source_description)}
+                    required
                 />
                 <TextInput
-                    className={styles.inputUrl}
-                    label={strings.flashUpdateFormContextReferenceUrlLabel}
                     name="url"
-                    value={value?.url}
+                    label={strings.flashUpdateFormContextReferenceUrlLabel}
+                    value={value.url}
                     onChange={onValueChange}
-                    error={error?.url}
-                    disabled={disabled}
+                    error={getErrorString(error?.url)}
                 />
-            </div>
-            <div className={styles.secondColumn}>
                 <GoSingleFileInput
                     name="document"
                     url="/api/v2/flash-update-file/"
-                    value={value?.document}
+                    value={value.document}
                     onChange={onValueChange}
                     fileIdToUrlMap={fileIdToUrlMap}
                     setFileIdToUrlMap={setFileIdToUrlMap}
-                    error={error?.document}
-                    disabled={disabled}
+                    error={getErrorString(error?.document)}
                     clearable
                 >
                     {strings.uploadDocumentButtonTitle}
                 </GoSingleFileInput>
-            </div>
-            <div className={styles.actions}>
-                <IconButton
-                    className={styles.removeButton}
-                    name={index}
-                    ariaLabel={strings.deleteButtonTitle}
-                    title={strings.deleteButtonTitle}
-                    onClick={onRemove}
-                    styleVariant="action"
-                    disabled={disabled}
-                >
-                    <DeleteBinLineIcon />
-                </IconButton>
-            </div>
-        </div>
+            </ListView>
+        </RemovableItem>
     );
 }
 

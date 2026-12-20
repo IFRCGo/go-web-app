@@ -1,6 +1,4 @@
 import {
-    useCallback,
-    useMemo,
     useRef,
     useState,
 } from 'react';
@@ -10,23 +8,26 @@ import {
 } from 'react-router-dom';
 import { LegendIcon } from '@ifrc-go/icons';
 import {
-    Button,
-    Checklist,
-    Container,
-    DateInput,
-    InputSection,
-    ListView,
-    Message,
-    Modal,
-    RadioInput,
-    SegmentInput,
-    TextInput,
-    TextOutput,
-} from '@ifrc-go/ui';
-import {
     useBooleanState,
     useTranslation,
 } from '@ifrc-go/ui/hooks';
+import {
+    Button,
+    Checklist,
+    DataDisplay,
+    DataDisplayList,
+    DateInput,
+    Dialog,
+    FieldGroup,
+    FormSection,
+    InlineView,
+    ListView,
+    Message,
+    RadioInput,
+    SegmentInput,
+    Text,
+    TextInput,
+} from '@ifrc-go/ui/next';
 import {
     injectClientId,
     resolveToString,
@@ -49,15 +50,16 @@ import {
     useForm,
 } from '@togglecorp/toggle-form';
 
-import ActivityEventSearchSelectInput, { type EventItem } from '#components/domain/ActivityEventSearchSelectInput';
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import DistrictSearchMultiSelectInput, { type DistrictItem } from '#components/domain/DistrictSearchMultiSelectInput';
-import FormFailedToLoadMessage from '#components/domain/FormFailedToLoadMessage';
-import LanguageMismatchMessage from '#components/domain/LanguageMismatchMessage';
-import NationalSocietySelectInput from '#components/domain/NationalSocietySelectInput';
-import NonEnglishFormCreationMessage from '#components/domain/NonEnglishFormCreationMessage';
-import NonFieldError from '#components/NonFieldError';
-import Page from '#components/Page';
+import ActivityEventSearchSelectInput, { type EventItem } from '#components/next/domain/ActivityEventSearchSelectInput';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import DistrictSearchSelectInput, { type DistrictItem } from '#components/next/domain/DistrictSearchSelectInput';
+import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
+import LanguageMismatchMessage from '#components/next/domain/LanguageMismatchMessage';
+import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
+import NonEnglishFormCreationMessage from '#components/next/domain/NonEnglishFormCreationMessage';
+import FormErrorAlert from '#components/next/FormErrorAlert';
+import Link from '#components/next/Link';
+import Page from '#components/next/Page';
 import { type GlobalEnums } from '#contexts/domain';
 import useCountry from '#hooks/domain/useCountry';
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
@@ -66,10 +68,10 @@ import useNationalSociety from '#hooks/domain/useNationalSociety';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
 import {
+    type GoApiResponse,
     useLazyRequest,
     useRequest,
 } from '#utils/restRequest';
-import { type GoApiResponse } from '#utils/restRequest';
 import {
     matchArray,
     NUM,
@@ -85,7 +87,6 @@ import schema, {
 } from './schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type EruResponse = GoApiResponse<'/api/v2/eru/'>;
 
@@ -129,8 +130,6 @@ const deployedEruDescriptionSelector = (item: NonNullable<EruResponse['results']
     item.type_display
 );
 const titleSelector = (item: { title: string }) => item.title;
-
-// FIXME: Fix styling
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
@@ -410,15 +409,11 @@ export function Component() {
         },
     });
 
-    const handleProjectCountryChange = useCallback(
-        (val: number | undefined, name: 'country') => {
-            setFieldValue(val, name);
-            setFieldValue(undefined, 'districts');
-        },
-        [setFieldValue],
-    );
+    const handleProjectCountryChange = (val: number | undefined, name: 'country') => {
+        setFieldValue(val, name);
+        setFieldValue(undefined, 'districts');
+    };
 
-    // FIXME(frozenhelium): useMemo removed for React Compiler compatibility
     const activitiesBySector = listToGroupList(
         (value?.activities ?? []).filter((activity) => isDefined(activity.sector)),
         (activity) => activity.sector ?? 0,
@@ -428,31 +423,25 @@ export function Component() {
         }),
     );
 
-    const actionItemsBySector = useMemo(() => (
-        listToGroupList(
-            optionsResponse?.actions ?? [],
-            (action) => action.sector,
-            (action) => action,
-        )
-    ), [optionsResponse?.actions]);
+    const actionItemsBySector = listToGroupList(
+        optionsResponse?.actions ?? [],
+        (action) => action.sector,
+        (action) => action,
+    );
 
-    const sectorOptionsMap = useMemo(() => (
-        listToMap(
-            optionsResponse?.sectors,
-            (sector) => sector.id,
-            (sector) => sector,
-        )
-    ), [optionsResponse?.sectors]);
+    const sectorOptionsMap = listToMap(
+        optionsResponse?.sectors,
+        (sector) => sector.id,
+        (sector) => sector,
+    );
 
-    const actionOptionsMap = useMemo(() => (
-        listToMap(
-            optionsResponse?.actions,
-            (action) => action.id,
-            (action) => action,
-        )
-    ), [optionsResponse?.actions]);
+    const actionOptionsMap = listToMap(
+        optionsResponse?.actions,
+        (action) => action.id,
+        (action) => action,
+    );
 
-    const handleStartDateChange = useCallback((newDate: string | undefined) => {
+    const handleStartDateChange = (newDate: string | undefined) => {
         setValue((oldVal) => {
             const status = calculateStatus(newDate, oldVal?.end_date);
 
@@ -462,9 +451,9 @@ export function Component() {
                 status,
             };
         }, true);
-    }, [setValue]);
+    };
 
-    const handleEndDateChange = useCallback((newDate: string | undefined) => {
+    const handleEndDateChange = (newDate: string | undefined) => {
         setValue((oldVal) => {
             const status = calculateStatus(oldVal?.start_date, newDate);
 
@@ -474,9 +463,9 @@ export function Component() {
                 status,
             };
         }, true);
-    }, [setValue]);
+    };
 
-    const handleSectorsChange = useCallback((newSectors: number[] | undefined) => {
+    const handleSectorsChange = (newSectors: number[] | undefined) => {
         setValue((oldVal) => {
             const sectorValuesMap = listToMap(
                 oldVal?.sectors,
@@ -493,9 +482,9 @@ export function Component() {
                     ?.filter((activity) => activity.sector && sectorValuesMap?.[activity.sector]),
             };
         }, true);
-    }, [setValue]);
+    };
 
-    const handleSubmitClick = useCallback(() => {
+    const handleSubmitClick = () => {
         // NOTE: Before submit is used to show/hide has_no_data_on_people_reached
         // conditionally depending on whether or not user has input data on people
         // at the first submission. We are doing this to enable user to not set this
@@ -532,13 +521,9 @@ export function Component() {
             },
         );
         submit();
-    }, [
-        showSubmitConfirmation,
-        validate,
-        onErrorSet,
-    ]);
+    };
 
-    const handleFinalSubmitClick = useCallback(() => {
+    const handleFinalSubmitClick = () => {
         if (isNotDefined(finalValues)) {
             return;
         }
@@ -547,25 +532,17 @@ export function Component() {
         } else {
             updateActivity(finalValues as ActivityRequestBody);
         }
-    }, [
-        finalValues,
-        activityId,
-        updateActivity,
-        createActivity,
-    ]);
+    };
 
     const countries = useCountry();
     const nationalSocieties = useNationalSociety();
 
-    // FIXME(frozenhelium): useMemo removed for React Compiler compatibility
     const selectedCountryDetail = countries?.find((country) => country.id === value?.country);
 
-    // FIXME(frozenhelium): useMemo removed for React Compiler compatibility
     const selectedNationalSocietyDetail = nationalSocieties?.find(
         (country) => country.id === value?.reporting_ns,
     );
 
-    // FIXME(frozenhelium): useMemo removed for React Compiler compatibility
     const selectedDeployedEruLabel = (() => {
         const selectedEru = erusResponse?.results?.find((eru) => eru.id === value?.deployed_eru);
         if (isNotDefined(selectedEru)) {
@@ -590,19 +567,19 @@ export function Component() {
         || fetchingActivity
         || isDefined(activityResponseError);
 
+    const imContactEmail = selectedEventDetail?.emergency_response_contact_email ?? 'im@ifrc.org';
+
     return (
         <Page
             elementRef={formContentRef}
-            className={styles.threeWActivityForm}
             title={strings.threeWFormTitle}
             heading={strings.threeWFormHeading}
             description={strings.threeWFormDescription}
-            withBackgroundColorInMainSection
+            variant="form"
+            disabled={disabled}
         >
             {fetchingActivity && (
-                <Message
-                    pending
-                />
+                <Message pending />
             )}
             {nonEnglishCreate && (
                 <NonEnglishFormCreationMessage />
@@ -619,223 +596,204 @@ export function Component() {
                 />
             )}
             {!shouldHideForm && (
-                <ListView layout="block">
-                    <NonFieldError
-                        error={error}
-                        withFallbackError
-                    />
-                    <InputSection
-                        title={strings.supportedOperationTitle}
-                        description={strings.supportedOperationDescription}
-                        withAsteriskOnTitle
-                    >
-                        <ActivityEventSearchSelectInput
-                            name="event"
-                            value={value?.event}
-                            onChange={setFieldValue}
-                            error={error?.event}
-                            options={eventOptions}
-                            onOptionsChange={setEventOptions}
-                            disabled={disabled}
-                        />
-                    </InputSection>
-                    <InputSection
-                        title={strings.countryProvinceTitle}
-                        description={strings.countryProvinceDescription}
-                        numPreferredColumns={2}
-                        withAsteriskOnTitle
-                    >
-                        <CountrySelectInput
-                            error={error?.country}
-                            label={strings.countryLabel}
-                            name="country"
-                            onChange={handleProjectCountryChange}
-                            value={value.country}
-                            disabled={disabled}
-                            withAsterisk
-                        />
-                        <DistrictSearchMultiSelectInput
-                            error={getErrorString(error?.districts)}
-                            label={strings.regionProvinceLabel}
-                            name="districts"
-                            countryId={value?.country}
-                            onChange={setFieldValue}
-                            options={districtOptions}
-                            onOptionsChange={setDistrictOptions}
-                            value={value.districts}
-                            disabled={disabled}
-                        />
-                    </InputSection>
-                    <InputSection
-                        title={strings.estimateDateTitle}
-                        description={(
+                <>
+                    <FormErrorAlert error={formError} />
+                    <FormSection>
+                        <FieldGroup
+                            heading={strings.supportedOperationTitle}
+                            description={strings.supportedOperationDescription}
+                            required
+                        >
+                            <ActivityEventSearchSelectInput
+                                name="event"
+                                ariaLabel={strings.supportedOperationTitle}
+                                value={value.event}
+                                onChange={setFieldValue}
+                                error={getErrorString(error?.event)}
+                                options={eventOptions}
+                                onOptionsChange={setEventOptions}
+                            />
+                        </FieldGroup>
+                        <FieldGroup
+                            heading={strings.countryProvinceTitle}
+                            description={strings.countryProvinceDescription}
+                            layoutOptions={{ numPreferredColumns: 2 }}
+                            required
+                        >
+                            <CountrySelectInput
+                                name="country"
+                                label={strings.countryLabel}
+                                value={value.country}
+                                onChange={handleProjectCountryChange}
+                                error={getErrorString(error?.country)}
+                                required
+                            />
+                            <DistrictSearchSelectInput
+                                name="districts"
+                                label={strings.regionProvinceLabel}
+                                multiple
+                                countryId={value.country}
+                                options={districtOptions}
+                                onOptionsChange={setDistrictOptions}
+                                value={value.districts}
+                                onChange={setFieldValue}
+                                error={getErrorString(error?.districts)}
+                            />
+                        </FieldGroup>
+                        <FieldGroup
+                            heading={strings.estimateDateTitle}
+                            description={(
+                                <>
+                                    <p>{strings.estimateDateDescriptionOne}</p>
+                                    <p>{strings.estimateDateDescriptionTwo}</p>
+                                </>
+                            )}
+                            layoutOptions={{ numPreferredColumns: 2 }}
+                        >
+                            <DateInput
+                                name="start_date"
+                                label={strings.startDateLabel}
+                                value={value.start_date}
+                                onChange={handleStartDateChange}
+                                error={getErrorString(error?.start_date)}
+                                required
+                            />
+                            <DateInput
+                                name="end_date"
+                                label={strings.endDateLabel}
+                                value={value.end_date}
+                                onChange={handleEndDateChange}
+                                error={getErrorString(error?.end_date)}
+                                required
+                            />
+                            <TextInput
+                                name={undefined}
+                                label={strings.projectStatusLabel}
+                                value={isDefined(value.status)
+                                    ? projectStatusOptionsMap?.[value.status]
+                                    : undefined}
+                                onChange={() => {}}
+                                readOnly
+                            />
+                        </FieldGroup>
+                        <FieldGroup
+                            heading={strings.activityDescriptionTitle}
+                            required
+                        >
+                            <TextInput
+                                name="title"
+                                ariaLabel={strings.activityDescriptionTitle}
+                                value={value.title}
+                                onChange={setFieldValue}
+                                error={getErrorString(error?.title)}
+                                placeholder={strings.enterDescriptionPlaceholder}
+                            />
+                        </FieldGroup>
+                        <FieldGroup
+                            heading={strings.leadingActivityTitle}
+                            required
+                        >
+                            <SegmentInput
+                                name="activity_lead"
+                                ariaLabel={strings.leadingActivityTitle}
+                                options={activityLeaderOptions}
+                                keySelector={activityLeadKeySelector}
+                                labelSelector={valueSelector}
+                                value={value.activity_lead}
+                                onChange={setFieldValue}
+                                error={getErrorString(error?.activity_lead)}
+                            />
+                        </FieldGroup>
+                        {value.activity_lead === 'national_society' && (
                             <>
-                                <p>
-                                    {strings.estimateDateDescriptionOne}
-                                </p>
-                                <p>
-                                    {strings.estimateDateDescriptionTwo}
-                                </p>
+                                <FieldGroup
+                                    heading={strings.nationalSocietyInputTitle}
+                                    description={strings.nationalSocietyInputDescription}
+                                    required
+                                >
+                                    <NationalSocietySelectInput
+                                        name="reporting_ns"
+                                        ariaLabel={strings.nationalSocietyInputTitle}
+                                        value={value.reporting_ns}
+                                        onChange={setFieldValue}
+                                        error={getErrorString(error?.reporting_ns)}
+                                    />
+                                </FieldGroup>
+                                <FieldGroup
+                                    heading={strings.contactInformationTitle}
+                                    description={strings.contactInformationDescription}
+                                    layoutOptions={{ numPreferredColumns: 3 }}
+                                    required
+                                >
+                                    <TextInput
+                                        name="reporting_ns_contact_name"
+                                        label={strings.nsNameLabel}
+                                        value={value.reporting_ns_contact_name}
+                                        onChange={setFieldValue}
+                                        error={getErrorString(error?.reporting_ns_contact_name)}
+                                        required
+                                    />
+                                    <TextInput
+                                        name="reporting_ns_contact_role"
+                                        label={strings.nsRoleLabel}
+                                        value={value.reporting_ns_contact_role}
+                                        onChange={setFieldValue}
+                                        error={getErrorString(error?.reporting_ns_contact_role)}
+                                        required
+                                    />
+                                    <TextInput
+                                        name="reporting_ns_contact_email"
+                                        label={strings.nsEmailLabel}
+                                        value={value.reporting_ns_contact_email}
+                                        onChange={setFieldValue}
+                                        error={getErrorString(error?.reporting_ns_contact_email)}
+                                        required
+                                    />
+                                </FieldGroup>
                             </>
                         )}
-                        numPreferredColumns={2}
-                    >
-                        <DateInput
-                            name="start_date"
-                            label={strings.startDateLabel}
-                            value={value?.start_date}
-                            disabled={disabled}
-                            error={error?.start_date}
-                            onChange={handleStartDateChange}
-                            withAsterisk
-                        />
-                        <DateInput
-                            name="end_date"
-                            label={strings.endDateLabel}
-                            value={value?.end_date}
-                            disabled={disabled}
-                            error={error?.end_date}
-                            onChange={handleEndDateChange}
-                            withAsterisk
-                        />
-                        <TextInput
-                            label={strings.projectStatusLabel}
-                            value={isDefined(value?.status)
-                                ? projectStatusOptionsMap?.[value?.status]
-                                : undefined}
-                            readOnly
-                            name={undefined}
-                            onChange={() => {}}
-                            // strongValue
-                        />
-                    </InputSection>
-                    <InputSection
-                        title={strings.activityDescriptionTitle}
-                        withAsteriskOnTitle
-                    >
-                        <TextInput
-                            name="title"
-                            value={value?.title}
-                            disabled={disabled}
-                            error={error?.title}
-                            onChange={setFieldValue}
-                            placeholder={strings.enterDescriptionPlaceholder}
-                        />
-                    </InputSection>
-                    <InputSection
-                        title={strings.leadingActivityTitle}
-                        withAsteriskOnTitle
-                    >
-                        <SegmentInput
-                            name="activity_lead"
-                            onChange={setFieldValue}
-                            options={activityLeaderOptions}
-                            keySelector={activityLeadKeySelector}
-                            labelSelector={valueSelector}
-                            value={value?.activity_lead}
-                            disabled={disabled}
-                            error={error?.activity_lead}
-                        />
-                    </InputSection>
-                    {value?.activity_lead === 'national_society' && (
-                        <>
-                            <InputSection
-                                title={strings.nationalSocietyInputTitle}
-                                description={strings.nationalSocietyInputDescription}
-                                withAsteriskOnTitle
+                        {value.activity_lead === 'deployed_eru' && (
+                            <FieldGroup
+                                heading={strings.eruDeployedTitle}
+                                description={strings.eruDeployedDescription}
+                                required
                             >
-                                <NationalSocietySelectInput
-                                    name="reporting_ns"
+                                <RadioInput
+                                    name="deployed_eru"
+                                    ariaLabel={strings.eruDeployedTitle}
+                                    options={erusResponse?.results}
+                                    keySelector={idSelector}
+                                    labelSelector={deployedEruLabelSelector}
+                                    descriptionSelector={deployedEruDescriptionSelector}
+                                    value={value.deployed_eru}
                                     onChange={setFieldValue}
-                                    value={value?.reporting_ns}
-                                    disabled={disabled}
-                                    error={error?.reporting_ns}
+                                    error={getErrorString(error?.deployed_eru)}
+                                    layout="grid"
+                                    layoutOptions={{ numPreferredColumns: 3 }}
                                 />
-                            </InputSection>
-                            <InputSection
-                                title={strings.contactInformationTitle}
-                                description={strings.contactInformationDescription}
-                                numPreferredColumns={3}
-                                withAsteriskOnTitle
-                            >
-                                <TextInput
-                                    name="reporting_ns_contact_name"
-                                    label={strings.nsNameLabel}
-                                    value={value?.reporting_ns_contact_name}
-                                    disabled={disabled}
-                                    onChange={setFieldValue}
-                                    error={error?.reporting_ns_contact_name}
-                                    withAsterisk
-                                />
-                                <TextInput
-                                    name="reporting_ns_contact_role"
-                                    label={strings.nsRoleLabel}
-                                    value={value?.reporting_ns_contact_role}
-                                    disabled={disabled}
-                                    onChange={setFieldValue}
-                                    error={error?.reporting_ns_contact_role}
-                                    withAsterisk
-                                />
-                                <TextInput
-                                    name="reporting_ns_contact_email"
-                                    label={strings.nsEmailLabel}
-                                    value={value?.reporting_ns_contact_email}
-                                    disabled={disabled}
-                                    onChange={setFieldValue}
-                                    error={error?.reporting_ns_contact_email}
-                                    withAsterisk
-                                />
-                            </InputSection>
-                        </>
-                    )}
-                    {value?.activity_lead === 'deployed_eru' && (
-                        <InputSection
-                            title={strings.eruDeployedTitle}
-                            description={strings.eruDeployedDescription}
-                            withAsteriskOnTitle
-                        >
-                            <RadioInput
-                                name="deployed_eru"
-                                value={value?.deployed_eru}
-                                disabled={disabled}
-                                onChange={setFieldValue}
-                                options={erusResponse?.results}
-                                radioListLayout="grid"
-                                radioListLayoutPreferredGridColumns={3}
-                                keySelector={idSelector}
-                                labelSelector={deployedEruLabelSelector}
-                                descriptionSelector={deployedEruDescriptionSelector}
-                                error={error?.deployed_eru}
-                            />
-                        </InputSection>
-                    )}
-                </ListView>
-            )}
-            {!shouldHideForm && (
-                <Container heading={strings.activityReportingHeading}>
-                    <ListView layout="block">
-                        <InputSection
-                            title={strings.actionTakenTitle}
+                            </FieldGroup>
+                        )}
+                    </FormSection>
+                    <FormSection heading={strings.activityReportingHeading}>
+                        <FieldGroup
+                            heading={strings.actionTakenTitle}
                             description={strings.actionTakenDescription}
+                            error={getErrorString(error?.activities)}
                         >
-                            <NonFieldError
-                                error={getErrorObject(error?.activities)}
-                            />
-                            <NonFieldError
-                                error={getErrorString(error?.sectors)}
-                            />
                             <Checklist
                                 name="sectors"
+                                ariaLabel={strings.actionTakenTitle}
                                 options={optionsResponse?.sectors}
-                                onChange={handleSectorsChange}
-                                value={value?.sectors}
-                                disabled={disabled}
                                 keySelector={idSelector}
                                 labelSelector={titleSelector}
-                                checkListLayout="grid"
+                                value={value.sectors}
+                                onChange={handleSectorsChange}
+                                error={getErrorString(error?.sectors)}
+                                layout="grid"
+                                layoutOptions={{ numPreferredColumns: 3 }}
                             />
-                        </InputSection>
-                        {value?.sectors?.map((sector) => (
+                        </FieldGroup>
+                        {value.sectors?.map((sector) => (
                             <ActivitiesBySectorInput
                                 key={sector}
                                 sectorKey={sector}
@@ -848,26 +806,39 @@ export function Component() {
                                 actions={actionItemsBySector?.[sector]}
                             />
                         ))}
+                    </FormSection>
+                    <ListView layoutOptions={{ align: 'center' }}>
+                        <Button
+                            name={undefined}
+                            onClick={handleSubmitClick}
+                            type="submit"
+                        >
+                            {strings.submitButton}
+                        </Button>
                     </ListView>
-                </Container>
-            )}
-            {!shouldHideForm && (
-                <ListView withCenteredContents>
-                    <Button
-                        name={undefined}
-                        onClick={handleSubmitClick}
-                        type="submit"
-                        disabled={disabled}
-                    >
-                        {strings.submitButton}
-                    </Button>
-                </ListView>
+                </>
             )}
             {submitConfirmationShown && (
-                <Modal
+                <Dialog
                     heading={strings.monitoring3wHeading}
-                    className={styles.confirmModal}
+                    description={resolveToString(
+                        strings.confirmationDescription,
+                        { event: selectedEventDetail?.name ?? '--' },
+                    )}
                     onClose={hideSubmitConfirmation}
+                    footer={(
+                        // FIXME: insert link inside translation
+                        <Text>
+                            {strings.noteHeading}
+                            {' '}
+                            <Link
+                                href={`mailto:${imContactEmail}`}
+                                variant="underline"
+                            >
+                                {imContactEmail}
+                            </Link>
+                        </Text>
+                    )}
                     footerActions={(
                         <Button
                             name={undefined}
@@ -877,103 +848,60 @@ export function Component() {
                             {strings.submitButton}
                         </Button>
                     )}
-                    footer={(
-                        <div>
-                            {/* FIXME: insert link inside translation */}
-                            {strings.noteHeading}
-                            {' '}
-                            <a
-                                href={`mailto:${selectedEventDetail?.emergency_response_contact_email ?? 'im@ifrc.org'}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className={styles.link}
-                            >
-                                {selectedEventDetail?.emergency_response_contact_email ?? 'im@ifrc.org'}
-                            </a>
-                        </div>
-                    )}
-                    headerDescription={(
-                        <ListView
-                            withDarkBackground
-                            layout="block"
-                            withSpacingOpticalCorrection
-                            withPadding
-                        >
-                            {resolveToString(
-                                strings.confirmationDescription,
-                                { event: selectedEventDetail?.name ?? '--' },
-                            )}
-                        </ListView>
-                    )}
                 >
-                    <ListView
-                        layout="block"
-                        withSpacingOpticalCorrection
-                        spacing="sm"
-                    >
-                        <TextOutput
-                            className={styles.metaItem}
-                            labelClassName={styles.metaLabel}
-                            valueClassName={styles.metaValue}
+                    <DataDisplayList variant="strong-value">
+                        <DataDisplay
                             label={strings.countryLabel}
                             value={selectedCountryDetail?.name}
-                            strongValue
                         />
-                        <TextOutput
-                            className={styles.metaItem}
-                            labelClassName={styles.metaLabel}
-                            valueClassName={styles.metaValue}
+                        <DataDisplay
                             label={strings.startDateLabel}
-                            value={value?.start_date}
+                            value={value.start_date}
                             valueType="date"
-                            strongValue
                         />
-                        <TextOutput
-                            className={styles.metaItem}
-                            labelClassName={styles.metaLabel}
-                            valueClassName={styles.metaValue}
+                        <DataDisplay
                             label={strings.leadingActivityTitle}
-                            strongValue
-                            value={(value?.activity_lead === 'deployed_eru') ? (
-                                selectedDeployedEruLabel
-                            ) : (
-                                selectedNationalSocietyDetail?.society_name
+                            value={value.activity_lead === 'deployed_eru'
+                                ? selectedDeployedEruLabel
+                                : selectedNationalSocietyDetail?.society_name}
+                        />
+                        <DataDisplay
+                            label={strings.actionTakenLabel}
+                            layout="block"
+                            value={(
+                                <ListView layout="block" spacing="sm">
+                                    {value.sectors?.map((sectorId) => (
+                                        <ListView
+                                            key={sectorId}
+                                            layout="block"
+                                            spacing="xs"
+                                        >
+                                            <Text>
+                                                {sectorOptionsMap?.[sectorId]?.title ?? '---'}
+                                            </Text>
+                                            {value.activities?.filter(
+                                                (activity) => (
+                                                    activity.sector === sectorId
+                                                    && isDefined(activity.action)
+                                                ),
+                                            ).map((activity) => (
+                                                <InlineView
+                                                    key={activity.client_id}
+                                                    before={<LegendIcon />}
+                                                    spacing="xs"
+                                                >
+                                                    {isDefined(activity.action)
+                                                        ? (actionOptionsMap?.[activity.action]?.title ?? '---')
+                                                        : undefined}
+                                                </InlineView>
+                                            ))}
+                                        </ListView>
+                                    ))}
+                                </ListView>
                             )}
                         />
-                        <TextOutput
-                            className={styles.metaItem}
-                            labelClassName={styles.metaLabel}
-                            valueClassName={styles.sectorsList}
-                            label={strings.actionTakenLabel}
-                            value={value?.sectors?.map((sectorId) => (
-                                <div
-                                    className={styles.sector}
-                                    key={sectorId}
-                                >
-                                    {sectorOptionsMap?.[sectorId!]?.title ?? '---'}
-                                    {(value?.activities?.filter(
-                                        (activity) => (
-                                            activity.sector === sectorId
-                                            && isDefined(activity.action)
-                                        ),
-                                    ).map((activity) => (
-                                        <TextOutput
-                                            icon={(<LegendIcon />)}
-                                            key={activity.client_id}
-                                            value={(
-                                                activity.action
-                                                    ? (actionOptionsMap?.[
-                                                        activity.action!
-                                                    ]?.title ?? '---')
-                                                    : undefined
-                                            )}
-                                        />
-                                    )))}
-                                </div>
-                            ))}
-                        />
-                    </ListView>
-                </Modal>
+                    </DataDisplayList>
+                </Dialog>
             )}
         </Page>
     );

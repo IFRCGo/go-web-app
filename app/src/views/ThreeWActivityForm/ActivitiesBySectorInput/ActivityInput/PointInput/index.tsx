@@ -1,32 +1,30 @@
-import { DeleteBinLineIcon } from '@ifrc-go/icons';
-import {
-    IconButton,
-    NumberInput,
-    TextInput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    ListView,
+    NumberInput,
+    RemovableItem,
+    TextInput,
+} from '@ifrc-go/ui/next';
 import { randomString } from '@togglecorp/fujs';
 import {
-    type ArrayError,
+    type Error,
     getErrorObject,
+    getErrorString,
     type SetValueArg,
     useFormObject,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
-
 import { type PartialPointItem } from '../../../schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 interface Props {
     onChange: (value: SetValueArg<PartialPointItem>, index: number) => void;
     index: number;
     value: PartialPointItem;
-    error: ArrayError<PartialPointItem> | undefined;
+    /** The row's own error (the list error keyed by its client_id) */
+    error: Error<PartialPointItem> | undefined;
     onRemove: (index: number) => void;
-    disabled?: boolean;
 }
 
 function PointInput(props: Props) {
@@ -36,7 +34,6 @@ function PointInput(props: Props) {
         onChange,
         error: errorFromProps,
         onRemove,
-        disabled,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -44,55 +41,42 @@ function PointInput(props: Props) {
         client_id: randomString(),
     }));
 
-    const error = (value && value.client_id && errorFromProps)
-        ? getErrorObject(errorFromProps[value.client_id])
-        : undefined;
+    const error = getErrorObject(errorFromProps);
 
     return (
-        <div className={styles.pointInput}>
-            <NonFieldError error={error} />
-            <TextInput
-                className={styles.descriptionInput}
-                label={strings.descriptionLabel}
-                name="description"
-                value={value?.description}
-                error={error?.description}
-                onChange={setFieldValue}
-                disabled={disabled}
-                withAsterisk
-            />
-            <NumberInput
-                className={styles.locationInput}
-                label={strings.latitudeLabel}
-                name="latitude"
-                value={value?.latitude}
-                error={error?.latitude}
-                onChange={setFieldValue}
-                disabled={disabled}
-                withAsterisk
-            />
-            <NumberInput
-                className={styles.locationInput}
-                label={strings.longitudeLabel}
-                name="longitude"
-                value={value?.longitude}
-                error={error?.longitude}
-                onChange={setFieldValue}
-                disabled={disabled}
-                withAsterisk
-            />
-            <IconButton
-                className={styles.removeButton}
-                name={index}
-                styleVariant="action"
-                title={strings.removeLabel}
-                ariaLabel={strings.removeLabel}
-                onClick={onRemove}
-                disabled={disabled}
-            >
-                <DeleteBinLineIcon />
-            </IconButton>
-        </div>
+        <RemovableItem
+            name={index}
+            onRemove={onRemove}
+            removeLabel={strings.removeLabel}
+            error={getErrorString(errorFromProps)}
+        >
+            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
+                <TextInput
+                    name="description"
+                    label={strings.descriptionLabel}
+                    value={value?.description}
+                    onChange={setFieldValue}
+                    error={getErrorString(error?.description)}
+                    required
+                />
+                <NumberInput
+                    name="latitude"
+                    label={strings.latitudeLabel}
+                    value={value?.latitude}
+                    onChange={setFieldValue}
+                    error={getErrorString(error?.latitude)}
+                    required
+                />
+                <NumberInput
+                    name="longitude"
+                    label={strings.longitudeLabel}
+                    value={value?.longitude}
+                    onChange={setFieldValue}
+                    error={getErrorString(error?.longitude)}
+                    required
+                />
+            </ListView>
+        </RemovableItem>
     );
 }
 

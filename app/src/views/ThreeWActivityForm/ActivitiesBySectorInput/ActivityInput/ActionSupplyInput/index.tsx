@@ -1,24 +1,22 @@
-import { DeleteBinLineIcon } from '@ifrc-go/icons';
-import {
-    IconButton,
-    NumberInput,
-    SelectInput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    ListView,
+    NumberInput,
+    RemovableItem,
+    SelectInput,
+} from '@ifrc-go/ui/next';
 import { randomString } from '@togglecorp/fujs';
 import {
-    type ArrayError,
+    type Error,
     getErrorObject,
+    getErrorString,
     type SetValueArg,
     useFormObject,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
-
 import { type PartialActionSupplyItem } from '../../../schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 const keySelector = (item: { id: number }) => String(item.id);
 const labelSelector = (item: { title: string }) => item.title;
@@ -31,9 +29,9 @@ interface Props {
         id: number;
         title: string;
     }[] | undefined;
-    error: ArrayError<PartialActionSupplyItem> | undefined;
+    /** The row's own error (the list error keyed by its client_id) */
+    error: Error<PartialActionSupplyItem> | undefined;
     onRemove: (index: number) => void;
-    disabled?: boolean;
 }
 
 function ActionSupplyInput(props: Props) {
@@ -44,7 +42,6 @@ function ActionSupplyInput(props: Props) {
         error: errorFromProps,
         options,
         onRemove,
-        disabled,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -53,45 +50,37 @@ function ActionSupplyInput(props: Props) {
         client_id: randomString(),
     }));
 
-    const error = (value && value.client_id && errorFromProps)
-        ? getErrorObject(errorFromProps[value.client_id])
-        : undefined;
+    const error = getErrorObject(errorFromProps);
 
     return (
-        <div className={styles.actionSupplyInput}>
-            <NonFieldError error={error} />
-            <SelectInput
-                label={strings.actionSupplyLabel}
-                name="supply_action"
-                value={value?.supply_action}
-                error={error?.supply_action}
-                options={options}
-                keySelector={keySelector}
-                labelSelector={labelSelector}
-                onChange={setFieldValue}
-                disabled={disabled}
-                withAsterisk
-            />
-            <NumberInput
-                label={strings.actionSupplyValueLabel}
-                name="supply_value"
-                value={value?.supply_value}
-                error={error?.supply_value}
-                onChange={setFieldValue}
-                disabled={disabled}
-                withAsterisk
-            />
-            <IconButton
-                name={index}
-                styleVariant="action"
-                ariaLabel={strings.actionRemoveLabel}
-                title={strings.actionRemoveLabel}
-                onClick={onRemove}
-                disabled={disabled}
-            >
-                <DeleteBinLineIcon />
-            </IconButton>
-        </div>
+        <RemovableItem
+            name={index}
+            onRemove={onRemove}
+            removeLabel={strings.actionRemoveLabel}
+            error={getErrorString(errorFromProps)}
+        >
+            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+                <SelectInput
+                    name="supply_action"
+                    label={strings.actionSupplyLabel}
+                    options={options}
+                    keySelector={keySelector}
+                    labelSelector={labelSelector}
+                    value={value?.supply_action}
+                    onChange={setFieldValue}
+                    error={getErrorString(error?.supply_action)}
+                    required
+                />
+                <NumberInput
+                    name="supply_value"
+                    label={strings.actionSupplyValueLabel}
+                    value={value?.supply_value}
+                    onChange={setFieldValue}
+                    error={getErrorString(error?.supply_value)}
+                    required
+                />
+            </ListView>
+        </RemovableItem>
     );
 }
 

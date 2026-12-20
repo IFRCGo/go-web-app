@@ -1,17 +1,17 @@
-import React from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Container,
-    InputSection,
-    ListView,
+    FieldGroup,
+    FormSection,
     NumberInput,
+    TabPage,
     TextArea,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     type EntriesAsList,
     type Error,
     getErrorObject,
+    getErrorString,
 } from '@togglecorp/toggle-form';
 
 import { type PartialFormValue } from '../common';
@@ -22,7 +22,6 @@ interface Props {
     error: Error<PartialFormValue> | undefined;
     onValueChange: (...entries: EntriesAsList<PartialFormValue>) => void;
     value: PartialFormValue;
-    disabled?: boolean;
 }
 
 function RiskAnalysisFields(props: Props) {
@@ -30,23 +29,19 @@ function RiskAnalysisFields(props: Props) {
         error: formError,
         onValueChange,
         value,
-        disabled,
     } = props;
 
     const strings = useTranslation(i18n);
 
-    const error = React.useMemo(
-        () => getErrorObject(formError),
-        [formError],
-    );
+    const error = getErrorObject(formError);
 
     return (
-        <Container heading={strings.fieldReportNumericDetails}>
-            <ListView layout="block">
-                <InputSection
-                    title={strings.situationFieldsEWPotentiallyAffectedLabel}
+        <TabPage>
+            <FormSection heading={strings.fieldReportNumericDetails}>
+                <FieldGroup
+                    heading={strings.situationFieldsEWPotentiallyAffectedLabel}
                     description={strings.situationFieldsEWPotentiallyAffectedDescription}
-                    numPreferredColumns={3}
+                    layoutOptions={{ numPreferredColumns: 3 }}
                 >
                     <NumberInput
                         label={strings.situationFieldsRCRC}
@@ -54,8 +49,7 @@ function RiskAnalysisFields(props: Props) {
                         name="num_potentially_affected"
                         value={value.num_potentially_affected}
                         onChange={onValueChange}
-                        error={error?.num_potentially_affected}
-                        disabled={disabled}
+                        error={getErrorString(error?.num_potentially_affected)}
                     />
                     <NumberInput
                         label={strings.situationFieldsGov}
@@ -63,8 +57,7 @@ function RiskAnalysisFields(props: Props) {
                         name="gov_num_potentially_affected"
                         value={value.gov_num_potentially_affected}
                         onChange={onValueChange}
-                        error={error?.gov_num_potentially_affected}
-                        disabled={disabled}
+                        error={getErrorString(error?.gov_num_potentially_affected)}
                     />
                     <NumberInput
                         label={strings.situationFieldsOther}
@@ -72,14 +65,13 @@ function RiskAnalysisFields(props: Props) {
                         name="other_num_potentially_affected"
                         value={value.other_num_potentially_affected}
                         onChange={onValueChange}
-                        error={error?.other_num_potentially_affected}
-                        disabled={disabled}
+                        error={getErrorString(error?.other_num_potentially_affected)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.situationFieldsEWHighestRiskLabel}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.situationFieldsEWHighestRiskLabel}
                     description={strings.situationFieldsEWHighestRiskDescription}
-                    numPreferredColumns={3}
+                    layoutOptions={{ numPreferredColumns: 3 }}
                 >
                     <NumberInput
                         label={strings.situationFieldsRCRC}
@@ -87,8 +79,7 @@ function RiskAnalysisFields(props: Props) {
                         name="num_highest_risk"
                         value={value.num_highest_risk}
                         onChange={onValueChange}
-                        error={error?.num_highest_risk}
-                        disabled={disabled}
+                        error={getErrorString(error?.num_highest_risk)}
                     />
                     <NumberInput
                         label={strings.situationFieldsGov}
@@ -96,8 +87,7 @@ function RiskAnalysisFields(props: Props) {
                         name="gov_num_highest_risk"
                         value={value.gov_num_highest_risk}
                         onChange={onValueChange}
-                        error={error?.gov_num_highest_risk}
-                        disabled={disabled}
+                        error={getErrorString(error?.gov_num_highest_risk)}
                     />
                     <NumberInput
                         label={strings.situationFieldsOther}
@@ -105,14 +95,13 @@ function RiskAnalysisFields(props: Props) {
                         name="other_num_highest_risk"
                         value={value.other_num_highest_risk}
                         onChange={onValueChange}
-                        error={error?.other_num_highest_risk}
-                        disabled={disabled}
+                        error={getErrorString(error?.other_num_highest_risk)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.situationFieldsEWAffectedPopCenteredLabel}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.situationFieldsEWAffectedPopCenteredLabel}
                     description={strings.situationFieldsEWAffectedPopCenteredDescription}
-                    numPreferredColumns={3}
+                    layoutOptions={{ numPreferredColumns: 3 }}
                 >
                     <TextInput
                         label={strings.situationFieldsRCRC}
@@ -120,8 +109,7 @@ function RiskAnalysisFields(props: Props) {
                         name="affected_pop_centres"
                         value={value.affected_pop_centres}
                         onChange={onValueChange}
-                        error={error?.affected_pop_centres}
-                        disabled={disabled}
+                        error={getErrorString(error?.affected_pop_centres)}
                     />
                     <TextInput
                         label={strings.situationFieldsGov}
@@ -129,8 +117,7 @@ function RiskAnalysisFields(props: Props) {
                         name="gov_affected_pop_centres"
                         value={value.gov_affected_pop_centres}
                         onChange={onValueChange}
-                        error={error?.gov_affected_pop_centres}
-                        disabled={disabled}
+                        error={getErrorString(error?.gov_affected_pop_centres)}
                     />
                     <TextInput
                         label={strings.situationFieldsOther}
@@ -138,38 +125,37 @@ function RiskAnalysisFields(props: Props) {
                         name="other_affected_pop_centres"
                         value={value.other_affected_pop_centres}
                         onChange={onValueChange}
-                        error={error?.other_affected_pop_centres}
-                        disabled={disabled}
+                        error={getErrorString(error?.other_affected_pop_centres)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.sourceDetailsLabel}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.sourceDetailsLabel}
                     description={strings.sourceDetailsDescription}
                 >
                     <TextArea
                         name="other_sources"
+                        ariaLabel={strings.sourceDetailsLabel}
                         value={value.other_sources}
                         onChange={onValueChange}
-                        error={error?.other_sources}
-                        disabled={disabled}
+                        error={getErrorString(error?.other_sources)}
                         placeholder={strings.sourceDetailsPlaceholder}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.descriptionEWLabel}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.descriptionEWLabel}
                     description={strings.descriptionEWDescription}
                 >
                     <TextArea
                         name="description"
+                        ariaLabel={strings.descriptionEWLabel}
                         value={value.description}
                         onChange={onValueChange}
-                        error={error?.description}
-                        disabled={disabled}
+                        error={getErrorString(error?.description)}
                         placeholder={strings.descriptionEWPlaceholder}
                     />
-                </InputSection>
-            </ListView>
-        </Container>
+                </FieldGroup>
+            </FormSection>
+        </TabPage>
     );
 }
 

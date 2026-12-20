@@ -1,18 +1,18 @@
 import {
-    useCallback,
     useRef,
     useState,
 } from 'react';
 import { useParams } from 'react-router-dom';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
+    ListView,
     Message,
     Tab,
     TabList,
     TabPanel,
     Tabs,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { injectClientId } from '@ifrc-go/ui/utils';
 import {
     isDefined,
@@ -28,12 +28,12 @@ import {
     useForm,
 } from '@togglecorp/toggle-form';
 
-import { type DistrictItem } from '#components/domain/DistrictSearchMultiSelectInput';
-import FormFailedToLoadMessage from '#components/domain/FormFailedToLoadMessage';
-import LanguageMismatchMessage from '#components/domain/LanguageMismatchMessage';
-import NonEnglishFormCreationMessage from '#components/domain/NonEnglishFormCreationMessage';
-import NonFieldError from '#components/NonFieldError';
-import Page from '#components/Page';
+import { type DistrictItem } from '#components/next/domain/DistrictSearchSelectInput';
+import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
+import LanguageMismatchMessage from '#components/next/domain/LanguageMismatchMessage';
+import NonEnglishFormCreationMessage from '#components/next/domain/NonEnglishFormCreationMessage';
+import FormErrorAlert from '#components/next/FormErrorAlert';
+import Page from '#components/next/Page';
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
@@ -62,7 +62,6 @@ import schema, {
 } from './schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
@@ -309,31 +308,36 @@ export function Component() {
         },
     });
 
-    const handleFormError = useCallback(() => {
+    const handleFormError = () => {
         formContentRef.current?.scrollIntoView();
-    }, []);
+    };
 
-    const handleSubmit = useCallback((data: FormType) => {
+    const handleSubmit = (data: FormType) => {
         formContentRef.current?.scrollIntoView();
         if (!flashUpdateId) {
             submitRequest(data as FlashUpdatePostBody);
         } else {
             updateSubmitRequest(data as FlashUpdateBody);
         }
-    }, [
-        updateSubmitRequest,
-        flashUpdateId,
-        submitRequest,
-    ]);
+    };
 
-    const handleTabChange = useCallback((newTab: TabKeys) => {
+    // FIXME(frozenhelium): toggle-form submit callbacks are ref-backed
+    const handleFormSubmit = createSubmitHandler(
+        validate,
+        setError,
+        // eslint-disable-next-line react-hooks/refs
+        handleSubmit,
+        // eslint-disable-next-line react-hooks/refs
+        handleFormError,
+    );
+
+    const handleTabChange = (newTab: TabKeys) => {
         formContentRef.current?.scrollIntoView();
         setActiveTab(newTab);
-    }, []);
+    };
 
     const submitPending = createSubmitPending || updateSubmitPending;
     const pending = submitPending || fetchingFlashUpdate;
-    const disabled = pending;
 
     const prevTab = getNextStep(activeTab, -1);
     const nextTab = getNextStep(activeTab, 1);
@@ -358,17 +362,17 @@ export function Component() {
             value={activeTab}
             // NOTE: Not using handleTabChange
             onChange={setActiveTab}
-            styleVariant="step"
+            variant="step"
         >
             <Page
                 elementRef={formContentRef}
-                className={styles.flashUpdateForm}
                 title={strings.flashUpdateFormPageTitle}
                 heading={strings.flashUpdateFormPageHeading}
                 description={strings.flashUpdateFormPageDescription}
-                mainSectionClassName={styles.content}
-                info={!shouldHideForm && (
-                    <TabList className={styles.tabList}>
+                variant="form"
+                disabled={pending}
+                headerTabs={!shouldHideForm && (
+                    <TabList>
                         <Tab
                             name="context"
                             step={1}
@@ -392,12 +396,9 @@ export function Component() {
                         </Tab>
                     </TabList>
                 )}
-                withBackgroundColorInMainSection
             >
                 {fetchingFlashUpdate && (
-                    <Message
-                        pending
-                    />
+                    <Message pending />
                 )}
                 {nonEnglishCreate && (
                     <NonEnglishFormCreationMessage />
@@ -415,10 +416,7 @@ export function Component() {
                 )}
                 {!shouldHideForm && (
                     <>
-                        <NonFieldError
-                            error={error}
-                            withFallbackError
-                        />
+                        <FormErrorAlert error={error} />
                         <TabPanel name="context">
                             <ContextTab
                                 error={error}
@@ -426,7 +424,6 @@ export function Component() {
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
                                 value={value}
-                                disabled={disabled}
                                 districtOptions={districtOptions}
                                 setDistrictOptions={setDistrictOptions}
                             />
@@ -436,7 +433,6 @@ export function Component() {
                                 error={error}
                                 onValueChange={setFieldValue}
                                 value={value}
-                                disabled={disabled}
                             />
                         </TabPanel>
                         <TabPanel name="focal">
@@ -444,45 +440,33 @@ export function Component() {
                                 error={error}
                                 onValueChange={setFieldValue}
                                 value={value}
-                                disabled={disabled}
                             />
                         </TabPanel>
-                        <div className={styles.actions}>
-                            <div className={styles.pageActions}>
+                        <ListView layoutOptions={{ align: 'center' }}>
+                            <Button
+                                name={prevTab ?? activeTab}
+                                onClick={handleTabChange}
+                                disabled={isNotDefined(prevTab)}
+                            >
+                                {strings.flashUpdateBackButtonLabel}
+                            </Button>
+                            {isDefined(nextTab) ? (
                                 <Button
-                                    name={prevTab ?? activeTab}
+                                    name={nextTab}
                                     onClick={handleTabChange}
-                                    disabled={isNotDefined(prevTab)}
-                                >
-                                    {strings.flashUpdateBackButtonLabel}
-                                </Button>
-                                <Button
-                                    name={nextTab ?? activeTab}
-                                    onClick={handleTabChange}
-                                    disabled={isNotDefined(nextTab)}
                                 >
                                     {strings.flashUpdateContinueButtonLabel}
                                 </Button>
-                            </div>
-                            {/* eslint-disable-next-line max-len */}
-                            {/* FIXME(frozenhelium): handleSubmit and handleFormError are stable ref-backed callbacks from toggle-form */}
-                            <Button
-                                name={undefined}
-                                onClick={
-                                    createSubmitHandler(
-                                        validate,
-                                        setError,
-                                        // eslint-disable-next-line react-hooks/refs
-                                        handleSubmit,
-                                        // eslint-disable-next-line react-hooks/refs
-                                        handleFormError,
-                                    )
-                                }
-                                disabled={activeTab !== 'focal' || submitPending}
-                            >
-                                {strings.flashUpdateSubmitButtonLabel}
-                            </Button>
-                        </div>
+                            ) : (
+                                <Button
+                                    name={undefined}
+                                    onClick={handleFormSubmit}
+                                    disabled={activeTab !== 'focal' || submitPending}
+                                >
+                                    {strings.flashUpdateSubmitButtonLabel}
+                                </Button>
+                            )}
+                        </ListView>
                     </>
                 )}
             </Page>

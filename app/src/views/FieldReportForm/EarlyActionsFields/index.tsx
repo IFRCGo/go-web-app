@@ -1,13 +1,13 @@
-import React, { useMemo } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Container,
-    InputSection,
-    ListView,
+    FieldGroup,
+    FormSection,
     NumberInput,
     RadioInput,
+    TabPage,
     TextArea,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
+import { stringValueSelector } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     listToMap,
@@ -16,10 +16,11 @@ import {
     type EntriesAsList,
     type Error,
     getErrorObject,
+    getErrorString,
     useFormArray,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
+import { type GlobalEnums } from '#contexts/domain';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import {
     type CategoryType,
@@ -32,7 +33,18 @@ import ActionInput, { type ActionValue } from './ActionInput';
 
 import i18n from './i18n.json';
 
-type Value = PartialFormValue;
+type BulletinOption = NonNullable<GlobalEnums['api_field_report_bulletin']>[number];
+
+function bulletinKeySelector(option: BulletinOption) {
+    return option.key;
+}
+
+interface OrganizationOption {
+    key: OrganizationType;
+    title: string;
+    description: string;
+}
+
 interface Props {
     reportType: ReportType;
     actionOptions: Record<
@@ -41,8 +53,7 @@ interface Props {
     > | undefined;
     error: Error<PartialFormValue> | undefined;
     onValueChange: (...entries: EntriesAsList<PartialFormValue>) => void;
-    value: Value;
-    disabled?: boolean;
+    value: PartialFormValue;
 }
 
 function EarlyActionFields(props: Props) {
@@ -52,26 +63,16 @@ function EarlyActionFields(props: Props) {
         onValueChange,
         value,
         actionOptions,
-        disabled,
         reportType,
     } = props;
 
-    const error = React.useMemo(
-        () => getErrorObject(formError),
-        [formError],
-    );
+    const error = getErrorObject(formError);
 
     const {
         api_field_report_bulletin: bulletinOptions,
     } = useGlobalEnums();
 
-    interface OrganizationOption {
-        key: OrganizationType;
-        title: string;
-        description: string;
-    }
-
-    const organizations: OrganizationOption[] = useMemo(() => [
+    const organizations: OrganizationOption[] = [
         {
             key: 'NTLS',
             title: strings.fieldsStep3CheckboxSectionsNSActionsEWLabel,
@@ -87,21 +88,15 @@ function EarlyActionFields(props: Props) {
             title: strings.fieldsStep3CheckboxSectionsPNSActionsEWLabel,
             description: strings.fieldsStep3CheckboxSectionsPNSActionsEWDescription,
         },
-    ], [
-        strings.fieldsStep3CheckboxSectionsNSActionsEWLabel,
-        strings.fieldsStep3CheckboxSectionsNSActionsEWDescription,
-        strings.fieldsStep3CheckboxSectionsFederationActionsEWLabel,
-        strings.fieldsStep3CheckboxSectionsFederationActionsEWDescription,
-        strings.fieldsStep3CheckboxSectionsPNSActionsEWLabel,
-        strings.fieldsStep3CheckboxSectionsPNSActionsEWDescription,
-    ]);
+    ];
 
-    const mapping = useMemo(() => listToMap(
+    const mapping = listToMap(
         value.actions_taken,
         (item) => item.organization,
         (_, __, index) => index,
-    ), [value.actions_taken]);
+    );
 
+    const actionsTakenListError = getErrorString(error?.actions_taken);
     const actionsError = getErrorObject(error?.actions_taken);
 
     // FIXME: We might need to use useFormArrayWithEmptyCheck
@@ -113,80 +108,77 @@ function EarlyActionFields(props: Props) {
     );
 
     return (
-        <Container heading={strings.fieldReportFormActionTakenTitle}>
-            <ListView layout="grid">
-                <NumberInput
-                    label={strings.fieldsStep3Section1FieldsAssistedGovEWLabel}
-                    name="gov_num_assisted"
-                    value={value.gov_num_assisted}
-                    onChange={onValueChange}
-                    error={error?.gov_num_assisted}
-                    disabled={disabled}
-                />
-                <NumberInput
-                    label={strings.fieldsStep3Section1FieldsAssistedRCRCEWLabel}
-                    name="num_assisted"
-                    value={value.num_assisted}
-                    onChange={onValueChange}
-                    error={error?.num_assisted}
-                    disabled={disabled}
-                />
-            </ListView>
-            <ListView layout="block">
-                <NonFieldError error={getErrorObject(error?.actions_taken)} />
+        <TabPage>
+            <FormSection heading={strings.fieldReportFormActionTakenTitle}>
+                <FieldGroup
+                    withFullWidth
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <NumberInput
+                        label={strings.fieldsStep3Section1FieldsAssistedGovEWLabel}
+                        name="gov_num_assisted"
+                        value={value.gov_num_assisted}
+                        onChange={onValueChange}
+                        error={getErrorString(error?.gov_num_assisted)}
+                    />
+                    <NumberInput
+                        label={strings.fieldsStep3Section1FieldsAssistedRCRCEWLabel}
+                        name="num_assisted"
+                        value={value.num_assisted}
+                        onChange={onValueChange}
+                        error={getErrorString(error?.num_assisted)}
+                    />
+                </FieldGroup>
+                {isDefined(actionsTakenListError) && (
+                    <FieldGroup error={actionsTakenListError} />
+                )}
                 {organizations.map((organization) => {
                     const index = mapping?.[organization.key];
                     return (
-                        <InputSection
+                        <ActionInput
                             key={organization.key}
-                            title={organization.title}
+                            heading={organization.title}
                             description={organization.description}
-                        >
-                            <ActionInput
-                                name={index}
-                                organizationType={organization.key}
-                                value={isDefined(index) ? value.actions_taken?.[index] : undefined}
-                                // eslint-disable-next-line max-len
-                                error={isDefined(index) ? actionsError?.[organization.key] : undefined}
-                                onChange={setActionValue}
-                                actionOptions={actionOptions?.[organization.key]}
-                                disabled={disabled}
-                                reportType={reportType}
-                            />
-                        </InputSection>
+                            name={index}
+                            organizationType={organization.key}
+                            value={isDefined(index) ? value.actions_taken?.[index] : undefined}
+                            error={isDefined(index) ? actionsError?.[organization.key] : undefined}
+                            onChange={setActionValue}
+                            actionOptions={actionOptions?.[organization.key]}
+                            reportType={reportType}
+                        />
                     );
                 })}
-                <InputSection
-                    title={strings.fieldReportFormInformationBulletinLabel}
+                <FieldGroup
+                    heading={strings.fieldReportFormInformationBulletinLabel}
                     description={strings.fieldReportFormInformationBulletinDescription}
                 >
                     <RadioInput
                         name="bulletin"
+                        ariaLabel={strings.fieldReportFormInformationBulletinLabel}
                         options={bulletinOptions}
-                        // FIXME: do not use inline functions
-                        keySelector={(item) => item.key}
-                        labelSelector={(item) => item.value}
+                        keySelector={bulletinKeySelector}
+                        labelSelector={stringValueSelector}
                         value={value.bulletin}
                         onChange={onValueChange}
-                        error={error?.bulletin}
-                        disabled={disabled}
+                        error={getErrorString(error?.bulletin)}
                     />
-                </InputSection>
-                <InputSection
-                    title={strings.fieldsStep3ActionsOthersEVTEPILabel}
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.fieldsStep3ActionsOthersEVTEPILabel}
                     description={strings.fieldsStep3ActionsOthersEVTEPIDescription}
                 >
                     <TextArea
                         name="actions_others"
+                        ariaLabel={strings.fieldsStep3ActionsOthersEVTEPILabel}
                         value={value.actions_others}
                         onChange={onValueChange}
-                        error={error?.actions_others}
+                        error={getErrorString(error?.actions_others)}
                         placeholder={strings.fieldReportFormOthersActionsPlaceholder}
-                        disabled={disabled}
                     />
-                </InputSection>
-            </ListView>
-        </Container>
+                </FieldGroup>
+            </FormSection>
+        </TabPage>
     );
 }
 

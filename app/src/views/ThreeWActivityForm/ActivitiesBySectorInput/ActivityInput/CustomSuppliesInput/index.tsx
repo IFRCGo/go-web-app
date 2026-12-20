@@ -1,32 +1,30 @@
-import { DeleteBinLineIcon } from '@ifrc-go/icons';
-import {
-    IconButton,
-    NumberInput,
-    TextInput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    ListView,
+    NumberInput,
+    RemovableItem,
+    TextInput,
+} from '@ifrc-go/ui/next';
 import { randomString } from '@togglecorp/fujs';
 import {
-    type ArrayError,
+    type Error,
     getErrorObject,
+    getErrorString,
     type SetValueArg,
     useFormObject,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
-
 import { type PartialCustomSupplyItem } from '../../../schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 interface Props {
     onChange: (value: SetValueArg<PartialCustomSupplyItem>, index: number) => void;
     index: number;
     value: PartialCustomSupplyItem;
-    error: ArrayError<PartialCustomSupplyItem> | undefined;
+    /** The row's own error (the list error keyed by its client_id) */
+    error: Error<PartialCustomSupplyItem> | undefined;
     onRemove: (index: number) => void;
-    disabled?: boolean;
 }
 
 function CustomSupplyInput(props: Props) {
@@ -36,7 +34,6 @@ function CustomSupplyInput(props: Props) {
         onChange,
         error: errorFromProps,
         onRemove,
-        disabled,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -44,42 +41,34 @@ function CustomSupplyInput(props: Props) {
     const setFieldValue = useFormObject(index, onChange, () => ({
         client_id: randomString(),
     }));
-    const error = (value && value.client_id && errorFromProps)
-        ? getErrorObject(errorFromProps[value.client_id])
-        : undefined;
+    const error = getErrorObject(errorFromProps);
 
     return (
-        <div className={styles.customSupplyInput}>
-            <NonFieldError error={error} />
-            <TextInput
-                label={strings.supplyLabel}
-                name="supply_label"
-                value={value?.supply_label}
-                error={error?.supply_label}
-                onChange={setFieldValue}
-                disabled={disabled}
-                withAsterisk
-            />
-            <NumberInput
-                label={strings.supplyValueLabel}
-                name="supply_value"
-                value={value?.supply_value}
-                error={error?.supply_value}
-                onChange={setFieldValue}
-                disabled={disabled}
-                withAsterisk
-            />
-            <IconButton
-                name={index}
-                styleVariant="action"
-                title={strings.removeCustomSupplyLabel}
-                ariaLabel={strings.removeCustomSupplyLabel}
-                onClick={onRemove}
-                disabled={disabled}
-            >
-                <DeleteBinLineIcon />
-            </IconButton>
-        </div>
+        <RemovableItem
+            name={index}
+            onRemove={onRemove}
+            removeLabel={strings.removeCustomSupplyLabel}
+            error={getErrorString(errorFromProps)}
+        >
+            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+                <TextInput
+                    name="supply_label"
+                    label={strings.supplyLabel}
+                    value={value?.supply_label}
+                    onChange={setFieldValue}
+                    error={getErrorString(error?.supply_label)}
+                    required
+                />
+                <NumberInput
+                    name="supply_value"
+                    label={strings.supplyValueLabel}
+                    value={value?.supply_value}
+                    onChange={setFieldValue}
+                    error={getErrorString(error?.supply_value)}
+                    required
+                />
+            </ListView>
+        </RemovableItem>
     );
 }
 
