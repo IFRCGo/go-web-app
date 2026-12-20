@@ -29,7 +29,13 @@ interface UrlParams {
     [key: string]: Maybe<string | number | boolean | (string | number | boolean)[]>;
 }
 
-function prepareUrlParams(params: UrlParams): string {
+/**
+ * How a list goes in the URL: joined by commas, which `__in` filters read,
+ * or as one parameter per value, which multiple-choice filters read
+ */
+type ListParamFormat = 'comma' | 'repeated';
+
+function prepareUrlParams(params: UrlParams, listParamFormat: ListParamFormat): string {
     const finalParams: UrlParams = {
         ...params,
         format: 'csv',
@@ -42,6 +48,11 @@ function prepareUrlParams(params: UrlParams): string {
                 return undefined;
             }
             let val: string;
+            if (Array.isArray(param) && listParamFormat === 'repeated') {
+                return param
+                    .map((item) => `${encodeURIComponent(k)}=${encodeURIComponent(String(item))}`)
+                    .join('&');
+            }
             if (Array.isArray(param)) {
                 val = param.join(',');
             } else if (typeof param === 'number' || typeof param === 'boolean') {
@@ -79,8 +90,8 @@ async function wait(time: number) {
     });
 }
 
-async function fetchData(url: string, urlParams: UrlParams) {
-    const finalUrl = `${prepareUrl(url)}?${prepareUrlParams(urlParams)}`;
+async function fetchData(url: string, urlParams: UrlParams, listParamFormat: ListParamFormat) {
+    const finalUrl = `${prepareUrl(url)}?${prepareUrlParams(urlParams, listParamFormat)}`;
     const currentLanguage = getFromStorage<Language>(KEY_LANGUAGE_STORAGE) ?? 'en';
     const user = getFromStorage<UserAuth | undefined>(KEY_USER_STORAGE);
     const token = user?.token;
@@ -107,6 +118,7 @@ async function fetchData(url: string, urlParams: UrlParams) {
 async function fetchRecursive({
     url,
     urlParams,
+    listParamFormat,
     onPartialSuccess,
     onSuccess,
     offset,
@@ -117,6 +129,7 @@ async function fetchRecursive({
 } : {
     url: string,
     urlParams: UrlParams,
+    listParamFormat: ListParamFormat,
     onPartialSuccess: (data: string) => void,
     onSuccess: () => void,
     offset: number,
@@ -135,6 +148,7 @@ async function fetchRecursive({
                 offset,
                 limit: pageLimit,
             },
+            listParamFormat,
         );
     } catch {
         onFailure('Failed to fetch data');
@@ -151,6 +165,7 @@ async function fetchRecursive({
             await fetchRecursive({
                 url,
                 urlParams,
+                listParamFormat,
                 onPartialSuccess,
                 offset: newOffset,
                 pageLimit,
@@ -167,6 +182,7 @@ async function fetchRecursive({
         await fetchRecursive({
             url,
             urlParams,
+            listParamFormat,
             onPartialSuccess,
             offset,
             pageLimit,
@@ -184,10 +200,12 @@ function useRecursiveCSVRequest<D>({
     onFailure,
     onSuccess,
     disableProgress,
+    listParamFormat = 'comma',
 } : {
     onFailure: (error: unknown) => void;
     onSuccess: (data: D[], total: number) => void;
     disableProgress?: boolean,
+    listParamFormat?: ListParamFormat,
 }) {
     const [pending, setPending] = useState(false);
     const [progress, setProgress] = useState(0);
@@ -266,6 +284,7 @@ function useRecursiveCSVRequest<D>({
         fetchRecursive({
             url,
             urlParams: newUrlParams,
+            listParamFormat,
             offset: 0,
             pageLimit: PAGE_SIZE,
             onPartialSuccess: handlePartialSuccess,
@@ -277,6 +296,7 @@ function useRecursiveCSVRequest<D>({
         handleSuccess,
         handlePartialSuccess,
         handleFailure,
+        listParamFormat,
     ]);
 
     return [pending, progress, trigger] as const;

@@ -1,12 +1,11 @@
 import { useCallback } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Container,
     DateInput,
-    ListView,
+    FieldGroup,
     SelectInput,
     TextArea,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     resolveToString,
     stringValueSelector,
@@ -15,12 +14,12 @@ import { isTruthyString } from '@togglecorp/fujs';
 import {
     type Error,
     getErrorObject,
+    getErrorString,
     type SetValueArg,
     useFormObject,
 } from '@togglecorp/toggle-form';
 
-import NationalSocietySelectInput from '#components/domain/NationalSocietySelectInput';
-import NonFieldError from '#components/NonFieldError';
+import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import { NATIONAL_SOCIETY } from '#utils/constants';
 import { type GoApiResponse } from '#utils/restRequest';
@@ -50,8 +49,6 @@ interface Props {
     index: number | undefined;
     error: Error<Value> | undefined;
     component: ComponentResponse['component_details'];
-    readOnly?: boolean;
-    disabled?: boolean;
 }
 
 function PrioritizedActionInput(props: Props) {
@@ -61,8 +58,6 @@ function PrioritizedActionInput(props: Props) {
         value,
         component,
         error: formError,
-        readOnly,
-        disabled,
     } = props;
 
     const { per_workplanstatus, per_supported_by_organization_type } = useGlobalEnums();
@@ -93,7 +88,7 @@ function PrioritizedActionInput(props: Props) {
     }, [onFieldChange, onChange, component.id, index]);
 
     return (
-        <Container
+        <FieldGroup
             heading={isTruthyString(component.component_letter)
                 ? resolveToString(
                     strings.componentHeading,
@@ -110,80 +105,59 @@ function PrioritizedActionInput(props: Props) {
                         componentTitle: component.title,
                     },
                 )}
-            headingLevel={5}
-            headerDescription={(
-                <NonFieldError error={error} />
-            )}
-            withPadding
-            withBackground
+            error={getErrorString(formError)}
+            layoutOptions={{ numPreferredColumns: 2 }}
         >
-            <ListView
-                layout="grid"
-                numPreferredGridColumns={value
-                    ?.supported_by_organization_type === NATIONAL_SOCIETY ? 5 : 4}
-            >
-                <TextArea
-                    name="actions"
-                    // FIXME: use translations
-                    label="Actions"
-                    value={value?.actions}
+            <TextArea
+                name="actions"
+                label={strings.componentActionsInputLabel}
+                value={value?.actions}
+                onChange={onFieldChange}
+                placeholder={strings.componentActionsInputPlaceholder}
+                rows={2}
+                error={getErrorString(error?.actions)}
+            />
+            <DateInput
+                label={strings.componentDueDateInputLabel}
+                name="due_date"
+                value={value?.due_date}
+                onChange={onFieldChange}
+                error={getErrorString(error?.due_date)}
+            />
+            <SelectInput
+                name="supported_by_organization_type"
+                label={strings.componentSupportedByOrganizationInputLabel}
+                placeholder={strings.componentOrganizationInputPlaceholder}
+                options={per_supported_by_organization_type}
+                onChange={handleOrganizationTypeChange}
+                keySelector={organizationTypeKeySelector}
+                labelSelector={stringValueSelector}
+                value={value?.supported_by_organization_type}
+                error={getErrorString(error?.supported_by_organization_type)}
+            />
+            {value?.supported_by_organization_type === NATIONAL_SOCIETY && (
+                <NationalSocietySelectInput
+                    name="supported_by"
+                    label={strings.componentSupportedByInputLabel}
+                    placeholder={strings.componentSupportedByInputPlaceholder}
                     onChange={onFieldChange}
-                    placeholder={strings.componentActionsInputPlaceholder}
-                    rows={2}
-                    error={error?.actions}
-                    readOnly={readOnly}
-                    disabled={disabled}
+                    value={value?.supported_by}
+                    error={getErrorString(error?.supported_by)}
                 />
-                <DateInput
-                    label={strings.componentDueDateInputLabel}
-                    name="due_date"
-                    value={value?.due_date}
-                    onChange={onFieldChange}
-                    error={error?.due_date}
-                    readOnly={readOnly}
-                    disabled={disabled}
-                />
-                <SelectInput
-                    name="supported_by_organization_type"
-                    label={strings.componentSupportedByOrganizationInputLabel}
-                    placeholder={strings.componentOrganizationInputPlaceholder}
-                    options={per_supported_by_organization_type}
-                    onChange={handleOrganizationTypeChange}
-                    keySelector={organizationTypeKeySelector}
-                    labelSelector={stringValueSelector}
-                    value={value?.supported_by_organization_type}
-                    error={error?.supported_by_organization_type}
-                    readOnly={readOnly}
-                    disabled={disabled}
-                />
-                {value?.supported_by_organization_type === NATIONAL_SOCIETY && (
-                    <NationalSocietySelectInput
-                        name="supported_by"
-                        label={strings.componentSupportedByInputLabel}
-                        placeholder={strings.componentSupportedByInputPlaceholder}
-                        onChange={onFieldChange}
-                        value={value?.supported_by}
-                        error={error?.supported_by}
-                        readOnly={readOnly}
-                        disabled={disabled}
-                    />
-                )}
-                <SelectInput
-                    name="status"
-                    label={strings.componentStatusInputLabel}
-                    placeholder={strings.componentStatusInputPlaceholder}
-                    options={per_workplanstatus}
-                    withAsterisk
-                    onChange={onFieldChange}
-                    keySelector={statusKeySelector}
-                    labelSelector={stringValueSelector}
-                    value={value?.status}
-                    error={error?.status}
-                    readOnly={readOnly}
-                    disabled={disabled}
-                />
-            </ListView>
-        </Container>
+            )}
+            <SelectInput
+                name="status"
+                label={strings.componentStatusInputLabel}
+                placeholder={strings.componentStatusInputPlaceholder}
+                options={per_workplanstatus}
+                required
+                onChange={onFieldChange}
+                keySelector={statusKeySelector}
+                labelSelector={stringValueSelector}
+                value={value?.status}
+                error={getErrorString(error?.status)}
+            />
+        </FieldGroup>
     );
 }
 

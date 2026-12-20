@@ -2,19 +2,19 @@ import {
     useCallback,
     useMemo,
 } from 'react';
-import {
-    Container,
-    DateInput,
-    NumberOutput,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
     createNumberColumn,
     createStringColumn,
+    DateInput,
+    FilterBar,
+    NumberDisplay,
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
+    numericIdSelector,
     resolveToComponent,
     sumSafe,
 } from '@ifrc-go/ui/utils';
@@ -22,19 +22,22 @@ import { max } from '@togglecorp/fujs';
 import { saveAs } from 'file-saver';
 import Papa from 'papaparse';
 
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
-import ExportButton from '#components/domain/ExportButton';
-import RegionSelectInput from '#components/domain/RegionSelectInput';
-import Page from '#components/Page';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
+import ExportButton from '#components/next/domain/ExportButton';
+import RegionSelectInput from '#components/next/domain/RegionSelectInput';
+import Page from '#components/next/Page';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useAlert from '#hooks/useAlert';
 import useFilterState, { type UrlParams } from '#hooks/useFilterState';
 import useRecursiveCsvExport from '#hooks/useRecursiveCsvRequest';
 import { regionKeyList } from '#utils/constants';
 import {
+    createBudgetColumn,
     createCountryListColumn,
-    createLinkColumn,
-} from '#utils/domain/tableHelpers';
+    createDisasterTypeColumn,
+    createEventColumn,
+} from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     type GoApiUrlQuery,
@@ -43,7 +46,6 @@ import {
 import urlParam from '#utils/urlParam';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type RegionResponse = GoApiResponse<'/api/v2/region/'>;
 type RegionListItem = NonNullable<RegionResponse['results']>[number];
@@ -56,8 +58,6 @@ function getMostRecentAffectedValue(fieldReport: EventListItem['field_reports'])
     const latestReport = max(fieldReport, (item) => new Date(item.updated_at).getTime());
     return latestReport?.num_affected;
 }
-
-const eventKeySelector = (item: EventListItem) => item.id;
 
 interface EventFilter {
     startDateAfter?: string;
@@ -76,24 +76,23 @@ const eventUrlParams: UrlParams<EventFilter> = {
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
     const strings = useTranslation(i18n);
-    const {
-        sortState,
-        ordering,
-        page,
-        setPage,
-        limit,
-        offset,
-        rawFilter,
-        filter,
-        setFilterField,
-        filtered,
-    } = useFilterState<EventFilter>({
+    const filterState = useFilterState<EventFilter>({
         filter: {},
         urlParams: eventUrlParams,
         ordering: { name: 'disaster_start_date', direction: 'dsc' },
         pageSize: 15,
     });
+    const {
+        sortState,
+        ordering,
+        limit,
+        offset,
+        rawFilter,
+        filter,
+        setFilterField,
+    } = filterState;
     const alert = useAlert();
+    const getRouteHref = useRouteHref();
 
     const columns = useMemo(
         () => ([
@@ -101,22 +100,17 @@ export function Component() {
                 'disaster_start_date',
                 strings.allEmergenciesDate,
                 (item) => item.disaster_start_date,
-                {
-                    sortable: true,
-                    columnClassName: styles.createdAt,
-                },
+                { sortable: true },
             ),
-            createLinkColumn<EventListItem, number>(
+            createEventColumn<EventListItem, number>(
                 'name',
                 strings.allEmergenciesName,
                 (item) => item.name,
-                (item) => ({
-                    to: 'emergenciesLayout',
-                    urlParams: { emergencyId: item.id },
-                }),
+                (item) => item.id,
+                getRouteHref,
                 { sortable: true },
             ),
-            createStringColumn<EventListItem, number>(
+            createDisasterTypeColumn<EventListItem, number>(
                 'dtype',
                 strings.allEmergenciesDisasterType,
                 (item) => item.dtype?.name,
@@ -125,17 +119,17 @@ export function Component() {
                 'glide',
                 strings.allEmergenciesGlide,
                 (item) => item.glide,
-                { sortable: true },
+                {
+                    sortable: true,
+                    width: 'code',
+                },
             ),
-            createNumberColumn<EventListItem, number>(
+            createBudgetColumn<EventListItem, number>(
                 'amount_requested',
                 strings.allEmergenciesRequestedAmt,
                 (item) => sumSafe(
                     item.appeals.map((appeal) => appeal.amount_requested),
                 ),
-                {
-                    suffix: ' CHF',
-                },
             ),
             createNumberColumn<EventListItem, number>(
                 'num_affected',
@@ -145,7 +139,9 @@ export function Component() {
                 // emergencies; expose a sortable value that falls back to the
                 // latest field report figure like the one displayed here
                 (item) => item.num_affected ?? getMostRecentAffectedValue(item.field_reports),
-                { sortable: true },
+                {
+                    sortable: true,
+                },
             ),
             createCountryListColumn<EventListItem, number>(
                 'countries',
@@ -154,6 +150,7 @@ export function Component() {
             ),
         ]),
         [
+            getRouteHref,
             strings.allEmergenciesDate,
             strings.allEmergenciesName,
             strings.allEmergenciesDisasterType,
@@ -194,18 +191,9 @@ export function Component() {
         query,
     });
 
-    const heading = useMemo(
-        () => resolveToComponent(
-            strings.allEmergenciesHeading,
-            {
-                numEmergencies: (
-                    <NumberOutput
-                        value={eventResponse?.count}
-                    />
-                ),
-            },
-        ),
-        [eventResponse, strings.allEmergenciesHeading],
+    const heading = resolveToComponent(
+        strings.allEmergenciesHeading,
+        { numEmergencies: <NumberDisplay value={eventResponse?.count} /> },
     );
 
     const [
@@ -229,30 +217,37 @@ export function Component() {
         },
     });
 
-    const handleExportClick = useCallback(() => {
-        if (!eventResponse?.count) {
-            return;
-        }
-        triggerExportStart(
-            '/api/v2/event/',
-            eventResponse?.count,
-            query,
-        );
-    }, [
-        query,
-        triggerExportStart,
-        eventResponse?.count,
-    ]);
+    const handleExportClick = useCallback(
+        () => {
+            if (!eventResponse?.count) {
+                return;
+            }
+            triggerExportStart(
+                '/api/v2/event/',
+                eventResponse.count,
+                query,
+            );
+        },
+        [eventResponse, triggerExportStart, query],
+    );
 
     return (
         <Page
-            className={styles.allEmergencies}
             title={strings.allEmergenciesTitle}
             heading={heading}
         >
-            <Container
-                filters={(
-                    <>
+            <Section
+                filterBar={(
+                    <FilterBar
+                        actions={(
+                            <ExportButton
+                                onClick={handleExportClick}
+                                progress={progress}
+                                pendingExport={pendingExport}
+                                totalCount={eventResponse?.count}
+                            />
+                        )}
+                    >
                         <DateInput
                             name="startDateAfter"
                             label={strings.allEmergenciesTableFilterStartAfter}
@@ -286,36 +281,23 @@ export function Component() {
                             value={rawFilter.country}
                             onChange={setFilterField}
                         />
-                    </>
+                    </FilterBar>
                 )}
-                headerActions={(
-                    <ExportButton
-                        onClick={handleExportClick}
-                        progress={progress}
-                        pendingExport={pendingExport}
-                        totalCount={eventResponse?.count}
-                    />
-                )}
-                footerActions={(
-                    <Pager
-                        activePage={page}
-                        itemsCount={eventResponse?.count ?? 0}
-                        maxItemsPerPage={limit}
-                        onActivePageChange={setPage}
-                    />
-                )}
+                list={{
+                    state: filterState,
+                    response: eventResponse,
+                    pending: eventPending,
+                }}
             >
-                <SortContext.Provider value={sortState}>
-                    <Table
-                        pending={eventPending}
-                        className={styles.table}
-                        columns={columns}
-                        keySelector={eventKeySelector}
-                        data={eventResponse?.results}
-                        filtered={filtered}
-                    />
-                </SortContext.Provider>
-            </Container>
+                <Table
+                    caption={strings.allEmergenciesTitle}
+                    columns={columns}
+                    keySelector={numericIdSelector}
+                    data={eventResponse?.results}
+                    sorting={sortState.sorting}
+                    onSortingChange={sortState.setSorting}
+                />
+            </Section>
         </Page>
     );
 }

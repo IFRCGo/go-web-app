@@ -1,59 +1,56 @@
-/* FIXME: moved with the PER components from @ifrc-go/ui; replace the layout rules with Container, ListView and InlineLayout and keep only the chart styles */
+/* FIXME: the treemap is drawn with d3 and its tooltips with tippy.js, so their parts are styled here */
 .container {
     position: relative;
-    width: 100%;
-    height: 100%;
     overflow: hidden;
-    font-family: 'Poppins', sans-serif;
-}
 
-.container svg {
-    display: block;
-    width: 100%;
-}
+    svg {
+        display: block;
+        width: 100%;
+    }
 
-.container svg rect {
-    outline: none !important;
-}
+    svg rect {
+        outline: none;
+    }
 
-.container svg rect:focus-visible {
-    stroke: var(--go-ui-color-primary-red);
-    stroke-width: var(--go-ui-width-separator-md);
+    svg rect:focus-visible {
+        stroke: var(--go-ui-color-primary-red);
+        stroke-width: var(--go-ui-width-separator-md);
+    }
 }
 
 :global(.tippy-box[data-theme~='light-border']) {
-    border: 1px solid var(--go-ui-color-gray-20);
+    border: var(--go-ui-width-separator-thin) solid var(--go-ui-color-gray-20);
     border-radius: var(--go-ui-border-radius-md);
     box-shadow: var(--go-ui-box-shadow-md);
-    background-color: var(--go-ui-color-white);
+    background-color: var(--go-ui-color-foreground);
     padding: 0;
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--go-ui-font-family-sans-serif);
     font-size: var(--go-ui-font-size-sm);
 }
 
-.tooltipContent {
+.tooltip-content {
     display: flex;
     flex-direction: column;
     gap: var(--go-ui-spacing-xs);
     padding: var(--go-ui-spacing-xs);
 }
 
-.tooltipTitle {
-    font-weight: 600;
+.tooltip-title {
+    font-weight: var(--go-ui-font-weight-semibold);
 }
 
-.tooltipTag {
+.tooltip-tag {
     display: inline-block;
     opacity: 0.9;
-    border-radius: 9px;
-    padding: 1px 5px;
+    border-radius: var(--go-ui-border-radius-full);
+    padding: var(--go-ui-spacing-5xs) var(--go-ui-spacing-3xs);
     width: fit-content;
-    color: #FFF;
-    font-size: 9px;
-    font-weight: 500;
+    color: var(--go-ui-color-text-on-dark);
+    font-size: var(--go-ui-font-size-xs);
+    font-weight: var(--go-ui-font-weight-medium);
 }
 
-.tooltipValue {
+.tooltip-value {
     opacity: 0.9;
 }
 
@@ -64,7 +61,7 @@
     width: 95%;
     height: 100%;
     line-height: var(--go-ui-line-height-sm);
-    color: var(--go-ui-color-white);
+    color: var(--go-ui-color-text-on-dark);
     font-size: var(--go-ui-font-size-sm);
     font-weight: var(--go-ui-font-weight-semibold);
 }
@@ -79,7 +76,7 @@
     height: 100%;
     overflow: hidden;
     overflow-wrap: break-word;
-    color: var(--go-ui-color-white);
+    color: var(--go-ui-color-text-on-dark);
     font-size: var(--go-ui-font-size-xs);
 }
 

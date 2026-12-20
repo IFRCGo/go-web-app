@@ -1,0 +1,10 @@
+{
+    "namespace": "common",
+    "strings": {
+        "perAssessmentSummaryHeading": "Summary",
+        "perAssessmentSummaryDescription": "{numAnsweredResponses} / {totalQuestionCount} benchmarks assessed",
+        "perAssessmentSummaryBenchmarksAssessedTitle": "Benchmarks assessed : {allAnsweredResponses} / {totalQuestionCount}",
+        "perAssessmentSummaryArea": "Area {areaId}",
+        "perAssessmentSummaryAverageRatingLabel": "Average rating by area"
+    }
+}

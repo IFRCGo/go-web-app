@@ -1,4 +1,9 @@
-import { Tooltip } from '@ifrc-go/ui';
+import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    ListView,
+    Tooltip,
+} from '@ifrc-go/ui/next';
+import { resolveToString } from '@ifrc-go/ui/utils';
 
 import { getPerRatingColor } from '#utils/domain/per';
 
@@ -6,19 +11,20 @@ import { getPERRatingLevel } from './ratingScale';
 import type { CycleRating } from './types';
 import usePERRatingLevelLabels from './usePERRatingLevelLabels';
 
+import i18n from './i18n.json';
 import styles from './styles.module.css';
 
 interface Props {
+    /** Names the rating in the tooltips */
     name: string;
     cycleRatings: CycleRating[];
-    ariaLabel: string;
 }
 
 function Sparkline({
     name,
     cycleRatings,
-    ariaLabel,
 }: Props) {
+    const strings = useTranslation(i18n);
     const ratingLevelLabels = usePERRatingLevelLabels();
 
     const bars = cycleRatings.map((cycleRating) => {
@@ -37,20 +43,24 @@ function Sparkline({
                 }}
             >
                 <Tooltip
-                    title={name}
+                    heading={name}
                     description={(
-                        <>
-                            <div>
-                                Cycle
-                                {' '}
-                                {cycle}
-                            </div>
-                            <div>
+                        <ListView
+                            layout="block"
+                            spacing="none"
+                        >
+                            <span>
+                                {resolveToString(
+                                    strings.ratingSparklineCycleLabel,
+                                    { cycle },
+                                )}
+                            </span>
+                            <span>
                                 {rating.toFixed(2)}
                                 {' / 5.0'}
-                            </div>
-                            <div>{ratingLevelLabels[level]}</div>
-                        </>
+                            </span>
+                            <span>{ratingLevelLabels[level]}</span>
+                        </ListView>
                     )}
                 />
             </div>
@@ -59,8 +69,9 @@ function Sparkline({
 
     return (
         <div
-            className={styles.sparklineContainer}
-            aria-label={ariaLabel}
+            className={styles.sparkline}
+            role="img"
+            aria-label={strings.ratingSparklineLabel}
         >
             {bars}
         </div>

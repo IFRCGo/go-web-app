@@ -2,16 +2,20 @@ import {
     useCallback,
     useState,
 } from 'react';
-import {
-    ButtonLayout,
-    Checkbox,
-    ExpandableContainer,
-    ListView,
-    TextArea,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { resolveToComponent } from '@ifrc-go/ui/utils';
+import {
+    BlockLoading,
+    Card,
+    Checkbox,
+    DataDisplay,
+    DataDisplayList,
+    Description,
+    ExpandableSection,
+    ListView,
+    Tag,
+    TextArea,
+} from '@ifrc-go/ui/next';
+import { resolveToString } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     isNotDefined,
@@ -23,11 +27,11 @@ import {
 import {
     type Error,
     getErrorObject,
+    getErrorString,
     type SetValueArg,
     useFormObject,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
 import type { GoApiResponse } from '#utils/restRequest';
 import { useRequest } from '#utils/restRequest';
 
@@ -157,115 +161,85 @@ function ComponentInput(props: Props) {
         return null;
     }
 
+    const rowErrorMessage = getErrorString(errorFromProps);
+
     return (
-        <ExpandableContainer
-            onExpansionChange={setExpanded}
+        <Card
             heading={isTruthyString(component.component_letter)
                 ? `${component.component_num}(${component.component_letter}). ${component.title}`
                 : `${component.component_num}. ${component.title}`}
-            headingLevel={5}
-            headerIcons={(
-                <Checkbox
-                    name={index}
-                    value={!!value}
-                    onChange={handleCheck}
-                    readOnly={readOnly}
-                />
+            withCompactHeading
+            actions={(
+                <Tag label={ratingDisplay ?? strings.notReviewed} />
             )}
-            headerDescription={(
-                <ListView layout="block">
-                    <ListView
-                        withWrap
-                        withSpacingOpticalCorrection
-                        spacing="sm"
-                    >
-                        <ButtonLayout
-                            spacing="2xs"
-                            textSize="sm"
-                            readOnly
-                            // FIXME: use tag component
-                        >
-                            {ratingDisplay ?? strings.notReviewed}
-                        </ButtonLayout>
-                        <ButtonLayout
-                            spacing="2xs"
-                            textSize="sm"
-                            readOnly
-                            styleVariant="translucent"
-                            // FIXME: use tag component
-                        >
-                            {resolveToComponent(
-                                strings.benchmarksAssessed,
-                                { count: numResponses },
-                            )}
-                        </ButtonLayout>
-                        {expanded && answerStats.length > 0 && (
-                            <ListView
-                                withWrap
-                                withSpacingOpticalCorrection
-                                spacing="sm"
-                            >
-                                {answerStats.map((answerStat) => (
-                                    <ButtonLayout
-                                        key={answerStat.answer}
-                                        spacing="xs"
-                                        readOnly
-                                        // FIXME: use tag component
-                                    >
-                                        <TextOutput
-                                            key={answerStat.answer}
-                                            label={answerStat.answer}
-                                            value={answerStat.num}
-                                            valueType="number"
-                                            prefix="x"
-                                        />
-                                    </ButtonLayout>
-                                ))}
-                            </ListView>
-                        )}
-                    </ListView>
-                    <NonFieldError error={error} />
-                    <TextArea
-                        name="justification_text"
-                        value={value?.justification_text}
-                        onChange={setFieldValue}
-                        placeholder={strings.perJustification}
-                        disabled={isNotDefined(value) || disabled}
-                        rows={2}
-                        error={error?.justification_text}
-                        readOnly={readOnly}
-                    />
-                </ListView>
-            )}
-            pending={formQuestionsPending}
-            withPadding
-            withBackground
-            spacing="lg"
         >
-            <ListView
-                layout="block"
-                spacing="xs"
-            >
-                <NonFieldError
-                    error={error}
-                    withFallbackError
-                />
-                {/* FIXME: use List */}
-                {formQuestions && formQuestions.results?.map(
-                    (perFormQuestion, i) => (
-                        <QuestionOutput
-                            key={perFormQuestion.id}
-                            question={perFormQuestion.question}
-                            questionNum={perFormQuestion.question_num}
-                            componentNum={componentNum}
-                            answer={mappedQuestionResponses?.[perFormQuestion.id]?.answerDisplay}
-                            notes={mappedQuestionResponses?.[perFormQuestion.id]?.notes}
-                            withDarkBackground={i % 2 === 0}
-                        />
-                    ),
+            {isDefined(rowErrorMessage) && (
+                <Description status="negative">{rowErrorMessage}</Description>
+            )}
+            <Checkbox
+                name={index}
+                label={strings.selectComponentLabel}
+                value={isDefined(value)}
+                onChange={handleCheck}
+                readOnly={readOnly}
+            />
+            <TextArea
+                name="justification_text"
+                ariaLabel={strings.perJustification}
+                value={value?.justification_text}
+                onChange={setFieldValue}
+                placeholder={strings.perJustification}
+                disabled={isNotDefined(value) || disabled}
+                rows={2}
+                error={getErrorString(error?.justification_text)}
+                readOnly={readOnly}
+            />
+            <ExpandableSection
+                heading={resolveToString(
+                    strings.benchmarksAssessed,
+                    { count: numResponses },
                 )}
-            </ListView>
-        </ExpandableContainer>
+                onExpansionChange={setExpanded}
+            >
+                {formQuestionsPending && (
+                    <BlockLoading compact />
+                )}
+                {answerStats.length > 0 && (
+                    <DataDisplayList
+                        layout="inline"
+                        variant="plain"
+                    >
+                        {answerStats.map((answerStat) => (
+                            <DataDisplay
+                                key={answerStat.answer}
+                                label={answerStat.answer}
+                                value={answerStat.num}
+                                valueType="number"
+                                formatOptions={{ prefix: 'x' }}
+                            />
+                        ))}
+                    </DataDisplayList>
+                )}
+                <ListView
+                    layout="block"
+                    spacing="sm"
+                >
+                    {formQuestions?.results?.map(
+                        (perFormQuestion) => (
+                            <QuestionOutput
+                                key={perFormQuestion.id}
+                                question={perFormQuestion.question}
+                                questionNum={perFormQuestion.question_num}
+                                componentNum={componentNum}
+                                answer={mappedQuestionResponses?.[perFormQuestion.id]
+                                    ?.answerDisplay}
+                                notes={mappedQuestionResponses?.[perFormQuestion.id]?.notes}
+                            />
+                        ),
+                    )}
+                </ListView>
+            </ExpandableSection>
+        </Card>
     );
 }
 

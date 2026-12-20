@@ -2,8 +2,8 @@ import {
     Navigate,
     useParams,
 } from 'react-router-dom';
-import { Message } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Message } from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -30,17 +30,20 @@ export function Component() {
     });
 
     if (pending) {
-        return <Message title={strings.emergencySlugFetchingEvent} />;
+        return <Message heading={strings.emergencySlugFetchingEvent} />;
     }
 
     if (error) {
-        return <Message title={strings.emergencySlugEventError} />;
+        return <Message heading={strings.emergencySlugEventError} />;
     }
 
     // FIXME: Add a wrapper around navigate
     // We can also use generatePath
     return (
-        <Navigate to={`/emergencies/${emergencyResponse?.id}`} replace />
+        <Navigate
+            to={`/emergencies/${emergencyResponse?.id}`}
+            replace
+        />
     );
 }
 

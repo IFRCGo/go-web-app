@@ -1,10 +1,8 @@
 {
     "namespace": "emergencyActivities",
     "strings": {
-        "completedProject": "{completeProjectCount} from {totalProjects} activities are completed.",
-        "showMore": "See more",
-        "showLess": "See less",
-        "peopleReached": "People Reached",
+        "completedProjectsSummary": "{completeProjectCount} of {totalProjects} completed",
+        "peopleReachedCountLabel": "people reached",
         "provinceOrRegion": "Province / Region"
     }
 }

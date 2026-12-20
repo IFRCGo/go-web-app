@@ -1,20 +1,19 @@
 import { useMemo } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Container,
-    ListView,
+    FieldGroup,
     RadioInput,
     TextArea,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { isDefined } from '@togglecorp/fujs';
 import {
     type Error,
     getErrorObject,
+    getErrorString,
     type SetValueArg,
     useFormObject,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
 import { type GoApiResponse } from '#utils/restRequest';
 
 import type { PartialAssessment } from '../../../schema';
@@ -45,8 +44,6 @@ interface Props {
     index: number | undefined;
     value: Value | undefined | null;
     error: Error<Value> | undefined;
-    readOnly?: boolean;
-    disabled?: boolean;
 }
 
 function QuestionInput(props: Props) {
@@ -57,8 +54,6 @@ function QuestionInput(props: Props) {
         question,
         error: formError,
         componentNumber,
-        readOnly,
-        disabled,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -75,47 +70,37 @@ function QuestionInput(props: Props) {
         [formError],
     );
 
+    const questionTitle = isDefined(question.question_num)
+        ? `${componentNumber}.${question.question_num}. ${question.question}`
+        : (question.question ?? '');
+
     return (
-        <Container
-            heading={
-                isDefined(question.question_num)
-                    ? `${componentNumber}.${question.question_num}. ${question.question}`
-                    : question.question
-            }
-            headingLevel={6}
-            headerDescription={question.description}
-            withDarkBackground
-            withPadding
+        <FieldGroup
+            heading={questionTitle}
+            description={question.description}
+            error={getErrorString(formError)}
         >
-            <ListView
-                layout="block"
-                withSpacingOpticalCorrection
-            >
-                <NonFieldError error={error} />
-                <RadioInput
-                    name="answer"
-                    options={question.answers}
-                    keySelector={answerKeySelector}
-                    labelSelector={answerLabelSelector}
-                    value={value?.answer}
-                    error={error?.answer}
-                    disabled={disabled}
-                    onChange={setFieldValue}
-                    clearable
-                    readOnly={readOnly}
-                />
-                <TextArea
-                    placeholder={strings.placeholderNotesAndVerification}
-                    name="notes"
-                    value={value?.notes}
-                    error={error?.notes}
-                    onChange={setFieldValue}
-                    disabled={disabled}
-                    rows={2}
-                    readOnly={readOnly}
-                />
-            </ListView>
-        </Container>
+            <RadioInput
+                name="answer"
+                ariaLabel={questionTitle}
+                options={question.answers}
+                keySelector={answerKeySelector}
+                labelSelector={answerLabelSelector}
+                value={value?.answer}
+                error={getErrorString(error?.answer)}
+                onChange={setFieldValue}
+                withDeselect
+            />
+            <TextArea
+                name="notes"
+                ariaLabel={strings.placeholderNotesAndVerification}
+                placeholder={strings.placeholderNotesAndVerification}
+                value={value?.notes}
+                error={getErrorString(error?.notes)}
+                onChange={setFieldValue}
+                rows={2}
+            />
+        </FieldGroup>
     );
 }
 

@@ -1,4 +1,7 @@
-import { useMemo } from 'react';
+import {
+    useCallback,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createNumberColumn,
@@ -191,16 +194,19 @@ export function Component() {
         },
     });
 
-    const handleExportClick = () => {
-        if (!eruResponse?.count) {
-            return;
-        }
-        triggerExportStart(
-            '/api/v2/eru/',
-            eruResponse.count,
-            query,
-        );
-    };
+    const handleExportClick = useCallback(
+        () => {
+            if (!eruResponse?.count) {
+                return;
+            }
+            triggerExportStart(
+                '/api/v2/eru/',
+                eruResponse.count,
+                query,
+            );
+        },
+        [eruResponse, triggerExportStart, query],
+    );
 
     return (
         <Page>

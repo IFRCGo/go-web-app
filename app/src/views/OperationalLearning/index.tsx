@@ -109,10 +109,13 @@ export function Component() {
 
     const { state } = useLocation();
     const routeState = state as OpsLearningRouteState | null;
-    const initialFilter: FilterValue = {
-        countries: routeState?.countries,
-        disasterTypes: routeState?.disasterTypes,
-    };
+    const initialFilter = useMemo<FilterValue>(
+        () => ({
+            countries: routeState?.countries,
+            disasterTypes: routeState?.disasterTypes,
+        }),
+        [routeState],
+    );
 
     const [query, setQuery] = useState<QueryType | undefined>(() => getQuery(initialFilter));
     const [filterPristine, setFilterPristine] = useState(true);
@@ -135,9 +138,12 @@ export function Component() {
         setFilterField(...args);
     }, [setFilterField]);
 
-    const handleSearchTextChange = (value: string | undefined) => {
-        onFilterChange(value, 'appealSearchText');
-    };
+    const handleSearchTextChange = useCallback(
+        (value: string | undefined) => {
+            onFilterChange(value, 'appealSearchText');
+        },
+        [onFilterChange],
+    );
 
     const alert = useAlert();
 

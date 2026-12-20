@@ -2,11 +2,11 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 
 import React, { useCallback } from 'react';
 import { CloseLineIcon } from '@ifrc-go/icons';
-import {
-    IconButton,
-    Message,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Button,
+    Message,
+} from '@ifrc-go/ui/next';
 import { _cs } from '@togglecorp/fujs';
 import * as d3 from 'd3';
 import mapboxgl from 'mapbox-gl';
@@ -77,135 +77,147 @@ function PERMap({
     // keyboard users do not have to tab through every National Society to leave the map
     const focusableProcessIdRef = React.useRef<number | undefined>(undefined);
 
-    const hideTooltip = () => {
-        if (tooltipRef.current) {
-            tooltipRef.current.remove();
-            tooltipRef.current = null;
-        }
-    };
-
-    const calculateRadius = (value: number, minValue: number, maxValue: number) => {
-        const adjustedMaxValue = minValue === maxValue ? maxValue + 1 : maxValue;
-        return d3.scaleLinear()
-            .domain([minValue, adjustedMaxValue])
-            .range([minRadius, maxRadius])
-            .nice()(value);
-    };
-
-    const calculateStrokeWidth = (value: number, minValue: number, maxValue: number) => {
-        const adjustedMaxValue = minValue === maxValue ? maxValue + 1 : maxValue;
-        return d3.scaleLinear()
-            .domain([minValue, adjustedMaxValue])
-            .range([6, 9])
-            .nice()(value);
-    };
-
-    const showTooltip = (
-        d: AssessmentRecord,
-        opener?: SVGCircleElement,
-        moveFocusIntoTooltip = false,
-    ) => {
-        if (!map.current) {
-            // eslint-disable-next-line no-console
-            console.warn(strings.perMapInitializationErrorLabel);
-            return;
-        }
-
-        if (d.longitude === null || d.latitude === null) {
-            return;
-        }
-
-        hideTooltip();
-
-        const tooltip = new mapboxgl.Popup({
-            closeButton: false,
-            closeOnClick: false,
-            offset: 15,
-            className: styles.customTooltip,
-        });
-
-        const root = document.createElement('div');
-        root.className = _cs(styles.tooltip);
-        const closeTooltip = () => {
-            const focusWasInTooltip = root.contains(document.activeElement);
-            hideTooltip();
-            if (focusWasInTooltip) {
-                opener?.focus();
+    const hideTooltip = useCallback(
+        () => {
+            if (tooltipRef.current) {
+                tooltipRef.current.remove();
+                tooltipRef.current = null;
             }
-        };
-        root.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') {
-                event.stopPropagation();
-                closeTooltip();
-            }
-        });
-        const title = document.createElement('div');
-        title.className = _cs(styles.tooltipTitle);
-        title.textContent = d.countryName ?? strings.perMapUnknownCountryLabel;
-        const closeButton = document.createElement('button');
-        closeButton.type = 'button';
-        closeButton.className = _cs(styles.closeButton);
-        closeButton.setAttribute('aria-label', strings.perMapTooltipCloseLabel);
-        closeButton.textContent = '×';
-        closeButton.addEventListener('click', closeTooltip);
-        title.append(closeButton);
-        root.append(title);
+        },
+        [tooltipRef],
+    );
 
-        const grid = document.createElement('div');
-        grid.className = _cs(styles.tooltipGrid);
-        const addValue = (
-            label: string,
-            value: string,
-            className = styles.tooltipValue,
-            backgroundColor?: string,
+    const calculateRadius = useCallback(
+        (value: number, minValue: number, maxValue: number) => {
+            const adjustedMaxValue = minValue === maxValue ? maxValue + 1 : maxValue;
+            return d3.scaleLinear()
+                .domain([minValue, adjustedMaxValue])
+                .range([minRadius, maxRadius])
+                .nice()(value);
+        },
+        [minRadius, maxRadius],
+    );
+
+    const calculateStrokeWidth = useCallback(
+        (value: number, minValue: number, maxValue: number) => {
+            const adjustedMaxValue = minValue === maxValue ? maxValue + 1 : maxValue;
+            return d3.scaleLinear()
+                .domain([minValue, adjustedMaxValue])
+                .range([6, 9])
+                .nice()(value);
+        },
+        [],
+    );
+
+    const showTooltip = useCallback(
+        (
+            d: AssessmentRecord,
+            opener?: SVGCircleElement,
+            moveFocusIntoTooltip = false,
         ) => {
-            const labelNode = document.createElement('div');
-            labelNode.className = _cs(styles.tooltipLabel);
-            labelNode.textContent = label;
-            const valueNode = document.createElement('div');
-            valueNode.className = _cs(className);
-            valueNode.textContent = value;
-            if (backgroundColor) {
-                valueNode.style.backgroundColor = backgroundColor;
+            if (!map.current) {
+                // eslint-disable-next-line no-console
+                console.warn(strings.perMapInitializationErrorLabel);
+                return;
             }
-            grid.append(labelNode, valueNode);
-        };
-        addValue(
-            strings.perMapCurrentPhaseLabel,
-            d.phaseLabel ?? 'N/A',
-            styles.tooltipPhase,
-            d.color,
-        );
-        const date = d.dateOfAssessment ? new Date(d.dateOfAssessment) : null;
-        const year = date && !Number.isNaN(date.getTime()) ? String(date.getUTCFullYear()) : 'N/A';
-        addValue(strings.perMapCycleYearLabel, year);
-        addValue(strings.perMapCycleIterationLabel, String(d[valueField] ?? 0));
-        root.append(grid);
 
-        let filterButton: HTMLButtonElement | undefined;
-        if (enableClickToFilter) {
-            const footer = document.createElement('div');
-            footer.className = _cs(styles.tooltipFooter);
-            filterButton = document.createElement('button');
-            filterButton.type = 'button';
-            filterButton.className = _cs(styles.filterButton);
-            filterButton.setAttribute('aria-label', strings.perMapFilterButtonLabel);
-            filterButton.textContent = strings.perMapFilterLabel;
-            filterButton.addEventListener('click', () => onClick?.(d));
-            footer.append(filterButton);
-            root.append(footer);
-        }
+            if (d.longitude === null || d.latitude === null) {
+                return;
+            }
 
-        tooltip.setLngLat([d.longitude, d.latitude])
-            .setDOMContent(root)
-            .addTo(map.current);
+            hideTooltip();
 
-        tooltipRef.current = tooltip;
+            const tooltip = new mapboxgl.Popup({
+                closeButton: false,
+                closeOnClick: false,
+                offset: 15,
+                className: styles.customTooltip,
+            });
 
-        if (moveFocusIntoTooltip) {
-            (filterButton ?? closeButton).focus();
-        }
-    };
+            const root = document.createElement('div');
+            root.className = _cs(styles.tooltip);
+            const closeTooltip = () => {
+                const focusWasInTooltip = root.contains(document.activeElement);
+                hideTooltip();
+                if (focusWasInTooltip) {
+                    opener?.focus();
+                }
+            };
+            root.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    event.stopPropagation();
+                    closeTooltip();
+                }
+            });
+            const title = document.createElement('div');
+            title.className = _cs(styles.tooltipTitle);
+            title.textContent = d.countryName ?? strings.perMapUnknownCountryLabel;
+            const closeButton = document.createElement('button');
+            closeButton.type = 'button';
+            closeButton.className = _cs(styles.closeButton);
+            closeButton.setAttribute('aria-label', strings.perMapTooltipCloseLabel);
+            closeButton.textContent = '×';
+            closeButton.addEventListener('click', closeTooltip);
+            title.append(closeButton);
+            root.append(title);
+
+            const grid = document.createElement('div');
+            grid.className = _cs(styles.tooltipGrid);
+            const addValue = (
+                label: string,
+                value: string,
+                className = styles.tooltipValue,
+                backgroundColor?: string,
+            ) => {
+                const labelNode = document.createElement('div');
+                labelNode.className = _cs(styles.tooltipLabel);
+                labelNode.textContent = label;
+                const valueNode = document.createElement('div');
+                valueNode.className = _cs(className);
+                valueNode.textContent = value;
+                if (backgroundColor) {
+                    valueNode.style.backgroundColor = backgroundColor;
+                }
+                grid.append(labelNode, valueNode);
+            };
+            addValue(
+                strings.perMapCurrentPhaseLabel,
+                d.phaseLabel ?? 'N/A',
+                styles.tooltipPhase,
+                d.color,
+            );
+            const date = d.dateOfAssessment ? new Date(d.dateOfAssessment) : null;
+            const year = date && !Number.isNaN(date.getTime()) ? String(date.getUTCFullYear()) : 'N/A';
+            addValue(strings.perMapCycleYearLabel, year);
+            addValue(strings.perMapCycleIterationLabel, String(d[valueField] ?? 0));
+            root.append(grid);
+
+            let filterButton: HTMLButtonElement | undefined;
+            if (enableClickToFilter) {
+                const footer = document.createElement('div');
+                footer.className = _cs(styles.tooltipFooter);
+                filterButton = document.createElement('button');
+                filterButton.type = 'button';
+                filterButton.className = _cs(styles.filterButton);
+                filterButton.setAttribute('aria-label', strings.perMapFilterButtonLabel);
+                filterButton.textContent = strings.perMapFilterLabel;
+                filterButton.addEventListener('click', () => onClick?.(d));
+                footer.append(filterButton);
+                root.append(footer);
+            }
+
+            tooltip.setLngLat([d.longitude, d.latitude])
+                .setDOMContent(root)
+                .addTo(map.current);
+
+            tooltipRef.current = tooltip;
+
+            if (moveFocusIntoTooltip) {
+                (filterButton ?? closeButton).focus();
+            }
+        },
+        [map, strings, hideTooltip, valueField, enableClickToFilter, onClick, tooltipRef],
+    );
 
     const initializeD3Overlay = () => {
         if (!map.current) {
@@ -515,6 +527,11 @@ function PERMap({
         updatePositions();
     }, [updatePositions]);
 
+    const handleErrorDismiss = useCallback(
+        () => setError(null),
+        [setError],
+    );
+
     return (
         <div
             ref={mapContainer}
@@ -522,21 +539,22 @@ function PERMap({
             aria-label={strings.perMapContainerLabel}
         >
             {error && (
-                <Message
-                    className={styles.error}
-                    variant="error"
-                    title={error}
-                    actions={(
-                        <IconButton
-                            name={undefined}
-                            onClick={() => setError(null)}
-                            title={strings.perMapDismissErrorLabel}
-                            ariaLabel={strings.perMapDismissErrorLabel}
-                        >
-                            <CloseLineIcon />
-                        </IconButton>
-                    )}
-                />
+                <div className={styles.error}>
+                    <Message
+                        status="negative"
+                        heading={error}
+                        actions={(
+                            <Button
+                                name={undefined}
+                                onClick={handleErrorDismiss}
+                                variant="icon"
+                                ariaLabel={strings.perMapDismissErrorLabel}
+                            >
+                                <CloseLineIcon />
+                            </Button>
+                        )}
+                    />
+                </div>
             )}
         </div>
     );

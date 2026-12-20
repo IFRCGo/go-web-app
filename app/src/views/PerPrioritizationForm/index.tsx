@@ -4,24 +4,23 @@ import {
     useRef,
     useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
     useOutletContext,
     useParams,
 } from 'react-router-dom';
-import { CheckLineIcon } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    ConfirmButton,
-    Container,
-    DropdownMenu,
+    Description,
     ListView,
+    Menu,
     Message,
-    Portal,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Section,
+    TabPage,
+} from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
 import {
-    _cs,
     compareNumber,
     isDefined,
     isNotDefined,
@@ -30,16 +29,16 @@ import {
 import {
     createSubmitHandler,
     getErrorObject,
+    getErrorString,
     removeNull,
     useForm,
     useFormArray,
 } from '@togglecorp/toggle-form';
 
-import FormFailedToLoadMessage from '#components/domain/FormFailedToLoadMessage';
-import PerAssessmentSummary from '#components/domain/PerAssessmentSummary';
-import DropdownMenuItem from '#components/DropdownMenuItem';
-import NonFieldError from '#components/NonFieldError';
-import TabPage from '#components/TabPage';
+import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
+import PerAssessmentSummary from '#components/next/domain/PerAssessmentSummary';
+import FormErrorAlert from '#components/next/FormErrorAlert';
+import MenuItem from '#components/next/MenuItem';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
 import { PER_PHASE_PRIORITIZATION } from '#utils/domain/per';
@@ -62,7 +61,6 @@ import {
 } from './schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type SortKey = 'component' | 'rating' | 'benchmark';
 
@@ -400,6 +398,8 @@ export function Component() {
         (sortOption) => sortOption.label,
     ), [sortOptions]);
 
+    const componentErrorMessage = getErrorString(error?.prioritized_action_responses);
+
     if (dataPending) {
         return (
             <Message
@@ -427,31 +427,30 @@ export function Component() {
     return (
         <TabPage>
             {/* eslint-disable-next-line max-len */}
-            {/* FIXME(frozenhelium): actionDivRef.current read in render to conditionally mount a Portal — valid DOM pattern */}
+            {/* FIXME(frozenhelium): actionDivRef.current is read in render to mount the portal; valid DOM pattern */}
             {/* eslint-disable-next-line react-hooks/refs */}
-            {actionDivRef.current && (
+            {actionDivRef.current && createPortal(
+                value.is_draft === false ? (
+                    <Button
+                        name={undefined}
+                        onConfirm={handleFormSubmit}
+                        confirmHeading={strings.postSubmitEditConfirmHeading}
+                        confirmMessage={strings.postSubmitEditConfirmMessage}
+                        disabled={savePerPrioritizationPending || readOnlyMode}
+                    >
+                        {strings.saveLabel}
+                    </Button>
+                ) : (
+                    <Button
+                        name={undefined}
+                        onClick={handleFormSubmit}
+                        disabled={savePerPrioritizationPending || readOnlyMode}
+                    >
+                        {strings.saveLabel}
+                    </Button>
+                ),
                 // eslint-disable-next-line react-hooks/refs
-                <Portal container={actionDivRef?.current}>
-                    {value.is_draft === false ? (
-                        <ConfirmButton
-                            name={undefined}
-                            onConfirm={handleFormSubmit}
-                            confirmHeading={strings.postSubmitEditConfirmHeading}
-                            confirmMessage={strings.postSubmitEditConfirmMessage}
-                            disabled={savePerPrioritizationPending || readOnlyMode}
-                        >
-                            {strings.saveLabel}
-                        </ConfirmButton>
-                    ) : (
-                        <Button
-                            name={undefined}
-                            onClick={handleFormSubmit}
-                            disabled={savePerPrioritizationPending || readOnlyMode}
-                        >
-                            {strings.saveLabel}
-                        </Button>
-                    )}
-                </Portal>
+                actionDivRef.current,
             )}
             <PerAssessmentSummary
                 perOptionsResponse={perOptionsResponse}
@@ -459,61 +458,51 @@ export function Component() {
                 totalQuestionCount={questionsResponse?.count}
                 areaIdToTitleMap={areaIdToTitleMap}
             />
-            <Container
+            <ListView
+                layout="block"
                 elementRef={formContentRef}
-                heading={strings.prioritizationHeading}
-                withCenteredHeading
-                headingLevel={2}
-                headerActions={(
-                    <DropdownMenu
-                        label={resolveToString(
-                            strings.sortButtonLabel,
-                            { sort: sortKeyToLabel[sortBy] },
-                        )}
-                        labelStyleVariant="action"
-                        popupClassName={styles.sortByDropdownContent}
-                    >
-                        {sortOptions.map(
-                            (sortOption) => (
-                                <DropdownMenuItem
-                                    type="button"
-                                    key={sortOption.key}
-                                    name={sortOption.key}
-                                    onClick={setSortBy}
-                                    before={(
-                                        <CheckLineIcon
-                                            className={_cs(
-                                                styles.checkmark,
-                                                sortOption.key === sortBy && styles.active,
-                                            )}
-                                        />
-                                    )}
-                                >
-                                    {sortOption.label}
-                                </DropdownMenuItem>
-                            ),
-                        )}
-                    </DropdownMenu>
-                )}
-                footerActions={value?.is_draft !== false ? (
-                    <ConfirmButton
-                        name={undefined}
-                        onConfirm={handleFormFinalSubmit}
-                        disabled={disabled || readOnlyMode}
-                        confirmHeading={strings.submitConfirmHeading}
-                        confirmMessage={strings.submitConfirmMessage}
-                    >
-                        {strings.perSelectAndAddToWorkPlan}
-                    </ConfirmButton>
-                ) : undefined}
-                spacing="lg"
             >
-                <ListView layout="block">
-                    <NonFieldError
-                        error={error}
-                        withFallbackError
-                    />
-                    <NonFieldError error={componentInputError} />
+                <Section
+                    heading={strings.prioritizationHeading}
+                    withCenteredHeader
+                    actions={(
+                        <Menu
+                            label={resolveToString(
+                                strings.sortButtonLabel,
+                                { sort: sortKeyToLabel[sortBy] },
+                            )}
+                            variant="tertiary"
+                        >
+                            {sortOptions.map(
+                                (sortOption) => (
+                                    <MenuItem
+                                        key={sortOption.key}
+                                        name={sortOption.key}
+                                        onClick={setSortBy}
+                                        checked={sortOption.key === sortBy}
+                                    >
+                                        {sortOption.label}
+                                    </MenuItem>
+                                ),
+                            )}
+                        </Menu>
+                    )}
+                    footerActions={value?.is_draft !== false && (
+                        <Button
+                            name={undefined}
+                            onConfirm={handleFormFinalSubmit}
+                            disabled={disabled || readOnlyMode}
+                            confirmHeading={strings.submitConfirmHeading}
+                            confirmMessage={strings.submitConfirmMessage}
+                        >
+                            {strings.perSelectAndAddToWorkPlan}
+                        </Button>
+                    )}
+                >
+                    <FormErrorAlert error={formError} />
+                    {isDefined(componentErrorMessage) && (
+                        <Description status="negative">{componentErrorMessage}</Description>
+                    )}
                     {sortedFormComponents.map((component) => {
                         const rating = assessmentComponentResponseMap
                             ?.[component.id]?.rating_details;
@@ -541,8 +530,8 @@ export function Component() {
                             />
                         );
                     })}
-                </ListView>
-            </Container>
+                </Section>
+            </ListView>
         </TabPage>
     );
 }

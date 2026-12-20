@@ -1,4 +1,7 @@
+/* FIXME: the library has no timeline bar (a progress track with a thumb between two dashed bounds) */
 .timeline-progress-bar {
+    display: flex;
+
     .end-border,
     .start-border {
         align-self: stretch;
@@ -6,12 +9,17 @@
     }
 
     .progress-section {
+        display: flex;
+        flex-direction: column;
         flex-grow: 1;
+        gap: var(--go-ui-spacing-2xs);
+        /* NOTE: about half the thumb, so at either end it meets the dashed bound */
+        padding: var(--go-ui-spacing-sm) var(--go-ui-spacing-2xs);
 
         .bar-track {
             position: relative;
             background-color: var(--go-ui-color-gray-30);
-            height: 0.25rem;
+            height: var(--go-ui-width-separator-lg);
 
             .progress {
                 background-color: var(--go-ui-color-primary-red);
@@ -26,12 +34,18 @@
                 border: var(--go-ui-width-separator-md) solid var(--go-ui-color-primary-red);
                 border-radius: 50%;
                 background-color: var(--go-ui-color-foreground);
-                width: 1rem;
+                width: var(--go-ui-height-icon-sm);
             }
         }
-    }
 
-    .end-label {
-        text-align: end;
+        .end-label {
+            text-align: end;
+
+            /* NOTE: the label and the date are flex rows, so they end-align by justifying */
+            dt,
+            dd {
+                justify-content: flex-end;
+            }
+        }
     }
 }

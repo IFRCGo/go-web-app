@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useMemo,
     useState,
 } from 'react';
@@ -301,16 +302,19 @@ export function Component() {
         },
     });
 
-    const handleExportClick = () => {
-        if (!personnelResponse?.count) {
-            return;
-        }
-        triggerExportStart(
-            '/api/v2/personnel/',
-            personnelResponse.count,
-            query,
-        );
-    };
+    const handleExportClick = useCallback(
+        () => {
+            if (!personnelResponse?.count) {
+                return;
+            }
+            triggerExportStart(
+                '/api/v2/personnel/',
+                personnelResponse.count,
+                query,
+            );
+        },
+        [personnelResponse, triggerExportStart, query],
+    );
 
     return (
         <Page>

@@ -1,34 +1,28 @@
-import { _cs } from '@togglecorp/fujs';
+import {
+    ColorPreview,
+    Tag,
+} from '@ifrc-go/ui/next';
 
 import { getPerRatingColor } from '#utils/domain/per';
 
-import {
-    getPERRatingLevel,
-    PER_RATING_LEVEL_TEXT_COLORS,
-} from './ratingScale';
+import { getPERRatingLevel } from './ratingScale';
 import usePERRatingLevelLabels from './usePERRatingLevelLabels';
-
-import styles from './styles.module.css';
 
 interface Props {
     rating: number;
-    className?: string;
 }
 
-function RatingStatusBadge({ rating, className }: Props) {
+function RatingStatusBadge({ rating }: Props) {
     const ratingLevelLabels = usePERRatingLevelLabels();
     const level = getPERRatingLevel(rating);
 
+    // NOTE: the swatch keeps the PER rating colour that the trend bars use too; a tag
+    // only takes status colours
     return (
-        <div
-            className={_cs(styles.ratingStatus, className)}
-            style={{
-                backgroundColor: getPerRatingColor(level),
-                color: PER_RATING_LEVEL_TEXT_COLORS[level],
-            }}
-        >
-            {ratingLevelLabels[level]}
-        </div>
+        <Tag
+            label={ratingLevelLabels[level]}
+            before={<ColorPreview value={getPerRatingColor(level)} />}
+        />
     );
 }
 

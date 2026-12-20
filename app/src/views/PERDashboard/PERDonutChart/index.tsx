@@ -1,9 +1,9 @@
-import { useCallback } from 'react';
-import { Doughnut } from 'react-chartjs-2';
 import {
-    _cs,
-    isDefined,
-} from '@togglecorp/fujs';
+    useCallback,
+    useMemo,
+} from 'react';
+import { Doughnut } from 'react-chartjs-2';
+import { isDefined } from '@togglecorp/fujs';
 import {
     ArcElement,
     Chart as ChartJS,
@@ -30,13 +30,8 @@ interface ChartDataItem {
 }
 
 interface Props {
-    className?: string;
     /** Array of data items to display in the chart */
     data: ChartDataItem[];
-    /** Height of the chart in pixels */
-    height?: number;
-    /** Width of the chart in pixels */
-    width?: number;
     /** Size of the donut hole as percentage or pixels */
     cutout?: string;
     /** Total circumference of the chart in degrees */
@@ -53,10 +48,6 @@ interface Props {
     animation?: boolean;
     /** Whether to show tooltips */
     tooltipEnabled?: boolean;
-    /** Primary text to display in center of donut */
-    centerText?: string | number;
-    /** Secondary text to display in center of donut */
-    centerTextSecondary?: string | number;
     /** Whether to maintain aspect ratio */
     maintainAspectRatio?: boolean;
     /** Whether chart should be responsive */
@@ -94,10 +85,7 @@ const adjustColor = (color: string, percent: number): string => {
 
 function PERDonutChart(props: Props) {
     const {
-        className,
         data,
-        height = 300,
-        width = 300,
         cutout = '50%',
         circumference = 360,
         rotation = -90,
@@ -106,8 +94,6 @@ function PERDonutChart(props: Props) {
         hoverOffset = 4,
         animation = true,
         tooltipEnabled = true,
-        centerText,
-        centerTextSecondary,
         maintainAspectRatio = false,
         responsive = true,
         hoverDarkenPercent = -5,
@@ -127,120 +113,122 @@ function PERDonutChart(props: Props) {
     }, [onHover]);
 
     // NOTE: The colours start again from the first when there are more segments than colours
-    const segmentColors = data
-        .map((_, index) => colors[index % colors.length])
-        .filter(isDefined);
+    const segmentColors = useMemo(
+        () => data
+            .map((_, index) => colors[index % colors.length])
+            .filter(isDefined),
+        [data, colors],
+    );
 
-    const chartData = {
-        labels: data.map((item) => item.displayLabel ?? item.label),
-        datasets: [
-            {
-                data: data.map((item) => item.count),
-                backgroundColor: segmentColors,
-                hoverBackgroundColor: segmentColors.map(
-                    (color) => adjustColor(color, hoverDarkenPercent),
-                ),
-                borderWidth: 0,
-                hoverOffset,
-            },
-        ],
-    };
+    const chartData = useMemo(
+        () => ({
+            labels: data.map((item) => item.displayLabel ?? item.label),
+            datasets: [
+                {
+                    data: data.map((item) => item.count),
+                    backgroundColor: segmentColors,
+                    hoverBackgroundColor: segmentColors.map(
+                        (color) => adjustColor(color, hoverDarkenPercent),
+                    ),
+                    borderWidth: 0,
+                    hoverOffset,
+                },
+            ],
+        }),
+        [data, segmentColors, hoverDarkenPercent, hoverOffset],
+    );
 
-    const options: ChartOptions<'doughnut'> = {
-        responsive,
-        maintainAspectRatio,
-        cutout,
-        circumference,
-        rotation,
-        animation,
-        layout: {
-            padding: {
-                top: 2,
-                bottom: 2,
+    const options = useMemo<ChartOptions<'doughnut'>>(
+        () => ({
+            responsive,
+            maintainAspectRatio,
+            cutout,
+            circumference,
+            rotation,
+            animation,
+            layout: {
+                padding: {
+                    top: 2,
+                    bottom: 2,
+                },
             },
-        },
-        plugins: {
-            legend: {
-                display: false,
-                position: 'bottom',
-                labels: {
+            plugins: {
+                legend: {
+                    display: false,
+                    position: 'bottom',
+                    labels: {
+                        color: '#FFFFFF',
+                        font: {
+                            weight: 600,
+                        },
+                    },
+                },
+                tooltip: {
+                    enabled: tooltipEnabled,
+                    titleColor: '#111827',
+                    bodyColor: '#111827',
+                    backgroundColor: '#FFFFFF',
+                    bodyFont: {
+                        family: 'Poppins',
+                        weight: 'normal',
+                        size: 12,
+                    },
+                    padding: 11,
+                    caretPadding: 20,
+                    cornerRadius: 4,
+                    displayColors: false,
+                    borderColor: '#F2F2F2',
+                    borderWidth: 1,
+                    titleFont: {
+                        family: 'Poppins',
+                        weight: 600,
+                        size: 12,
+                    },
+                    boxPadding: 7,
+                },
+                datalabels: {
                     color: '#FFFFFF',
                     font: {
+                        family: 'Poppins',
                         weight: 600,
+                    },
+                    formatter: (value: number | null | undefined) => {
+                        if (value === null || value === undefined || value === 0) {
+                            return '';
+                        }
+                        return value.toString();
                     },
                 },
             },
-            tooltip: {
-                enabled: tooltipEnabled,
-                titleColor: '#111827',
-                bodyColor: '#111827',
-                backgroundColor: '#FFFFFF',
-                bodyFont: {
-                    family: 'Poppins',
-                    weight: 'normal',
-                    size: 12,
-                },
-                padding: 11,
-                caretPadding: 20,
-                cornerRadius: 4,
-                displayColors: false,
-                borderColor: '#F2F2F2',
-                borderWidth: 1,
-                titleFont: {
-                    family: 'Poppins',
-                    weight: 600,
-                    size: 12,
-                },
-                boxPadding: 7,
+            onHover: handleHover,
+            onClick: (event: ChartEvent, elements: { index: number }[]) => {
+                const clickedIndex = elements[0]?.index;
+                const clickedItem = isDefined(clickedIndex) ? data[clickedIndex] : undefined;
+                if (onClick && event && isDefined(clickedItem)) {
+                    onClick(clickedItem);
+                }
             },
-            datalabels: {
-                color: '#FFFFFF',
-                font: {
-                    family: 'Poppins',
-                    weight: 600,
-                },
-                formatter: (value: number | null | undefined) => {
-                    if (value === null || value === undefined || value === 0) {
-                        return '';
-                    }
-                    return value.toString();
-                },
-            },
-        },
-        onHover: handleHover,
-        onClick: (event: ChartEvent, elements: { index: number }[]) => {
-            const clickedIndex = elements[0]?.index;
-            const clickedItem = isDefined(clickedIndex) ? data[clickedIndex] : undefined;
-            if (onClick && event && isDefined(clickedItem)) {
-                onClick(clickedItem);
-            }
-        },
-    };
+        }),
+        [
+            responsive,
+            maintainAspectRatio,
+            cutout,
+            circumference,
+            rotation,
+            animation,
+            tooltipEnabled,
+            handleHover,
+            data,
+            onClick,
+        ],
+    );
 
     return (
-        <div className={_cs(styles.chartWrapper, className)}>
-            <div className={styles.chartContainer}>
-                <Doughnut
-                    data={chartData}
-                    options={options}
-                    height={height}
-                    width={width}
-                />
-                {(centerText || centerTextSecondary) && (
-                    <div className={styles.centerText}>
-                        {centerText && (
-                            <div className={styles.centerTextPrimary}>
-                                {centerText}
-                            </div>
-                        )}
-                        {centerTextSecondary && (
-                            <div className={styles.centerTextSecondary}>
-                                {centerTextSecondary}
-                            </div>
-                        )}
-                    </div>
-                )}
-            </div>
+        <div className={styles.chartContainer}>
+            <Doughnut
+                data={chartData}
+                options={options}
+            />
         </div>
     );
 }

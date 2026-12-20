@@ -1,4 +1,7 @@
-import { useMemo } from 'react';
+import {
+    useCallback,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createActionColumn,
@@ -242,16 +245,19 @@ export function Component() {
         },
     });
 
-    const handleExportClick = () => {
-        if (!projectResponse?.count) {
-            return;
-        }
-        triggerExportStart(
-            '/api/v2/emergency-project/',
-            projectResponse.count,
-            query,
-        );
-    };
+    const handleExportClick = useCallback(
+        () => {
+            if (!projectResponse?.count) {
+                return;
+            }
+            triggerExportStart(
+                '/api/v2/emergency-project/',
+                projectResponse.count,
+                query,
+            );
+        },
+        [projectResponse, triggerExportStart, query],
+    );
 
     return (
         <Page

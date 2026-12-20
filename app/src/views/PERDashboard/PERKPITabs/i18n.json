@@ -1,6 +1,17 @@
 {
     "namespace": "perDashboard",
     "strings": {
-        "kpiTabsContainerLabel": "KPI tabs container"
+        "kpiTabsContainerLabel": "KPI tabs container",
+        "kpiOverallTitle": "Overall",
+        "kpiPhaseTitle": "Phase {number}",
+        "kpiRepeatCyclesTitle": "Repeat cycles",
+        "kpiTotalEngagedLabel": "National Societies engaged",
+        "kpiOrientationLabel": "In orientation",
+        "kpiAssessmentLabel": "Completed or in assessment",
+        "kpiActionLabel": "At action & accountability",
+        "kpiCompletedLabel": "Completed 2+ cycles",
+        "kpiShareOfEngaged": "Share of NS engaged",
+        "kpiAcrossRegions": "Across all IFRC regions",
+        "kpiNoneInPhase": "None in this phase now"
     }
 }

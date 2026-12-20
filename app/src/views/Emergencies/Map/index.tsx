@@ -3,15 +3,16 @@ import {
     useMemo,
     useState,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Container,
+    DataDisplay,
     Description,
-    LegendItem,
+    Legend,
     ListView,
     RadioInput,
-    TextOutput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Section,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     resolveToComponent,
     sumSafe,
@@ -31,8 +32,8 @@ import {
 
 import GlobalMap, { type AdminZeroFeatureProperties } from '#components/domain/GlobalMap';
 import GoMapContainer from '#components/GoMapContainer';
-import Link from '#components/Link';
 import MapPopup from '#components/MapPopup';
+import Link from '#components/next/Link';
 import useCountryRaw from '#hooks/domain/useCountryRaw';
 import useInputState from '#hooks/useInputState';
 import { getNumAffected } from '#utils/domain/emergency';
@@ -62,6 +63,22 @@ const sourceOptions: mapboxgl.GeoJSONSourceRaw = {
 type EventResponse = GoApiResponse<'/api/v2/event/'>;
 type EventListItem = NonNullable<EventResponse['results']>[number];
 
+interface LegendOption {
+    value: number;
+    label: string;
+    color: string;
+}
+
+function legendKeySelector(option: LegendOption) {
+    return option.value;
+}
+function legendLabelSelector(option: LegendOption) {
+    return option.label;
+}
+function legendColorSelector(option: LegendOption) {
+    return option.color;
+}
+
 interface ClickedPoint {
     properties: AdminZeroFeatureProperties;
     lngLat: mapboxgl.LngLatLike;
@@ -69,14 +86,10 @@ interface ClickedPoint {
 
 interface Props {
     eventList: EventListItem[] | undefined;
-    className?: string;
 }
 
 function EmergenciesMap(props: Props) {
-    const {
-        className,
-        eventList,
-    } = props;
+    const { eventList } = props;
 
     const [
         clickedPointProperties,
@@ -94,7 +107,7 @@ function EmergenciesMap(props: Props) {
         strings.emergenciesScaleByNumEmergencies,
     ]);
 
-    const legendOptions = useMemo(() => ([
+    const legendOptions = useMemo<LegendOption[]>(() => ([
         {
             value: RESPONSE_LEVEL_WITHOUT_IFRC_RESPONSE,
             label: strings.emergenciesMapWithoutIFRC,
@@ -241,14 +254,12 @@ function EmergenciesMap(props: Props) {
         : undefined;
 
     return (
-        <Container
-            className={className}
+        <Section
             heading={heading}
-            withHeaderBorder
-            headerActions={(
+            actions={(
                 <Link
                     to="allEmergencies"
-                    withUnderline
+                    variant="underline"
                     withLinkIcon
                 >
                     {strings.emergenciesMapViewAll}
@@ -271,25 +282,15 @@ function EmergenciesMap(props: Props) {
                             />
                             <ListView
                                 layout="block"
-                                withSpacingOpticalCorrection
                                 spacing="sm"
                             >
-                                <ListView
-                                    withWrap
-                                    withSpacingOpticalCorrection
-                                    spacing="sm"
-                                >
-                                    {legendOptions.map((legendItem) => (
-                                        <LegendItem
-                                            key={legendItem.value}
-                                            label={legendItem.label}
-                                            color={legendItem.color}
-                                        />
-                                    ))}
-                                </ListView>
-                                <Description
-                                    textSize="sm"
-                                >
+                                <Legend
+                                    items={legendOptions}
+                                    keySelector={legendKeySelector}
+                                    labelSelector={legendLabelSelector}
+                                    colorSelector={legendColorSelector}
+                                />
+                                <Description textSize="sm">
                                     {strings.emergenciesMapDescription}
                                 </Description>
                             </ListView>
@@ -332,31 +333,31 @@ function EmergenciesMap(props: Props) {
                         empty={isNotDefined(popupDetails) || popupDetails.length === 0}
                         emptyMessage={strings.emergenciesMapPopoverEmpty}
                     >
-                        <ListView
-                            layout="block"
-                            withSpacingOpticalCorrection
-                        >
+                        <ListView layout="block">
                             {popupDetails?.map(
                                 (event) => (
-                                    <Container
+                                    <ListView
                                         key={event.details.id}
-                                        heading={event.details.name}
-                                        headingLevel={6}
+                                        layout="block"
                                         spacing="2xs"
                                     >
-                                        <TextOutput
+                                        <Text variant="strong">
+                                            {event.details.name}
+                                        </Text>
+                                        <DataDisplay
                                             label={strings.emergenciesPeopleAffected}
                                             value={getNumAffected(event.details)}
                                             valueType="number"
+                                            variant="plain"
                                         />
-                                    </Container>
+                                    </ListView>
                                 ),
                             )}
                         </ListView>
                     </MapPopup>
                 )}
             </GlobalMap>
-        </Container>
+        </Section>
     );
 }
 

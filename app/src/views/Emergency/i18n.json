@@ -20,6 +20,7 @@
         "emergencyEdit": "Edit Event",
         "emergencyFollow":"Follow",
         "emergencyUnfollow":"Unfollow",
-        "emergencyOperationEnded": "Operation Ended"
+        "emergencyOperationEnded": "Operation Ended",
+        "emergencyNavigationLabel": "Emergency sections"
     }
 }

@@ -1,15 +1,15 @@
 import { useOutletContext } from 'react-router-dom';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { TabPage } from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
 } from '@togglecorp/fujs';
 
 import CountryPastEventsChart from '#components/domain/CountryPastEventsChart';
-import CountrySeasonalCalendar from '#components/domain/CountrySeasonalCalendar';
-import EmergencyLessonsLearnedFromPreviousOperations from '#components/domain/EmergencyLessonsLearnedFromPreviousOperations';
-import Link from '#components/Link';
-import TabPage from '#components/TabPage';
+import CountrySeasonalCalendar from '#components/next/domain/CountrySeasonalCalendar';
+import EmergencyLessonsLearnedFromPreviousOperations from '#components/next/domain/EmergencyLessonsLearnedFromPreviousOperations';
+import Link from '#components/next/Link';
 import {
     STAGE_DREF_APPLICATION,
     STAGE_FIELD_REPORT,
@@ -61,33 +61,37 @@ export function Component() {
 
     return (
         <TabPage
-            pending={emergencyResponsePending || databankResponsePending}
-            headerAction={isDefined(countryId) ? (
+            // NOTE: the sections load their own data once the emergency is known
+            pending={emergencyResponsePending}
+            actions={isDefined(countryId) ? (
                 <Link
                     to="countryProfilePreviousEvents"
                     urlParams={{ countryId }}
                     withLinkIcon
-                    withUnderline
+                    variant="underline"
                 >
                     {strings.seeMoreOnCountryPageLink}
                 </Link>
             ) : undefined}
         >
-            {emergencyResponse?.stage !== STAGE_FIELD_REPORT
-                && isDefined(emergencyResponse)
-                && isDefined(country) && (
-                <EmergencyLessonsLearnedFromPreviousOperations
-                    country={country.id}
-                    disasterType={disasterTypeId}
-                />
+            {isDefined(emergencyResponse) && (
+                <>
+                    {emergencyResponse.stage !== STAGE_FIELD_REPORT && isDefined(country) && (
+                        <EmergencyLessonsLearnedFromPreviousOperations
+                            country={country.id}
+                            disasterType={disasterTypeId}
+                        />
+                    )}
+                    <CountryPastEventsChart
+                        countryId={isDefined(countryId) ? String(countryId) : undefined}
+                        disasterType={disasterTypeId}
+                    />
+                    <CountrySeasonalCalendar
+                        acapsEvents={databankResponse?.acaps}
+                        pending={databankResponsePending}
+                    />
+                </>
             )}
-            <CountryPastEventsChart
-                countryId={isDefined(countryId) ? String(countryId) : undefined}
-                disasterType={disasterTypeId}
-            />
-            <CountrySeasonalCalendar
-                acapsEvents={databankResponse?.acaps}
-            />
         </TabPage>
     );
 }

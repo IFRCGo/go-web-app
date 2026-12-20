@@ -1,33 +1,23 @@
 import {
-    CaretDownLineIcon,
-    CaretUpLineIcon,
+    ArrowDownSmallFillIcon,
+    ArrowUpSmallFillIcon,
 } from '@ifrc-go/icons';
-import { _cs } from '@togglecorp/fujs';
-
-import styles from './styles.module.css';
+import { Tag } from '@ifrc-go/ui/next';
 
 interface Props {
     value: number;
     direction: 'up' | 'down';
-    className?: string;
 }
 
-function RatingChange({ value, direction, className }: Props) {
+function RatingChange({ value, direction }: Props) {
+    const isUp = direction === 'up';
+
     return (
-        <div
-            className={_cs(
-                styles.ratingChange,
-                direction === 'up' ? styles.positive : styles.negative,
-                className,
-            )}
-        >
-            {direction === 'up' ? (
-                <CaretUpLineIcon className={styles.upIcon} />
-            ) : (
-                <CaretDownLineIcon className={styles.downIcon} />
-            )}
-            <span>{Math.abs(value).toFixed(2)}</span>
-        </div>
+        <Tag
+            label={Math.abs(value).toFixed(2)}
+            before={isUp ? <ArrowUpSmallFillIcon /> : <ArrowDownSmallFillIcon />}
+            status={isUp ? 'positive' : 'negative'}
+        />
     );
 }
 

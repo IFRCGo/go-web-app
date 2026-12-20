@@ -1,34 +1,20 @@
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    useCallback,
-    useState,
-} from 'react';
-import {
-    ChevronDownLineIcon,
-    ChevronUpLineIcon,
-} from '@ifrc-go/icons';
-import {
-    Button,
-    ButtonLayout,
-    Container,
-    ExpandableContainer,
-    InfoPopup,
-    InlineLayout,
+    DataDisplay,
+    DateRangeDisplay,
+    Description,
+    DrillDownItem,
+    FactGroup,
+    InlineView,
+    ListItem,
     ListView,
-    NumberOutput,
+    NumberDisplay,
     ProgressBar,
-    RawList,
     ReducedListDisplay,
-    TextOutput,
-} from '@ifrc-go/ui';
-import {
-    useBooleanState,
-    useTranslation,
-} from '@ifrc-go/ui/hooks';
-import {
-    numericIdSelector,
-    resolveToString,
-} from '@ifrc-go/ui/utils';
-import { isDefined } from '@togglecorp/fujs';
+    Tag,
+    Text,
+} from '@ifrc-go/ui/next';
+import { resolveToString } from '@ifrc-go/ui/utils';
 
 import { type GoApiResponse } from '#utils/restRequest';
 
@@ -39,50 +25,18 @@ import i18n from './i18n.json';
 type EmergencyProjectResponse = GoApiResponse<'/api/v2/emergency-project/'>;
 type EmergencyProject = NonNullable<EmergencyProjectResponse['results']>[number];
 type DistrictListItem = NonNullable<EmergencyProject['districts_details']>[number];
-type ActivityItem = NonNullable<EmergencyProject['activities']>[number];
+type SectorDetails = NonNullable<EmergencyProject['activities']>[number]['sector_details'];
 
-interface Props {
-    sectorDetails: NonNullable<EmergencyProject['activities']>[number]['sector_details'];
-    projects: EmergencyProject[];
+function districtKeySelector(district: DistrictListItem) {
+    return district.id;
 }
-
-interface DistrictNameOutputProps {
-    name: string;
-}
-
-function DistrictNameOutput({ name }: DistrictNameOutputProps) {
-    return name;
-}
-
-interface ActivityProps {
-    activity: ActivityItem;
-}
-
-function Activity({ activity }: ActivityProps) {
-    const strings = useTranslation(i18n);
-
-    return (
-        <Container
-            heading={activity.action_details?.title ?? activity.custom_action}
-            headingLevel={6}
-            withDarkBackground
-            withPadding
-            spacing="xs"
-        >
-            <TextOutput
-                label={strings.peopleReached}
-                value={getPeopleReachedInActivity(activity)}
-                description={activity.details}
-                strongValue
-                textSize="sm"
-            />
-        </Container>
-    );
+function districtLabelSelector(district: DistrictListItem) {
+    return district.name;
 }
 
 interface ProjectListItemProps {
     project: EmergencyProject;
-    sectorDetails: NonNullable<EmergencyProject['activities']>[number]['sector_details'];
+    sectorDetails: SectorDetails;
 }
 
 function ProjectListItem(props: ProjectListItemProps) {
@@ -91,20 +45,6 @@ function ProjectListItem(props: ProjectListItemProps) {
         sectorDetails,
     } = props;
     const strings = useTranslation(i18n);
-    const [
-        detailsShown,
-        {
-            setTrue: showDetails,
-            setFalse: hideDetails,
-        },
-    ] = useBooleanState(false);
-
-    const districtRendererParams = useCallback(
-        (value: DistrictListItem) => ({
-            name: value.name,
-        }),
-        [],
-    );
 
     const nsName = project.activity_lead === 'national_society'
         ? project.reporting_ns_details?.society_name
@@ -112,161 +52,160 @@ function ProjectListItem(props: ProjectListItemProps) {
             ?.national_society_country_details?.society_name;
 
     const relatedActivities = project.activities
-        ?.filter((activity) => activity.sector === sectorDetails.id);
-
-    const relatedActivityRendererParams = useCallback((_: number, activity: ActivityItem) => ({
-        activity,
-    }), []);
+        ?.filter((activity) => activity.sector === sectorDetails.id) ?? [];
 
     return (
-        <Container
+        <ListItem
             heading={nsName}
-            headingLevel={6}
-            // FIXME: use tag component
-            headerActions={(
-                <ButtonLayout
-                    textSize="sm"
-                    spacing="3xs"
-                    readOnly
-                >
-                    {project.status_display}
-                </ButtonLayout>
+            actions={(
+                <Tag
+                    label={project.status_display}
+                    size="sm"
+                />
             )}
-            withoutWrapInHeader
-            footerActions={(
-                <Button
-                    styleVariant="action"
-                    name={undefined}
-                    onClick={detailsShown ? hideDetails : showDetails}
-                    textSize="sm"
-                    after={detailsShown ? <ChevronUpLineIcon /> : <ChevronDownLineIcon />}
-                >
-                    {detailsShown ? strings.showLess : strings.showMore}
-                </Button>
+            footer={(
+                <DateRangeDisplay
+                    startDate={project.start_date}
+                    endDate={project.end_date}
+                />
             )}
-            headerDescription={(
+            details={relatedActivities.length > 0 && (
                 <ListView
-                    spacing="xs"
-                    withSpacingOpticalCorrection
+                    layout="block"
+                    spacing="md"
                 >
-                    <TextOutput
-                        value={project.start_date}
-                        valueType="date"
-                        textSize="sm"
-                        description={isDefined(project.end_date) && '-'}
-                    />
-                    {isDefined(project.end_date) && (
-                        <TextOutput
-                            value={project.end_date}
-                            valueType="date"
-                            textSize="sm"
-                        />
-                    )}
+                    {relatedActivities.map((activity) => (
+                        <FactGroup
+                            key={activity.id}
+                            heading={activity.action_details?.title ?? activity.custom_action}
+                        >
+                            <DataDisplay
+                                label={strings.peopleReachedCountLabel}
+                                value={getPeopleReachedInActivity(activity)}
+                                valueType="number"
+                                variant="strong-value"
+                                surface="contrast"
+                                textSize="sm"
+                                withValueFirst
+                            />
+                            {activity.details && (
+                                <Description
+                                    variant="light"
+                                    textSize="sm"
+                                >
+                                    {activity.details}
+                                </Description>
+                            )}
+                        </FactGroup>
+                    ))}
                 </ListView>
             )}
-            withBackground
-            withPadding
-            spacing="sm"
         >
-            <ListView
-                layout="block"
-                spacing="xs"
-            >
-                {project.districts_details && (
+            {project.districts_details && (
+                <Text textSize="sm">
                     <ReducedListDisplay
-                        list={project.districts_details}
-                        keySelector={numericIdSelector}
-                        renderer={DistrictNameOutput}
-                        rendererParams={districtRendererParams}
-                        title={strings.provinceOrRegion}
+                        data={project.districts_details}
+                        keySelector={districtKeySelector}
+                        labelSelector={districtLabelSelector}
+                        heading={strings.provinceOrRegion}
                     />
-                )}
-                {detailsShown && (
-                    <ListView
-                        layout="block"
-                        spacing="3xs"
-                    >
-                        <RawList
-                            data={relatedActivities}
-                            renderer={Activity}
-                            rendererParams={relatedActivityRendererParams}
-                            keySelector={numericIdSelector}
-                        />
-                    </ListView>
-                )}
-            </ListView>
-        </Container>
+                </Text>
+            )}
+        </ListItem>
     );
+}
+
+interface Props {
+    name: string;
+    sectorDetails: SectorDetails;
+    projects: EmergencyProject[];
+    /** The most activities any sector has, the full length of the bars */
+    maxProjectCount: number;
+    open: boolean;
+    onOpen: (name: string) => void;
+    onBack: (name: string) => void;
 }
 
 function ActivityDetail(props: Props) {
     const {
+        name,
         sectorDetails,
         projects,
+        maxProjectCount,
+        open,
+        onOpen,
+        onBack,
     } = props;
 
     const strings = useTranslation(i18n);
-
-    const [activeProject, setActiveProject] = useState<number | undefined>();
 
     const projectCount = projects.length;
     const completeProjectCount = projects.filter(
         (project) => project.status === 'complete',
     ).length;
 
-    const projectListRendererParams = useCallback((_: number, project: EmergencyProject) => ({
-        project,
-        activeProject,
-        setActiveProject,
-        sectorDetails,
-    }), [activeProject, sectorDetails]);
-
     return (
-        <ExpandableContainer
+        <DrillDownItem
+            name={name}
             heading={sectorDetails.title}
-            headingLevel={5}
-            headerDescription={(
-                <InlineLayout
+            summary={(
+                // NOTE: the count keeps a set share, so the bars line up down the list
+                <ListView
+                    layout="grid"
+                    spacing="xs"
+                    layoutOptions={{ columnProportions: [3, 1], alignItems: 'center' }}
+                >
+                    <ProgressBar
+                        value={projectCount}
+                        totalValue={maxProjectCount}
+                        variant="primary"
+                    />
+                    <NumberDisplay value={projectCount} />
+                </ListView>
+            )}
+            description={open && (
+                <InlineView
                     spacing="sm"
+                    wrapBreakpoint="none"
                     after={(
-                        <ListView spacing="xs">
-                            <NumberOutput
-                                value={projectCount}
-                            />
-                            <InfoPopup
-                                description={resolveToString(
-                                    strings.completedProject,
-                                    {
-                                        totalProjects: projectCount,
-                                        completeProjectCount,
-                                    },
-                                )}
-                            />
-                        </ListView>
+                        <Text
+                            textSize="sm"
+                            variant="light"
+                        >
+                            {resolveToString(
+                                strings.completedProjectsSummary,
+                                {
+                                    totalProjects: projectCount,
+                                    completeProjectCount,
+                                },
+                            )}
+                        </Text>
                     )}
                 >
                     <ProgressBar
                         value={completeProjectCount}
                         totalValue={projectCount}
                     />
-                </InlineLayout>
+                </InlineView>
             )}
-            withPadding
-            withDarkBackground
-            spacing="sm"
+            open={open}
+            onOpen={onOpen}
+            onBack={onBack}
         >
             <ListView
                 layout="block"
-                spacing="2xs"
+                spacing="sm"
+                layoutOptions={{ withSeparators: true }}
             >
-                <RawList
-                    data={projects}
-                    keySelector={numericIdSelector}
-                    renderer={ProjectListItem}
-                    rendererParams={projectListRendererParams}
-                />
+                {projects.map((project) => (
+                    <ProjectListItem
+                        key={project.id}
+                        project={project}
+                        sectorDetails={sectorDetails}
+                    />
+                ))}
             </ListView>
-        </ExpandableContainer>
+        </DrillDownItem>
     );
 }
 

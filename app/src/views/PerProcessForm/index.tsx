@@ -6,18 +6,18 @@ import {
     Outlet,
     useParams,
 } from 'react-router-dom';
-import { NavigationTabList } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { NavigationTabList } from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import FormFailedToLoadMessage from '#components/domain/FormFailedToLoadMessage';
-import LanguageMismatchMessage from '#components/domain/LanguageMismatchMessage';
-import Link from '#components/Link';
-import NavigationTab from '#components/NavigationTab';
-import Page from '#components/Page';
+import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
+import LanguageMismatchMessage from '#components/next/domain/LanguageMismatchMessage';
+import Link from '#components/next/Link';
+import NavigationTab from '#components/next/NavigationTab';
+import Page from '#components/next/Page';
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
 import {
     getCurrentPerProcessStep,
@@ -78,62 +78,63 @@ export function Component() {
         [fetchingStatus, statusResponse, refetchStatusResponse, actionDivRef, languageMismatch],
     );
 
+    const urlParams = isDefined(perId) ? { perId } : undefined;
+
     return (
         <Page
             title={strings.perFormTitle}
             heading={strings.perFormHeading}
             description={strings.perFormProcessDescription}
             contentOriginalLanguage={contentOriginalLanguage}
+            variant="form"
             actions={(
                 <>
                     <Link
                         to="accountMyFormsPer"
-                        colorVariant="primary"
-                        styleVariant="outline"
+                        variant="secondary"
                     >
                         {strings.perProcessBackButtonLabel}
                     </Link>
+                    {/* NOTE: the active step form portals its save button here */}
                     <div ref={actionDivRef} />
                 </>
             )}
-            withBackgroundColorInMainSection
-            info={!shouldHideForm && (
+            headerTabs={!shouldHideForm && (
                 <NavigationTabList
-                    styleVariant="step"
+                    ariaLabel={strings.perFormStepsLabel}
+                    variant="step"
                 >
                     <NavigationTab
-                        isFirstStep
-                        stepCompleted={currentStep > PER_PHASE_OVERVIEW}
                         to={isDefined(perId) ? 'perOverviewForm' : 'newPerOverviewForm'}
-                        urlParams={isDefined(perId) ? { perId } : undefined}
+                        urlParams={urlParams}
+                        completed={currentStep > PER_PHASE_OVERVIEW}
                     >
                         {strings.perFormTabOverviewLabel}
                     </NavigationTab>
                     <NavigationTab
-                        stepCompleted={currentStep > PER_PHASE_ASSESSMENT}
                         to={isDefined(perId) && currentStep >= PER_PHASE_ASSESSMENT
                             ? 'perAssessmentForm'
                             : undefined}
-                        urlParams={isDefined(perId) ? { perId } : undefined}
+                        urlParams={urlParams}
+                        completed={currentStep > PER_PHASE_ASSESSMENT}
                     >
                         {strings.perFormTabAssessmentLabel}
                     </NavigationTab>
                     <NavigationTab
-                        stepCompleted={currentStep > PER_PHASE_PRIORITIZATION}
                         to={isDefined(perId) && currentStep >= PER_PHASE_PRIORITIZATION
                             ? 'perPrioritizationForm'
                             : undefined}
-                        urlParams={isDefined(perId) ? { perId } : undefined}
+                        urlParams={urlParams}
+                        completed={currentStep > PER_PHASE_PRIORITIZATION}
                     >
                         {strings.perFormTabPrioritizationLabel}
                     </NavigationTab>
                     <NavigationTab
-                        isLastStep
-                        stepCompleted={currentStep > PER_PHASE_WORKPLAN}
                         to={isDefined(perId) && currentStep >= PER_PHASE_WORKPLAN
                             ? 'perWorkPlanForm'
                             : undefined}
-                        urlParams={isDefined(perId) ? { perId } : undefined}
+                        urlParams={urlParams}
+                        completed={currentStep > PER_PHASE_WORKPLAN}
                     >
                         {strings.perFormTabWorkPlanLabel}
                     </NavigationTab>
