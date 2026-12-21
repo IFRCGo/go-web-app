@@ -2,6 +2,7 @@
     "namespace": "allAppeals",
     "strings": {
         "allAppealsTitle": "All Appeals",
+        "allAppealsExportFormat": "Export format",
         "failedToCreateExport": "Failed to generate export.",
         "allAppealsHeading": "All Appeals ({numAppeals})",
         "allAppealsStartDate": "Start Date",
@@ -18,6 +19,7 @@
         "allAppealsFilterAppealsPlaceholder": "All Appeal Types",
         "allAppealsFilterDisastersPlaceholder": "All Disaster Types",
         "allAppealsFilterStartDateAfter": "Start After",
-        "allAppealsFilterStartDateBefore": "Start Before"
+        "allAppealsFilterStartDateBefore": "Start Before",
+        "allAppealsExcelFormat": "Excel workbook (.xlsx)"
     }
 }
