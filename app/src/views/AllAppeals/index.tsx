@@ -1,9 +1,13 @@
-import { useMemo } from 'react';
+import {
+    useMemo,
+    useState,
+} from 'react';
 import {
     Container,
     DateInput,
     NumberOutput,
     Pager,
+    RadioInput,
     SelectInput,
     Table,
 } from '@ifrc-go/ui';
@@ -19,7 +23,6 @@ import {
 } from '@ifrc-go/ui/utils';
 import { isDefined } from '@togglecorp/fujs';
 import { saveAs } from 'file-saver';
-import Papa from 'papaparse';
 
 import CountrySelectInput from '#components/domain/CountrySelectInput';
 import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
@@ -44,6 +47,11 @@ import {
 } from '#utils/restRequest';
 import urlParam from '#utils/urlParam';
 
+import {
+    type AppealExportFormat,
+    getAppealExportBlob,
+} from './export';
+
 import i18n from './i18n.json';
 import styles from './styles.module.css';
 
@@ -57,6 +65,14 @@ type AppealTypeOption = NonNullable<GlobalEnumsResponse['api_appeal_type']>[numb
 const appealKeySelector = (option: AppealListItem) => option.id;
 const appealTypeKeySelector = (option: AppealTypeOption) => option.key;
 const appealTypeLabelSelector = (option: AppealTypeOption) => option.value;
+
+interface ExportFormatOption {
+    key: AppealExportFormat;
+    label: string;
+}
+
+const exportFormatKey = (option: ExportFormatOption) => option.key;
+const exportFormatLabel = (option: ExportFormatOption) => option.label;
 
 interface AppealFilter {
     startDateAfter?: string;
@@ -79,6 +95,12 @@ const appealUrlParams: UrlParams<AppealFilter> = {
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
     const strings = useTranslation(i18n);
+    const [exportFormat, setExportFormat] = useState<AppealExportFormat>('csv');
+    const [preparingFile, setPreparingFile] = useState(false);
+    const exportFormatOptions: ExportFormatOption[] = [
+        { key: 'csv', label: 'CSV (.csv)' },
+        { key: 'xlsx', label: strings.allAppealsExcelFormat },
+    ];
 
     const {
         sortState,
@@ -239,26 +261,34 @@ export function Component() {
         pendingExport,
         progress,
         triggerExportStart,
-    ] = useRecursiveCsvExport({
+    ] = useRecursiveCsvExport<string[]>({
         onFailure: () => {
             alert.show(
                 strings.failedToCreateExport,
                 { variant: 'danger' },
             );
         },
-        onSuccess: (data) => {
-            const unparseData = Papa.unparse(data);
-            const blob = new Blob(
-                [unparseData],
-                { type: 'text/csv' },
-            );
-            saveAs(blob, 'all-appeals.csv');
+        onSuccess: async (data) => {
+            setPreparingFile(true);
+            try {
+                const blob = await getAppealExportBlob(data, exportFormat);
+                saveAs(blob, `all-appeals.${exportFormat}`);
+            } catch {
+                alert.show(
+                    strings.failedToCreateExport,
+                    { variant: 'danger' },
+                );
+            } finally {
+                setPreparingFile(false);
+            }
         },
     });
 
+    const exportPending = pendingExport || preparingFile;
+
     // FIXME(frozenhelium): useCallback removed for React Compiler compatibility
     const handleExportClick = () => {
-        if (!appealsResponse?.count) {
+        if (!appealsResponse?.count || exportPending) {
             return;
         }
         triggerExportStart(
@@ -323,12 +353,24 @@ export function Component() {
                     </>
                 )}
                 headerActions={(
-                    <ExportButton
-                        onClick={handleExportClick}
-                        progress={progress}
-                        pendingExport={pendingExport}
-                        totalCount={appealsResponse?.count}
-                    />
+                    <>
+                        <RadioInput
+                            name="appealsExportFormat"
+                            label={strings.allAppealsExportFormat}
+                            options={exportFormatOptions}
+                            keySelector={exportFormatKey}
+                            labelSelector={exportFormatLabel}
+                            value={exportFormat}
+                            onChange={setExportFormat}
+                            disabled={exportPending}
+                        />
+                        <ExportButton
+                            onClick={handleExportClick}
+                            progress={progress}
+                            pendingExport={exportPending}
+                            totalCount={appealsResponse?.count}
+                        />
+                    </>
                 )}
                 footerActions={(
                     <Pager

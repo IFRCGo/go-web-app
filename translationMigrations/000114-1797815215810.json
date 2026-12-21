@@ -1,0 +1,17 @@
+{
+    "parent": "000113-1797427464102.json",
+    "actions": [
+        {
+            "action": "add",
+            "key": "allAppealsExcelFormat",
+            "namespace": "allAppeals",
+            "value": "Excel workbook (.xlsx)"
+        },
+        {
+            "action": "add",
+            "key": "allAppealsExportFormat",
+            "namespace": "allAppeals",
+            "value": "Export format"
+        }
+    ]
+}
