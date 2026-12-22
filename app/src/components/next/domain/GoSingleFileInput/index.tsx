@@ -7,10 +7,10 @@ import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
 import { FormStateContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    Button,
     type ButtonVariant,
     Description,
     FileInputButton,
-    IconButton,
     ListView,
 } from '@ifrc-go/ui/next';
 import { InputError } from '@ifrc-go/ui/next/base';
@@ -170,14 +170,15 @@ function GoSingleFileInput<const NAME>(props: Props<NAME>) {
                     </Link>
                 )}
                 {clearable && isDefined(value) && !readOnly && (
-                    <IconButton
+                    <Button
+                        variant="icon"
                         name={undefined}
                         onClick={handleClear}
-                        label={strings.goSingleFileInputRemoveLabel}
+                        ariaLabel={strings.goSingleFileInputRemoveLabel}
                         disabled={inputDisabled}
                     >
                         <DeleteBinTwoLineIcon />
-                    </IconButton>
+                    </Button>
                 )}
             </ListView>
             {description}

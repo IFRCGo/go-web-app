@@ -4,7 +4,3 @@
     gap: var(--go-ui-spacing-sm);
     padding: var(--go-ui-spacing-md);
 }
-
-.icon-trigger {
-    font-size: var(--go-ui-height-icon-multiplier);
-}

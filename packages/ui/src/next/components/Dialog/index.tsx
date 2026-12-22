@@ -11,15 +11,19 @@ import { _cs } from '@togglecorp/fujs';
 import i18n from '#components/Modal/i18n.json';
 import HeadingLevelContext from '#contexts/heading-level';
 import useTranslation from '#hooks/useTranslation';
+import ButtonLayout from '#next/base/ButtonLayout';
 import ContainerLayout from '#next/base/ContainerLayout';
+import RawButton from '#next/base/RawButton';
+import TooltipLayout from '#next/base/TooltipLayout';
+import { iconLook } from '#next/utils/button';
 import {
     type AsyncStateProps,
     type ContentLayoutProps,
     getAsyncStateLayoutProps,
 } from '#next/utils/container';
+import { notifyModalOpen } from '#next/utils/topLayer';
 
 import Heading from '../Heading';
-import IconButton from '../IconButton';
 
 import styles from './styles.module.css';
 
@@ -87,6 +91,7 @@ function Dialog(props: Props) {
         const dialogElement = dialogRef.current;
         const previouslyFocused = document.activeElement;
         dialogElement?.showModal();
+        notifyModalOpen();
         // NOTE: focus the dialog, not its first control (the close button), so
         // it is announced by name and no focus ring shows on open
         dialogElement?.focus();
@@ -134,13 +139,23 @@ function Dialog(props: Props) {
                         <>
                             {actions}
                             {onClose && (
-                                <IconButton
+                                // NOTE: the icon Button's markup; Button itself
+                                // would import this dialog through ConfirmDialog
+                                <RawButton
+                                    className={styles.closeButton}
                                     name={undefined}
                                     onClick={onClose}
-                                    label={strings.closeButtonLabel}
+                                    aria-label={strings.closeButtonLabel}
                                 >
-                                    <CloseLineIcon />
-                                </IconButton>
+                                    {/* eslint-disable-next-line react/jsx-props-no-spreading */}
+                                    <ButtonLayout {...iconLook}>
+                                        <CloseLineIcon />
+                                    </ButtonLayout>
+                                    <TooltipLayout
+                                        description={strings.closeButtonLabel}
+                                        withoutTriggerDescription
+                                    />
+                                </RawButton>
                             )}
                         </>
                     )}

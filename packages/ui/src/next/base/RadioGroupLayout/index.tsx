@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { isDefined } from '@togglecorp/fujs';
+
+import { getInputMessageIds } from '#next/utils/input';
 
 import InputContainer from '../InputContainer';
 import ListLayout, { type Props as ListLayoutProps } from '../ListLayout';
@@ -33,6 +34,7 @@ export interface Props<NAME, OPTION, KEY extends RadioKey> {
     label?: React.ReactNode;
     ariaLabel?: string;
     hint?: React.ReactNode;
+    warning?: React.ReactNode;
     error?: React.ReactNode;
     disabled?: boolean;
     readOnly?: boolean;
@@ -68,6 +70,7 @@ function RadioGroupLayout<const NAME, OPTION, KEY extends RadioKey>(
         label,
         ariaLabel,
         hint,
+        warning,
         error,
         disabled = false,
         readOnly = false,
@@ -81,8 +84,7 @@ function RadioGroupLayout<const NAME, OPTION, KEY extends RadioKey>(
 
     const id = useId();
     const inputName = `${id}-radio`;
-    const errorId = isDefined(error) ? `${id}-error` : undefined;
-    const hintId = isDefined(hint) && !isDefined(error) ? `${id}-hint` : undefined;
+    const { hintId, warningId, errorId } = getInputMessageIds(id, { hint, warning, error });
 
     const handleSelect = (key: KEY) => {
         if (readOnly || disabled) {
@@ -102,8 +104,10 @@ function RadioGroupLayout<const NAME, OPTION, KEY extends RadioKey>(
             label={label}
             ariaLabel={ariaLabel}
             hint={hint}
+            warning={warning}
             error={error}
             hintId={hintId}
+            warningId={warningId}
             errorId={errorId}
             disabled={disabled}
             readOnly={readOnly}

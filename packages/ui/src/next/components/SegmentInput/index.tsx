@@ -70,6 +70,7 @@ function SegmentInput<const NAME, OPTION, KEY extends RadioKey>(
         label,
         ariaLabel,
         hint,
+        warning,
         error,
         disabled: disabledFromProps,
         readOnly: readOnlyFromProps,
@@ -100,6 +101,7 @@ function SegmentInput<const NAME, OPTION, KEY extends RadioKey>(
             label={label}
             ariaLabel={ariaLabel}
             hint={hint}
+            warning={warning}
             error={error}
             disabled={disabled}
             readOnly={readOnly}

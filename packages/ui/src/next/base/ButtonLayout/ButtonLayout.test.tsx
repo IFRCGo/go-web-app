@@ -40,3 +40,22 @@ test('pills sit three spacing steps below md (2xs), text-like buttons five (4xs)
     expect(renderToStaticMarkup(<ButtonLayout shape="inline">Save</ButtonLayout>))
         .toContain(specs.spacing4Xs);
 });
+
+test('the icon shape has its own class and the spacing of text-like buttons', () => {
+    const html = renderToStaticMarkup(<ButtonLayout shape="icon">×</ButtonLayout>);
+    expect(html).toContain(styles.shapeIcon);
+    expect(html).toContain(specs.spacing4Xs);
+});
+
+test('text flow lays an inline button out as running text; pills keep their row', () => {
+    const flowing = renderToStaticMarkup(
+        <ButtonLayout shape="inline" withTextFlow before="<" after=">">Back</ButtonLayout>,
+    );
+    expect(flowing).toContain(styles.withTextFlow);
+    expect(flowing).not.toContain('<div');
+    expect(flowing).toContain(`<span class="${styles.flowBefore}"><span class="${styles.flowIcon}">&lt;</span>⁠</span>`);
+    expect(flowing).toContain(`<span class="${styles.flowAfter}">⁠<span class="${styles.flowIcon}">&gt;</span></span>`);
+
+    const pill = renderToStaticMarkup(<ButtonLayout withTextFlow>Save</ButtonLayout>);
+    expect(pill).not.toContain(styles.withTextFlow);
+});

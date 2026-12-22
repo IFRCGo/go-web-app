@@ -29,6 +29,8 @@ export interface Props extends Omit<React.HTMLAttributes<HTMLElement>, 'classNam
     fontWeightOffset?: number;
     textAlign?: 'start' | 'center' | 'end';
     textTransform?: 'uppercase';
+    /** underline-dotted: a term explained elsewhere, such as a glossary term */
+    textDecoration?: 'underline' | 'underline-dotted';
     /** balance: even line lengths, for headings and short centred text */
     textWrap?: 'balance' | 'nowrap';
     /** Truncate after this many lines with an ellipsis */
@@ -39,6 +41,11 @@ const textAlignToClassName = {
     start: styles.textAlignStart,
     center: styles.textAlignCenter,
     end: styles.textAlignEnd,
+};
+
+const textDecorationToClassName = {
+    underline: styles.textDecorationUnderline,
+    'underline-dotted': styles.textDecorationUnderlineDotted,
 };
 
 const lineClampToClassName = {
@@ -65,6 +72,7 @@ function TextLayout(props: Props) {
         fontWeightOffset,
         textAlign,
         textTransform,
+        textDecoration,
         textWrap,
         lineClamp,
         children,
@@ -85,6 +93,7 @@ function TextLayout(props: Props) {
                 getFontWeightClassName(fontWeight, fontWeightOffset),
                 textAlign && textAlignToClassName[textAlign],
                 textTransform === 'uppercase' && styles.uppercase,
+                textDecoration && textDecorationToClassName[textDecoration],
                 textWrap === 'balance' && styles.textWrapBalance,
                 textWrap === 'nowrap' && styles.textWrapNowrap,
                 lineClamp && lineClampToClassName[lineClamp],

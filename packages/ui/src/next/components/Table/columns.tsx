@@ -52,6 +52,15 @@ export interface ColumnOptions {
     info?: React.ReactNode;
 }
 
+/** Options of the columns that show a value */
+export interface ValueColumnOptions extends ColumnOptions {
+    /**
+     * Shown for a missing value, in place of the shared empty value ("--");
+     * '' leaves the cell blank, for a column that does not apply to every row
+     */
+    invalidText?: React.ReactNode;
+}
+
 interface ColumnParts<DATUM, KEY, PROPS> {
     id: string;
     title: string;
@@ -107,14 +116,17 @@ export function createStringColumn<DATUM, KEY>(
     id: string,
     title: string,
     accessor: (datum: DATUM) => string | null | undefined,
-    options?: ColumnOptions,
+    options?: ValueColumnOptions,
 ) {
     return createColumn<DATUM, KEY, React.ComponentProps<typeof TextCell>>({
         id,
         title,
         options,
         cellRenderer: TextCell,
-        cellRendererParams: (_, datum) => ({ value: accessor(datum) }),
+        cellRendererParams: (_, datum) => ({
+            value: accessor(datum),
+            invalidText: options?.invalidText,
+        }),
         valueComparator: (a, b) => compareString(accessor(a), accessor(b)),
     });
 }
@@ -123,7 +135,7 @@ export function createNumberColumn<DATUM, KEY>(
     id: string,
     title: string,
     accessor: (datum: DATUM) => number | null | undefined,
-    options?: ColumnOptions & {
+    options?: ValueColumnOptions & {
         format?: NumberFormatPreset;
         formatOptions?: NumberFormatOptions;
     },
@@ -137,6 +149,7 @@ export function createNumberColumn<DATUM, KEY>(
             value: accessor(datum),
             format: options?.format,
             formatOptions: options?.formatOptions,
+            invalidText: options?.invalidText,
         }),
         valueComparator: (a, b) => compareNumber(accessor(a), accessor(b)),
         headerClassName: styles.numberHeader,
@@ -148,7 +161,7 @@ export function createDateColumn<DATUM, KEY>(
     id: string,
     title: string,
     accessor: (datum: DATUM) => DateLike | null | undefined,
-    options?: ColumnOptions & { format?: string },
+    options?: ValueColumnOptions & { format?: string },
 ) {
     return createColumn<DATUM, KEY, React.ComponentProps<typeof DateCell>>({
         id,
@@ -156,7 +169,11 @@ export function createDateColumn<DATUM, KEY>(
         // NOTE: dates have a known width
         options: { width: 'sm', ...options },
         cellRenderer: DateCell,
-        cellRendererParams: (_, datum) => ({ value: accessor(datum), format: options?.format }),
+        cellRendererParams: (_, datum) => ({
+            value: accessor(datum),
+            format: options?.format,
+            invalidText: options?.invalidText,
+        }),
         valueComparator: (a, b) => compareDate(accessor(a), accessor(b)),
     });
 }
@@ -165,14 +182,17 @@ export function createBooleanColumn<DATUM, KEY>(
     id: string,
     title: string,
     accessor: (datum: DATUM) => boolean | null | undefined,
-    options?: ColumnOptions,
+    options?: ValueColumnOptions,
 ) {
     return createColumn<DATUM, KEY, React.ComponentProps<typeof BooleanCell>>({
         id,
         title,
         options,
         cellRenderer: BooleanCell,
-        cellRendererParams: (_, datum) => ({ value: accessor(datum) }),
+        cellRendererParams: (_, datum) => ({
+            value: accessor(datum),
+            invalidText: options?.invalidText,
+        }),
         valueComparator: (a, b) => compareBoolean(accessor(a), accessor(b)),
     });
 }
@@ -183,14 +203,18 @@ export function createLinkColumn<DATUM, KEY>(
     title: string,
     accessor: (datum: DATUM) => string | null | undefined,
     hrefSelector: (datum: DATUM) => string | null | undefined,
-    options?: ColumnOptions,
+    options?: ValueColumnOptions,
 ) {
     return createColumn<DATUM, KEY, React.ComponentProps<typeof LinkCell>>({
         id,
         title,
         options,
         cellRenderer: LinkCell,
-        cellRendererParams: (_, datum) => ({ label: accessor(datum), href: hrefSelector(datum) }),
+        cellRendererParams: (_, datum) => ({
+            label: accessor(datum),
+            href: hrefSelector(datum),
+            invalidText: options?.invalidText,
+        }),
         valueComparator: (a, b) => compareString(accessor(a), accessor(b)),
     });
 }
@@ -201,7 +225,7 @@ export function createTagColumn<DATUM, KEY>(
     title: string,
     accessor: (datum: DATUM) => string | null | undefined,
     statusSelector?: (datum: DATUM) => StatusType | undefined,
-    options?: ColumnOptions,
+    options?: ValueColumnOptions,
 ) {
     return createColumn<DATUM, KEY, React.ComponentProps<typeof TagCell>>({
         id,
@@ -211,6 +235,7 @@ export function createTagColumn<DATUM, KEY>(
         cellRendererParams: (_, datum) => ({
             label: accessor(datum),
             status: statusSelector?.(datum),
+            invalidText: options?.invalidText,
         }),
         valueComparator: (a, b) => compareString(accessor(a), accessor(b)),
     });

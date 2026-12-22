@@ -81,6 +81,13 @@ export const Form: Story = {
                     <TextInput name="name" label="Name" value="" onChange={fn()} />
                     <TextInput name="email" label="Email" type="email" value="" onChange={fn()} />
                 </FieldGroup>
+                <FieldGroup layoutOptions={{ numPreferredColumns: 2 }}>
+                    <TextInput name="phone" label="Phone" type="tel" value="" onChange={fn()} />
+                    <TextInput name="role" label="Role" value="" onChange={fn()} />
+                </FieldGroup>
+                <FieldGroup withFullWidth>
+                    <TextInput name="notes" label="Notes on the contacts" value="" onChange={fn()} />
+                </FieldGroup>
             </FormSection>
         </Page>
     ),
