@@ -1221,8 +1221,9 @@ export const formSchema: EapFullFormSchema = {
             },
 
             // ------------Finance and Logistics----------------
+            // NOTE: the total is the sum of the readiness, pre-positioning and
+            // early action budgets, which are required themselves
             total_budget: {
-                required: isSubmit,
                 validations: [
                     positiveIntegerCondition,
                     maxBudgetCondition('Total budget'),

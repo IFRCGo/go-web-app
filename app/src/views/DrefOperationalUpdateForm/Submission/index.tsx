@@ -1,10 +1,8 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DateInput,
-    Description,
     FieldGroup,
     FormSection,
-    ListView,
     NumberInput,
     TextInput,
 } from '@ifrc-go/ui/next';
@@ -111,20 +109,14 @@ function Submission(props: Props) {
                             error={getErrorString(error?.ns_request_date)}
                         />
                     )}
-                    <ListView layout="block" spacing="xs">
-                        <NumberInput
-                            name="total_operation_timeframe"
-                            label={strings.drefOperationalUpdateTimeFrameTotalOperatingTimeFrame}
-                            value={value.total_operation_timeframe}
-                            onChange={handleTotalOperationTimeframeChange}
-                            error={getErrorString(error?.total_operation_timeframe)}
-                        />
-                        {isDefined(operationTimeframeWarning) && (
-                            <Description status="warning">
-                                {operationTimeframeWarning}
-                            </Description>
-                        )}
-                    </ListView>
+                    <NumberInput
+                        name="total_operation_timeframe"
+                        label={strings.drefOperationalUpdateTimeFrameTotalOperatingTimeFrame}
+                        value={value.total_operation_timeframe}
+                        onChange={handleTotalOperationTimeframeChange}
+                        warning={operationTimeframeWarning}
+                        error={getErrorString(error?.total_operation_timeframe)}
+                    />
                     {!isLoan && (
                         <DateInput
                             name="new_operational_end_date"

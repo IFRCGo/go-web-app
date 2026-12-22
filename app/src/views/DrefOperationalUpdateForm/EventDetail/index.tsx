@@ -2,7 +2,6 @@ import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
     DateInput,
-    Description,
     FieldGroup,
     FormSection,
     NumberInput,
@@ -10,7 +9,6 @@ import {
     TextArea,
     useRepeatableList,
 } from '@ifrc-go/ui/next';
-import { isDefined } from '@togglecorp/fujs';
 import {
     type EntriesAsList,
     type Error,
@@ -103,13 +101,9 @@ function EventDetail(props: Props) {
                             ariaLabel={strings.drefOperationalUpdateSummaryAreYouChangingTimeFrame}
                             value={value.changing_timeframe_operation}
                             onChange={setFieldValue}
+                            warning={operationTimeframeWarning}
                             error={getErrorString(error?.changing_timeframe_operation)}
                         />
-                        {isDefined(operationTimeframeWarning) && (
-                            <Description status="warning">
-                                {operationTimeframeWarning}
-                            </Description>
-                        )}
                     </FieldGroup>
                     <FieldGroup
                         heading={strings.drefOperationalUpdateSummaryAreYouChangingStrategy}
@@ -132,13 +126,9 @@ function EventDetail(props: Props) {
                             }
                             value={value.changing_target_population_of_operation}
                             onChange={setFieldValue}
+                            warning={peopleTargetedWarning}
                             error={getErrorString(error?.changing_target_population_of_operation)}
                         />
-                        {isDefined(peopleTargetedWarning) && (
-                            <Description status="warning">
-                                {peopleTargetedWarning}
-                            </Description>
-                        )}
                     </FieldGroup>
                     <FieldGroup heading={changingGeographicLocationLabel}>
                         <BooleanInput
@@ -146,13 +136,9 @@ function EventDetail(props: Props) {
                             ariaLabel={changingGeographicLocationLabel}
                             value={value.changing_geographic_location}
                             onChange={setFieldValue}
+                            warning={geoWarning}
                             error={getErrorString(error?.changing_geographic_location)}
                         />
-                        {isDefined(geoWarning) && (
-                            <Description status="warning">
-                                {geoWarning}
-                            </Description>
-                        )}
                     </FieldGroup>
                     <FieldGroup heading={strings.drefOperationalUpdateSummaryAreYouChangingBudget}>
                         <BooleanInput
@@ -160,13 +146,9 @@ function EventDetail(props: Props) {
                             ariaLabel={strings.drefOperationalUpdateSummaryAreYouChangingBudget}
                             value={value.changing_budget}
                             onChange={setFieldValue}
+                            warning={budgetWarning}
                             error={getErrorString(error?.changing_budget)}
                         />
-                        {isDefined(budgetWarning) && (
-                            <Description status="warning">
-                                {budgetWarning}
-                            </Description>
-                        )}
                     </FieldGroup>
                     <FieldGroup
                         heading={strings.drefOperationalUpdateSummaryRequestForSecondAllocation}

@@ -38,12 +38,12 @@ function FaqHeading(props: Props) {
     const level = Math.min(parentLevel + variantToLevelOffset[variant], 6) as HeadingLevel;
 
     return (
-        // FIXME: TextLayout has no dotted underline, which v2 subsection headings had
         <TextLayout
             as={`h${level}`}
             textSize="md"
             fontWeight={variantToFontWeight[variant]}
             textTransform="uppercase"
+            textDecoration={variant === 'subsection' ? 'underline-dotted' : undefined}
             textWrap="balance"
         >
             {children}

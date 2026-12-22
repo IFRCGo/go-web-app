@@ -174,7 +174,8 @@ export function Component() {
                 'eap_type_display',
                 strings.eapType,
                 (row) => (isStageRow(row) ? undefined : row.eap_type_display),
-                { width: 'sm' },
+                // NOTE: the stage sub-rows have no type
+                { width: 'sm', invalidText: '' },
             ),
             createElementColumn<EapRow, Key, RowCellProps>(
                 'status',
@@ -312,8 +313,8 @@ export function Component() {
         strings.eapProjectAgreementSigned,
     ]);
 
-    const getSubRows = (row: EapRow): EapRow[] | undefined => (
-        isStageRow(row) ? undefined : eapExpandedItems?.[row.id]?.expandedItems
+    const getSubRows = (row: EapRow): EapRow[] | null | undefined => (
+        isStageRow(row) ? null : eapExpandedItems?.[row.id]?.expandedItems
     );
 
     return (

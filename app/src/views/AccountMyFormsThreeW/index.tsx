@@ -6,7 +6,6 @@ import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createActionColumn,
     createDateColumn,
-    createLinkColumn,
     createNumberColumn,
     createStringColumn,
     ListView,
@@ -23,7 +22,10 @@ import Link from '#components/next/Link';
 import UserContext from '#contexts/user';
 import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
-import { createCountryColumn } from '#utils/domain/tableColumns';
+import {
+    createCountryColumn,
+    createTitleLinkColumn,
+} from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     useRequest,
@@ -151,7 +153,7 @@ export function Component() {
                 ),
                 { width: 'sm' },
             ),
-            createLinkColumn<ActivityListItem, number>(
+            createTitleLinkColumn<ActivityListItem, number>(
                 'title',
                 strings.threeWEmergencyTitle,
                 (item) => item.title,
@@ -159,7 +161,6 @@ export function Component() {
                     to: 'threeWActivityDetail',
                     urlParams: { activityId: item.id },
                 }),
-                { stretch: true },
             ),
             createDateColumn<ActivityListItem, number>(
                 'start_date',

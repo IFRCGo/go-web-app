@@ -47,9 +47,7 @@ const overviewFields: (keyof PartialOpsUpdate)[] = [
     'is_man_made_event',
     // 'is_assessment_report',
     'type_of_dref',
-    'additional_allocation',
-    'dref_allocated_so_far',
-    'total_dref_allocation',
+    'operational_update_number',
 ] satisfies (keyof PartialOpsUpdate)[];
 
 const eventDetailFields: (keyof PartialOpsUpdate)[] = [
@@ -74,10 +72,11 @@ const eventDetailFields: (keyof PartialOpsUpdate)[] = [
     'request_for_second_allocation',
     'specified_trigger_met',
     'source_information',
+    // NOTE: a loan has no Operation tab and shows the allocation here instead
+    'total_dref_allocation',
 ] satisfies (keyof PartialOpsUpdate)[];
 
 const actionsFields: (keyof PartialOpsUpdate)[] = [
-    'national_society_actions',
     'ifrc',
     'icrc',
     'partner_national_society',
@@ -87,11 +86,8 @@ const actionsFields: (keyof PartialOpsUpdate)[] = [
     'major_coordination_mechanism',
     'needs_identified',
     'identified_gaps',
-    'ns_respond_date',
     'is_there_major_coordination_mechanism',
     'assessment_report',
-    'did_national_society',
-    'photos_file',
 ] satisfies (keyof PartialOpsUpdate)[];
 
 const operationFields: (keyof PartialOpsUpdate)[] = [
@@ -120,6 +116,15 @@ const operationFields: (keyof PartialOpsUpdate)[] = [
     'risk_security_concern',
     'selection_criteria',
     'total_targeted_population',
+    'has_anti_fraud_corruption_policy',
+    'has_sexual_abuse_policy',
+    'has_child_protection_policy',
+    'has_whistleblower_protection_policy',
+    'has_anti_sexual_harassment_policy',
+    'has_child_safeguarding_risk_analysis_assessment',
+    'dref_allocated_so_far',
+    'additional_allocation',
+    'total_dref_allocation',
 ] satisfies (keyof PartialOpsUpdate)[];
 
 const submissionFields: (keyof PartialOpsUpdate)[] = [
