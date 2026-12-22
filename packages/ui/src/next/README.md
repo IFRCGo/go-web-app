@@ -2,7 +2,7 @@
 
 The redesigned GO UI library. It is built beside the current library (`@ifrc-go/ui`, v2) and exported as `@ifrc-go/ui/next`, so views move to it one at a time while v2 stays stable. Once the app has moved, `next/` becomes the package root, v2 is removed and 3.0.0 is released.
 
-The work lands on the `project/go-ui-v3` branch. This document holds the rules every next component and every view that uses one follows.
+The work lands on the `project/go-ui-v3` branch. This document holds the rules every next component and every view that uses one follows. [RECIPES.md](./RECIPES.md) shows how to build the common screens with it (pages, tabs, filtered tables, key figures, charts, maps, forms, states), each with a real view to model and its story.
 
 ## Entry points and layers
 
@@ -117,7 +117,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 ### Every component ships with
 
 - JSDoc on the component and its props
-- a story in `packages/go-ui-storybook/src/stories/next/`, one file per family
+- a story in `packages/go-ui-storybook/src/stories/next/`, in its family's file (Next, then Components), named after the component; a new screen pattern also gets a story in `patterns/` (Next, then Patterns) and a recipe in `RECIPES.md`
 - Vitest tests, including type tests for forbidden prop combinations
 - strings in an `i18n.json` beside it (`common` namespace)
 
