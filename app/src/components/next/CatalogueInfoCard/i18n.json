@@ -1,0 +1,10 @@
+{
+    "namespace": "common",
+    "strings": {
+        "catalogueInfoCardRoleProfiles": "Role Profiles",
+        "catalogueInfoCardTechnicalCompetencyFramework": "Technical Competency Framework",
+        "catalogueInfoCardTechnicalCompetencyFrameworkDescription": "Tiered competencies describing the knowledge and skills expected of personnel in this sector.",
+        "catalogueInfoCardEmergencyResponseUnit": "Emergency Response Unit",
+        "catalogueInfoCardRapidResponse": "Rapid Response"
+    }
+}

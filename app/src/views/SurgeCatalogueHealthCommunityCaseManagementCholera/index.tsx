@@ -1,9 +1,9 @@
-import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { DataDisplay } from '@ifrc-go/ui/next';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -11,57 +11,50 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = useMemo(
-        () => ([
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-ccmc_01.jpg',
-                caption: strings.communityCaseImageCaption,
-            },
-        ]),
-        [
-            strings.communityCaseImageCaption,
-        ],
-    );
+    const imageList = [
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-ccmc_01.jpg',
+            caption: strings.communityCaseImageCaption,
+        },
+    ];
 
     return (
         <SurgeCatalogueContainer
             heading={strings.communityCaseTitle}
-            goBackFallbackLink="surgeCatalogueHealth"
+            backLinkTo="surgeCatalogueHealth"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.communityCaseCapacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.communityCaseCapacityDetail}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.communityCaseEmergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.communityCaseEmergencyServicesDetailOne}</div>
                 <div>{strings.communityCaseEmergencyServicesDetailTwo}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.communityCaseDesignedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.communityCaseDesignedForDetailOne}</div>
                 <div>{strings.communityCaseDesignedForDetailTwo}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.communityCasePersonnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <DataDisplay
                     label={strings.communityCasePersonnelLabel}
                     value={strings.communityCasePersonnelValue}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.communityCasePersonnelCompositionValue}
-                    label={strings.communityCasePersonnelCompositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.communityCaseStandardComponents}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <ul>
                     <li>
@@ -79,31 +72,28 @@ export function Component() {
                         {strings.communityCaseStandardListItemFour}
                     </li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.communityCaseSpecifications}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="weight"
                     value={strings.communityCaseSpecificationsWeightValue}
-                    label={strings.communityCaseSpecificationsWeightLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="volume"
                     value={strings.communityCaseSpecificationsVolumeValue}
-                    label={strings.communityCaseSpecificationsVolumeLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.communityCaseSpecificationNationalSocietiesValue}
-                    label={strings.communityCaseSpecificationNationalSocietiesLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.communityCaseVariationOnConfiguration}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="variationOnConfiguration"
             >
                 <div>{strings.communityCaseVariationOnConfigurationDetail}</div>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

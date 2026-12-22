@@ -1,8 +1,8 @@
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -13,34 +13,32 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.safeAndDignifiedBurialsTitle}
-            goBackFallbackLink="surgeCatalogueHealth"
+            backLinkTo="surgeCatalogueHealth"
         >
-            <SurgeContentContainer
-                heading={strings.healthBurialsCapacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.healthBurialsDetail}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthBurialsEmergencyServicesTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.healthBurialsEmergencyServicesDetail}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthBurialsPersonnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.healthBurialsTotalValue}
-                    label={strings.healthBurialsTotalLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.healthBurialsCompositionValue}
-                    label={strings.healthBurialsCompositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthBurialsStandardComponentsLabel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <ul>
                     <li>{strings.healthBurialsStandardComponentsListItemOne}</li>
@@ -50,36 +48,32 @@ export function Component() {
                     <li>{strings.healthBurialsStandardComponentsListItemFive}</li>
                     <li>{strings.healthBurialsStandardComponentsListItemSix}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthBurialsSpecificationsLabel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="weight"
                     value={strings.healthBurialsSpecificationsWeightValue}
-                    label={strings.healthBurialsSpecificationsWeightLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="volume"
                     value={strings.healthBurialsSpecificationsVolumeValue}
-                    label={strings.healthBurialsSpecificationsVolumeLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="cost"
                     value={strings.healthBurialsSpecificationsCostValue}
-                    label={strings.healthBurialsSpecificationsCostLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.healthBurialsSpecificationsNsValue}
-                    label={strings.healthBurialsSpecificationsNsLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.healthBurialsVariationLabel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="variationOnConfiguration"
             >
                 <div>{strings.healthBurialsVariationDescription}</div>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
 
         </SurgeCatalogueContainer>
     );

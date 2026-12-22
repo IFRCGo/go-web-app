@@ -4,6 +4,7 @@ import {
     FieldGroup,
     FormSection,
     NumberInput,
+    TabPage,
     TextInput,
 } from '@ifrc-go/ui/next';
 import {
@@ -22,7 +23,6 @@ import {
 
 import ContactFieldGroup from '#components/next/domain/ContactFieldGroup';
 import GlideCodesInput from '#components/next/domain/GlideCodesInput';
-import TabPage from '#components/TabPage';
 
 import { TYPE_IMMINENT } from '../common';
 import { type PartialFinalReport } from '../schema';
@@ -91,11 +91,12 @@ function Submission(props: Props) {
     };
 
     return (
-        <TabPage>
+        <TabPage
+            disabled={disabled}
+            readOnly={readOnly}
+        >
             <FormSection
                 heading={strings.drefFormOperationalTimeframes}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup layoutOptions={{ numPreferredColumns: 2 }}>
                     <DateInput
@@ -142,8 +143,6 @@ function Submission(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.drefFormTrackingData}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormAppealCode}

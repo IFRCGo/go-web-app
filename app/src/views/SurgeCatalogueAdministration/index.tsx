@@ -1,9 +1,8 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import CatalogueInfoCard, { type LinkData } from '#components/CatalogueInfoCard';
-import SurgeCardContainer from '#components/domain/SurgeCardContainer';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -11,24 +10,18 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const roleProfiles: LinkData[] = [
+    const roleProfiles: CatalogueLink[] = [
         {
-            title: strings.administrationRoleProfileOne,
+            label: strings.administrationRoleProfileOne,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EZBuZvMv9lFGiPaObl1N9CYBzrWJfMy6kC4WxfrfsnGyAw',
-            external: true,
-            withLinkIcon: true,
         },
         {
-            title: strings.administrationRoleProfileTwo,
+            label: strings.administrationRoleProfileTwo,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EV6AfXJjToZGlxfswDSc_0YB3VVqNlw4ZQRL4pO0KBsbOQ',
-            external: true,
-            withLinkIcon: true,
         },
         {
-            title: strings.administrationRoleProfileThree,
+            label: strings.administrationRoleProfileThree,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EW0VBtdVygNHoynmE_2RX1wBcv8CiS2D9zgeBeeiTrq-9A',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
@@ -36,8 +29,8 @@ export function Component() {
         <SurgeCatalogueContainer
             heading={strings.catalogueAdministrationTitle}
         >
-            <SurgeContentContainer
-                heading={strings.catalogueAdministrationOverview}
+            <SurgeCatalogueSection
+                type="overview"
             >
                 <div>{strings.administrationDetails}</div>
                 <div>{strings.administrationContexts}</div>
@@ -51,15 +44,16 @@ export function Component() {
                     <li>{strings.administrationItemSeven}</li>
                 </ul>
                 <div>{strings.administrationFootnote}</div>
-            </SurgeContentContainer>
-            <SurgeCardContainer
-                heading={strings.administrationRapidResponsePersonnelTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="rapidResponsePersonnel"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.administrationRoleProfiles}
-                    data={roleProfiles}
+                    type="roleProfiles"
+                    links={roleProfiles}
                 />
-            </SurgeCardContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

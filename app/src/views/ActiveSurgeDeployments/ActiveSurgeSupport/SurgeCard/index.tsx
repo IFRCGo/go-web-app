@@ -1,15 +1,12 @@
+import { useMemo } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    useCallback,
-    useMemo,
-} from 'react';
-import {
-    Container,
+    Card,
+    DataDisplay,
     KeyFigure,
     ListView,
     ReducedListDisplay,
-    TextOutput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     getDuration,
     maxSafe,
@@ -21,25 +18,22 @@ import {
     unique,
 } from '@togglecorp/fujs';
 
-import DisplayName from '#components/DisplayName';
-import SeverityIndicator from '#components/domain/SeverityIndicator';
-import Link from '#components/Link';
+import SeverityIndicator from '#components/next/domain/SeverityIndicator';
+import Link from '#components/next/Link';
 import { type GoApiResponse } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type AggregatedSurgeResponse = GoApiResponse<'/api/v2/aggregated-eru-and-rapid-response/'>;
 type AggregatedSurgeItem = NonNullable<AggregatedSurgeResponse['results']>[number];
 
 interface Props {
-    className?: string;
     emergencyId: number;
     surgeItem: AggregatedSurgeItem;
 }
+
 function SurgeCard(props: Props) {
     const {
-        className,
         emergencyId,
         surgeItem: {
             name: emergencyName,
@@ -97,137 +91,92 @@ function SurgeCard(props: Props) {
             .map((nationalSociety) => ({ name: nationalSociety })))
     ), [personnel]);
 
-    const rendererParams = useCallback(
-        (value: { name: string }) => ({
-            name: value.name,
-        }),
-        [],
-    );
-
     return (
-        <Container
-            className={className}
-            headingLevel={4}
-            withHeaderBorder
-            withoutWrapInHeader
+        <Card
             heading={(
                 <Link
                     to="emergenciesLayout"
                     urlParams={{ emergencyId }}
-                    withEllipsizedContent
                 >
                     {emergencyName}
                 </Link>
             )}
-            headerDescription={(
-                <TextOutput
+            withCompactHeading
+            icon={(
+                <SeverityIndicator level={severityLevel} />
+            )}
+            description={(
+                <DataDisplay
                     label={strings.operationStartDateLabel}
                     value={operationStartDate}
                     valueType="date"
                     description={`(${duration})`}
+                    variant="plain"
                     textSize="sm"
                 />
             )}
-            headerIcons={isDefined(severityLevel) && (
-                <SeverityIndicator
-                    className={styles.severityIndicator}
-                    level={severityLevel}
-                />
-            )}
-            withPadding
-            withBackground
-            withShadow
         >
-            <ListView
-                layout="block"
-                withSpacingOpticalCorrection
-            >
-                {deployedERUCount > 0 && (
+            {deployedERUCount > 0 && (
+                <ListView layout="block">
                     <ListView
-                        layout="block"
-                        withSpacingOpticalCorrection
+                        layout="grid"
+                        layoutOptions={{ minColumnSize: 'xs' }}
                     >
-                        <ListView
-                            layout="grid"
-                            minGridColumnSize="6rem"
-                            withSpacingOpticalCorrection
-                        >
-                            <KeyFigure
-                                className={styles.figure}
-                                value={deployedERUCount}
-                                label={strings.surgeEmergencyResponseUnit}
-                                valueType="number"
-                                valueOptions={{ compact: true }}
-                            />
-                            <ReducedListDisplay
-                                list={deployedERUTypes}
-                                keySelector={stringNameSelector}
-                                renderer={DisplayName}
-                                rendererParams={rendererParams}
-                                maxItems={3}
-                            />
-                        </ListView>
-                        <TextOutput
-                            className={styles.deployingOrganizations}
-                            value={(
-                                <ReducedListDisplay
-                                    list={eruDeployingOrganizations}
-                                    keySelector={stringNameSelector}
-                                    renderer={DisplayName}
-                                    rendererParams={rendererParams}
-                                    maxItems={3}
-                                />
-                            )}
-                            label={strings.surgeDeployingOrganizations}
-                            strongValue
+                        <KeyFigure
+                            value={deployedERUCount}
+                            label={strings.surgeEmergencyResponseUnit}
+                            format="compact"
+                        />
+                        <ReducedListDisplay
+                            data={deployedERUTypes}
+                            keySelector={stringNameSelector}
+                            labelSelector={stringNameSelector}
                         />
                     </ListView>
-                )}
-                {deployedPersonnelCount > 0 && deployedERUCount > 0 && (
-                    <hr className={styles.separator} />
-                )}
-                {deployedPersonnelCount > 0 && (
-                    <ListView
-                        layout="block"
-                        withSpacingOpticalCorrection
-                    >
-                        <ListView
-                            layout="grid"
-                            minGridColumnSize="6rem"
-                            withSpacingOpticalCorrection
-                        >
-                            <KeyFigure
-                                value={deployedPersonnelCount}
-                                label={strings.surgeRapidResponsePersonnel}
-                                valueType="number"
-                                valueOptions={{ compact: true }}
-                            />
+                    <DataDisplay
+                        label={strings.surgeDeployingOrganizations}
+                        value={(
                             <ReducedListDisplay
-                                list={deployedPersonnelTypes}
+                                data={eruDeployingOrganizations}
                                 keySelector={stringNameSelector}
-                                renderer={DisplayName}
-                                rendererParams={rendererParams}
-                                maxItems={3}
+                                labelSelector={stringNameSelector}
                             />
-                        </ListView>
-                        <TextOutput
-                            className={styles.deployingOrganizations}
-                            value={(
-                                <ReducedListDisplay
-                                    list={personnelDeployingOrganizations}
-                                    keySelector={stringNameSelector}
-                                    renderer={DisplayName}
-                                    rendererParams={rendererParams}
-                                    maxItems={3}
-                                />
-                            )}
-                            label={strings.surgeDeployingOrganizations}
-                            strongValue
+                        )}
+                        variant="strong-value"
+                    />
+                </ListView>
+            )}
+            {deployedPersonnelCount > 0 && (
+                <ListView layout="block">
+                    <ListView
+                        layout="grid"
+                        layoutOptions={{ minColumnSize: 'xs' }}
+                    >
+                        <KeyFigure
+                            value={deployedPersonnelCount}
+                            label={strings.surgeRapidResponsePersonnel}
+                            format="compact"
+                        />
+                        <ReducedListDisplay
+                            data={deployedPersonnelTypes}
+                            keySelector={stringNameSelector}
+                            labelSelector={stringNameSelector}
                         />
                     </ListView>
-                )}
-            </ListView>
-        </Container>
+                    <DataDisplay
+                        label={strings.surgeDeployingOrganizations}
+                        value={(
+                            <ReducedListDisplay
+                                data={personnelDeployingOrganizations}
+                                keySelector={stringNameSelector}
+                                labelSelector={stringNameSelector}
+                            />
+                        )}
+                        variant="strong-value"
+                    />
+                </ListView>
+            )}
+        </Card>
     );
 }
 

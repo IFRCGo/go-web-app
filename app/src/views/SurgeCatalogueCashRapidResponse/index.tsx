@@ -1,9 +1,9 @@
-import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { DataDisplay } from '@ifrc-go/ui/next';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -11,52 +11,43 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = useMemo(
-        () => ([
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_01.jpg',
-                caption: strings.cashAndVoucherAssistanceImageOne,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_02.jpg',
-                caption: strings.cashAndVoucherAssistanceImageTwo,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_03.jpg',
-                caption: strings.cashAndVoucherAssistanceImageThree,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_04.jpg',
-                caption: strings.cashAndVoucherAssistanceImageFour,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_05.jpg',
-                caption: strings.cashAndVoucherAssistanceImageFive,
-            },
-        ]),
-        [
-            strings.cashAndVoucherAssistanceImageOne,
-            strings.cashAndVoucherAssistanceImageTwo,
-            strings.cashAndVoucherAssistanceImageThree,
-            strings.cashAndVoucherAssistanceImageFour,
-            strings.cashAndVoucherAssistanceImageFive,
-        ],
-    );
+    const imageList = [
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_01.jpg',
+            caption: strings.cashAndVoucherAssistanceImageOne,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_02.jpg',
+            caption: strings.cashAndVoucherAssistanceImageTwo,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_03.jpg',
+            caption: strings.cashAndVoucherAssistanceImageThree,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_04.jpg',
+            caption: strings.cashAndVoucherAssistanceImageFour,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_05.jpg',
+            caption: strings.cashAndVoucherAssistanceImageFive,
+        },
+    ];
 
     return (
         <SurgeCatalogueContainer
             heading={strings.cashAndVoucherAssistanceTitle}
-            goBackFallbackLink="surgeCatalogueCash"
+            backLinkTo="surgeCatalogueCash"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.capacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.capacityDetailsSectionOne}</div>
                 <div>{strings.capacityDetailsSectionTwo}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <ul>
                     <li>{strings.cvaEmergencyListItemOne}</li>
@@ -64,41 +55,36 @@ export function Component() {
                     <li>{strings.cvaEmergencyListItemThree}</li>
                     <li>{strings.cvaEmergencyListItemFour}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.designedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.designedForDetailsSectionOne}</div>
-                <TextOutput
+                <DataDisplay
                     value={strings.designedForAssessmentValue}
                     label={strings.designedForAssessmentValueLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.designedForResponseAnalysisValue}
                     label={strings.designedForResponseAnalysisValueLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.designedForSetUpValue}
                     label={strings.designedForSetUpValueLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.designedForMonitoringValue}
                     label={strings.designedForMonitoringValueLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.personnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.totalPersonnelValue}
-                    label={strings.totalPersonnelLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={(
                         <ul>
                             <li>{strings.personnelCompositionValueOne}</li>
@@ -107,28 +93,25 @@ export function Component() {
                         </ul>
                     )}
                     label={strings.personnelCompositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.standardComponents}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 {strings.standardComponentsDetails}
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.specifications}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="cost"
                     value={strings.specificationsCostValue}
-                    label={strings.specificationsCostLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.specificationsNationalSocietyValue}
-                    label={strings.specificationsNationalSocietyLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

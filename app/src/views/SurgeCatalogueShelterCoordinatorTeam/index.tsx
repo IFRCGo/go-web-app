@@ -1,11 +1,11 @@
-import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { DataDisplay } from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -13,121 +13,101 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = useMemo(
-        () => ([
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_01.jpg',
-                caption: strings.shelterImageOneCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_02.jpg',
-                caption: strings.shelterImageTwoCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_03.jpg',
-                caption: strings.shelterImageThreeCaption,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_04.jpg',
-                caption: strings.shelterImageFourCaption,
-            },
-        ]),
-        [
-            strings.shelterImageOneCaption,
-            strings.shelterImageTwoCaption,
-            strings.shelterImageThreeCaption,
-            strings.shelterImageFourCaption,
-        ],
-    );
+    const imageList = [
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_01.jpg',
+            caption: strings.shelterImageOneCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_02.jpg',
+            caption: strings.shelterImageTwoCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_03.jpg',
+            caption: strings.shelterImageThreeCaption,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_04.jpg',
+            caption: strings.shelterImageFourCaption,
+        },
+    ];
 
     return (
         <SurgeCatalogueContainer
             heading={strings.shelterCoordinator}
-            goBackFallbackLink="surgeCatalogueShelter"
+            backLinkTo="surgeCatalogueShelter"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.shelterCoordinatorCapacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.shelterCapacityTextOne}</div>
                 <div>{strings.shelterCapacityTextTwo}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.emergencyServicesSectionOne}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.designedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
-                <TextOutput
+                <DataDisplay
                     label={strings.designedForItemOneLabel}
                     value={strings.designedForItemOneValue}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.designedForItemTwoLabel}
                     value={strings.designedForItemTwoValue}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.designedForItemThreeLabel}
                     value={strings.designedForItemThreeValue}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.designedForItemFourLabel}
                     value={strings.designedForItemFourValue}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.designedForItemFiveLabel}
                     value={strings.designedForItemFiveValue}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.designedForItemSixLabel}
                     value={strings.designedForItemSixValue}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.designedForItemSevenLabel}
                     value={strings.designedForItemSevenValue}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.personnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.totalPersonnelValue}
-                    label={strings.totalPersonnelLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.personnelCompositionValue}
-                    label={strings.personnelCompositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.specification}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.specificationValue}
-                    label={strings.specificationLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.additionalResources}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="additionalResources"
             >
                 <ul>
                     <li>
                         <Link
                             href="https://sheltercluster.org/"
-                            external
-                            withLinkIcon
                         >
                             {strings.additionalResourcesGlobal}
                         </Link>
@@ -139,8 +119,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://sheltercluster.org/about-us/pages/shelter-coordination-team"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesTeam}
                                     </Link>
@@ -155,8 +133,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://sheltercluster.org/global-shelter-cluster/pages/humanitarian-shelter-coordination-master-level-short-course"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesHumanitarian}
                                     </Link>
@@ -171,8 +147,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://sheltercluster.org/resources/pages/more-just-roof"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesProgramming}
                                     </Link>
@@ -187,8 +161,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://buildingabetterresponse.org/"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.additionalResourcesCoordinationLink}
                                     </Link>
@@ -197,7 +169,7 @@ export function Component() {
                         )}
                     </li>
                 </ul>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

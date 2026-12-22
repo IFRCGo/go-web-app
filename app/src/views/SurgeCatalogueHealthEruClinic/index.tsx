@@ -1,9 +1,9 @@
-import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { DataDisplay } from '@ifrc-go/ui/next';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -11,46 +11,38 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = useMemo(
-        () => ([
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_01.jpg',
-                caption: strings.healthEruClinicImageOne,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_02.jpg',
-                caption: strings.healthEruClinicImageTwo,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_03.jpg',
-                caption: strings.healthEruClinicImageThree,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_05.jpg',
-                caption: strings.healthEruClinicImageFour,
-            },
-        ]),
-        [
-            strings.healthEruClinicImageOne,
-            strings.healthEruClinicImageTwo,
-            strings.healthEruClinicImageThree,
-            strings.healthEruClinicImageFour,
-        ],
-    );
+    const imageList = [
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_01.jpg',
+            caption: strings.healthEruClinicImageOne,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_02.jpg',
+            caption: strings.healthEruClinicImageTwo,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_03.jpg',
+            caption: strings.healthEruClinicImageThree,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_05.jpg',
+            caption: strings.healthEruClinicImageFour,
+        },
+    ];
 
     return (
         <SurgeCatalogueContainer
             heading={strings.healthEruClinicTitle}
-            goBackFallbackLink="surgeCatalogueHealth"
+            backLinkTo="surgeCatalogueHealth"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.capacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.capacityDetailsSectionOne}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.emergencyServicesDetails}</div>
                 <ul>
@@ -70,9 +62,9 @@ export function Component() {
                         {strings.healthEruClinicEmergencyListItemFive}
                     </li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.designedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.designedForDetailsSectionOne}</div>
                 <ul>
@@ -86,166 +78,146 @@ export function Component() {
                         {strings.designedForListItemThree}
                     </li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.personnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.totalPersonnelValue}
-                    label={strings.totalPersonnelLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.personnelCompositionValue}
-                    label={strings.personnelCompositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.standardComponents}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <div>{strings.standardComponentsDetails}</div>
                 <ul>
                     <li>
-                        <TextOutput
+                        <DataDisplay
                             value={strings.opdModuleValue}
                             label={strings.opdModuleValueLabel}
                             withoutLabelColon
-                            strongLabel
                         />
                     </li>
                     <li>
-                        <TextOutput
+                        <DataDisplay
                             value={strings.maternalModuleValue}
                             label={strings.maternalModuleLabel}
                             withoutLabelColon
-                            strongLabel
                         />
                     </li>
                     <li>
-                        <TextOutput
+                        <DataDisplay
                             value={strings.pharmaceuticalModuleValue}
                             label={strings.pharmaceuticalModuleLabel}
                             withoutLabelColon
-                            strongLabel
                         />
                     </li>
                     <li>
-                        <TextOutput
+                        <DataDisplay
                             value={strings.pssModuleValue}
                             label={strings.pssModuleValueLabel}
                             withoutLabelColon
-                            strongLabel
                         />
                     </li>
                     <li>
-                        <TextOutput
+                        <DataDisplay
                             value={strings.storeModuleValue}
                             label={strings.storeModuleValueLabel}
                             withoutLabelColon
-                            strongLabel
                         />
                     </li>
                     <li>
-                        <TextOutput
+                        <DataDisplay
                             value={strings.wasteManagementModuleValue}
                             label={strings.wasteManagementModuleLabel}
                             withoutLabelColon
-                            strongLabel
                         />
                     </li>
                     <li>
-                        <TextOutput
+                        <DataDisplay
                             value={strings.waterTreatmentModuleValue}
                             label={strings.waterTreatmentModuleLabel}
                             withoutLabelColon
-                            strongLabel
                         />
                     </li>
                     <li>
-                        <TextOutput
+                        <DataDisplay
                             value={strings.sanitationModuleValue}
                             label={strings.sanitationModuleLabel}
                             withoutLabelColon
-                            strongLabel
                         />
                     </li>
                     <li>
-                        <TextOutput
+                        <DataDisplay
                             value={strings.infrastructureModuleValue}
                             label={strings.infrastructureModuleLabel}
                             withoutLabelColon
-                            strongLabel
                         />
                     </li>
                     <li>
-                        <TextOutput
+                        <DataDisplay
                             value={strings.powerModuleValue}
                             label={strings.powerModuleLabel}
                             withoutLabelColon
-                            strongLabel
                         />
                     </li>
                     <li>
-                        <TextOutput
+                        <DataDisplay
                             value={strings.administrationModuleValue}
                             label={strings.administrationModuleLabel}
                             withoutLabelColon
-                            strongLabel
                         />
                     </li>
                     <li>
-                        <TextOutput
+                        <DataDisplay
                             value={strings.itModuleValue}
                             label={strings.itModuleLabel}
                             withoutLabelColon
-                            strongLabel
                         />
                     </li>
                     <li>
-                        <TextOutput
+                        <DataDisplay
                             value={strings.vehiclesValue}
                             label={strings.vehiclesLabel}
                             withoutLabelColon
-                            strongLabel
                         />
                     </li>
                     <li>
-                        <TextOutput
+                        <DataDisplay
                             value={strings.basecampsValue}
                             label={strings.basecampsLabel}
                             withoutLabelColon
-                            strongLabel
                         />
                     </li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.specifications}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="weight"
                     value={strings.specificationsWeightValue}
-                    label={strings.specificationsWeightLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="volume"
                     value={strings.specificationsVolumeValue}
-                    label={strings.specificationsVolumeLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="cost"
                     value={strings.specificationsCostValue}
-                    label={strings.specificationsCostLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.specificationsNationalSocietyValue}
-                    label={strings.specificationsNationalSocietyLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.variation}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="variationOnConfiguration"
             >
                 <ul>
                     <li>
@@ -261,7 +233,7 @@ export function Component() {
                         {strings.healthEruClinicVariationListItemFour}
                     </li>
                 </ul>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

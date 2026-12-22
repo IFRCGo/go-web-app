@@ -7,6 +7,7 @@ import {
     FormSection,
     ListView,
     RepeatableList,
+    TabPage,
     Text,
     TextArea,
     TextInput,
@@ -29,7 +30,6 @@ import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectI
 import EapMonthYearInput from '#components/next/domain/EapMonthYearInput';
 import ImageWithCaptionInput from '#components/next/domain/ImageWithCaptionInput';
 import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
-import TabPage from '#components/TabPage';
 import {
     DISASTER_TYPE_EPIDEMIC,
     DISASTER_TYPE_OTHER,
@@ -49,13 +49,11 @@ interface Props {
     value: PartialEapFullFormType;
     setFieldValue: (...entries: EntriesAsList<PartialEapFullFormType>) => void;
     error: Error<PartialEapFullFormType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<
         React.SetStateAction<Record<number, string>>
     >;
     eapRegistrationDetail?: EapRegisterRequestDetails;
-    readOnly?: boolean;
 }
 
 function Overview(props: Props) {
@@ -63,11 +61,9 @@ function Overview(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
         eapRegistrationDetail,
-        readOnly,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -90,8 +86,7 @@ function Overview(props: Props) {
 
     return (
         <TabPage
-            spacingOffset={-2}
-            headerAction={(
+            actions={(
                 <SectionQualityCriteria
                     heading={strings.overviewSectionHeading}
                     content={(
@@ -108,8 +103,6 @@ function Overview(props: Props) {
         >
             <FormSection
                 heading={strings.overviewHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.nationalSociety}
@@ -227,8 +220,6 @@ function Overview(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.formContacts}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <ContactFieldGroup
                     heading={strings.nSContact}
@@ -272,8 +263,6 @@ function Overview(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.stakeholderHeader}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.workWithGovernmentTitle}

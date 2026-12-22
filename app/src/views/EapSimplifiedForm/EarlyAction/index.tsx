@@ -7,6 +7,7 @@ import {
     ListView,
     NumberInput,
     SelectInput,
+    TabPage,
     Text,
     TextArea,
 } from '@ifrc-go/ui/next';
@@ -25,7 +26,6 @@ import {
 import Admin1MultiSelectWithDescriptionInput from '#components/next/domain/Admin1MultiSelectWithDescriptionInput';
 import Admin2Input from '#components/next/domain/Admin2Input';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import useCountryHasAdmin2 from '#hooks/domain/useCountryHasAdmin2';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import { TIMEFRAME_YEAR } from '#utils/constants';
@@ -49,9 +49,7 @@ interface Props {
     value: NonNullable<PartialSimplifiedEapType>;
     setFieldValue: (...entries: EntriesAsList<PartialSimplifiedEapType>) => void;
     error: Error<PartialSimplifiedEapType> | undefined;
-    disabled?: boolean;
     eapRegistrationDetail?: GoApiResponse<'/api/v2/eap-registration/{id}/'>;
-    readOnly?: boolean;
 }
 
 function EarlyAction(props: Props) {
@@ -59,9 +57,7 @@ function EarlyAction(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         eapRegistrationDetail,
-        readOnly,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -128,7 +124,7 @@ function EarlyAction(props: Props) {
 
     return (
         <TabPage
-            headerAction={(
+            actions={(
                 <GuidanceSeap
                     heading={strings.earlySectionHeading}
                     content={(
@@ -169,8 +165,6 @@ function EarlyAction(props: Props) {
         >
             <FormSection
                 heading={strings.actionHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.intervention}

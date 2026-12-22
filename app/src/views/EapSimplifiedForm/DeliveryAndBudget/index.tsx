@@ -7,6 +7,7 @@ import {
     Heading,
     ListView,
     NumberInput,
+    TabPage,
     Text,
     TextArea,
 } from '@ifrc-go/ui/next';
@@ -24,7 +25,6 @@ import {
 
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import { useRequest } from '#utils/restRequest';
 
 import { wordLimits } from '../common';
@@ -40,10 +40,8 @@ interface Props {
     setValue: (value: SetBaseValueArg<PartialSimplifiedEapType>) => void;
     setFieldValue: (...entries: EntriesAsList<PartialSimplifiedEapType>) => void;
     error: Error<PartialSimplifiedEapType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<React.SetStateAction<Record<number, string>>>;
-    readOnly?: boolean;
     isRevision?: boolean;
 }
 
@@ -53,10 +51,8 @@ function DeliveryAndBudget(props: Props) {
         setFieldValue,
         setValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
-        readOnly,
         isRevision,
     } = props;
 
@@ -96,8 +92,7 @@ function DeliveryAndBudget(props: Props) {
 
     return (
         <TabPage
-            spacingOffset={-2}
-            headerAction={(
+            actions={(
                 <GuidanceSeap
                     heading={strings.deliverSectionHeading}
                     content={(
@@ -141,8 +136,6 @@ function DeliveryAndBudget(props: Props) {
         >
             <FormSection
                 heading={strings.deliverHeading}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.deliverEarlyActions}
@@ -240,8 +233,6 @@ function DeliveryAndBudget(props: Props) {
                         </Description>
                     </ListView>
                 )}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.deliverTotalBudget}

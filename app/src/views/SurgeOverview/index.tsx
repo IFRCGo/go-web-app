@@ -1,9 +1,11 @@
 import { Outlet } from 'react-router-dom';
-import { NavigationTabList } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    NavigationTabList,
+    TabPage,
+} from '@ifrc-go/ui/next';
 
-import NavigationTab from '#components/NavigationTab';
-import TabPage from '#components/TabPage';
+import NavigationTab from '#components/next/NavigationTab';
 
 import i18n from './i18n.json';
 
@@ -12,19 +14,21 @@ export function Component() {
     const strings = useTranslation(i18n);
 
     return (
-        <TabPage>
-            <NavigationTabList styleVariant="pill">
-                <NavigationTab
-                    to="rapidResponsePersonnel"
+        <TabPage
+            navigation={(
+                <NavigationTabList
+                    ariaLabel={strings.surgeOverviewNavigationLabel}
+                    variant="pill"
                 >
-                    {strings.rapidResponsePersonnelTitle}
-                </NavigationTab>
-                <NavigationTab
-                    to="emergencyResponseUnit"
-                >
-                    {strings.emergencyResponseUnitTitle}
-                </NavigationTab>
-            </NavigationTabList>
+                    <NavigationTab to="rapidResponsePersonnel">
+                        {strings.rapidResponsePersonnelTitle}
+                    </NavigationTab>
+                    <NavigationTab to="emergencyResponseUnit">
+                        {strings.emergencyResponseUnitTitle}
+                    </NavigationTab>
+                </NavigationTabList>
+            )}
+        >
             <Outlet />
         </TabPage>
     );

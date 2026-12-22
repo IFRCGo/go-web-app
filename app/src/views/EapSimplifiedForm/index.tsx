@@ -758,7 +758,7 @@ export function Component() {
                         </Link>
                     )
                 }
-                navigation={simplifiedEapFormAccess && (
+                headerTabs={simplifiedEapFormAccess && (
                     <TabList elementRef={tabListRef}>
                         <Tab
                             name="overview"
@@ -823,11 +823,9 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
                                 eapRegistrationDetail={eapRegistrationResponse}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="riskAnalysis">
@@ -835,10 +833,8 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="earlyAction">
@@ -846,9 +842,7 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 eapRegistrationDetail={eapRegistrationResponse}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="plannedOperations">
@@ -856,8 +850,6 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
-                                readOnly={readOnly}
                                 sectorApCodeOption={apCodeOptions?.sector_ap_codes}
                             />
                         </TabPanel>
@@ -866,8 +858,6 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
-                                readOnly={readOnly}
                                 approachApCodeOption={apCodeOptions?.approach_ap_codes}
                             />
                         </TabPanel>
@@ -877,10 +867,8 @@ export function Component() {
                                 setValue={setValue}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
-                                readOnly={readOnly}
                                 isRevision={isRevision}
                             />
                         </TabPanel>

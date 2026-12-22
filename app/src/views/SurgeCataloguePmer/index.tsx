@@ -1,8 +1,8 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import CatalogueInfoCard, { type LinkData } from '#components/CatalogueInfoCard';
-import SurgeCardContainer from '#components/domain/SurgeCardContainer';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
+import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -10,34 +10,28 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const rapidResponsePersonnel: LinkData[] = [
+    const rapidResponsePersonnel: CatalogueLink[] = [
         {
-            title: strings.cataloguePMERCoordinator,
+            label: strings.cataloguePMERCoordinator,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EagyYJ2dxJtJodnkN7u-KGABUEDjjQR8iGbFP3_BNl3Fgw',
-            external: true,
-            withLinkIcon: true,
         },
         {
-            title: strings.cataloguePMEROfficer,
+            label: strings.cataloguePMEROfficer,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ESQt4ETNFoJKlgdxpZsN-0ABhzfPBsBZzWHGnn1Cl923JA',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
-    const services: LinkData[] = [
+    const services: CatalogueLink[] = [
         {
-            title: strings.cataloguePMEREPoA,
+            label: strings.cataloguePMEREPoA,
             to: 'surgeCataloguePmerEmergencyPlanAction',
-            withLinkIcon: true,
         },
     ];
 
-    const evaluation: LinkData[] = [
+    const evaluation: CatalogueLink[] = [
         {
-            title: strings.cataloguePMERRTE,
+            label: strings.cataloguePMERRTE,
             to: 'surgeCataloguePmerRealTimeEvaluation',
-            withLinkIcon: true,
         },
     ];
 
@@ -46,26 +40,28 @@ export function Component() {
             heading={strings.cataloguePMERTitle}
             description={strings.cataloguePMERDetail}
         >
-            <SurgeCardContainer
-                heading={strings.cataloguePMERRapidHeading}
+            <SurgeCatalogueSection
+                type="rapidResponsePersonnel"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.cataloguePMERRoleHeading}
-                    data={rapidResponsePersonnel}
+                    type="roleProfiles"
+                    links={rapidResponsePersonnel}
                 />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.cataloguePMERServicesHeading}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="services"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.cataloguePMERPlanningHeading}
-                    data={services}
+                    heading={strings.cataloguePMERPlanningHeading}
+                    links={services}
                 />
                 <CatalogueInfoCard
-                    title={strings.cataloguePMEREvaluation}
-                    data={evaluation}
+                    heading={strings.cataloguePMEREvaluation}
+                    links={evaluation}
                 />
-            </SurgeCardContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

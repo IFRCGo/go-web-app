@@ -1,25 +1,22 @@
 import {
-    useCallback,
     useMemo,
     useState,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Container,
+    FilterBar,
     ListView,
-    RawList,
+    Section,
     SelectInput,
     Tab,
     TabList,
     TabPanel,
     Tabs,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     maxSafe,
     minSafe,
-    numericIdSelector,
     resolveToString,
-    stringKeySelector,
 } from '@ifrc-go/ui/utils';
 import {
     compareString,
@@ -30,7 +27,7 @@ import {
     unique,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
 import { api } from '#config';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useAlert from '#hooks/useAlert';
@@ -48,12 +45,10 @@ import NationalSocietyCard from './NationalSocietyCard';
 
 import i18n from './i18n.json';
 
-type EruReadinessResponse = GoApiResponse<'/api/v2/eru-readiness/'>;
 type GlobalEnumsResponse = GoApiResponse<'/api/v2/global-enums/'>;
 type EruOwnersResponse = GoApiResponse<'/api/v2/eru_owner/mini/'>;
 type EruOwnerOption = NonNullable<EruOwnersResponse['results']>[number];
 type EruTypeOption = NonNullable<GlobalEnumsResponse['deployments_eru_type']>[number];
-type EruReadiness = NonNullable<EruReadinessResponse['results']>[0];
 
 function eruOwnerKeySelector(option: EruOwnerOption) {
     return option.id;
@@ -63,6 +58,20 @@ function eruOwnerLabelSelector(option: EruOwnerOption) {
 }
 const emergencyResponseUnitTypeKeySelector = (item: EruTypeOption) => item.key;
 const emergencyResponseUnitTypeLabelSelector = (item: EruTypeOption) => item.value ?? '?';
+
+function getHoldingNationalSocieties(readinessList: ReadinessList) {
+    return joinStrings(unique(
+        readinessList
+            .filter((v) => v.ns_contribution === NS_CONTRIBUTION_HOLDS_ERU)
+            .map((v) => v.eruOwner?.national_society_country_details.society_name),
+    ).filter(isDefined));
+}
+
+function getLatestUpdate(readinessList: ReadinessList) {
+    return maxSafe(readinessList.map((v) => (
+        isDefined(v.updatedAt) ? new Date(v.updatedAt).getTime() : undefined
+    )));
+}
 
 function EmergencyResponseUnitReadiness() {
     const strings = useTranslation(i18n);
@@ -81,7 +90,6 @@ function EmergencyResponseUnitReadiness() {
     const alert = useAlert();
 
     const {
-        error: eruOwnersError,
         response: eruOwnersResponse,
         pending: eruOwnersPending,
     } = useRequest({
@@ -156,80 +164,61 @@ function EmergencyResponseUnitReadiness() {
         );
     }, [eruReadinessTypeResponse?.results]);
 
-    const eruRendererParams = useCallback((_: string, item: {
-        key: string;
-        readinessList: ReadinessList;
-        updatedAt: number | undefined;
-    }) => ({
-        typeDisplay: item.readinessList[0]!.type_display,
-        nationalSocieties: joinStrings(unique(
-            item.readinessList
-                .filter((v) => v.ns_contribution === NS_CONTRIBUTION_HOLDS_ERU)
-                .map((v) => v.eruOwner.national_society_country_details.society_name),
-        ).filter(isDefined)),
-        fundingReadiness: minSafe(item.readinessList.map((v) => v.funding_readiness)),
-        equipmentReadiness: minSafe(item.readinessList.map((v) => v.equipment_readiness)),
-        peopleReadiness: minSafe(item.readinessList.map((v) => v.people_readiness)),
-        updatedAt: maxSafe(item.readinessList.map((v) => (new Date(v.updatedAt).getTime()))),
-        readinessList: item.readinessList,
-    }), []);
-
-    const nsRendererParams = useCallback((_: number, item: EruReadiness) => ({
-        eruData: item,
-    }), []);
+    const eruTypeTabActive = activeTab === 'eruType';
+    const readinessCount = eruTypeTabActive
+        ? groupedByEruType?.length
+        : eruReadinessResponse?.count;
 
     return (
         <Tabs
-            onChange={setActiveTab}
             value={activeTab}
-            styleVariant="nav"
+            onChange={setActiveTab}
+            variant="view"
         >
-            <Container
+            <Section
                 heading={resolveToString(
                     strings.eruReadinessCount,
-                    {
-                        count: (
-                            activeTab === 'eruType' ? groupedByEruType?.length
-                                : eruReadinessResponse?.count) ?? '-',
-                    },
+                    { count: readinessCount ?? '-' },
                 )}
-                withHeaderBorder
-                headerActions={(
+                actions={(
                     <>
                         <Link
                             href={resolveUrl(api, 'api/v2/export-eru-readiness')}
-                            colorVariant="primary"
-                            styleVariant="outline"
-                            withLinkIcon
+                            variant="secondary"
                             external
                         >
                             {strings.exportEruReadiness}
                         </Link>
                         <Link
                             to="eruReadinessForm"
-                            colorVariant="primary"
-                            styleVariant="outline"
+                            variant="secondary"
                             withLinkIcon
                         >
                             {strings.eruReadinessUpdateButton}
                         </Link>
                     </>
                 )}
-                filters={(
-                    <>
+                filterBar={(
+                    <FilterBar
+                        viewSwitch={(
+                            <TabList>
+                                <Tab name="eruType">{strings.eruType}</Tab>
+                                <Tab name="nationalSociety">{strings.eruNationalSociety}</Tab>
+                            </TabList>
+                        )}
+                    >
                         <SelectInput
-                            placeholder={strings.eruNationalSociety}
+                            label={strings.eruNationalSociety}
                             name="selectEruOwner"
                             options={eruOwnersResponse?.results}
                             onChange={setFilterField}
                             value={rawFilter.selectEruOwner}
                             keySelector={eruOwnerKeySelector}
                             labelSelector={eruOwnerLabelSelector}
-                            optionsErrored={isDefined(eruOwnersError)}
                             disabled={eruOwnersPending}
                         />
                         <SelectInput
-                            placeholder={strings.eruType}
+                            label={strings.eruType}
                             name="selectEruTypes"
                             value={rawFilter.selectEruTypes}
                             onChange={setFilterField}
@@ -237,58 +226,65 @@ function EmergencyResponseUnitReadiness() {
                             labelSelector={emergencyResponseUnitTypeLabelSelector}
                             options={deploymentEruType}
                         />
-                    </>
+                    </FilterBar>
                 )}
-                headerDescription={(
-                    <TabList>
-                        <Tab name="eruType">{strings.eruType}</Tab>
-                        <Tab name="nationalSociety">{strings.eruNationalSociety}</Tab>
-                    </TabList>
+                pending={eruTypeTabActive ? eruReadinessTypePending : eruReadinessPending}
+                errored={eruTypeTabActive
+                    ? isDefined(eruReadinessTypeError)
+                    : isDefined(eruReadinessError)}
+                filtered={filtered}
+                empty={!eruTypeTabActive && (
+                    isNotDefined(eruReadinessResponse?.results)
+                    || eruReadinessResponse.results.length === 0
                 )}
             >
                 <TabPanel name="eruType">
-                    <Container
-                        pending={eruReadinessTypePending}
-                        errored={isDefined(eruReadinessTypeError)}
-                        filtered={filtered}
+                    <ListView
+                        layout="grid"
+                        layoutOptions={{
+                            numPreferredColumns: 3,
+                            minColumnSize: 'md',
+                        }}
                     >
-                        <ListView
-                            layout="grid"
-                            numPreferredGridColumns={3}
-                            minGridColumnSize="20rem"
-                        >
-                            <RawList
-                                data={groupedByEruType}
-                                keySelector={stringKeySelector}
-                                renderer={EmergencyResponseUnitCard}
-                                rendererParams={eruRendererParams}
+                        {groupedByEruType?.map((item) => (
+                            <EmergencyResponseUnitCard
+                                key={item.key}
+                                typeDisplay={item.readinessList[0]!.type_display}
+                                nationalSocieties={getHoldingNationalSocieties(
+                                    item.readinessList,
+                                )}
+                                fundingReadiness={minSafe(
+                                    item.readinessList.map((v) => v.funding_readiness),
+                                )}
+                                equipmentReadiness={minSafe(
+                                    item.readinessList.map((v) => v.equipment_readiness),
+                                )}
+                                peopleReadiness={minSafe(
+                                    item.readinessList.map((v) => v.people_readiness),
+                                )}
+                                updatedAt={getLatestUpdate(item.readinessList)}
+                                readinessList={item.readinessList}
                             />
-                        </ListView>
-                    </Container>
+                        ))}
+                    </ListView>
                 </TabPanel>
                 <TabPanel name="nationalSociety">
-                    <Container
-                        pending={eruReadinessPending}
-                        errored={isDefined(eruReadinessError)}
-                        filtered={filtered}
-                        empty={isNotDefined(eruReadinessResponse?.results)
-                            || eruReadinessResponse.results.length === 0}
+                    <ListView
+                        layout="grid"
+                        layoutOptions={{
+                            numPreferredColumns: 3,
+                            minColumnSize: 'md',
+                        }}
                     >
-                        <ListView
-                            layout="grid"
-                            numPreferredGridColumns={3}
-                            minGridColumnSize="20rem"
-                        >
-                            <RawList
-                                data={eruReadinessResponse?.results}
-                                keySelector={numericIdSelector}
-                                renderer={NationalSocietyCard}
-                                rendererParams={nsRendererParams}
+                        {eruReadinessResponse?.results?.map((item) => (
+                            <NationalSocietyCard
+                                key={item.id}
+                                eruData={item}
                             />
-                        </ListView>
-                    </Container>
+                        ))}
+                    </ListView>
                 </TabPanel>
-            </Container>
+            </Section>
         </Tabs>
     );
 }

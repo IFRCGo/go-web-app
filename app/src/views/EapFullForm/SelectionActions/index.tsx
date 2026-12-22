@@ -7,6 +7,7 @@ import {
     FormSection,
     ListView,
     RepeatableList,
+    TabPage,
     Text,
     TextArea,
     useRepeatableList,
@@ -32,7 +33,6 @@ import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
 import SourceInformationInput from '#components/next/domain/SourceInformationInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import { type components } from '#generated/types';
 import useChecklistFormArray from '#hooks/domain/useChecklistFormArray';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -90,12 +90,10 @@ interface Props {
     value: PartialEapFullFormType;
     setFieldValue: (...entries: EntriesAsList<PartialEapFullFormType>) => void;
     error: Error<PartialEapFullFormType> | undefined;
-    disabled?: boolean;
     fileIdToUrlMap: Record<number, string>;
     setFileIdToUrlMap?: React.Dispatch<
         React.SetStateAction<Record<number, string>>
     >;
-    readOnly?: boolean;
 }
 
 function SelectionActions(props: Props) {
@@ -103,10 +101,8 @@ function SelectionActions(props: Props) {
         value,
         setFieldValue,
         error: formError,
-        disabled,
         fileIdToUrlMap,
         setFileIdToUrlMap,
-        readOnly,
     } = props;
 
     const error = getErrorObject(formError);
@@ -195,8 +191,7 @@ function SelectionActions(props: Props) {
 
     return (
         <TabPage
-            spacingOffset={-2}
-            headerAction={(
+            actions={(
                 <SectionQualityCriteria
                     heading={strings.actionsStatementSectionHeading}
                     content={(
@@ -274,8 +269,6 @@ function SelectionActions(props: Props) {
             <FormSection
                 heading={strings.selectionActionsHeading}
                 info={<Description>{strings.selectionActionsTooltipDescription}</Description>}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.selectionProcessTitle}
@@ -448,8 +441,6 @@ function SelectionActions(props: Props) {
             <FormSection
                 heading={strings.selectionActionPlannedOperationHeading}
                 description={strings.selectionActionPlannedOperationHeadingDescription}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.plannedOperationTitle}

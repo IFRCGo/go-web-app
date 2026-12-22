@@ -1,9 +1,8 @@
-import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -11,76 +10,62 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = useMemo(
-        () => ([
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_01.jpg',
-                caption: strings.eruReliefImageCaptionOne,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_02.jpg',
-                caption: strings.eruReliefImageCaptionTwo,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_03.jpg',
-                caption: strings.eruReliefImageCaptionThree,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_04.jpg',
-                caption: strings.eruReliefImageCaptionFour,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_05.jpg',
-                caption: strings.eruReliefImageCaptionFive,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_06.jpg',
-                caption: strings.eruReliefImageCaptionSix,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_07.jpg',
-                caption: strings.eruReliefImageCaptionSeven,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_08.jpg',
-                caption: strings.eruReliefImageCaptionEight,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_09.jpg',
-                caption: strings.eruReliefImageCaptionNine,
-            },
-            {
-                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_10.jpg',
-                caption: strings.eruReliefImageCaptionTen,
-            },
-        ]),
-        [
-            strings.eruReliefImageCaptionOne,
-            strings.eruReliefImageCaptionTwo,
-            strings.eruReliefImageCaptionThree,
-            strings.eruReliefImageCaptionFour,
-            strings.eruReliefImageCaptionFive,
-            strings.eruReliefImageCaptionSix,
-            strings.eruReliefImageCaptionSeven,
-            strings.eruReliefImageCaptionEight,
-            strings.eruReliefImageCaptionNine,
-            strings.eruReliefImageCaptionTen,
-        ],
-    );
+    const imageList = [
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_01.jpg',
+            caption: strings.eruReliefImageCaptionOne,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_02.jpg',
+            caption: strings.eruReliefImageCaptionTwo,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_03.jpg',
+            caption: strings.eruReliefImageCaptionThree,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_04.jpg',
+            caption: strings.eruReliefImageCaptionFour,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_05.jpg',
+            caption: strings.eruReliefImageCaptionFive,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_06.jpg',
+            caption: strings.eruReliefImageCaptionSix,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_07.jpg',
+            caption: strings.eruReliefImageCaptionSeven,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_08.jpg',
+            caption: strings.eruReliefImageCaptionEight,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_09.jpg',
+            caption: strings.eruReliefImageCaptionNine,
+        },
+        {
+            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_10.jpg',
+            caption: strings.eruReliefImageCaptionTen,
+        },
+    ];
 
     return (
         <SurgeCatalogueContainer
             heading={strings.eruReliefTitle}
-            goBackFallbackLink="surgeCatalogueRelief"
+            backLinkTo="surgeCatalogueRelief"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.capacityTitle}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.capacityDetails}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.emergencyContentOne}</div>
                 <ul>
@@ -90,58 +75,53 @@ export function Component() {
                     <li>{strings.emergencyDetailsFour}</li>
                 </ul>
                 <div>{strings.emergencyContentTwo}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.designedForTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.designedForDetails}</div>
                 <ul>
                     <li>{strings.designedForOne}</li>
                     <li>{strings.designedForTwo}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.personnelTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
-                    label={strings.personnelTotal}
-                    strongLabel
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.personnelTotalDetail}
                 />
-                <TextOutput
-                    label={strings.personnelComposition}
-                    strongLabel
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.personnelCompositionDetail}
                 />
                 <div>{strings.personnelContent}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.standardComponents}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <ul>
                     <li>{strings.standardComponentsDetailsOne}</li>
                     <li>{strings.standardComponentsDetailsTwo}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.specificationsTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
-                    label={strings.specificationsWeightTitle}
-                    strongLabel
+                <SurgeCatalogueDetail
+                    type="weight"
                     value={strings.specificationsWeightDetails}
                 />
-                <TextOutput
-                    label={strings.specificationsVolumeTitle}
-                    strongLabel
+                <SurgeCatalogueDetail
+                    type="volume"
                     value={strings.specificationsVolumeDetails}
                 />
-                <TextOutput
-                    label={strings.specificationsNSTitle}
-                    strongLabel
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.specificationsNSDetails}
                 />
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

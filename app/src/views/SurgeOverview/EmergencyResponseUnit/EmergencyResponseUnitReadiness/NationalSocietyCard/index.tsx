@@ -1,15 +1,13 @@
 import { useMemo } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    Container,
-    ListView,
-    Modal,
-    TextOutput,
-} from '@ifrc-go/ui';
-import {
-    useBooleanState,
-    useTranslation,
-} from '@ifrc-go/ui/hooks';
+    Card,
+    DataDisplay,
+    Dialog,
+    Section,
+    useDialogState,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -31,25 +29,17 @@ type GetEruReadinessResponse = GoApiResponse<'/api/v2/eru-readiness/'>;
 type EruReadinessListItem = NonNullable<GetEruReadinessResponse['results']>[number];
 
 interface Props {
-    className?: string;
     eruData: EruReadinessListItem;
 }
 
 function NationalSocietyCard(props: Props) {
     const {
-        className,
         eruData,
     } = props;
 
     const strings = useTranslation(i18n);
 
-    const [
-        showReadinessInfo,
-        {
-            setTrue: setShowReadinessInfoTrue,
-            setFalse: setShowReadinessInfoFalse,
-        },
-    ] = useBooleanState(false);
+    const readinessDialog = useDialogState();
 
     const eruTypes = joinStrings(eruData.eru_types.map((eruType) => eruType.type_display));
 
@@ -61,102 +51,78 @@ function NationalSocietyCard(props: Props) {
     ), [eruData]);
 
     return (
-        <Container
-            className={className}
-            withHeaderBorder
-            withFooterBorder
+        <Card
             heading={eruData?.eru_owner_details?.national_society_country_details?.society_name ?? '??'}
-            headerDescription={(
-                <TextOutput
+            withCompactHeading
+            description={(
+                <DataDisplay
                     label={strings.emergencyResponseUnitOwnerNSCardLastUpdated}
                     value={eruData.updated_at}
                     valueType="date"
+                    variant="plain"
                     textSize="sm"
                 />
             )}
+            withSeparatedFooter
             footerActions={(
                 <Button
                     name={undefined}
-                    onClick={setShowReadinessInfoTrue}
-                    styleVariant="action"
-                    title={strings.eruNSSeeReadinessInfoButton}
+                    onClick={readinessDialog.open}
+                    variant="tertiary"
                 >
                     {strings.eruNSSeeReadinessInfoButton}
                 </Button>
             )}
-            withPadding
-            withShadow
-            withBackground
         >
-            <TextOutput
+            <DataDisplay
                 label={strings.eruTypesLabel}
                 value={eruTypes}
-                strongValue
+                valueType="text"
+                variant="strong-value"
             />
-            {showReadinessInfo && (
-                <Modal
+            {readinessDialog.isOpen && (
+                <Dialog
                     heading={
                         eruData.eru_owner_details.national_society_country_details.society_name
                     }
-                    headerDescription={strings.eruNSReadinessInformationHeading}
-                    onClose={setShowReadinessInfoFalse}
-                    size="md"
-                    withContentWell
-                    withoutSpacingOpticalCorrection
+                    description={strings.eruNSReadinessInformationHeading}
+                    onClose={readinessDialog.close}
                 >
                     {isNotDefined(groupedByNsContribution)
                         && (strings.nationalReadinessNoData)}
-                    {isDefined(groupedByNsContribution) && (
-                        <ListView layout="block">
-                            {isDefined(groupedByNsContribution[NS_CONTRIBUTION_HOLDS_ERU]) && (
-                                <Container
-                                    headingLevel={5}
-                                    heading={strings.emergencyHoldingERUTitle}
-                                >
-                                    <ListView
-                                        layout="block"
-                                        spacing="2xs"
-                                    >
-                                        {groupedByNsContribution[NS_CONTRIBUTION_HOLDS_ERU]
-                                            ?.map((eruType) => (
-                                                <EruReadinessList
-                                                    key={eruType.id}
-                                                    heading={eruType.type_display}
-                                                    fundingReadiness={eruType.funding_readiness}
-                                                    equipmentReadiness={eruType.equipment_readiness}
-                                                    peopleReadiness={eruType.people_readiness}
-                                                />
-                                            ))}
-                                    </ListView>
-                                </Container>
+                    {isDefined(groupedByNsContribution[NS_CONTRIBUTION_HOLDS_ERU]) && (
+                        <Section heading={strings.emergencyHoldingERUTitle}>
+                            {groupedByNsContribution[NS_CONTRIBUTION_HOLDS_ERU]?.map(
+                                (eruType) => (
+                                    <EruReadinessList
+                                        key={eruType.id}
+                                        heading={eruType.type_display}
+                                        fundingReadiness={eruType.funding_readiness}
+                                        equipmentReadiness={eruType.equipment_readiness}
+                                        peopleReadiness={eruType.people_readiness}
+                                    />
+                                ),
                             )}
-                            {isDefined(groupedByNsContribution[NS_CONTRIBUTION_SUPPORTS_ERU]) && (
-                                <Container
-                                    headingLevel={5}
-                                    heading={strings.emergencySupportERUTitle}
-                                >
-                                    <ListView
-                                        layout="block"
-                                        spacing="2xs"
-                                    >
-                                        {groupedByNsContribution[NS_CONTRIBUTION_SUPPORTS_ERU]
-                                            ?.map((eruType) => (
-                                                <EruReadinessList
-                                                    key={eruType.id}
-                                                    heading={eruType.type_display}
-                                                    fundingReadiness={eruType.funding_readiness}
-                                                    equipmentReadiness={eruType.equipment_readiness}
-                                                    peopleReadiness={eruType.people_readiness}
-                                                />
-                                            ))}
-                                    </ListView>
-                                </Container>
-                            )}
-                        </ListView>
+                        </Section>
                     )}
-                </Modal>
+                    {isDefined(groupedByNsContribution[NS_CONTRIBUTION_SUPPORTS_ERU]) && (
+                        <Section heading={strings.emergencySupportERUTitle}>
+                            {groupedByNsContribution[NS_CONTRIBUTION_SUPPORTS_ERU]?.map(
+                                (eruType) => (
+                                    <EruReadinessList
+                                        key={eruType.id}
+                                        heading={eruType.type_display}
+                                        fundingReadiness={eruType.funding_readiness}
+                                        equipmentReadiness={eruType.equipment_readiness}
+                                        peopleReadiness={eruType.people_readiness}
+                                    />
+                                ),
+                            )}
+                        </Section>
+                    )}
+                </Dialog>
             )}
-        </Container>
+        </Card>
     );
 }
 

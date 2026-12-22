@@ -11,6 +11,7 @@ import {
     NumberInput,
     RepeatableList,
     SelectInput,
+    TabPage,
     TextArea,
     useRepeatableList,
 } from '@ifrc-go/ui/next';
@@ -34,7 +35,6 @@ import {
 
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import Link from '#components/next/Link';
-import TabPage from '#components/TabPage';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import { IFRC_INDICATOR_BANK_URL } from '#utils/domain/dref';
 import {
@@ -186,11 +186,12 @@ function Operation(props: Props) {
     );
 
     return (
-        <TabPage>
+        <TabPage
+            disabled={disabled}
+            readOnly={readOnly}
+        >
             <FormSection
                 heading={strings.drefFormObjectiveAndStrategy}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormObjectiveOperation}
@@ -234,8 +235,6 @@ function Operation(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.drefFormTargetingStrategy}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormPeopleAssistedThroughOperation}
@@ -269,8 +268,6 @@ function Operation(props: Props) {
                         {strings.drefOperationalUpdateFormTotalTargetedPopulation}
                     </Description>
                 )}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormTargetedPopulation}
@@ -367,8 +364,6 @@ function Operation(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.drefFormRiskSecurity}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup heading={strings.drefFormRiskDoesNSHaveAntiFraudPolicy}>
                     <BooleanInput
@@ -532,8 +527,6 @@ function Operation(props: Props) {
                         {strings.drefOperationalUpdateFormTotalDrefAllocation}
                     </Description>
                 )}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefOperationalUpdateAllocationSoFar}
@@ -675,8 +668,6 @@ function Operation(props: Props) {
             </FormSection>
             <FormSection
                 heading={strings.drefFormSupportServices}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.drefFormHumanResourceTitle}

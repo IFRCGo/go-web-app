@@ -2,17 +2,17 @@ import {
     useMemo,
     useState,
 } from 'react';
-import {
-    Container,
-    NumberOutput,
-    Pager,
-    Table,
-    TextInput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
     createStringColumn,
+    FilterBar,
+    NumberDisplay,
+    Section,
+    Table,
+    TextInput,
+} from '@ifrc-go/ui/next';
+import {
     formatDate,
     getDuration,
     numericIdSelector,
@@ -25,15 +25,19 @@ import {
 import { saveAs } from 'file-saver';
 import Papa from 'papaparse';
 
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import EventSearchSelectInput, { type EventItem } from '#components/domain/EventSearchSelectInput';
-import ExportButton from '#components/domain/ExportButton';
-import Page from '#components/Page';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import EventSearchSelectInput, { type EventItem } from '#components/next/domain/EventSearchSelectInput';
+import ExportButton from '#components/next/domain/ExportButton';
+import Page from '#components/next/Page';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useAlert from '#hooks/useAlert';
 import useFilterState, { type UrlParams } from '#hooks/useFilterState';
 import useRecursiveCsvExport from '#hooks/useRecursiveCsvRequest';
 import { SURGE_ALERT_STATUS_CLOSED } from '#utils/constants';
-import { createLinkColumn } from '#utils/domain/tableHelpers';
+import {
+    createCountryColumn,
+    createEventColumn,
+} from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     useRequest,
@@ -41,7 +45,6 @@ import {
 import urlParam from '#utils/urlParam';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type SurgeResponse = GoApiResponse<'/api/v2/surge_alert/'>;
 type SurgeListItem = NonNullable<SurgeResponse['results']>[number];
@@ -83,20 +86,19 @@ const surgeAlertUrlParams: UrlParams<SurgeAlertFilter> = {
 export function Component() {
     const strings = useTranslation(i18n);
 
+    const filterState = useFilterState<SurgeAlertFilter>({
+        filter: {},
+        urlParams: surgeAlertUrlParams,
+        pageSize: 15,
+    });
     const {
-        page,
-        setPage,
         limit,
         offset,
         rawFilter,
         filter,
         setFilterField,
-        filtered,
-    } = useFilterState<SurgeAlertFilter>({
-        filter: {},
-        urlParams: surgeAlertUrlParams,
-        pageSize: 15,
-    });
+    } = filterState;
+    const getRouteHref = useRouteHref();
 
     const [eventOptions, setEventOptions] = useState<
         EventItem[] | undefined | null
@@ -188,6 +190,7 @@ export function Component() {
 
                     return duration;
                 },
+                { width: 'xs' },
             ),
             createStringColumn<SurgeListItem, TableKey>(
                 'start',
@@ -208,46 +211,42 @@ export function Component() {
                     }
                     return undefined;
                 },
-                { cellRendererClassName: styles.startColumn },
+                { width: 'xs' },
             ),
             createStringColumn<SurgeListItem, TableKey>(
                 'message',
                 strings.surgeAlertPosition,
                 (item) => getPositionString(item),
+                { stretch: true },
             ),
             createStringColumn<SurgeListItem, TableKey>(
                 'molnix_tags',
                 strings.surgeAlertKeywords,
                 (item) => getMolnixKeywords(item.molnix_tags),
+                { width: 'md' },
             ),
-            createLinkColumn<SurgeListItem, TableKey>(
+            createEventColumn<SurgeListItem, TableKey>(
                 'event',
                 strings.surgeAlertEmergency,
                 (item) => item.event?.name,
-                (item) => ({
-                    to: 'emergenciesLayout',
-                    urlParams: { emergencyId: item.event?.id },
-                }),
+                (item) => item.event?.id,
+                getRouteHref,
             ),
-            createLinkColumn<SurgeListItem, TableKey>(
+            createCountryColumn<SurgeListItem, TableKey>(
                 'country',
                 strings.surgeAlertCountry,
-                (item) => item.country?.name,
-                (item) => ({
-                    to: 'countriesLayout',
-                    urlParams: {
-                        countryId: item.country?.id,
-                    },
-                }),
-                { columnClassName: styles.countryColumn },
+                (item) => item.country,
+                getRouteHref,
             ),
             createStringColumn<SurgeListItem, TableKey>(
                 'molnix_status',
                 strings.surgeAlertStatus,
                 (item) => item.molnix_status_display,
+                { width: 'xs' },
             ),
         ]),
         [
+            getRouteHref,
             strings.surgeAlertImmediately,
             strings.surgeAlertDate,
             strings.surgeAlertDuration,
@@ -294,7 +293,7 @@ export function Component() {
 
     const heading = resolveToComponent(
         strings.allSurgeAlertsHeading,
-        { numSurgeAlerts: <NumberOutput value={surgeResponse?.count} invalidText="--" /> },
+        { numSurgeAlerts: <NumberDisplay value={surgeResponse?.count} /> },
     );
 
     return (
@@ -302,21 +301,27 @@ export function Component() {
             title={strings.allSurgeAlertsTitle}
             heading={heading}
         >
-            <Container
-                withHeaderBorder
-                filters={(
-                    <>
+            <Section
+                filterBar={(
+                    <FilterBar
+                        actions={(
+                            <ExportButton
+                                onClick={handleExportClick}
+                                progress={progress}
+                                pendingExport={pendingExport}
+                                totalCount={surgeResponse?.count}
+                            />
+                        )}
+                    >
                         <CountrySelectInput
                             name="country"
                             label={strings.countryFilterLabel}
-                            placeholder={strings.defaultPlaceholder}
                             value={rawFilter.country}
                             onChange={setFilterField}
                         />
                         <EventSearchSelectInput
                             name="event"
                             label={strings.eventFilterLabel}
-                            placeholder={strings.defaultPlaceholder}
                             value={rawFilter.event}
                             onChange={setFilterField}
                             options={eventOptions}
@@ -326,44 +331,30 @@ export function Component() {
                         <TextInput
                             name="position"
                             label={strings.positionFilterLabel}
-                            placeholder={strings.defaultPlaceholder}
                             value={rawFilter.position}
                             onChange={setFilterField}
                         />
                         <TextInput
                             name="keywords"
                             label={strings.keywordsFilterLabel}
-                            placeholder={strings.defaultPlaceholder}
                             value={rawFilter.keywords}
                             onChange={setFilterField}
                         />
-                    </>
+                    </FilterBar>
                 )}
-                footerActions={(
-                    <Pager
-                        activePage={page}
-                        onActivePageChange={setPage}
-                        itemsCount={surgeResponse?.count ?? 0}
-                        maxItemsPerPage={limit}
-                    />
-                )}
-                headerActions={(
-                    <ExportButton
-                        onClick={handleExportClick}
-                        progress={progress}
-                        pendingExport={pendingExport}
-                        totalCount={surgeResponse?.count}
-                    />
-                )}
+                list={{
+                    state: filterState,
+                    response: surgeResponse,
+                    pending: surgeResponsePending,
+                }}
             >
                 <Table
-                    pending={surgeResponsePending}
-                    filtered={filtered}
+                    caption={strings.allSurgeAlertsTitle}
                     data={surgeResponse?.results}
                     columns={columns}
                     keySelector={numericIdSelector}
                 />
-            </Container>
+            </Section>
         </Page>
     );
 }

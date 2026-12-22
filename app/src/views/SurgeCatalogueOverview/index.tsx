@@ -1,9 +1,9 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Section } from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -15,13 +15,13 @@ export function Component() {
         <SurgeCatalogueContainer
             heading={strings.catalogueServiceTitle}
         >
-            <SurgeContentContainer
+            <Section
                 heading={strings.rapidResponseAndAssets}
             >
                 <div>{strings.rapidResponseAndAssetsDetailsTop}</div>
                 <div>{strings.rapidResponseAndAssetsDetailsBottom}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </Section>
+            <Section
                 heading={strings.coreCompetencyFramework}
             >
                 <div>
@@ -31,9 +31,7 @@ export function Component() {
                             link: (
                                 <Link
                                     href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EZgW1LWU_rpOpbe9pT7NnFQBVL8GL9r0JGjlJmleC4ujuA"
-                                    external
-                                    withLinkIcon
-                                    withUnderline
+                                    variant="underline"
                                 >
                                     {strings.coreCompetencyFrameworkLabel}
                                 </Link>
@@ -48,9 +46,7 @@ export function Component() {
                             link: (
                                 <Link
                                     href="https://surgelearning.ifrc.org/resources/minimum-training-required-surge-personnel"
-                                    external
-                                    withLinkIcon
-                                    withUnderline
+                                    variant="underline"
                                 >
                                     {strings.link}
                                 </Link>
@@ -58,7 +54,7 @@ export function Component() {
                         },
                     )}
                 </div>
-            </SurgeContentContainer>
+            </Section>
         </SurgeCatalogueContainer>
     );
 }

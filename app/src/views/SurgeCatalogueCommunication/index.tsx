@@ -1,8 +1,8 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import CatalogueInfoCard, { type LinkData } from '#components/CatalogueInfoCard';
-import SurgeCardContainer from '#components/domain/SurgeCardContainer';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
+import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -10,75 +10,58 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const certOne: LinkData[] = [
+    const certOne: CatalogueLink[] = [
         {
-            title: strings.learnMore,
+            label: strings.learnMore,
             to: 'surgeCatalogueCommunicationErtOne',
-            withLinkIcon: true,
         },
     ];
 
-    const certTwo: LinkData[] = [
+    const certTwo: CatalogueLink[] = [
         {
-            title: strings.learnMore,
+            label: strings.learnMore,
             to: 'surgeCatalogueCommunicationErtTwo',
-            withLinkIcon: true,
         },
     ];
 
-    const certThree: LinkData[] = [
+    const certThree: CatalogueLink[] = [
         {
-            title: strings.learnMore,
+            label: strings.learnMore,
             to: 'surgeCatalogueCommunicationErtThree',
-            withLinkIcon: true,
         },
     ];
 
-    const roleProfiles: LinkData[] = [
+    const roleProfiles: CatalogueLink[] = [
         {
-            title: strings.communicationCoordinator,
+            label: strings.communicationCoordinator,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EbAlam4vsydNjvuNJmy3EPkBuCeRgBZz7vnk_nipfrHFsw',
-            external: true,
-            withLinkIcon: true,
         },
         {
-            title: strings.communicationTeamLeader,
+            label: strings.communicationTeamLeader,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ef561fqNVm9Bh1w9i7LLBfcBk7WIkZA4YwHBXehXSoyE3g',
-            external: true,
-            withLinkIcon: true,
         },
         {
-            title: strings.communicationOfficer,
+            label: strings.communicationOfficer,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EZiWRknC3m5GmDsFMB1u-QwBz2A7qBFMCD6mvn6m4rStUA',
-            external: true,
-            withLinkIcon: true,
         },
         {
-            title: strings.communicationAudioVisualOfficer,
+            label: strings.communicationAudioVisualOfficer,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EWNylwoAPp1Hm48-MqA3_YEBmlfuxMgBf7NRSGVSMd51lA',
-            external: true,
-            withLinkIcon: true,
         },
         {
-            title: strings.communicationPhotographer,
+            label: strings.communicationPhotographer,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EVtNMghwDthPi7juFr_s-dQBqouRL8aZ8PyHY8bvN09oWQ',
-            external: true,
-            withLinkIcon: true,
         },
         {
-            title: strings.communicationVideographer,
+            label: strings.communicationVideographer,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ee33uW7nBMFFrME7ECn5rDcBhaztPNu92KAV2jL_asDjkg',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
-    const frameworkData: LinkData[] = [
+    const frameworkData: CatalogueLink[] = [
         {
-            title: strings.technicalCompetencyFrameworkItemTitle,
+            label: strings.technicalCompetencyFrameworkItemTitle,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EeWVVZqp8-9Evr8GxSrsrBgBeU_aXT-B9hX8O-nS3fIL1g',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
@@ -87,38 +70,39 @@ export function Component() {
             heading={strings.catalogueCommunicationTitle}
             description={strings.communicationDetails}
         >
-            <SurgeCardContainer
-                heading={strings.communicationRapidResponsePersonnelTitle}
+            <SurgeCatalogueSection
+                type="rapidResponsePersonnel"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.communicationRoleProfiles}
-                    data={roleProfiles}
+                    type="roleProfiles"
+                    links={roleProfiles}
                 />
                 <CatalogueInfoCard
-                    title={strings.technicalCompetencyFramework}
-                    data={frameworkData}
-                    description={strings.technicalCompetencyFrameworkDetails}
+                    type="technicalCompetencyFramework"
+                    links={frameworkData}
                 />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.communicationServicesTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="services"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.communicationServicesErtTitle}
-                    data={certOne}
+                    type="rapidResponse"
+                    links={certOne}
                     description={strings.certOneDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.communicationServicesErtTitle}
-                    data={certTwo}
+                    type="rapidResponse"
+                    links={certTwo}
                     description={strings.certTwoDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.communicationServicesErtTitle}
-                    data={certThree}
+                    type="rapidResponse"
+                    links={certThree}
                     description={strings.certThreeDetails}
                 />
-            </SurgeCardContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

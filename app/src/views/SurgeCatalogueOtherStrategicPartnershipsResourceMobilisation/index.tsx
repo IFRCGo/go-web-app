@@ -1,9 +1,8 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import CatalogueInfoCard, { type LinkData } from '#components/CatalogueInfoCard';
-import SurgeCardContainer from '#components/domain/SurgeCardContainer';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -11,18 +10,14 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const roleProfiles: LinkData[] = [
+    const roleProfiles: CatalogueLink[] = [
         {
-            title: strings.linkOne,
+            label: strings.linkOne,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EbNoFYfsY0lIk8nJpabCzgkBCaEmXftIVcLjcQu2rvm7EA',
-            external: true,
-            withLinkIcon: true,
         },
         {
-            title: strings.linkTwo,
+            label: strings.linkTwo,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EaYOwWRnsulCntS67s2NMAAB2YOyhxyD_0Z9nDeDiYakqw',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
@@ -30,19 +25,20 @@ export function Component() {
         <SurgeCatalogueContainer
             heading={strings.partnershipHeading}
         >
-            <SurgeContentContainer
-                heading={strings.otherOverview}
+            <SurgeCatalogueSection
+                type="overview"
             >
                 <div>{strings.otherOverviewDetail}</div>
-            </SurgeContentContainer>
-            <SurgeCardContainer
-                heading={strings.catalogueRoleHeading}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="rapidResponsePersonnel"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.catalogueRoleTitle}
-                    data={roleProfiles}
+                    type="roleProfiles"
+                    links={roleProfiles}
                 />
-            </SurgeCardContainer>
+            </SurgeCatalogueSection>
 
         </SurgeCatalogueContainer>
     );

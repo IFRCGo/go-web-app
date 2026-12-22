@@ -1,8 +1,8 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import CatalogueInfoCard, { type LinkData } from '#components/CatalogueInfoCard';
-import SurgeCardContainer from '#components/domain/SurgeCardContainer';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
+import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -10,35 +10,28 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const securityRoleProfiles : LinkData[] = [
+    const securityRoleProfiles : CatalogueLink[] = [
         {
-            title: strings.catalogueSecurityCoordinator,
+            label: strings.catalogueSecurityCoordinator,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EfKdzU-bjxtGsCcf-d4FEQYBNrd7PpGbogU3IFxWSISX7A',
-            external: true,
-            withLinkIcon: true,
         },
         {
-            title: strings.catalogueSecurityOfficer,
+            label: strings.catalogueSecurityOfficer,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ET_mtrUE-8BHqSGRgt302CYB8OY8rh1mYOwDmLybD3v1mg',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
-    const securityTechnical: LinkData[] = [
+    const securityTechnical: CatalogueLink[] = [
         {
-            title: strings.catalogueSecurityTitle,
+            label: strings.catalogueSecurityTitle,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EYV496KJyh9BnYymU2B3d9kBvX_9Zo1wHkOJnynT9CTTBQ',
-            external: true,
-            withLinkIcon: true,
         },
     ];
 
-    const securityRapidResponse: LinkData[] = [
+    const securityRapidResponse: CatalogueLink[] = [
         {
-            title: strings.learnMore,
+            label: strings.learnMore,
             to: 'surgeCatalogueSecurityManagement',
-            withLinkIcon: true,
         },
     ];
 
@@ -47,27 +40,28 @@ export function Component() {
             heading={strings.catalogueSecurityTitle}
             description={strings.catalogueSecurityDescription}
         >
-            <SurgeCardContainer
-                heading={strings.rapidResponsePersonnelTitle}
+            <SurgeCatalogueSection
+                type="rapidResponsePersonnel"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.securityRoleProfilesTitle}
-                    data={securityRoleProfiles}
+                    type="roleProfiles"
+                    links={securityRoleProfiles}
                 />
                 <CatalogueInfoCard
-                    title={strings.securityTechnicalTitle}
-                    description={strings.securityTechnicalDescription}
-                    data={securityTechnical}
+                    type="technicalCompetencyFramework"
+                    links={securityTechnical}
                 />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.securityServicesTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="services"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.securityRapidResponseTitle}
-                    data={securityRapidResponse}
+                    type="rapidResponse"
+                    links={securityRapidResponse}
                 />
-            </SurgeCardContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

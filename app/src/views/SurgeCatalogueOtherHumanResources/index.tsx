@@ -1,10 +1,8 @@
-import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import CatalogueInfoCard, { type LinkData } from '#components/CatalogueInfoCard';
-import SurgeCardContainer from '#components/domain/SurgeCardContainer';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -12,52 +10,46 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const roleProfiles = useMemo<LinkData[]>(() => [
+    const roleProfiles: CatalogueLink[] = [
         {
-            title: strings.hrLinkOneCoord,
+            label: strings.hrLinkOneCoord,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EQ2XIVDyiHFGh8G27WHDgnEBxS_tdNbtzfFw6nV6HXRaag',
-            external: true,
-            withLinkIcon: true,
         },
         {
-            title: strings.hrLinkTwoOfficer,
+            label: strings.hrLinkTwoOfficer,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ETtWcMNEWz9LoNsUSQQSyiYBPTLLuZyur7y74Ho8l0ctxA',
-            external: true,
-            withLinkIcon: true,
         },
-    ], [strings]);
+    ];
 
-    const frameworkData = useMemo<LinkData[]>(() => [
+    const frameworkData: CatalogueLink[] = [
         {
-            title: strings.hrCategoriesCompetencies,
+            label: strings.hrCategoriesCompetencies,
             href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EVfz7uqjMHtFjE1JD8bd8TEBoWP_f-qIjBRQ-pkwKKDZkQ',
-            external: true,
-            withLinkIcon: true,
         },
-    ], [strings]);
+    ];
 
     return (
         <SurgeCatalogueContainer
             heading={strings.hrHeading}
         >
-            <SurgeContentContainer
-                heading={strings.hrOverview}
+            <SurgeCatalogueSection
+                type="overview"
             >
                 <div>{strings.hrOverviewDetail}</div>
-            </SurgeContentContainer>
-            <SurgeCardContainer
-                heading={strings.rapidResponse}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="rapidResponsePersonnel"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.roleProfiles}
-                    data={roleProfiles}
+                    type="roleProfiles"
+                    links={roleProfiles}
                 />
                 <CatalogueInfoCard
-                    title={strings.hrTechnical}
-                    data={frameworkData}
-                    description={strings.hrTechnicalDescription}
+                    type="technicalCompetencyFramework"
+                    links={frameworkData}
                 />
-            </SurgeCardContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

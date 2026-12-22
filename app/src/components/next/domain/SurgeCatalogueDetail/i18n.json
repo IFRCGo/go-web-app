@@ -1,0 +1,11 @@
+{
+    "namespace": "common",
+    "strings": {
+        "surgeCatalogueDetailTotal": "Total",
+        "surgeCatalogueDetailComposition": "Composition",
+        "surgeCatalogueDetailWeight": "Weight",
+        "surgeCatalogueDetailVolume": "Volume",
+        "surgeCatalogueDetailCost": "Cost (indicative)",
+        "surgeCatalogueDetailNationalSocieties": "National societies providing this service"
+    }
+}

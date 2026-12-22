@@ -7,6 +7,7 @@ import {
     FormSection,
     Heading,
     ListView,
+    TabPage,
     Text,
 } from '@ifrc-go/ui/next';
 import { stringValueSelector } from '@ifrc-go/ui/utils';
@@ -22,7 +23,6 @@ import {
     useFormArray,
 } from '@togglecorp/toggle-form';
 
-import TabPage from '#components/TabPage';
 import { type components } from '#generated/types';
 import useChecklistFormArray from '#hooks/domain/useChecklistFormArray';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -55,9 +55,7 @@ function createOperation(sector: EapSector) {
 interface Props {
     value: PartialSimplifiedEapType;
     error: Error<PartialSimplifiedEapType> | undefined;
-    disabled?: boolean;
     setFieldValue: (...entries: EntriesAsList<PartialSimplifiedEapType>) => void;
-    readOnly?: boolean;
     sectorApCodeOption?: EapSectorApCodeOption;
 }
 
@@ -65,9 +63,7 @@ function PlannedOperations(props: Props) {
     const {
         value,
         error: formError,
-        disabled,
         setFieldValue,
-        readOnly,
         sectorApCodeOption,
     } = props;
 
@@ -108,7 +104,7 @@ function PlannedOperations(props: Props) {
 
     return (
         <TabPage
-            headerAction={(
+            actions={(
                 <GuidanceSeap
                     heading={strings.plannedSectionHeading}
                     content={(
@@ -146,8 +142,6 @@ function PlannedOperations(props: Props) {
         >
             <FormSection
                 heading={strings.plannedOperationsTitle}
-                disabled={disabled}
-                readOnly={readOnly}
             >
                 <FieldGroup
                     heading={strings.plannedOperationsTitle}
