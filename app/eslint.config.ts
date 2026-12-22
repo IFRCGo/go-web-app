@@ -4,7 +4,9 @@ import json from "@eslint/json";
 import tseslint from "typescript-eslint";
 import process from 'process';
 import { Linter } from 'eslint';
+import compatPlugin from 'eslint-plugin-compat';
 
+import goUiNext from './scripts/eslint/go-ui-next';
 import i18nUsage from './scripts/eslint/i18n-usage';
 
 const dirname = process.cwd();
@@ -152,6 +154,12 @@ const otherConfig: Linter.Config = {
     ...js.configs.recommended,
 };
 
+// NOTE: browser APIs are checked against the root browserslist (Baseline widely available)
+const compatConfig: Linter.Config = {
+    ...compatPlugin.configs['flat/recommended'],
+    files: ['src/**/*.tsx', 'src/**/*.ts'],
+};
+
 const jsonConfig: Linter.Config = {
     files: ['**/*.json'],
     language: 'json/json',
@@ -159,6 +167,27 @@ const jsonConfig: Linter.Config = {
         'json/no-duplicate-keys': 'error',
         'json/no-empty-keys': 'error',
         'i18n-usage/ensure-i18n-keys-used': 'warn',
+    },
+};
+
+// NOTE: guards for @ifrc-go/ui/next (decisions 5, 16 and 28 in the GO UI plan)
+const viewsConfig: Linter.Config = {
+    files: ['src/views/**/*.tsx', 'src/views/**/*.ts'],
+    rules: {
+        'no-restricted-imports': ['error', {
+            paths: [
+                {
+                    name: '@ifrc-go/ui/next/base',
+                    message: 'Building blocks are for app/src/components only; views use @ifrc-go/ui/next.',
+                },
+                {
+                    name: '@ifrc-go/ui/next',
+                    importNames: ['Link', 'MenuItem', 'Page'],
+                    message: 'Use the app wrapper from #components, which maps route keys and app concerns.',
+                },
+            ],
+        }],
+        'go-ui-next/no-styling-props': 'warn',
     },
 };
 
@@ -174,12 +203,15 @@ const config = tseslint.config(
     {
         plugins: {
             json,
+            'go-ui-next': goUiNext,
             'i18n-usage': i18nUsage,
         },
     },
     ...appConfigs,
     otherConfig,
     jsonConfig,
+    compatConfig,
+    viewsConfig,
     // i18nJsonConfig,
     ...tseslint.configs.recommended
 );
