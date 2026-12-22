@@ -10,6 +10,8 @@
     justify-self: anchor-center;
     margin: 0;
     margin-block-start: var(--go-ui-spacing-2xs);
+    /* NOTE: keeps a gap to the viewport edge when the popup is shifted to fit */
+    margin-inline: var(--go-ui-spacing-md);
     border: 0;
     border-radius: var(--go-ui-border-radius-xl);
     box-shadow: var(--go-ui-box-shadow-2xl);
@@ -20,6 +22,14 @@
     /* NOTE: was 50vh, which clipped longer content and select lists */
     max-height: min(36rem, 70vh);
     overflow: auto;
+    /* NOTE: the popup sits inside its trigger's parent in the DOM (a table
+    header, for example), so it starts from the base text styles */
+    text-align: start;
+    line-height: var(--go-ui-line-height-md);
+    white-space: normal;
+    color: var(--go-ui-color-text);
+    font-size: var(--go-ui-font-size-md);
+    font-weight: var(--go-ui-font-weight-normal);
     /* flip above the trigger when there is not enough room below */
     position-try-fallbacks: flip-block;
 }
