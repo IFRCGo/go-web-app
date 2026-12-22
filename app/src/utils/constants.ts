@@ -83,8 +83,10 @@ export const COLOR_PRIMARY_RED = '#f5333f';
 
 export const COLOR_ACTIVE_REGION = '#7d8b9d';
 
+// NOTE: an emergency map shows its countries on the plain land, with the affected provinces darker
 export const COLOR_MAP_LAND = '#ededed';
 export const COLOR_AFFECTED_COUNTRY = '#e0e3e7';
+export const COLOR_AFFECTED_PROVINCE = '#67788d';
 
 // Import template
 

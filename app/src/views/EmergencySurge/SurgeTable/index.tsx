@@ -1,13 +1,12 @@
 import { useMemo } from 'react';
-import {
-    Container,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
     createStringColumn,
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
     formatDate,
     getDuration,
     numericIdSelector,
@@ -17,20 +16,20 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
 import {
     SURGE_ALERT_STATUS_OPEN,
     SURGE_ALERT_STATUS_STOOD_DOWN,
 } from '#utils/constants';
-import { createLinkColumn } from '#utils/domain/tableHelpers';
+import { createCountryColumn } from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     useRequest,
 } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type SurgeResponse = GoApiResponse<'/api/v2/surge_alert/'>;
 type SurgeListItem = NonNullable<SurgeResponse['results']>[number];
@@ -59,15 +58,15 @@ interface Props {
 export default function SurgeTable(props: Props) {
     const { emergencyId } = props;
     const strings = useTranslation(i18n);
-    const {
-        page: projectActivePage,
-        setPage: setProjectActivePage,
-        limit,
-        offset,
-    } = useFilterState<object>({
+    const getRouteHref = useRouteHref();
+    const filterState = useFilterState<object>({
         filter: {},
         pageSize: 5,
     });
+    const {
+        limit,
+        offset,
+    } = filterState;
 
     const {
         response: surgeResponse,
@@ -93,6 +92,11 @@ export default function SurgeTable(props: Props) {
                 strings.surgeAlertDate,
                 (item) => item.opens,
             ),
+            createDateColumn<SurgeListItem, number>(
+                'closes',
+                strings.surgeAlertDeadline,
+                (item) => item.closes,
+            ),
             createStringColumn<SurgeListItem, number>(
                 'duration',
                 strings.surgeAlertDuration,
@@ -112,7 +116,7 @@ export default function SurgeTable(props: Props) {
 
                     return duration;
                 },
-                { columnClassName: styles.duration },
+                { width: 'sm' },
             ),
             createStringColumn<SurgeListItem, number>(
                 'start',
@@ -129,54 +133,49 @@ export default function SurgeTable(props: Props) {
                     }
                     return undefined;
                 },
-                { columnClassName: styles.start },
+                // NOTE: "Immediately" or a date
+                { width: 'date' },
             ),
             createStringColumn<SurgeListItem, number>(
                 'message',
                 strings.surgeAlertPosition,
                 (item) => getPositionString(item),
+                { stretch: true },
             ),
             createStringColumn<SurgeListItem, number>(
                 'molnix_tags',
                 strings.surgeAlertKeywords,
                 (item) => getMolnixKeywords(item.molnix_tags),
+                { width: 'sm' },
             ),
-            createLinkColumn<SurgeListItem, number>(
-                'event',
-                strings.surgeAlertEmergency,
-                (item) => item.event?.name,
-                (item) => ({
-                    to: 'emergenciesLayout',
-                    urlParams: { emergencyId: item.event?.id },
-                }),
-                { columnClassName: styles.event },
+            createStringColumn<SurgeListItem, number>(
+                'atype',
+                strings.surgeAlertSurgeType,
+                (item) => item.atype_display,
+                { width: 'xs' },
             ),
-            createLinkColumn<SurgeListItem, number>(
+            createCountryColumn<SurgeListItem, number>(
                 'country',
                 strings.surgeAlertCountry,
-                (item) => item.country?.name,
-                (item) => ({
-                    to: 'countriesLayout',
-                    urlParams: {
-                        countryId: item.country?.id,
-                    },
-                }),
-                { columnClassName: styles.country },
+                (item) => item.country,
+                getRouteHref,
             ),
             createStringColumn<SurgeListItem, number>(
                 'molnix_status',
                 strings.surgeAlertStatus,
                 (item) => item.molnix_status_display,
-                { columnClassName: styles.status },
+                { width: 'xs' },
             ),
         ]),
         [
+            getRouteHref,
             strings.surgeAlertDate,
+            strings.surgeAlertDeadline,
             strings.surgeAlertDuration,
             strings.surgeAlertStartDate,
             strings.surgeAlertPosition,
             strings.surgeAlertKeywords,
-            strings.surgeAlertEmergency,
+            strings.surgeAlertSurgeType,
             strings.surgeAlertCountry,
             strings.surgeAlertStatus,
             strings.emergencySurgeImmediately,
@@ -184,36 +183,31 @@ export default function SurgeTable(props: Props) {
     );
 
     return (
-        <Container
-            className={styles.surgeTable}
+        <Section
             heading={strings.surgeAlertHeading}
-            withHeaderBorder
-            headerActions={(
+            description={strings.surgeAlertDescription}
+            actions={(
                 <Link
                     to="allSurgeAlerts"
                     withLinkIcon
-                    withUnderline
+                    variant="underline"
                     urlSearch={isDefined(emergencyId) ? `event=${emergencyId}` : undefined}
                 >
                     {strings.surgeAlertsViewAllForCurrentEmergency}
                 </Link>
             )}
-            footerActions={(
-                <Pager
-                    activePage={projectActivePage}
-                    onActivePageChange={setProjectActivePage}
-                    itemsCount={surgeResponse?.count ?? 0}
-                    maxItemsPerPage={limit}
-                />
-            )}
+            list={{
+                state: filterState,
+                response: surgeResponse,
+                pending: surgeResponsePending,
+            }}
         >
             <Table
-                pending={surgeResponsePending}
-                filtered={false}
+                caption={strings.surgeAlertHeading}
                 data={surgeResponse?.results}
                 columns={columns}
                 keySelector={numericIdSelector}
             />
-        </Container>
+        </Section>
     );
 }

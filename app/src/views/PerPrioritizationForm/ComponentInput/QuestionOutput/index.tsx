@@ -1,10 +1,13 @@
 import {
     Description,
-    InlineLayout,
-    Label,
+    InlineView,
     ListView,
-} from '@ifrc-go/ui';
-import { isNotDefined } from '@togglecorp/fujs';
+    Text,
+} from '@ifrc-go/ui/next';
+import {
+    isNotDefined,
+    isTruthyString,
+} from '@togglecorp/fujs';
 
 interface Props {
     question: string | undefined | null;
@@ -13,7 +16,6 @@ interface Props {
     questionNum: number | undefined | null;
     componentNum: number;
     notes?: string | null;
-    withDarkBackground?: boolean;
 }
 
 function QuestionOutput(props: Props) {
@@ -23,7 +25,6 @@ function QuestionOutput(props: Props) {
         question,
         answer,
         notes,
-        withDarkBackground,
     } = props;
 
     if (isNotDefined(questionNum)) {
@@ -33,23 +34,21 @@ function QuestionOutput(props: Props) {
     return (
         <ListView
             layout="block"
-            withSpacingOpticalCorrection
-            withPadding
-            withDarkBackground={withDarkBackground}
-            spacing="sm"
+            spacing="xs"
         >
-            <InlineLayout
+            <InlineView
                 before={`${componentNum}.${questionNum}.`}
                 after={(
-                    <Label strong>
+                    <Text variant="strong">
                         {answer}
-                    </Label>
+                    </Text>
                 )}
+                alignItems="start"
             >
                 {question}
-            </InlineLayout>
-            {notes && (
-                <Description withLightText>
+            </InlineView>
+            {isTruthyString(notes) && (
+                <Description variant="light">
                     {notes}
                 </Description>
             )}

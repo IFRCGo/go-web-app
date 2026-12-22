@@ -1,14 +1,24 @@
-import { InfoPopup } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Card,
+    KeyFigure,
+    Legend,
+    LegendItem,
+    ListView,
+    MoreInfo,
+    RadioInput,
+    Text,
+} from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
 import {
-    _cs,
+    isDefined,
     isNotDefined,
 } from '@togglecorp/fujs';
 import {
     Bar,
+    CartesianGrid,
+    Cell,
     ComposedChart,
-    Legend,
     Line,
     ResponsiveContainer,
     Tooltip,
@@ -36,15 +46,19 @@ interface TooltipProps {
   }>;
 }
 
+// NOTE: recharts sets these as SVG attributes, where `var(--go-ui-*)` does not resolve
 const COLORS = {
     primary: '#F5333F',
     primaryLight: '#FFD7D9',
     accent: '#2264D1',
     accentLight: '#EBF1FB',
-    text: '#212121',
     textLight: '#666666',
-    border: '#E5E7EB',
+    // NOTE: the gray-60 of the library chart axes and grid lines
+    axis: '#8D8D8D',
 } as const;
+
+// NOTE: the other cycles fade while one is chosen, as the years do on the PER summary
+const UNCHOSEN_CYCLE_OPACITY = 0.3;
 
 interface Props {
   data: {
@@ -55,11 +69,46 @@ interface Props {
     averageRating: number;
     totalAssessments: number;
   };
-  onCycleClick?: (cycle: number) => void;
+  /** Called with the chosen cycle, and with undefined when the active cycle is chosen again */
+  onCycleClick?: (cycle: number | undefined) => void;
   activeCycle?: number;
 }
 
-function CustomTooltip({ active, payload }: TooltipProps) {
+interface LegendData {
+    key: string;
+    label: string;
+    color: string;
+}
+
+const legendKeySelector = (item: LegendData) => item.key;
+const legendLabelSelector = (item: LegendData) => item.label;
+const legendColorSelector = (item: LegendData) => item.color;
+
+const cycleKeySelector = (cycle: PERCycleData) => cycle.cycleNumber;
+
+function formatRating(rating: number | null) {
+    return rating?.toFixed(2) ?? '-';
+}
+
+interface RatingChangeTextProps {
+    value: number;
+    /** Shown after the value, such as the unit */
+    suffix?: string;
+}
+
+function RatingChangeText({ value, suffix }: RatingChangeTextProps) {
+    const isPositive = value > 0;
+
+    return (
+        <Text status={isPositive ? 'positive' : 'negative'}>
+            {isPositive ? '↗ +' : '↘ '}
+            {value.toFixed(2)}
+            {isDefined(suffix) && ` ${suffix}`}
+        </Text>
+    );
+}
+
+function CycleTooltip({ active, payload }: TooltipProps) {
     const strings = useTranslation(i18n);
     const cycleData = payload?.[0]?.payload;
     if (!active || isNotDefined(cycleData)) {
@@ -67,124 +116,49 @@ function CustomTooltip({ active, payload }: TooltipProps) {
     }
 
     const ratingChange = cycleData.ratingChange ?? 0;
-    const isPositiveRating = ratingChange > 0;
 
     return (
-        <div
-            className={styles.tooltip}
-            aria-label={resolveToString(
-                strings.analysisTooltipLabel,
-                { cycle: cycleData.cycle },
-            )}
-        >
-            <p className={styles.tooltipTitle}>{cycleData?.cycle || ''}</p>
-            <div className={styles.tooltipContent}>
-                <div className={styles.tooltipMetric}>
-                    <div className={styles.tooltipItem}>
-                        <span>
-                            {resolveToString(
-                                strings.analysisNsCountTooltipLabel,
-                                { count: cycleData.totalNS },
-                            )}
-                        </span>
-                    </div>
-                    <div className={styles.tooltipItem}>
-                        <div
-                            className={styles.legendMarker}
-                            style={{ backgroundColor: COLORS.primary }}
-                        />
-                        <span>
-                            {resolveToString(
-                                strings.analysisTooltipCompletedLabel,
-                                { count: cycleData?.completed ?? 0 },
-                            )}
-                        </span>
-                    </div>
-                </div>
-
-                {(cycleData?.inProgress ?? 0) > 0 && (
-                    <div className={styles.tooltipItem}>
-                        <div
-                            className={styles.legendMarker}
-                            style={{ backgroundColor: COLORS.primaryLight }}
-                        />
-                        <span>
-                            {resolveToString(
-                                strings.analysisTooltipProgressLabel,
-                                { count: cycleData?.inProgress ?? 0 },
-                            )}
-                        </span>
-                    </div>
+        <Card>
+            <Text variant="strong">{cycleData.cycle}</Text>
+            <Text>
+                {resolveToString(
+                    strings.analysisNsCountTooltipLabel,
+                    { count: cycleData.totalNS },
                 )}
-
-                <div className={`${styles.tooltipMetric} ${styles.tooltipDivider}`}>
-                    <div className={styles.tooltipItem}>
-                        <div
-                            className={styles.legendLine}
-                            style={{ backgroundColor: COLORS.accent }}
-                        />
-                        <span>
-                            {`${strings.analysisPerRatingLabel}: ${cycleData?.rating?.toFixed(2) ?? '-'}`}
-                        </span>
-                    </div>
-                    {ratingChange !== 0 && (
-                        <div
-                            className={
-                                `${styles.tooltipChange} ${
-                                    isPositiveRating
-                                        ? styles.tooltipChangePositive
-                                        : styles.tooltipChangeNegative
-                                }`
-                            }
-                            aria-label={resolveToString(
-                                strings.analysisRatingChangeLabel,
-                                { value: ratingChange.toFixed(2) },
-                            )}
-                        >
-                            {isPositiveRating ? '↗' : '↘'}
-                            <span>
-                                {isPositiveRating ? '+' : ''}
-                                {ratingChange.toFixed(2)}
-                                {' '}
-                                {strings.analysisPointsLabel}
-                            </span>
-                        </div>
-                    )}
-                </div>
-            </div>
-        </div>
-    );
-}
-
-function CustomLegend() {
-    const strings = useTranslation(i18n);
-    return (
-        <div className={styles.legend}>
-            <div className={styles.legendItem}>
-                <div
-                    className={styles.legendMarker}
-                    style={{ backgroundColor: COLORS.primary }}
-                />
-                <span>{strings.analysisLegendCompletedLabel}</span>
-            </div>
-            <div className={styles.legendItem}>
-                <div
-                    className={styles.legendMarker}
-                    style={{ backgroundColor: COLORS.primaryLight }}
-                />
-                <span>{strings.analysisLegendProgressLabel}</span>
-            </div>
-            <div className={styles.legendItem}>
-                <div
-                    className={styles.legendLine}
-                    style={{ backgroundColor: COLORS.accent }}
-                />
-                <span>{strings.analysisLegendAverageLabel}</span>
-            </div>
-            <InfoPopup
-                description={strings.analysisCycleExplanation}
+            </Text>
+            <LegendItem
+                color={COLORS.primary}
+                label={resolveToString(
+                    strings.analysisTooltipCompletedLabel,
+                    { count: cycleData.completed ?? 0 },
+                )}
             />
-        </div>
+            {(cycleData.inProgress ?? 0) > 0 && (
+                <LegendItem
+                    color={COLORS.primaryLight}
+                    label={resolveToString(
+                        strings.analysisTooltipProgressLabel,
+                        { count: cycleData.inProgress },
+                    )}
+                />
+            )}
+            <LegendItem
+                color={COLORS.accent}
+                label={(
+                    <>
+                        {strings.analysisPerRatingLabel}
+                        {': '}
+                        {formatRating(cycleData.rating)}
+                    </>
+                )}
+            />
+            {ratingChange !== 0 && (
+                <RatingChangeText
+                    value={ratingChange}
+                    suffix={strings.analysisPointsLabel}
+                />
+            )}
+        </Card>
     );
 }
 
@@ -196,223 +170,271 @@ function PERAnalysis({
 }: Props) {
     const strings = useTranslation(i18n);
 
+    const legendData: LegendData[] = [
+        {
+            key: 'completed',
+            label: strings.analysisLegendCompletedLabel,
+            color: COLORS.primary,
+        },
+        {
+            key: 'inProgress',
+            label: strings.analysisLegendProgressLabel,
+            color: COLORS.primaryLight,
+        },
+        {
+            key: 'rating',
+            label: strings.analysisLegendAverageLabel,
+            color: COLORS.accent,
+        },
+    ];
+
+    const cycleCells = chartData.cycles.map((cycleData) => (
+        <Cell
+            key={cycleData.cycleNumber}
+            fillOpacity={isDefined(activeCycle) && cycleData.cycleNumber !== activeCycle
+                ? UNCHOSEN_CYCLE_OPACITY
+                : 1}
+        />
+    ));
+
+    const cycleLabelSelector = (cycleData: PERCycleData) => {
+        const nsCount = (cycleData.completed ?? 0) + (cycleData.inProgress ?? 0);
+
+        return (
+            <ListView
+                layout="block"
+                spacing="2xs"
+            >
+                <Text textSize="sm">{cycleData.cycle}</Text>
+                <span>
+                    <Text
+                        variant="strong"
+                        textSize="xl"
+                    >
+                        {nsCount}
+                    </Text>
+                    {' '}
+                    <Text
+                        variant="light"
+                        textSize="sm"
+                    >
+                        {strings.analysisNsUnitLabel}
+                    </Text>
+                </span>
+            </ListView>
+        );
+    };
+    const cycleDescriptionSelector = (cycleData: PERCycleData) => {
+        const isFirstCycle = chartData.cycles.indexOf(cycleData) === 0;
+        const showRatingChange = !isFirstCycle && (cycleData.ratingChange ?? 0) !== 0;
+
+        return (
+            <Text textSize="sm">
+                {strings.analysisPerRatingLabel}
+                {' '}
+                <Text variant="strong">{formatRating(cycleData.rating)}</Text>
+                {showRatingChange && (
+                    <>
+                        {' '}
+                        <RatingChangeText value={cycleData.ratingChange} />
+                    </>
+                )}
+            </Text>
+        );
+    };
+
     return (
-        <div
-            className={styles.container}
-            aria-label={strings.analysisContainerLabel}
+        <ListView
+            layout="block"
+            spacing="lg"
         >
-            <div className={styles.card}>
-                <div className={styles.cardContent}>
-                    <div className={styles.header}>
-                        <div className={styles.headerMetric}>
-                            <h2 className={styles.title}>
-                                {strings.analysisAssessmentCountLabel}
-                                <span className={styles.totalNumber}>
-                                    {' '}
-                                    {summary.totalAssessments}
-                                </span>
-                            </h2>
-                            <span className={styles.subtitle}>
-                                {strings.analysisProcessCycleIterationsLabel}
-                                {' '}
-                                {chartData.total_cycles}
-                            </span>
-                        </div>
-                        <div className={styles.headerMetric}>
-                            <h2 className={styles.title}>
-                                {strings.analysisLegendAverageLabel}
-                                <span className={styles.totalNumber}>
-                                    {' '}
-                                    {summary.averageRating.toFixed(2)}
-                                </span>
-                            </h2>
-                            <span className={styles.subtitle}>
-                                {strings.analysisAverageRatingLabel}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div
-                        className={styles.chartContainer}
-                        aria-label={strings.analysisChartLabel}
-                    >
-                        <ResponsiveContainer>
-                            <ComposedChart
-                                data={chartData.cycles}
-                                margin={{
-                                    top: 10,
-                                    right: 10,
-                                    left: 10,
-                                    bottom: 0,
+            <ListView
+                layout="grid"
+                layoutOptions={{
+                    numPreferredColumns: 2,
+                    minColumnSize: 'sm',
+                }}
+            >
+                <ListView
+                    layout="block"
+                    spacing="3xs"
+                >
+                    <KeyFigure
+                        value={summary.totalAssessments}
+                        label={strings.analysisAssessmentCountLabel}
+                        textSize="2xl"
+                    />
+                    <Text variant="light">
+                        {strings.analysisProcessCycleIterationsLabel}
+                        {' '}
+                        {chartData.total_cycles}
+                    </Text>
+                </ListView>
+                <ListView
+                    layout="block"
+                    spacing="3xs"
+                >
+                    <KeyFigure
+                        value={summary.averageRating}
+                        label={strings.analysisLegendAverageLabel}
+                        formatOptions={{ maximumFractionDigits: 2 }}
+                        textSize="2xl"
+                    />
+                    <Text variant="light">
+                        {strings.analysisAverageRatingLabel}
+                    </Text>
+                </ListView>
+            </ListView>
+            <ListView
+                layout="block"
+                spacing="sm"
+            >
+                <div
+                    className={styles.chart}
+                    role="figure"
+                    aria-label={strings.analysisChartLabel}
+                >
+                    <ResponsiveContainer>
+                        <ComposedChart
+                            data={chartData.cycles}
+                            margin={{
+                                top: 10,
+                                right: 10,
+                                left: 10,
+                                bottom: 0,
+                            }}
+                            barSize={100}
+                        >
+                            <CartesianGrid
+                                vertical={false}
+                                stroke={COLORS.axis}
+                                strokeDasharray="4 4"
+                                strokeOpacity={0.5}
+                            />
+                            <XAxis
+                                dataKey="cycle"
+                                axisLine={{ stroke: COLORS.axis }}
+                                tickLine={false}
+                                dy={10}
+                                height={50}
+                                fontSize={12}
+                            />
+                            <YAxis
+                                yAxisId="left"
+                                axisLine={{ stroke: COLORS.axis }}
+                                tickLine={false}
+                                dx={-10}
+                                fontSize={12}
+                                label={{
+                                    value: strings.analysisAxisNsCountLabel,
+                                    angle: -90,
+                                    position: 'insideLeft',
+                                    offset: 0,
+                                    dy: -52,
+                                    style: { fontSize: '12px', fill: COLORS.textLight },
                                 }}
-                                barSize={100}
+                            />
+                            <YAxis
+                                yAxisId="right"
+                                orientation="right"
+                                domain={[0, 5]}
+                                tickCount={6}
+                                axisLine={{ stroke: COLORS.axis }}
+                                tickLine={false}
+                                dx={10}
+                                fontSize={12}
+                                label={{
+                                    value: strings.analysisAxisRatingLabel,
+                                    angle: 90,
+                                    dy: 22,
+                                    position: 'insideRight',
+                                    offset: 0,
+                                    style: { fontSize: '12px', fill: COLORS.textLight },
+                                }}
+                            />
+                            <Tooltip
+                                content={<CycleTooltip />}
+                                cursor={false}
+                                wrapperStyle={{ outline: 'none' }}
+                            />
+                            <Bar
+                                yAxisId="left"
+                                dataKey="inProgress"
+                                stackId="a"
+                                fill={COLORS.primaryLight}
+                                radius={[0, 0, 0, 0]}
+                                // NOTE: recharts passes the bar data first, not the event
+                                onClick={(entry) => (
+                                    onCycleClick?.(entry.payload.cycleNumber)
+                                )}
+                                cursor="pointer"
                             >
-                                <XAxis
-                                    dataKey="cycle"
-                                    axisLine={false}
-                                    tickLine={false}
-                                    dy={10}
-                                    height={50}
-                                    fontSize={12}
-                                />
-                                <YAxis
-                                    yAxisId="left"
-                                    axisLine={false}
-                                    tickLine={false}
-                                    dx={-10}
-                                    fontSize={12}
-                                    label={{
-                                        value: strings.analysisAxisNsCountLabel,
-                                        angle: -90,
-                                        position: 'insideLeft',
-                                        offset: 0,
-                                        dy: -52,
-                                        style: { fontSize: '12px', fill: COLORS.textLight },
-                                    }}
-                                />
-                                <YAxis
-                                    yAxisId="right"
-                                    orientation="right"
-                                    domain={[0, 5]}
-                                    tickCount={6}
-                                    axisLine={false}
-                                    tickLine={false}
-                                    dx={10}
-                                    fontSize={12}
-                                    label={{
-                                        value: strings.analysisAxisRatingLabel,
-                                        angle: 90,
-                                        dy: 22,
-                                        position: 'insideRight',
-                                        offset: 0,
-                                        style: { fontSize: '12px', fill: COLORS.textLight },
-                                    }}
-                                />
-                                <Tooltip
-                                    content={<CustomTooltip />}
-                                    cursor={false}
-                                    wrapperStyle={{
-                                        filter: 'none',
-                                        WebkitFilter: 'none',
-                                        boxShadow: 'none',
-                                        outline: 'none',
-                                    }}
-                                    contentStyle={{
-                                        filter: 'none',
-                                        WebkitFilter: 'none',
-                                        boxShadow: 'none',
-                                    }}
-                                />
-                                <Legend content={<CustomLegend />} />
-                                <Bar
-                                    yAxisId="left"
-                                    dataKey="inProgress"
-                                    stackId="a"
-                                    fill={COLORS.primaryLight}
-                                    radius={[0, 0, 0, 0]}
-                                    // NOTE: recharts passes the bar data first, not the event
-                                    onClick={(entry) => (
-                                        onCycleClick?.(entry.payload.cycleNumber)
-                                    )}
-                                    className={styles.bar}
-                                    cursor="pointer"
-                                />
-                                <Bar
-                                    yAxisId="left"
-                                    dataKey="completed"
-                                    stackId="a"
-                                    fill={COLORS.primary}
-                                    radius={[4, 4, 0, 0]}
-                                    // NOTE: recharts passes the bar data first, not the event
-                                    onClick={(entry) => (
-                                        onCycleClick?.(entry.payload.cycleNumber)
-                                    )}
-                                    className={styles.bar}
-                                    cursor="pointer"
-                                />
-                                <Line
-                                    yAxisId="right"
-                                    type="monotone"
-                                    dataKey="rating"
-                                    stroke={COLORS.accent}
-                                    strokeWidth={2}
-                                    dot={{
-                                        r: 4,
-                                        fill: COLORS.accentLight,
-                                        stroke: COLORS.accent,
-                                        strokeWidth: 2,
-                                    }}
-                                    activeDot={{ r: 6 }}
-                                />
-                            </ComposedChart>
-                        </ResponsiveContainer>
-                    </div>
+                                {cycleCells}
+                            </Bar>
+                            <Bar
+                                yAxisId="left"
+                                dataKey="completed"
+                                stackId="a"
+                                fill={COLORS.primary}
+                                radius={[4, 4, 0, 0]}
+                                // NOTE: recharts passes the bar data first, not the event
+                                onClick={(entry) => (
+                                    onCycleClick?.(entry.payload.cycleNumber)
+                                )}
+                                cursor="pointer"
+                            >
+                                {cycleCells}
+                            </Bar>
+                            <Line
+                                yAxisId="right"
+                                type="monotone"
+                                dataKey="rating"
+                                stroke={COLORS.accent}
+                                strokeWidth={2}
+                                dot={{
+                                    r: 4,
+                                    fill: COLORS.accentLight,
+                                    stroke: COLORS.accent,
+                                    strokeWidth: 2,
+                                }}
+                                activeDot={{ r: 6 }}
+                            />
+                        </ComposedChart>
+                    </ResponsiveContainer>
                 </div>
-            </div>
-
-            <div className={styles.summaryGrid}>
-                {chartData.cycles.map((cycleData, index) => (
-                    <button
-                        type="button"
-                        key={`cycle-${cycleData.cycleNumber}`}
-                        onClick={() => onCycleClick?.(cycleData.cycleNumber)}
-                        className={_cs(
-                            styles.summaryCard,
-                            activeCycle === cycleData.cycleNumber && styles.active,
-                        )}
-                        aria-pressed={activeCycle === cycleData.cycleNumber}
-                    >
-                        <div className={styles.metricsRow}>
-                            <div className={styles.metricGroup}>
-                                <span className={styles.metricLabel}>{cycleData?.cycle || ''}</span>
-                                <div className={styles.metricValue}>
-                                    <span className={styles.nsCount}>
-                                        {(cycleData?.completed ?? 0) + (cycleData?.inProgress ?? 0)}
-                                    </span>
-                                    <span className={styles.nsUnit}>
-                                        {strings.analysisNsUnitLabel}
-                                    </span>
-                                </div>
-                            </div>
-                            <div className={styles.metricGroup}>
-                                <span className={styles.metricLabel}>
-                                    {strings.analysisPerRatingLabel}
-                                </span>
-                                <div className={styles.ratingGroup}>
-                                    <span className={styles.ratingValue}>
-                                        {cycleData?.rating?.toFixed(2) ?? '-'}
-                                    </span>
-                                    {(cycleData?.ratingChange ?? 0) > 0 && index > 0 && (
-                                        <span
-                                            className={styles.ratingChange}
-                                            aria-label={resolveToString(
-                                                strings.analysisRatingChangeLabel,
-                                                { value: cycleData.ratingChange.toFixed(2) },
-                                            )}
-                                        >
-                                            ↗ +
-                                            {cycleData?.ratingChange?.toFixed(2)}
-                                        </span>
-                                    )}
-                                    {(cycleData?.ratingChange ?? 0) < 0 && index > 0 && (
-                                        <span
-                                            className={styles.ratingChange}
-                                            aria-label={resolveToString(
-                                                strings.analysisRatingChangeLabel,
-                                                { value: cycleData.ratingChange.toFixed(2) },
-                                            )}
-                                        >
-                                            ↘
-                                            {cycleData?.ratingChange?.toFixed(2)}
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    </button>
-                ))}
-            </div>
-        </div>
+                <ListView
+                    layout="inline"
+                    spacing="sm"
+                >
+                    <Legend
+                        items={legendData}
+                        keySelector={legendKeySelector}
+                        labelSelector={legendLabelSelector}
+                        colorSelector={legendColorSelector}
+                    />
+                    <MoreInfo>
+                        {strings.analysisCycleExplanation}
+                    </MoreInfo>
+                </ListView>
+            </ListView>
+            <RadioInput
+                name={undefined}
+                ariaLabel={strings.analysisCycleFilterLabel}
+                options={chartData.cycles}
+                keySelector={cycleKeySelector}
+                labelSelector={cycleLabelSelector}
+                descriptionSelector={cycleDescriptionSelector}
+                value={activeCycle}
+                onChange={(cycle) => onCycleClick?.(cycle)}
+                withDeselect
+                variant="card"
+                layout="grid"
+                layoutOptions={{
+                    numPreferredColumns: 4,
+                    minColumnSize: 'sm',
+                }}
+            />
+        </ListView>
     );
 }
 

@@ -1,11 +1,7 @@
 import { useMemo } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import {
-    LegendItem,
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Legend } from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -20,6 +16,7 @@ import type { FillLayer } from 'mapbox-gl';
 
 import BaseMap from '#components/domain/BaseMap';
 import GoMapContainer from '#components/GoMapContainer';
+import MapLayout from '#components/next/MapLayout';
 import useCountryRaw from '#hooks/domain/useCountryRaw';
 import {
     COLOR_LIGHT_GREY,
@@ -39,6 +36,22 @@ const COLOR_SEVERITY_SEVERE = '#344b67';
 const SEVERITY_LOW = 2;
 const SEVERITY_MEDIUM = 5;
 const SEVERITY_HIGH = 10;
+
+interface LegendOption {
+    key: string;
+    label: string;
+    color: string;
+}
+
+function legendKeySelector(option: LegendOption) {
+    return option.key;
+}
+function legendLabelSelector(option: LegendOption) {
+    return option.label;
+}
+function legendColorSelector(option: LegendOption) {
+    return option.color;
+}
 
 function getEmergencyCountryIdList(emergency: EmergencyOutletContext['emergencyResponse']) {
     return unique(emergency?.countries.map((country) => country.id).filter(isDefined) ?? []);
@@ -141,10 +154,27 @@ function ActivitiesMap(props: Props) {
         [emergencyProjectCountByDistrictList],
     );
 
+    const legendOptions: LegendOption[] = [
+        { key: 'low', label: strings.severityLow, color: COLOR_SEVERITY_LOW },
+        { key: 'medium', label: strings.severityMedium, color: COLOR_SEVERITY_MEDIUM },
+        { key: 'high', label: strings.severityHigh, color: COLOR_SEVERITY_HIGH },
+        { key: 'severe', label: strings.severitySevere, color: COLOR_SEVERITY_SEVERE },
+    ];
+
     return (
-        <ListView
-            layout="grid"
-            withSidebar
+        <MapLayout
+            sidebar={sidebarContent}
+            footer={(
+                <Legend
+                    label={strings.numberOfProjects}
+                    items={legendOptions}
+                    keySelector={legendKeySelector}
+                    labelSelector={legendLabelSelector}
+                    colorSelector={legendColorSelector}
+                    surface="contrast"
+                    layout="inline"
+                />
+            )}
         >
             <BaseMap
                 baseLayers={(
@@ -160,37 +190,7 @@ function ActivitiesMap(props: Props) {
                     </>
                 )}
             >
-                <GoMapContainer
-                    title="Response Activity Map"
-                    footer={(
-                        <TextOutput
-                            label={strings.numberOfProjects}
-                            value={(
-                                <ListView
-                                    spacing="sm"
-                                    withSpacingOpticalCorrection
-                                >
-                                    <LegendItem
-                                        color={COLOR_SEVERITY_LOW}
-                                        label={strings.severityLow}
-                                    />
-                                    <LegendItem
-                                        color={COLOR_SEVERITY_MEDIUM}
-                                        label={strings.severityMedium}
-                                    />
-                                    <LegendItem
-                                        color={COLOR_SEVERITY_HIGH}
-                                        label={strings.severityHigh}
-                                    />
-                                    <LegendItem
-                                        color={COLOR_SEVERITY_SEVERE}
-                                        label={strings.severitySevere}
-                                    />
-                                </ListView>
-                            )}
-                        />
-                    )}
-                />
+                <GoMapContainer title="Response Activity Map" />
                 {isDefined(bounds) && (
                     <MapBounds
                         duration={DURATION_MAP_ZOOM}
@@ -199,8 +199,7 @@ function ActivitiesMap(props: Props) {
                     />
                 )}
             </BaseMap>
-            {sidebarContent}
-        </ListView>
+        </MapLayout>
     );
 }
 

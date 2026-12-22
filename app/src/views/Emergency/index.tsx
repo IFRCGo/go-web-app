@@ -8,21 +8,18 @@ import {
     useParams,
 } from 'react-router-dom';
 import { PencilFillIcon } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Breadcrumbs,
     Button,
-    ButtonLayout,
-    Container,
-    InlineLayout,
-    KeyFigure,
-    Label,
+    Card,
+    KeyFigureCard,
     ListView,
     Message,
     NavigationTabList,
-    NumberOutput,
-    ProgressBar,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Tag,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     getPercentage,
     resolveToString,
@@ -35,9 +32,9 @@ import {
 } from '@togglecorp/fujs';
 
 import EmergencyOperationType from '#components/domain/EmergencyOperationType';
-import Link from '#components/Link';
-import NavigationTab from '#components/NavigationTab';
-import Page from '#components/Page';
+import Link from '#components/next/Link';
+import NavigationTab from '#components/next/NavigationTab';
+import Page from '#components/next/Page';
 import { adminUrl } from '#config';
 import DomainContext from '#contexts/domain';
 import useAuth from '#hooks/domain/useAuth';
@@ -259,13 +256,12 @@ export function Component() {
         && emergencyResponse.response_activity_count > 0;
 
     if (isDefined(emergencyResponseError)) {
-        // FIXME: we need to implement error display in Page itself
         return (
             <Page title={pageTitle}>
                 <Message
-                    errored
-                    erroredTitle={strings.emergencyLoadFailureTitle}
-                    erroredDescription={emergencyResponseError.value.messageForNotification}
+                    status="negative"
+                    heading={strings.emergencyLoadFailureTitle}
+                    description={emergencyResponseError.value.messageForNotification}
                 />
             </Page>
         );
@@ -276,31 +272,23 @@ export function Component() {
         ?? emergencyResponse?.dref?.operational_update_details?.cover_image_file?.file
         ?? emergencyResponse?.dref?.cover_image_file?.file;
 
-    const withBackgroundImage = isTruthyString(headerBackgroundUrl);
+    const isEmergencyAppeal = operationType === 'emergency-appeal';
 
     return (
         <Page
             title={pageTitle}
-            breadCrumbs={(
-                <Breadcrumbs
-                    colorVariant={withBackgroundImage ? 'text-on-dark' : undefined}
-                >
-                    <Link
-                        to="home"
-                        colorVariant={withBackgroundImage ? 'text-on-dark' : undefined}
-                    >
+            lastUpdated={emergencyResponse?.updated_at}
+            breadcrumbs={(
+                <Breadcrumbs>
+                    <Link to="home">
                         {strings.home}
                     </Link>
-                    <Link
-                        to="emergencies"
-                        colorVariant={withBackgroundImage ? 'text-on-dark' : undefined}
-                    >
+                    <Link to="emergencies">
                         {strings.emergencies}
                     </Link>
                     <Link
                         to="emergencyOverview"
                         urlParams={{ emergencyId }}
-                        colorVariant={withBackgroundImage ? 'text-on-dark' : undefined}
                     >
                         {emergencyResponse?.name}
                     </Link>
@@ -324,8 +312,7 @@ export function Component() {
                         <Link
                             external
                             href={resolveUrl(adminUrl, `api/event/${emergencyId}/change/`)}
-                            colorVariant="primary"
-                            styleVariant="outline"
+                            variant="secondary"
                             before={<PencilFillIcon />}
                             disabled={isPending}
                         >
@@ -335,20 +322,18 @@ export function Component() {
                 </>
             )}
             heading={emergencyResponse?.name ?? '--'}
-            headingColorVariant={withBackgroundImage ? 'text-on-dark' : undefined}
             description={(
                 <ListView
                     layout="block"
-                    withCenteredContents
+                    layoutOptions={{ align: 'center' }}
                 >
-                    <ListView withWrap>
+                    <ListView layoutOptions={{ wrap: true }}>
                         <Link
                             to="regionsLayout"
                             urlParams={{
                                 regionId: region?.id,
                             }}
                             withLinkIcon
-                            colorVariant={withBackgroundImage ? 'text-on-dark' : undefined}
                         >
                             {region?.region_name}
                         </Link>
@@ -358,21 +343,15 @@ export function Component() {
                                 countryId: country?.id,
                             }}
                             withLinkIcon
-                            colorVariant={withBackgroundImage ? 'text-on-dark' : undefined}
                         >
                             {country?.name}
                         </Link>
                     </ListView>
                     {emergencyResponse?.stage === STAGE_FINAL_REPORT && (
-                        <ButtonLayout
-                            colorVariant="secondary"
-                            styleVariant="filled"
-                            textSize="sm"
-                            readOnly
-                            spacingOffset={-2}
-                        >
-                            {strings.emergencyOperationEnded}
-                        </ButtonLayout>
+                        <Tag
+                            label={strings.emergencyOperationEnded}
+                            variant="primary"
+                        />
                     )}
                 </ListView>
             )}
@@ -381,157 +360,124 @@ export function Component() {
                 && (
                     <ListView
                         layout="grid"
-                        numPreferredGridColumns={3}
+                        layoutOptions={{ numPreferredColumns: 3 }}
                     >
-                        <Container
-                            withPadding
-                            withShadow
-                            withBackground
-                        >
-                            <ListView withSpaceBetweenContents>
-                                <Label>
+                        <Card>
+                            <ListView layoutOptions={{ align: 'between', wrap: true }}>
+                                <Text>
                                     {strings.operationTimelineLabel}
-                                </Label>
-                                <Label strong>
-                                    {isDefined(operationType) && (
+                                </Text>
+                                {isDefined(operationType) && (
+                                    <Text variant="strong">
                                         <EmergencyOperationType type={operationType} />
-                                    )}
-                                </Label>
+                                    </Text>
+                                )}
                             </ListView>
                             <TimelineProgressBar
                                 startDate={meta?.startDate}
                                 endDate={meta?.endDate}
                             />
-                        </Container>
-                        <Container
-                            withPadding
-                            withShadow
-                            withBackground
-                        >
-                            <Label>
-                                {operationType === 'emergency-appeal'
-                                    ? strings.emergencyFundingRequirementsLabel
-                                    : strings.emergencyFundingLabel}
-                            </Label>
-                            {operationType === 'emergency-appeal' && (
-                                <InlineLayout
-                                    after={(
-                                        <NumberOutput
-                                            value={getPercentage(
-                                                meta?.amountFunded,
-                                                meta?.amountRequested,
-                                            )}
-                                            suffix="%"
-                                        />
-                                    )}
-                                >
-                                    <ProgressBar
-                                        totalValue={meta?.amountRequested}
-                                        value={meta?.amountFunded}
-                                    />
-                                </InlineLayout>
-                            )}
-                            <ListView withCenteredContents>
-                                <KeyFigure
-                                    value={meta?.amountRequested}
-                                    valueType="number"
-                                    valueOptions={{ compact: true }}
-                                />
-                            </ListView>
-                        </Container>
-                        <Container
-                            withPadding
-                            withShadow
-                            withBackground
-                        >
-                            <Label>
-                                {strings.emergencyPeopleTargetedLabel}
-                            </Label>
-                            <ListView withCenteredContents>
-                                <KeyFigure
-                                    value={meta?.peopleTargeted}
-                                    valueType="number"
-                                    valueOptions={{ compact: true }}
-                                />
-                            </ListView>
-                        </Container>
+                        </Card>
+                        <KeyFigureCard
+                            value={meta?.amountRequested}
+                            format="compact"
+                            label={isEmergencyAppeal
+                                ? strings.emergencyFundingRequirementsLabel
+                                : strings.emergencyFundingLabel}
+                            progress={isEmergencyAppeal ? {
+                                value: getPercentage(
+                                    meta?.amountFunded,
+                                    meta?.amountRequested,
+                                ),
+                            } : undefined}
+                            withLabelFirst
+                        />
+                        <KeyFigureCard
+                            value={meta?.peopleTargeted}
+                            format="compact"
+                            label={strings.emergencyPeopleTargetedLabel}
+                            withLabelFirst
+                        />
                     </ListView>
                 )}
             contentOriginalLanguage={emergencyResponse?.translation_module_original_language}
-            headerBackground={withBackgroundImage && (
+            background={isTruthyString(headerBackgroundUrl) && (
                 <HeaderBackground
                     backgroundImageUrl={headerBackgroundUrl}
                 />
             )}
+            navigation={(
+                <NavigationTabList ariaLabel={strings.emergencyNavigationLabel}>
+                    <NavigationTab
+                        to="emergencyOverview"
+                        urlParams={{ emergencyId }}
+                    >
+                        {strings.emergencyTabDetails}
+                    </NavigationTab>
+                    {emergencyResponse?.stage === STAGE_FIELD_REPORT && (
+                        <NavigationTab
+                            to="emergencyActionsSummary"
+                            urlParams={{ emergencyId }}
+                        >
+                            {strings.emergencyTabActionsSummary}
+                        </NavigationTab>
+                    )}
+                    {(emergencyResponse?.stage === STAGE_DREF_APPLICATION
+                        || emergencyResponse?.stage === STAGE_OPERATIONAL_UPDATE
+                        || emergencyResponse?.stage === STAGE_FINAL_REPORT
+                    ) && (
+                        <NavigationTab
+                            to="emergencyOperationStrategy"
+                            urlParams={{ emergencyId }}
+                        >
+                            {strings.emergencyTabOperationStrategy}
+                        </NavigationTab>
+                    )}
+                    <NavigationTab
+                        to="emergencyDocuments"
+                        urlParams={{ emergencyId }}
+                    >
+                        {strings.emergencyTabReports}
+                    </NavigationTab>
+                    {showSurgeTab && emergencyResponse?.stage !== STAGE_FIELD_REPORT && (
+                        <NavigationTab
+                            to="emergencySurge"
+                            urlParams={{ emergencyId }}
+                        >
+                            {strings.emergencyTabSurge}
+                        </NavigationTab>
+                    )}
+                    {emergencyResponse?.stage === STAGE_EMERGENCY_APPEAL
+                        && hasResponseActivity && (
+                        <NavigationTab
+                            to="emergencyActivities"
+                            urlParams={{ emergencyId }}
+                        >
+                            {strings.emergencyTabActivities}
+                        </NavigationTab>
+                    )}
+                    <NavigationTab
+                        to="emergencyBackground"
+                        urlParams={{ emergencyId }}
+                    >
+                        {strings.emergencyTabBackground}
+                    </NavigationTab>
+                    {emergencyAdditionalTabs.map((tab) => (
+                        <NavigationTab
+                            key={tab.tabId}
+                            to="emergencyAdditionalInfo"
+                            urlParams={{
+                                emergencyId,
+                                tabId: tab.tabId,
+                            }}
+                            matchParam="tabId"
+                        >
+                            {tab.name}
+                        </NavigationTab>
+                    ))}
+                </NavigationTabList>
+            )}
         >
-            <NavigationTabList>
-                <NavigationTab
-                    to="emergencyOverview"
-                    urlParams={{ emergencyId }}
-                >
-                    {strings.emergencyTabDetails}
-                </NavigationTab>
-                {emergencyResponse?.stage === STAGE_FIELD_REPORT && (
-                    <NavigationTab
-                        to="emergencyActionsSummary"
-                        urlParams={{ emergencyId }}
-                    >
-                        {strings.emergencyTabActionsSummary}
-                    </NavigationTab>
-                )}
-                {(emergencyResponse?.stage === STAGE_DREF_APPLICATION
-                    || emergencyResponse?.stage === STAGE_OPERATIONAL_UPDATE
-                    || emergencyResponse?.stage === STAGE_FINAL_REPORT
-                ) && (
-                    <NavigationTab
-                        to="emergencyOperationStrategy"
-                        urlParams={{ emergencyId }}
-                    >
-                        {strings.emergencyTabOperationStrategy}
-                    </NavigationTab>
-                )}
-                <NavigationTab
-                    to="emergencyDocuments"
-                    urlParams={{ emergencyId }}
-                >
-                    {strings.emergencyTabReports}
-                </NavigationTab>
-                {showSurgeTab && emergencyResponse?.stage !== STAGE_FIELD_REPORT && (
-                    <NavigationTab
-                        to="emergencySurge"
-                        urlParams={{ emergencyId }}
-                    >
-                        {strings.emergencyTabSurge}
-                    </NavigationTab>
-                )}
-                {emergencyResponse?.stage === STAGE_EMERGENCY_APPEAL && hasResponseActivity && (
-                    <NavigationTab
-                        to="emergencyActivities"
-                        urlParams={{ emergencyId }}
-                    >
-                        {strings.emergencyTabActivities}
-                    </NavigationTab>
-                )}
-                <NavigationTab
-                    to="emergencyBackground"
-                    urlParams={{ emergencyId }}
-                >
-                    {strings.emergencyTabBackground}
-                </NavigationTab>
-                {emergencyAdditionalTabs.map((tab) => (
-                    <NavigationTab
-                        key={tab.tabId}
-                        to="emergencyAdditionalInfo"
-                        urlParams={{
-                            emergencyId,
-                            tabId: tab.tabId,
-                        }}
-                        matchParam="tabId"
-                    >
-                        {tab.name}
-                    </NavigationTab>
-                ))}
-            </NavigationTabList>
             <Outlet context={outletContext} />
         </Page>
     );

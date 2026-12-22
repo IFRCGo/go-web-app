@@ -1,9 +1,6 @@
 import { useCallback } from 'react';
 import { Doughnut } from 'react-chartjs-2';
-import {
-    _cs,
-    isDefined,
-} from '@togglecorp/fujs';
+import { isDefined } from '@togglecorp/fujs';
 import {
     ArcElement,
     Chart as ChartJS,
@@ -30,13 +27,8 @@ interface ChartDataItem {
 }
 
 interface Props {
-    className?: string;
     /** Array of data items to display in the chart */
     data: ChartDataItem[];
-    /** Height of the chart in pixels */
-    height?: number;
-    /** Width of the chart in pixels */
-    width?: number;
     /** Size of the donut hole as percentage or pixels */
     cutout?: string;
     /** Total circumference of the chart in degrees */
@@ -53,10 +45,6 @@ interface Props {
     animation?: boolean;
     /** Whether to show tooltips */
     tooltipEnabled?: boolean;
-    /** Primary text to display in center of donut */
-    centerText?: string | number;
-    /** Secondary text to display in center of donut */
-    centerTextSecondary?: string | number;
     /** Whether to maintain aspect ratio */
     maintainAspectRatio?: boolean;
     /** Whether chart should be responsive */
@@ -94,10 +82,7 @@ const adjustColor = (color: string, percent: number): string => {
 
 function PERDonutChart(props: Props) {
     const {
-        className,
         data,
-        height = 300,
-        width = 300,
         cutout = '50%',
         circumference = 360,
         rotation = -90,
@@ -106,8 +91,6 @@ function PERDonutChart(props: Props) {
         hoverOffset = 4,
         animation = true,
         tooltipEnabled = true,
-        centerText,
-        centerTextSecondary,
         maintainAspectRatio = false,
         responsive = true,
         hoverDarkenPercent = -5,
@@ -218,29 +201,11 @@ function PERDonutChart(props: Props) {
     };
 
     return (
-        <div className={_cs(styles.chartWrapper, className)}>
-            <div className={styles.chartContainer}>
-                <Doughnut
-                    data={chartData}
-                    options={options}
-                    height={height}
-                    width={width}
-                />
-                {(centerText || centerTextSecondary) && (
-                    <div className={styles.centerText}>
-                        {centerText && (
-                            <div className={styles.centerTextPrimary}>
-                                {centerText}
-                            </div>
-                        )}
-                        {centerTextSecondary && (
-                            <div className={styles.centerTextSecondary}>
-                                {centerTextSecondary}
-                            </div>
-                        )}
-                    </div>
-                )}
-            </div>
+        <div className={styles.chartContainer}>
+            <Doughnut
+                data={chartData}
+                options={options}
+            />
         </div>
     );
 }

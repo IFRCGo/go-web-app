@@ -2,18 +2,15 @@ import {
     useMemo,
     useState,
 } from 'react';
-import {
-    Button,
-    Container,
-    Description,
-    ExpandableContainer,
-    ListView,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    formatDate,
-    resolveToString,
-} from '@ifrc-go/ui/utils';
+    Button,
+    Card,
+    ListView,
+    Section,
+    TabPage,
+} from '@ifrc-go/ui/next';
+import { resolveToString } from '@ifrc-go/ui/utils';
 import { isDefined } from '@togglecorp/fujs';
 
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
@@ -29,7 +26,7 @@ import {
 } from '../data';
 import PERAnalysis from '../PERAnalysis';
 import PERRatingAnalysis from '../PERRatingAnalysis';
-import PERRegionToggle from '../PERRegionToggle';
+import PERRegionFilter from '../PERRegionFilter';
 import retryTemporaryFailure from '../retryTemporaryFailure';
 import {
     getPerformanceCycles,
@@ -106,77 +103,68 @@ function PERPerformanceDashboard() {
         }));
     };
 
-    const handleCycleClick = (cycle: number | null): void => {
-        updateFilter('cycle', cycle);
-    };
-
-    const handleRegionClick = (region: string | null): void => {
-        updateFilter('region', region as PerformanceFilterState['region']);
+    const handleCycleClick = (cycle: number | undefined): void => {
+        updateFilter('cycle', cycle ?? null);
     };
 
     return (
-        <Container
-            aria-label={strings.performanceContainerAriaLabel}
-            headerDescription={isDefined(lastUpdate) ? resolveToString(
-                strings.performanceLastUpdate,
-                { date: formatDate(lastUpdate) },
-            ) : undefined}
+        <TabPage
             pending={dashboardDataPending}
             errored={isDefined(dashboardDataError)}
-            errorMessage={strings.performanceFetchFailedError}
+            messages={{ errored: strings.performanceFetchFailedError }}
         >
-            <ListView layout="block">
-                <ExpandableContainer heading={strings.performanceAboutDashboard}>
-                    <Description>{strings.performanceHeaderDescription}</Description>
-                </ExpandableContainer>
-                <ListView
-                    layout="block"
-                    withBackground
-                    withPadding
-                >
-                    <PERRegionToggle
-                        activeRegion={activeFilters?.region}
-                        onRegionClick={handleRegionClick}
-                        regions={regionToggleData}
-                    />
-                    <Container
-                        heading={strings.overviewHeading}
-                        headerDescription={strings.overviewDescription}
-                        withHeaderBorder
-                        headerActions={(
-                            activeFilters.region !== null || activeFilters.cycle !== null
-                        ) && (
-                            <Button
-                                name={undefined}
-                                onClick={() => setActiveFilters({ ...EMPTY_FILTERS, cycle: null })}
-                            >
-                                {strings.performanceClearAllFilters}
-                            </Button>
-                        )}
-                    >
-                        <PERAnalysis
-                            data={cycleChartData}
-                            summary={{
-                                averageRating: ratings.overallRating.rating,
-                                totalAssessments,
-                            }}
-                            onCycleClick={handleCycleClick}
-                            activeCycle={activeFilters.cycle ?? undefined}
-                        />
-                    </Container>
-                    <Container
-                        heading={strings.globalRatingsHeading}
-                        withHeaderBorder
-                    >
-                        <PERRatingAnalysis
-                            overallRating={ratings.overallRating}
-                            areaData={ratings.areaData}
-                            componentData={ratings.componentData}
-                        />
-                    </Container>
-                </ListView>
+            <Section
+                description={strings.performanceHeaderDescription}
+                lastUpdated={lastUpdate}
+                withCenteredHeader
+            />
+            <ListView
+                layout="inline"
+                layoutOptions={{ align: 'center' }}
+            >
+                <PERRegionFilter
+                    regions={regionToggleData}
+                    value={activeFilters.region}
+                    onChange={(region) => setActiveFilters((prev) => ({ ...prev, region }))}
+                />
             </ListView>
-        </Container>
+            <ListView
+                layout="block"
+                spacing="xl"
+                layoutOptions={{ withoutSpacingOpticalCorrection: true }}
+            >
+                <Card
+                    heading={strings.overviewHeading}
+                    description={strings.overviewDescription}
+                    actions={isDefined(activeFilters.cycle) ? (
+                        <Button
+                            name={undefined}
+                            onClick={() => updateFilter('cycle', null)}
+                            variant="tertiary"
+                        >
+                            {strings.performanceClearFilter}
+                        </Button>
+                    ) : undefined}
+                >
+                    <PERAnalysis
+                        data={cycleChartData}
+                        summary={{
+                            averageRating: ratings.overallRating.rating,
+                            totalAssessments,
+                        }}
+                        onCycleClick={handleCycleClick}
+                        activeCycle={activeFilters.cycle ?? undefined}
+                    />
+                </Card>
+                <Card heading={strings.globalRatingsHeading}>
+                    <PERRatingAnalysis
+                        overallRating={ratings.overallRating}
+                        areaData={ratings.areaData}
+                        componentData={ratings.componentData}
+                    />
+                </Card>
+            </ListView>
+        </TabPage>
     );
 }
 

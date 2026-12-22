@@ -1,17 +1,20 @@
 import { useMemo } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Container,
-    ExpandableContainer,
-    HtmlOutput,
-    InputSection,
+    Description,
+    ExpandableSection,
+    FieldGroup,
+    FormSection,
+    Heading,
+    HtmlDisplay,
     ListView,
     SelectInput,
     TextArea,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { numericIdSelector } from '@ifrc-go/ui/utils';
 import {
     compareNumber,
+    isDefined,
     isFalsyString,
     isNotDefined,
     listToGroupList,
@@ -21,12 +24,12 @@ import {
 import {
     type Error,
     getErrorObject,
+    getErrorString,
     type SetValueArg,
     useFormArray,
     useFormObject,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
 import {
     type GoApiResponse,
     type ListResponseItem,
@@ -65,7 +68,6 @@ function ratingLabelSelector(option: RatingOption) {
 }
 
 interface Props {
-    className?: string;
     component: PerFormComponent;
     questions: PerFormQuestion[] | undefined;
     onChange: (value: SetValueArg<Value>, index: number | undefined) => void;
@@ -84,7 +86,6 @@ interface Props {
 
 function ComponentInput(props: Props) {
     const {
-        className,
         onChange,
         index,
         value,
@@ -177,53 +178,83 @@ function ComponentInput(props: Props) {
 
     if (component.is_parent) {
         return (
-            <Container
-                className={className}
-                key={component.id}
-                heading={getComponentTitle(component)}
+            <ListView
+                layout="block"
+                spacing="xs"
             >
-                {component.description}
-            </Container>
+                <Heading>
+                    {getComponentTitle(component)}
+                </Heading>
+                <Description>
+                    {component.description}
+                </Description>
+            </ListView>
         );
     }
 
+    const componentErrorMessage = getErrorString(formError);
+    const questionErrorMessage = getErrorString(error?.question_responses);
+
+    const considerations = [
+        {
+            key: 'epi_considerations',
+            enabled: epi_considerations,
+            heading: strings.epiConsiderationTitle,
+            guidance: component.epi_considerations_guidance,
+        },
+        {
+            key: 'urban_considerations',
+            enabled: urban_considerations,
+            heading: strings.urbanConsiderationTitle,
+            guidance: component.urban_considerations_guidance,
+        },
+        {
+            key: 'climate_environmental_considerations',
+            enabled: climate_environmental_considerations,
+            heading: strings.environmentConsiderationTitle,
+            guidance: component.climate_environmental_considerations_guidance,
+        },
+        {
+            key: 'migration_considerations',
+            enabled: migration_considerations,
+            heading: strings.migrationConsiderationTitle,
+            guidance: component.migration_considerations_guidance,
+        },
+    ] as const;
+
     return (
-        <ExpandableContainer
-            className={className}
-            key={component.id}
+        <ExpandableSection
             heading={getComponentTitle(component)}
-            headerDescription={component.description}
-            withLargeBreakpointInHeader
-            headerActions={(
+            description={component.description}
+            actions={(
                 <SelectInput
-                    readOnly={readOnly}
                     name="rating"
+                    ariaLabel={strings.ratingLabel}
                     value={value?.rating}
-                    error={error?.rating}
+                    error={getErrorString(error?.rating)}
                     onChange={setFieldValue}
                     placeholder={readOnly
                         ? strings.placeholderReviewedRating
                         : strings.placeholderSelectRating}
                     options={ratingOptions}
-                    disabled={disabled}
                     keySelector={numericIdSelector}
-                    spacing="sm"
                     labelSelector={ratingLabelSelector}
+                    disabled={disabled}
+                    readOnly={readOnly}
                 />
             )}
-            withToggleButtonOnFooter
-            withoutWrapInFooter
             initiallyExpanded
-            withBackground
-            withPadding
-            spacing="lg"
         >
-            <ListView
-                layout="block"
-                spacing="lg"
+            <FormSection
+                disabled={disabled}
+                readOnly={readOnly}
             >
-                <NonFieldError error={error} />
-                <NonFieldError error={questionInputError} />
+                {isDefined(componentErrorMessage) && (
+                    <Description status="negative">{componentErrorMessage}</Description>
+                )}
+                {isDefined(questionErrorMessage) && (
+                    <Description status="negative">{questionErrorMessage}</Description>
+                )}
                 {groupedQuestionList?.map(
                     ({ groupId, questionsInGroup }) => {
                         const questionItemList = questionsInGroup.map(
@@ -236,8 +267,6 @@ function ComponentInput(props: Props) {
                                     value={questionResponseMapping[question.id]?.value}
                                     error={questionInputError?.[question.id]}
                                     onChange={setQuestionValue}
-                                    disabled={disabled}
-                                    readOnly={readOnly}
                                 />
                             ),
                         );
@@ -257,109 +286,46 @@ function ComponentInput(props: Props) {
                         }
 
                         return (
-                            <Container
+                            <FormSection
                                 key={groupId}
                                 heading={groupDetails.title}
                             >
-                                <ListView
-                                    layout="block"
-                                    spacing="sm"
-                                >
-                                    {questionItemList}
-                                </ListView>
-                            </Container>
+                                {questionItemList}
+                            </FormSection>
                         );
                     },
                 )}
-                <TextArea
-                    label={strings.notes}
-                    name="notes"
-                    value={value?.notes}
-                    error={error?.notes}
-                    onChange={setFieldValue}
-                    disabled={disabled}
-                    readOnly={readOnly}
-                />
-                {epi_considerations && (
-                    <InputSection
-                        withoutPadding
-                        title={strings.epiConsiderationTitle}
-                        description={(
-                            <HtmlOutput value={component?.epi_considerations_guidance} />
-                        )}
-                    >
-                        <TextArea
-                            name="epi_considerations"
-                            value={value?.epi_considerations}
-                            error={error?.epi_considerations}
-                            onChange={setFieldValue}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                            rows={8}
-                        />
-                    </InputSection>
-                )}
-                {urban_considerations && (
-                    <InputSection
-                        withoutPadding
-                        title={strings.urbanConsiderationTitle}
-                        description={(
-                            <HtmlOutput value={component?.urban_considerations_guidance} />
-                        )}
-                    >
-                        <TextArea
-                            name="urban_considerations"
-                            value={value?.urban_considerations}
-                            error={error?.urban_considerations}
-                            onChange={setFieldValue}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                            rows={8}
-                        />
-                    </InputSection>
-                )}
-                {climate_environmental_considerations && (
-                    <InputSection
-                        withoutPadding
-                        title={strings.environmentConsiderationTitle}
-                        description={(
-                            <HtmlOutput
-                                value={component?.climate_environmental_considerations_guidance}
+                <FieldGroup heading={strings.notes}>
+                    <TextArea
+                        name="notes"
+                        ariaLabel={strings.notes}
+                        value={value?.notes}
+                        error={getErrorString(error?.notes)}
+                        onChange={setFieldValue}
+                    />
+                </FieldGroup>
+                {considerations.filter(({ enabled }) => enabled).map(
+                    (consideration) => (
+                        <FieldGroup
+                            key={consideration.key}
+                            heading={consideration.heading}
+                            description={(
+                                <HtmlDisplay value={consideration.guidance} />
+                            )}
+                        >
+                            <TextArea
+                                name={consideration.key}
+                                ariaLabel={consideration.heading}
+                                value={value?.[consideration.key]}
+                                error={getErrorString(error?.[consideration.key])}
+                                onChange={setFieldValue}
+                                rows={8}
                             />
-                        )}
-                    >
-                        <TextArea
-                            name="climate_environmental_considerations"
-                            value={value?.climate_environmental_considerations}
-                            error={error?.climate_environmental_considerations}
-                            onChange={setFieldValue}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                            rows={8}
-                        />
-                    </InputSection>
+                        </FieldGroup>
+                    ),
                 )}
-                {migration_considerations && (
-                    <InputSection
-                        withoutPadding
-                        title={strings.migrationConsiderationTitle}
-                        description={(
-                            <HtmlOutput value={component?.migration_considerations_guidance} />
-                        )}
-                    >
-                        <TextArea
-                            name="migration_considerations"
-                            value={value?.migration_considerations}
-                            error={error?.migration_considerations}
-                            onChange={setFieldValue}
-                            disabled={disabled}
-                            readOnly={readOnly}
-                            rows={8}
-                        />
-                    </InputSection>
-                )}
-            </ListView>
-        </ExpandableContainer>
+            </FormSection>
+        </ExpandableSection>
     );
 }
 

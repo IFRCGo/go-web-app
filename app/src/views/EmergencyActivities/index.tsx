@@ -1,23 +1,29 @@
-import { useMemo } from 'react';
+import {
+    useMemo,
+    useState,
+} from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { InformationLineIcon } from '@ifrc-go/icons';
-import {
-    Container,
-    InfoPopup,
-    InlineLayout,
-    KeyFigure,
-    ListView,
-    Pager,
-    PieChart,
-    Table,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    Card,
+    createActionColumn,
     createDateColumn,
-    createElementColumn,
-    createListDisplayColumn,
     createNumberColumn,
     createStringColumn,
+    Description,
+    DrillDownList,
+    FilterBar,
+    KeyFigure,
+    ListView,
+    MoreInfo,
+    Pagination,
+    PieChart,
+    Section,
+    Table,
+    TabPage,
+} from '@ifrc-go/ui/next';
+import {
     numericCountSelector,
     numericIdSelector,
     stringTitleSelector,
@@ -32,12 +38,17 @@ import {
 import { saveAs } from 'file-saver';
 import Papa from 'papaparse';
 
-import ExportButton from '#components/domain/ExportButton';
-import Link from '#components/Link';
-import TabPage from '#components/TabPage';
+import ExportButton from '#components/next/domain/ExportButton';
+import Link from '#components/next/Link';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useAlert from '#hooks/useAlert';
 import useFilterState from '#hooks/useFilterState';
 import useRecursiveCsvExport from '#hooks/useRecursiveCsvRequest';
+import {
+    createCountryColumn,
+    createNameListColumn,
+    createTitleColumn,
+} from '#utils/domain/tableColumns';
 import type { EmergencyOutletContext } from '#utils/outletContext';
 import { type GoApiResponse } from '#utils/restRequest';
 import { useRequest } from '#utils/restRequest';
@@ -49,24 +60,26 @@ import Filters, { type FilterValue } from './Filters';
 import useEmergencyProjectStats, { getPeopleReached } from './useEmergencyProjectStats';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type EmergencyProjectResponse = GoApiResponse<'/api/v2/emergency-project/'>;
 type EmergencyProject = NonNullable<EmergencyProjectResponse['results']>[number];
-type DistrictDetails = EmergencyProject['districts_details'][number];
 
 type ProjectKey = 'reporting_ns' | 'deployed_eru' | 'status' | 'country' | 'districts';
 type FilterKey = ProjectKey | 'sector';
 const ITEM_PER_PAGE = 10;
 const MAX_ITEMS = 4;
 
-const primaryRedColorShades = [
+// NOTE: shades from across the red scale, so neighbouring parts of a small pie stand apart
+const summaryChartColors = [
     'var(--go-ui-color-red-90)',
     'var(--go-ui-color-red-60)',
-    'var(--go-ui-color-red-40)',
-    'var(--go-ui-color-red-20)',
+    'var(--go-ui-color-red-30)',
     'var(--go-ui-color-red-10)',
 ];
+
+function nonEmptyOrUndefined<T>(values: T[] | undefined) {
+    return isDefined(values) && values.length > 0 ? values : undefined;
+}
 
 function filterEmergencyProjects(
     emergencyProjectList: EmergencyProject[],
@@ -97,10 +110,6 @@ function filterEmergencyProjects(
     ));
 }
 
-function DistrictNameOutput({ districtName }: { districtName: string }) {
-    return districtName;
-}
-
 function getAggregatedValues(values: { title: string, count: number }[]) {
     const sortedValues = [...values].sort((a, b) => compareNumber(b.count, a.count));
 
@@ -125,6 +134,7 @@ function getAggregatedValues(values: { title: string, count: number }[]) {
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
     const strings = useTranslation(i18n);
+    const getRouteHref = useRouteHref();
 
     const { emergencyResponse } = useOutletContext<EmergencyOutletContext>();
 
@@ -132,6 +142,7 @@ export function Component() {
         rawFilter,
         filter: filters,
         setFilter: setFilters,
+        resetFilter,
         page: activePage,
         setPage: setActivePage,
         filtered: isFiltered,
@@ -194,57 +205,49 @@ export function Component() {
                             ?.society_name
                         : item.reporting_ns_details?.society_name
                 ),
+                { width: 'sm' },
             ),
-            createStringColumn<EmergencyProject, number>(
+            createTitleColumn<EmergencyProject, number>(
                 'title',
                 strings.emergencyProjectTitle,
                 (item) => item.title,
-                { columnClassName: styles.title },
             ),
             createDateColumn<EmergencyProject, number>(
                 'start_date',
                 strings.emergencyProjectStartDate,
                 (item) => item.start_date,
             ),
-            createStringColumn<EmergencyProject, number>(
+            createCountryColumn<EmergencyProject, number>(
                 'country',
                 strings.emergencyProjectCountry,
-                (item) => item.country_details?.name,
+                (item) => item.country_details,
+                getRouteHref,
             ),
-            createListDisplayColumn<
-                EmergencyProject,
-                number,
-                DistrictDetails,
-                { districtName: string }
-            >(
+            createNameListColumn<EmergencyProject, number>(
                 'districts',
                 strings.emergencyProjectDistrict,
-                (activity) => ({
-                    list: activity.districts_details,
-                    renderer: DistrictNameOutput,
-                    rendererParams: (districtDetail) => ({ districtName: districtDetail.name }),
-                    keySelector: (districtDetail) => districtDetail.id,
-                }),
+                (item) => item.districts_details,
             ),
             createStringColumn<EmergencyProject, number>(
                 'status',
                 strings.emergencyProjectStatus,
                 (item) => item.status_display,
+                { width: 'xs' },
             ),
             createNumberColumn<EmergencyProject, number>(
                 'people_reached',
-                'Beneficiaries',
+                strings.emergencyProjectBeneficiaries,
                 (item) => getPeopleReached(item),
-                { headerInfoDescription: strings.emergencyProjectPeopleReached },
+                {
+                    info: strings.emergencyProjectPeopleReached,
+                },
             ),
-            createElementColumn<EmergencyProject, number, ActivityActionsProps>(
+            createActionColumn<EmergencyProject, number, ActivityActionsProps>(
                 'actions',
-                '',
-                ActivityActions,
-                (_, item) => ({
-                    activityId: item.id,
-                }),
-                { columnClassName: styles.actions },
+                {
+                    renderer: ActivityActions,
+                    rendererParams: (activityId) => ({ activityId }),
+                },
             ),
         ]),
         [
@@ -254,7 +257,9 @@ export function Component() {
             strings.emergencyProjectCountry,
             strings.emergencyProjectDistrict,
             strings.emergencyProjectStatus,
+            strings.emergencyProjectBeneficiaries,
             strings.emergencyProjectPeopleReached,
+            getRouteHref,
         ],
     );
 
@@ -285,6 +290,22 @@ export function Component() {
         || (isDefined(sectorGroupedEmergencyProjectList)
             && (sectorGroupedEmergencyProjectList.length < 1)));
 
+    const [activeSector, setActiveSector] = useState<string>();
+    // NOTE: a sector the filters leave out closes, so the list comes back
+    const openSector = sectorGroupedEmergencyProjectList.find(
+        (sectorGroupedProject) => sectorGroupedProject.sector === activeSector,
+    );
+    const shownSectorList = isDefined(openSector)
+        ? [openSector]
+        : sectorGroupedEmergencyProjectList;
+    const handleSectorBack = () => setActiveSector(undefined);
+    const maxSectorProjectCount = Math.max(
+        0,
+        ...sectorGroupedEmergencyProjectList.map(
+            (sectorGroupedProject) => sectorGroupedProject.projects.length,
+        ),
+    );
+
     const alert = useAlert();
     const [
         pendingExport,
@@ -307,203 +328,195 @@ export function Component() {
         },
     });
 
+    // NOTE: the export takes the filters the server knows, so it holds what the table shows
+    // FIXME(frozenhelium): filter the export by province once the API takes `districts`
+    const exportFilters = {
+        reporting_ns: nonEmptyOrUndefined(filters.reporting_ns),
+        deployed_eru: nonEmptyOrUndefined(filters.deployed_eru),
+        sector: nonEmptyOrUndefined(filters.sector),
+        status: nonEmptyOrUndefined(filters.status),
+        country: nonEmptyOrUndefined(filters.country),
+    };
+    const exportCount = filterEmergencyProjects(
+        emergencyProjectListResponse?.results ?? [],
+        exportFilters,
+    ).length;
+
     // FIXME(frozenhelium): useCallback removed for React Compiler compatibility
     const handleExportClick = () => {
-        if (!emergencyProjectListResponse?.count || !emergencyResponse) {
+        if (exportCount === 0 || !emergencyResponse) {
             return;
         }
         triggerExportStart(
             '/api/v2/emergency-project/',
-            emergencyProjectListResponse.count,
+            exportCount,
             {
                 event: [emergencyResponse.id],
+                ...exportFilters,
             },
         );
     };
 
     return (
-        <TabPage>
-            <Container
-                withHeaderBorder
+        <TabPage
+            actions={(
+                <Link
+                    variant="secondary"
+                    to="newThreeWActivity"
+                    withLinkIcon
+                >
+                    {strings.addThreeWActivity}
+                </Link>
+            )}
+        >
+            <Section
                 footer={(
-                    <InlineLayout
-                        before={(
-                            <InformationLineIcon />
-                        )}
-                        spacing="xs"
+                    <Description
+                        variant="light"
+                        textSize="sm"
+                        icon={<InformationLineIcon />}
                     >
                         {strings.chartDescription}
-                    </InlineLayout>
-                )}
-                headerActions={(
-                    <Link
-                        colorVariant="primary"
-                        styleVariant="outline"
-                        title={strings.addThreeWActivity}
-                        to="newThreeWActivity"
-                    >
-                        {strings.addThreeWActivity}
-                    </Link>
+                    </Description>
                 )}
                 pending={emergencyProjectListResponsePending}
             >
                 <ListView
                     layout="grid"
-                    numPreferredGridColumns={3}
+                    spacing="sm"
+                    layoutOptions={{
+                        columnProportions: [1, 1, 1],
+                        withoutSpacingOpticalCorrection: true,
+                    }}
                 >
-                    <Container
-                        withShadow
-                        withPadding
-                        withBackground
+                    <Card
+                        layout="grid"
+                        layoutOptions={{ columnProportions: [1, 1] }}
                     >
-                        <ListView
-                            layout="grid"
-                            minGridColumnSize="6rem"
-                        >
-                            <KeyFigure
-                                value={(uniqueNsCount + uniqueEruCount)}
-                                label={strings.uniqueEruAndNationalSocietyCount}
-                                valueType="number"
-                            />
-                            <KeyFigure
-                                value={peopleReached}
-                                valueType="number"
-                                valueOptions={{ compact: true }}
-                                label={(
-                                    <InlineLayout
-                                        after={(
-                                            <InfoPopup
-                                                description={strings.peopleReachedTooltip}
-                                            />
-                                        )}
-                                    >
-                                        {strings.peopleInNeedReached}
-                                    </InlineLayout>
-                                )}
-                            />
-                        </ListView>
-                    </Container>
-                    <Container
-                        withShadow
-                        withPadding
-                        withBackground
+                        <KeyFigure
+                            value={(uniqueNsCount + uniqueEruCount)}
+                            label={strings.uniqueEruAndNationalSocietyCount}
+                            textSize="xl"
+                        />
+                        <KeyFigure
+                            value={peopleReached}
+                            format="compact"
+                            label={strings.peopleInNeedReached}
+                            info={(
+                                <MoreInfo heading={strings.peopleInNeedReached}>
+                                    {strings.peopleReachedTooltip}
+                                </MoreInfo>
+                            )}
+                            textSize="xl"
+                        />
+                    </Card>
+                    <Card
+                        layout="grid"
+                        layoutOptions={{ columnProportions: [2, 3] }}
                     >
-                        <ListView
-                            layout="grid"
-                            minGridColumnSize="6rem"
-                        >
-                            <KeyFigure
-                                value={uniqueSectorCount}
-                                valueType="number"
-                                label={strings.uniqueSectorCount}
-                            />
-                            <PieChart
-                                data={aggregatedProjectCountListBySector}
-                                valueSelector={numericCountSelector}
-                                labelSelector={stringTitleSelector}
-                                keySelector={stringTitleSelector}
-                                colors={primaryRedColorShades}
-                                pieRadius={40}
-                                chartPadding={10}
-                            />
-                        </ListView>
-                    </Container>
-                    <Container
-                        withShadow
-                        withPadding
-                        withBackground
+                        <KeyFigure
+                            value={uniqueSectorCount}
+                            label={strings.uniqueSectorCount}
+                            textSize="xl"
+                        />
+                        <PieChart
+                            ariaLabel={strings.activitiesBySector}
+                            data={aggregatedProjectCountListBySector}
+                            valueSelector={numericCountSelector}
+                            labelSelector={stringTitleSelector}
+                            keySelector={stringTitleSelector}
+                            colors={summaryChartColors}
+                            size="sm"
+                        />
+                    </Card>
+                    <Card
+                        layout="grid"
+                        layoutOptions={{ columnProportions: [2, 3] }}
                     >
-                        <ListView
-                            layout="grid"
-                            minGridColumnSize="6rem"
-                        >
-                            <KeyFigure
-                                value={emergencyProjectListResponse?.count}
-                                label={strings.totalActivities}
-                                valueType="number"
-                            />
-                            <PieChart
-                                data={aggregatedProjectCountListByStatus}
-                                valueSelector={numericCountSelector}
-                                labelSelector={stringTitleSelector}
-                                keySelector={stringTitleSelector}
-                                colors={primaryRedColorShades}
-                                pieRadius={40}
-                                chartPadding={10}
-                            />
-                        </ListView>
-                    </Container>
+                        <KeyFigure
+                            value={emergencyProjectListResponse?.count}
+                            label={strings.totalActivities}
+                            textSize="xl"
+                        />
+                        <PieChart
+                            ariaLabel={strings.activitiesByStatus}
+                            data={aggregatedProjectCountListByStatus}
+                            valueSelector={numericCountSelector}
+                            labelSelector={stringTitleSelector}
+                            keySelector={stringTitleSelector}
+                            colors={summaryChartColors}
+                            size="sm"
+                        />
+                    </Card>
                 </ListView>
-            </Container>
-            <Container
+            </Section>
+            <Section
                 heading={strings.responseActivities}
-                withHeaderBorder
-                filters={(
-                    <Filters
-                        value={rawFilter}
-                        onChange={setFilters}
-                    />
+                filterBar={(
+                    <FilterBar
+                        actions={(
+                            <ExportButton
+                                onClick={handleExportClick}
+                                progress={progress}
+                                pendingExport={pendingExport}
+                                totalCount={exportCount}
+                            />
+                        )}
+                    >
+                        <Filters
+                            value={rawFilter}
+                            onChange={setFilters}
+                        />
+                    </FilterBar>
                 )}
+                filtered={isFiltered}
+                onFiltersClear={resetFilter}
                 footerActions={(
-                    <Pager
+                    <Pagination
                         activePage={activePage}
                         onActivePageChange={setActivePage}
-                        itemsCount={filteredProjectList.length}
-                        maxItemsPerPage={ITEM_PER_PAGE}
+                        numItems={filteredProjectList.length}
+                        numItemsPerPage={ITEM_PER_PAGE}
                     />
                 )}
             >
                 <ActivitiesMap
                     emergencyProjectCountByDistrict={emergencyProjectCountByDistrict}
                     sidebarContent={(
-                        <Container
-                            className={styles.sidebar}
-                            heading={strings.activitiesBySector}
+                        <Card
+                            // NOTE: an open sector names the panel itself, with its way back
+                            heading={isDefined(openSector) ? undefined : strings.activitiesBySector}
                             empty={noActivitiesBySector}
-                            emptyMessage={strings.dataNotAvailable}
-                            headingLevel={4}
-                            withContentOverflow
-                            withBackground
-                            withShadow
-                            withPadding
-                            withoutSpacingOpticalCorrection
+                            messages={{ empty: strings.dataNotAvailable }}
+                            withScrollableContent
                         >
-                            <ListView
-                                spacing="2xs"
-                                layout="block"
-                            >
-                                {/* FIXME: use List, add pending, filtered state */}
-                                {sectorGroupedEmergencyProjectList.map((sectorGroupedProject) => (
+                            {/* FIXME: use List, add pending, filtered state */}
+                            <DrillDownList>
+                                {shownSectorList.map((sectorGroupedProject) => (
                                     <ActivityDetail
                                         key={sectorGroupedProject.sector}
+                                        name={sectorGroupedProject.sector}
                                         sectorDetails={sectorGroupedProject.sectorDetails}
                                         projects={sectorGroupedProject.projects}
+                                        maxProjectCount={maxSectorProjectCount}
+                                        open={sectorGroupedProject === openSector}
+                                        onOpen={setActiveSector}
+                                        onBack={handleSectorBack}
                                     />
                                 ))}
-                            </ListView>
-                        </Container>
+                            </DrillDownList>
+                        </Card>
                     )}
                 />
-                <Container
-                    headerActions={(
-                        <ExportButton
-                            onClick={handleExportClick}
-                            progress={progress}
-                            pendingExport={pendingExport}
-                            totalCount={emergencyProjectListResponse?.count}
-                        />
-                    )}
-                >
-                    <Table
-                        className={styles.activityTable}
-                        filtered={isFiltered}
-                        pending={emergencyProjectListResponsePending}
-                        data={paginatedEmergencyProjectList}
-                        columns={columns}
-                        keySelector={numericIdSelector}
-                    />
-                </Container>
-            </Container>
+                <Table
+                    caption={strings.responseActivities}
+                    filtered={isFiltered}
+                    pending={emergencyProjectListResponsePending}
+                    data={paginatedEmergencyProjectList}
+                    columns={columns}
+                    keySelector={numericIdSelector}
+                />
+            </Section>
         </TabPage>
     );
 }

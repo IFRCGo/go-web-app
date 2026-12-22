@@ -2,11 +2,11 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 
 import React, { useCallback } from 'react';
 import { CloseLineIcon } from '@ifrc-go/icons';
-import {
-    IconButton,
-    Message,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Button,
+    Message,
+} from '@ifrc-go/ui/next';
 import { _cs } from '@togglecorp/fujs';
 import * as d3 from 'd3';
 import mapboxgl from 'mapbox-gl';
@@ -522,21 +522,22 @@ function PERMap({
             aria-label={strings.perMapContainerLabel}
         >
             {error && (
-                <Message
-                    className={styles.error}
-                    variant="error"
-                    title={error}
-                    actions={(
-                        <IconButton
-                            name={undefined}
-                            onClick={() => setError(null)}
-                            title={strings.perMapDismissErrorLabel}
-                            ariaLabel={strings.perMapDismissErrorLabel}
-                        >
-                            <CloseLineIcon />
-                        </IconButton>
-                    )}
-                />
+                <div className={styles.error}>
+                    <Message
+                        status="negative"
+                        heading={error}
+                        actions={(
+                            <Button
+                                name={undefined}
+                                onClick={() => setError(null)}
+                                variant="icon"
+                                ariaLabel={strings.perMapDismissErrorLabel}
+                            >
+                                <CloseLineIcon />
+                            </Button>
+                        )}
+                    />
+                </div>
             )}
         </div>
     );

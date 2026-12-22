@@ -3,6 +3,7 @@
     "strings": {
         "notReviewed": "0 - Not reviewed",
         "benchmarksAssessed": "{count} benchmarks assessed",
-        "perJustification": "Enter Justification"
+        "perJustification": "Enter Justification",
+        "selectComponentLabel": "Prioritize this component"
     }
 }

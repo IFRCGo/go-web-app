@@ -1,13 +1,11 @@
 {
     "namespace": "perDashboard",
     "strings": {
-        "ratingContainerLabel": "PER rating analysis",
         "ratingSparklineLabel": "Rating trend chart",
-        "ratingSortButtonLabel": "Sort {type} {direction}",
-        "ratingSortByComponent": "Sort by component",
-        "ratingSortByRating": "by rating",
-        "ratingValueLabel": "Rating value: {value}",
-        "ratingComponentPrefixLabel": "Component {number}",
+        "ratingSparklineCycleLabel": "Cycle {cycle}",
+        "ratingSortByLabel": "Sort by:",
+        "ratingSortComponent": "Component",
+        "ratingSortRating": "Rating",
         "ratingAverageLabel": "Average PER rating",
         "ratingLevelDoesNotExist": "Does not exist",
         "ratingLevelPartiallyExists": "Partially exists",

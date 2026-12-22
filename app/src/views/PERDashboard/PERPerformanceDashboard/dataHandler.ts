@@ -414,11 +414,12 @@ export function getPerformanceCycles(
                 : 0,
         };
     });
-    const filteredCycles = filters.cycle === null
+    const chosenCycles = filters.cycle === null
         ? allCycleDataWithChanges
         : allCycleDataWithChanges.filter((cycle) => cycle.cycleNumber === filters.cycle);
+    // NOTE: every cycle stays listed, so another one can be chosen; the total follows the choice
     return {
-        total_cycles: filteredCycles.reduce((sum, cycle) => sum + cycle.totalNS, 0),
-        cycles: filteredCycles,
+        total_cycles: chosenCycles.reduce((sum, cycle) => sum + cycle.totalNS, 0),
+        cycles: allCycleDataWithChanges,
     };
 }

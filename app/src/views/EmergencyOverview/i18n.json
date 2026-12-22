@@ -36,7 +36,6 @@
         "timelineTargetedPopulationLabel": "Targeted Population",
         "timelineFundingRequirementsLabel": "Funding Requirements",
         "overviewCountryLabel": "Country",
-        "overviewLastUpdateLabel": "Last update",
         "overviewEmergencyAppealLabel": "Emergency Appeal",
         "overviewOperationTypeLabel": "Operation Type",
         "overviewDREFLabel": "DREF",
@@ -57,6 +56,8 @@
         "lessonsLearnedHeading": "Lessons Learned",
         "linksTitle": "Links",
         "severityLevelUpdateDateLabel": "Last update",
-        "contactsTitle": "Contacts"
+        "contactsTitle": "Contacts",
+        "contactsIfrcHeading": "IFRC",
+        "contactsNationalSocietiesHeading": "National Societies"
     }
 }

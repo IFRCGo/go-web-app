@@ -1,13 +1,8 @@
-import {
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
+import { useMemo } from 'react';
 import { Bar } from 'react-chartjs-2';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { resolveToString } from '@ifrc-go/ui/utils';
 import {
-    _cs,
     getColorOnBgColor,
     isDefined,
 } from '@togglecorp/fujs';
@@ -37,21 +32,10 @@ interface StackedBarDataItem {
 }
 
 interface Props {
-
     data: StackedBarDataItem[];
-
-    height?: number;
-
-    minWidth?: number;
-
     onClick?: (item: StackedBarDataItem) => void;
-
     onHover?: (item: StackedBarDataItem | null) => void;
-
     tooltipEnabled?: boolean;
-
-    className?: string;
-
     categories: {
         /** Key of the category in `values` of each data item */
         label: string;
@@ -78,12 +62,9 @@ ChartJS.register(
 
 function PERStackedBarChart({
     data,
-    height = 200,
-    minWidth = 300,
     onClick,
     onHover,
     tooltipEnabled = true,
-    className = '',
     categories,
     showDataLabels = false,
     yAxisMin,
@@ -91,10 +72,7 @@ function PERStackedBarChart({
     activeYear,
 }: Props) {
     const strings = useTranslation(i18n);
-    const containerRef = useRef<HTMLDivElement>(null);
-    const [containerWidth] = useState<number>(minWidth);
 
-    // const reversedCategories = [...categories].reverse();
     const chartData = {
         labels: data.map((item) => item.label),
         datasets: categories.map((category) => ({
@@ -252,27 +230,16 @@ function PERStackedBarChart({
     }), [tooltipEnabled,
         showDataLabels, yAxisMin, yAxisMax, onClick, onHover, data, strings, categories]);
 
-    const containerStyle = useMemo(() => ({
-        height: `${height}px`,
-    }), [height]);
-
     return (
         <div
-            ref={containerRef}
-            className={_cs(styles.responsiveContainer, className)}
-            style={containerStyle}
+            className={styles.container}
             aria-label={strings.stackedBarContainerLabel}
         >
-            <div
-                className={styles.chartWrapper}
+            <Bar
+                data={chartData}
+                options={options}
                 aria-label={strings.stackedBarChartLabel}
-            >
-                <Bar
-                    data={chartData}
-                    options={options}
-                    width={containerWidth}
-                />
-            </div>
+            />
         </div>
     );
 }

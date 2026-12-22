@@ -1,9 +1,6 @@
 import { useMemo } from 'react';
-import {
-    LegendItem,
-    ListView,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Legend } from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -13,34 +10,64 @@ import {
     MapBounds,
     MapLayer,
 } from '@togglecorp/re-map';
-import type { FillLayer } from 'mapbox-gl';
+import type {
+    FillLayer,
+    SymbolLayer,
+} from 'mapbox-gl';
 
 import BaseMap from '#components/domain/BaseMap';
+import CountryOutline from '#components/domain/CountryOutline';
 import GoMapContainer from '#components/GoMapContainer';
 import useCountryRaw from '#hooks/domain/useCountryRaw';
 import {
-    COLOR_LIGHT_GREY,
-    COLOR_RED,
+    COLOR_AFFECTED_COUNTRY,
+    COLOR_AFFECTED_PROVINCE,
+    COLOR_DARK_GREY,
+    COLOR_MAP_LAND,
+    COLOR_TEXT,
     DEFAULT_MAP_PADDING,
     DURATION_MAP_ZOOM,
 } from '#utils/constants';
-import { getCountryListBoundingBox } from '#utils/map';
+import {
+    getCountryAdminOneBoundaryLayerOptions,
+    getCountryAdminOneLabelLayerOptions,
+    getCountryListBoundingBox,
+    getCountryMatchColor,
+    mutedCountryBoundaryLayerOptions,
+} from '#utils/map';
 import { type GoApiResponse } from '#utils/restRequest';
 
 import i18n from './i18n.json';
 
 type EventItem = GoApiResponse<'/api/v2/emergency/{id}/'>;
 
-interface Props {
-    event: EventItem;
-    className?: string;
+interface LegendOption {
+    key: number;
+    label: string;
+    color: string;
 }
 
+function legendKeySelector(option: LegendOption) {
+    return option.key;
+}
+function legendLabelSelector(option: LegendOption) {
+    return option.label;
+}
+function legendColorSelector(option: LegendOption) {
+    return option.color;
+}
+
+interface Props {
+    event: EventItem;
+}
+
+const hiddenFillLayerOptions: Omit<FillLayer, 'id'> = {
+    type: 'fill',
+    layout: { visibility: 'none' },
+};
+
 function EmergencyMap(props: Props) {
-    const {
-        className,
-        event,
-    } = props;
+    const { event } = props;
 
     const strings = useTranslation(i18n);
     const countriesRaw = useCountryRaw();
@@ -79,6 +106,7 @@ function EmergencyMap(props: Props) {
         () => getCountryListBoundingBox(countryList),
         [countryList],
     );
+    const countryIso3List = countryList.map((country) => country.iso3).filter(isDefined);
     const districtIdList = useMemo(
         () => {
             // event.districts are copied from the dref once at approval and
@@ -106,6 +134,10 @@ function EmergencyMap(props: Props) {
                 'district_id',
                 ...districtIdList,
             ],
+            paint: {
+                'fill-color': COLOR_AFFECTED_PROVINCE,
+                'fill-opacity': 1,
+            },
         }),
         [districtIdList],
     );
@@ -124,30 +156,39 @@ function EmergencyMap(props: Props) {
         [districtIdList],
     );
 
-    const adminZeroHighlightLayerOptions = useMemo<Omit<FillLayer, 'id'>>(
-        () => ({
-            type: 'fill',
-            layout: { visibility: 'visible' },
-            filter: [
-                '!in',
-                'country_id',
-                ...countryIdList,
-            ],
-        }),
-        [countryIdList],
-    );
+    const adminZeroLayerOptions: Omit<FillLayer, 'id'> = {
+        type: 'fill',
+        layout: { visibility: 'visible' },
+        paint: {
+            'fill-color': getCountryMatchColor(
+                'iso3',
+                countryIso3List,
+                COLOR_AFFECTED_COUNTRY,
+                COLOR_MAP_LAND,
+            ),
+            'fill-outline-color': COLOR_MAP_LAND,
+        },
+    };
 
-    const legendOptions = useMemo(
+    const countryLabelLayerOptions: Omit<SymbolLayer, 'id'> = {
+        type: 'symbol',
+        layout: { visibility: 'visible' },
+        paint: {
+            'text-color': getCountryMatchColor('iso3', countryIso3List, COLOR_TEXT, COLOR_DARK_GREY),
+        },
+    };
+
+    const legendOptions = useMemo<LegendOption[]>(
         () => ([
             {
                 key: 0,
                 label: strings.affectedCountry,
-                color: COLOR_LIGHT_GREY,
+                color: COLOR_AFFECTED_COUNTRY,
             },
             {
                 key: 1,
                 label: strings.affectedProvince,
-                color: COLOR_RED,
+                color: COLOR_AFFECTED_PROVINCE,
             },
         ]),
         [
@@ -157,13 +198,49 @@ function EmergencyMap(props: Props) {
     );
 
     return (
-        <div className={className}>
+        <div>
             <BaseMap
                 baseLayers={(
                     <>
                         <MapLayer
+                            layerKey="admin-0"
+                            layerOptions={adminZeroLayerOptions}
+                        />
+                        <MapLayer
                             layerKey="admin-0-highlight"
-                            layerOptions={adminZeroHighlightLayerOptions}
+                            layerOptions={hiddenFillLayerOptions}
+                        />
+                        <MapLayer
+                            layerKey="hillshade"
+                            layerOptions={hiddenFillLayerOptions}
+                        />
+                        <MapLayer
+                            layerKey="admin-0-boundary"
+                            layerOptions={mutedCountryBoundaryLayerOptions}
+                        />
+                        <MapLayer
+                            layerKey="admin-0-boundary-disputed"
+                            layerOptions={mutedCountryBoundaryLayerOptions}
+                        />
+                        <MapLayer
+                            layerKey="admin-0-label"
+                            layerOptions={countryLabelLayerOptions}
+                        />
+                        <MapLayer
+                            layerKey="admin-0-label-priority"
+                            layerOptions={countryLabelLayerOptions}
+                        />
+                        <MapLayer
+                            layerKey="admin-0-label-non-independent"
+                            layerOptions={countryLabelLayerOptions}
+                        />
+                        <MapLayer
+                            layerKey="admin-1-label"
+                            layerOptions={getCountryAdminOneLabelLayerOptions(countryIso3List)}
+                        />
+                        <MapLayer
+                            layerKey="admin-1-boundary"
+                            layerOptions={getCountryAdminOneBoundaryLayerOptions(countryIso3List)}
                         />
                         <MapLayer
                             layerKey="admin-1-highlight"
@@ -179,20 +256,15 @@ function EmergencyMap(props: Props) {
                 <GoMapContainer
                     title={strings.mapTitle}
                     footer={(
-                        <ListView
-                            spacing="sm"
-                            withSpacingOpticalCorrection
-                        >
-                            {legendOptions.map((legendItem) => (
-                                <LegendItem
-                                    key={legendItem.key}
-                                    color={legendItem.color}
-                                    label={legendItem.label}
-                                />
-                            ))}
-                        </ListView>
+                        <Legend
+                            items={legendOptions}
+                            keySelector={legendKeySelector}
+                            labelSelector={legendLabelSelector}
+                            colorSelector={legendColorSelector}
+                        />
                     )}
                 />
+                <CountryOutline countryIso3List={countryIso3List} />
                 {isDefined(bounds) && (
                     <MapBounds
                         duration={DURATION_MAP_ZOOM}

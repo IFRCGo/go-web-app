@@ -1,62 +1,50 @@
 import {
     CopyLineIcon,
-    MoreFillIcon,
     PencilFillIcon,
     ShareBoxLineIcon,
 } from '@ifrc-go/icons';
-import { DropdownMenu } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { TableActions } from '@ifrc-go/ui/next';
 
-import DropdownMenuItem from '#components/DropdownMenuItem';
+import MenuItem from '#components/next/MenuItem';
 
 import i18n from './i18n.json';
 
 export interface Props {
-    className?: string;
     activityId: number;
 }
 
 function ActivityActions(props: Props) {
     const {
-        className,
         activityId,
     } = props;
 
     const strings = useTranslation(i18n);
 
     return (
-        <DropdownMenu
-            className={className}
-            labelStyleVariant="action"
-            withoutDropdownIcon
-            label={<MoreFillIcon />}
-            persistent
-        >
-            <DropdownMenuItem
-                type="link"
+        <TableActions>
+            <MenuItem
                 to="threeWActivityDetail"
                 urlParams={{ activityId }}
                 before={<ShareBoxLineIcon />}
             >
                 {strings.threeWViewDetails}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-                type="link"
+            </MenuItem>
+            <MenuItem
                 to="threeWActivityEdit"
                 urlParams={{ activityId }}
                 before={<PencilFillIcon />}
             >
                 {strings.threeWEdit}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-                type="link"
+            </MenuItem>
+            <MenuItem
                 to="newThreeWActivity"
                 state={{ activityId }}
                 before={<CopyLineIcon />}
             >
                 {strings.threeWDuplicate}
-            </DropdownMenuItem>
-        </DropdownMenu>
+            </MenuItem>
+        </TableActions>
     );
 }
 

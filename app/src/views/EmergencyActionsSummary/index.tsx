@@ -1,14 +1,14 @@
 import { useOutletContext } from 'react-router-dom';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    ButtonLayout,
-    Container,
     Description,
     ListView,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Section,
+    TabPage,
+    Tag,
+} from '@ifrc-go/ui/next';
 import { isNotDefined } from '@togglecorp/fujs';
 
-import TabPage from '#components/TabPage';
 import { type OrganizationType } from '#utils/constants';
 import { type EmergencyOutletContext } from '#utils/outletContext';
 
@@ -34,47 +34,35 @@ export function Component() {
 
     return (
         <TabPage pending={emergencyResponsePending}>
-            <Container
+            <Section
                 heading={strings.actionsTakenSectionTitle}
-                withHeaderBorder
                 empty={isNotDefined(latestFieldReport)
                     || isNotDefined(latestFieldReport.actions_taken)
                     || latestFieldReport.actions_taken.length === 0}
             >
-                <ListView layout="block">
-                    {latestFieldReport?.actions_taken?.map((actionTaken) => (
-                        <Container
-                            key={actionTaken.id}
-                            heading={titleByOrganizationMap[actionTaken.organization]}
-                            headingLevel={5}
-                            withContentWell
+                {latestFieldReport?.actions_taken?.map((actionTaken) => (
+                    <Section
+                        key={actionTaken.id}
+                        heading={titleByOrganizationMap[actionTaken.organization]}
+                        surface="contrast"
+                    >
+                        <ListView
+                            spacing="sm"
+                            layoutOptions={{ wrap: true }}
                         >
-                            <ListView
-                                layout="block"
-                                spacing="sm"
-                            >
-                                <ListView
-                                    spacing="sm"
-                                    withWrap
-                                >
-                                    {actionTaken.actions_details?.map((action) => (
-                                        <ButtonLayout
-                                            // FIXME: use appropriate component
-                                            key={action.id}
-                                            spacingOffset={-3}
-                                        >
-                                            {action.name}
-                                        </ButtonLayout>
-                                    ))}
-                                </ListView>
-                                <Description>
-                                    {actionTaken.summary}
-                                </Description>
-                            </ListView>
-                        </Container>
-                    ))}
-                </ListView>
-            </Container>
+                            {actionTaken.actions_details?.map((action) => (
+                                <Tag
+                                    key={action.id}
+                                    label={action.name}
+                                />
+                            ))}
+                        </ListView>
+                        <Description>
+                            {actionTaken.summary}
+                        </Description>
+                    </Section>
+                ))}
+            </Section>
         </TabPage>
     );
 }

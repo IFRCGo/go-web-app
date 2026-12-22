@@ -31,6 +31,10 @@ import type {
 import i18n from './i18n.json';
 import styles from './styles.module.css';
 
+// NOTE: Hex alpha (60%) for the bars while another consideration is the active filter; the
+// colours are `#RRGGBB` because Chart.js draws on a canvas and cannot read CSS variables
+const INACTIVE_ALPHA = '99';
+
 ChartJS.register(
     CategoryScale,
     LinearScale,
@@ -46,6 +50,7 @@ function PERStackedHorizontalBarChart({
     transitionSpeed = 800,
     maxValue = null,
     tooltipEnabled = true,
+    inactive = false,
 }: Props) {
     const strings = useTranslation(i18n);
     const chartRef = useRef(null);
@@ -57,7 +62,9 @@ function PERStackedHorizontalBarChart({
     const datasets = PER_ASSESSMENT_TYPE_KEYS.map((assessmentType) => ({
         label: assessmentTypeLabels[assessmentType],
         data: data.map((item: DataItem) => item[assessmentType] || 0),
-        backgroundColor: PER_ASSESSMENT_TYPE_COLORS[assessmentType],
+        backgroundColor: inactive
+            ? `${PER_ASSESSMENT_TYPE_COLORS[assessmentType]}${INACTIVE_ALPHA}`
+            : PER_ASSESSMENT_TYPE_COLORS[assessmentType],
         barPercentage: 0.65,
         categoryPercentage: 0.65,
     }));
@@ -134,9 +141,13 @@ function PERStackedHorizontalBarChart({
             datalabels: {
                 anchor: 'center',
                 color: (context) => {
-                    const backgroundColor = datasets[context.datasetIndex]?.backgroundColor;
-                    return isDefined(backgroundColor)
-                        ? getColorOnBgColor(backgroundColor, '#000000', '#FFFFFF')
+                    const assessmentType = PER_ASSESSMENT_TYPE_KEYS[context.datasetIndex];
+                    return isDefined(assessmentType)
+                        ? getColorOnBgColor(
+                            PER_ASSESSMENT_TYPE_COLORS[assessmentType],
+                            '#000000',
+                            '#FFFFFF',
+                        )
                         : '#000000';
                 },
                 font: {

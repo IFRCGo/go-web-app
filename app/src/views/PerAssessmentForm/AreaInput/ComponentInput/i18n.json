@@ -7,6 +7,7 @@
         "migrationConsiderationTitle": "Migration Considerations",
         "placeholderReviewedRating": "Rating: 0 - Not reviewed",
         "placeholderSelectRating": "Select rating",
-        "notes": "Notes"
+        "notes": "Notes",
+        "ratingLabel": "Rating"
     }
 }

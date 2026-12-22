@@ -3,24 +3,24 @@ import {
     useRef,
     useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
     useOutletContext,
     useParams,
 } from 'react-router-dom';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
     Button,
-    ConfirmButton,
-    Container,
     DateInput,
-    InputSection,
+    FieldGroup,
+    FormSection,
     ListView,
     NumberInput,
-    Portal,
     SelectInput,
+    TabPage,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     numericIdSelector,
     stringNameSelector,
@@ -38,9 +38,9 @@ import {
     useForm,
 } from '@togglecorp/toggle-form';
 
-import GoMultiFileInput from '#components/domain/GoMultiFileInput';
-import NationalSocietySelectInput from '#components/domain/NationalSocietySelectInput';
-import NonFieldError from '#components/NonFieldError';
+import GoMultiFileInput from '#components/next/domain/GoMultiFileInput';
+import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
+import FormErrorAlert from '#components/next/FormErrorAlert';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useUserMe from '#hooks/domain/useUserMe';
 import useAlertContext from '#hooks/useAlert';
@@ -64,7 +64,6 @@ import {
 } from './schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type GlobalEnumsResponse = GoApiResponse<'/api/v2/global-enums/'>;
 type PerOverviewAssessmentMethods = NonNullable<GlobalEnumsResponse['per_overviewassessmentmethods']>[number];
@@ -343,475 +342,425 @@ export function Component() {
         || (isDefined(currentPerStep) && currentPerStep !== PER_PHASE_OVERVIEW);
 
     const partialReadOnly = value?.is_draft === false;
+    // NOTE: these fields cannot be changed once the process is set up
+    const setupFieldReadOnly = partialReadOnly || readOnly;
 
     const dataPending = fetchingPerOverview;
     const savePerPending = createPerPending || updatePerPending;
     const disabled = savePerPending;
 
     return (
-        <Container
+        <TabPage
+            elementRef={formContentRef}
             pending={dataPending}
             errored={isDefined(perOverviewResponseError)}
-            errorMessage={perOverviewResponseError?.value?.messageForNotification}
-            elementRef={formContentRef}
-            className={styles.overviewForm}
-            heading={partialReadOnly
-                ? strings.overviewEditHeading
-                : strings.overviewSetupHeading}
-            withCenteredHeading
-            headingLevel={2}
-            footerActions={(
-                <ConfirmButton
-                    name={undefined}
-                    confirmHeading={strings.submitConfirmHeading}
-                    confirmMessage={strings.submitConfirmMessage}
-                    onConfirm={handleSetupPerProcess}
-                    disabled={submissionDisabled || savePerPending}
-                >
-                    {strings.submitButtonLabel}
-                </ConfirmButton>
-            )}
-            spacing="xl"
+            messages={{ errored: perOverviewResponseError?.value?.messageForNotification }}
+            disabled={disabled}
+            readOnly={readOnly}
         >
             {/* eslint-disable-next-line max-len */}
-            {/* FIXME(frozenhelium): actionDivRef.current read in render to conditionally mount a Portal — valid DOM pattern */}
+            {/* FIXME(frozenhelium): actionDivRef.current is read in render to mount the portal; valid DOM pattern */}
             {/* eslint-disable-next-line react-hooks/refs */}
-            {actionDivRef.current && (
+            {actionDivRef.current && createPortal(
+                <Button
+                    name={undefined}
+                    onClick={handleSave}
+                    disabled={dataPending || savePerPending || readOnly}
+                >
+                    {strings.saveButtonLabel}
+                </Button>,
                 // eslint-disable-next-line react-hooks/refs
-                <Portal container={actionDivRef.current}>
-                    <Button
-                        name={undefined}
-                        onClick={handleSave}
-                        disabled={savePerPending || readOnly}
-                    >
-                        {strings.saveButtonLabel}
-                    </Button>
-                </Portal>
+                actionDivRef.current,
             )}
-            <ListView
-                layout="block"
-                spacing="lg"
+            <FormErrorAlert error={formError} />
+            <FormSection
+                heading={partialReadOnly
+                    ? strings.overviewEditHeading
+                    : strings.overviewSetupHeading}
             >
-                <NonFieldError
-                    error={formError}
-                    withFallbackError
-                />
-                <InputSection
-                    title={strings.nationalSocietyInputLabel}
-                    numPreferredColumns={2}
-                    withAsteriskOnTitle
+                <FieldGroup
+                    heading={strings.nationalSocietyInputLabel}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                    required
                 >
                     <NationalSocietySelectInput
                         name="country"
+                        ariaLabel={strings.nationalSocietyInputLabel}
                         onChange={setFieldValue}
                         value={value?.country}
                         error={getErrorString(error?.country)}
-                        readOnly={partialReadOnly || readOnly}
-                        disabled={disabled}
+                        readOnly={setupFieldReadOnly}
                         regions={!userMe?.is_superuser
                             ? userMe?.is_per_admin_for_regions : undefined}
                         countries={!userMe?.is_superuser
                             ? userMe?.is_per_admin_for_countries : undefined}
                         autoFocus
                     />
-                </InputSection>
-                <Container
-                    heading={strings.orientationSectionHeading}
-                    spacing="lg"
+                </FieldGroup>
+            </FormSection>
+            <FormSection
+                heading={strings.orientationSectionHeading}
+            >
+                <FieldGroup
+                    heading={strings.dateOfOrientationInputLabel}
+                    description={strings.dateOfOrientationInputDescription}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                    required={isNotDefined(value?.date_of_assessment)}
                 >
-                    <ListView layout="block">
-                        <InputSection
-                            title={strings.dateOfOrientationInputLabel}
-                            description={strings.dateOfOrientationInputDescription}
-                            numPreferredColumns={2}
-                            withAsteriskOnTitle={isNotDefined(value?.date_of_assessment)}
-                        >
-                            <DateInput
-                                name="date_of_orientation"
-                                onChange={setFieldValue}
-                                value={value?.date_of_orientation}
-                                error={error?.date_of_orientation}
-                                readOnly={partialReadOnly || readOnly}
-                                disabled={disabled}
-                            />
-                        </InputSection>
-                        <InputSection title={strings.uploadADocInputLabel}>
-                            <GoMultiFileInput
-                                name="orientation_documents"
-                                accept=".docx, .pdf"
-                                url="/api/v2/per-file/multiple/"
-                                value={value?.orientation_documents}
-                                onChange={setFieldValue}
-                                fileIdToUrlMap={fileIdToUrlMap}
-                                setFileIdToUrlMap={setFileIdToUrlMap}
-                                error={getErrorString(error?.orientation_documents)}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            >
-                                {strings.uploadButtonLabel}
-                            </GoMultiFileInput>
-                        </InputSection>
-                    </ListView>
-                </Container>
-                <Container
-                    heading={strings.assessmentSectionHeading}
-                    spacing="lg"
-                >
-                    <ListView layout="block">
-                        <InputSection
-                            numPreferredColumns={2}
-                            title={strings.dateOfAssessmentInputLabel}
-                            description={strings.dateOfAssessmentInputDescription}
-                            withAsteriskOnTitle={isNotDefined(value?.date_of_orientation)}
-                        >
-                            <DateInput
-                                name="date_of_assessment"
-                                onChange={setFieldValue}
-                                value={value?.date_of_assessment}
-                                error={error?.date_of_assessment}
-                                readOnly={partialReadOnly || readOnly}
-                                disabled={disabled}
-                            />
-                        </InputSection>
-                        <InputSection
-                            numPreferredColumns={2}
-                            title={strings.typeOfAssessmentInputLabel}
-                            withAsteriskOnTitle={isDefined(value.date_of_assessment)}
-                        >
-                            <SelectInput
-                                name="type_of_assessment"
-                                options={perOptionsResponse?.overviewassessmenttypes}
-                                keySelector={numericIdSelector}
-                                labelSelector={stringNameSelector}
-                                onChange={setFieldValue}
-                                value={value?.type_of_assessment}
-                                error={error?.type_of_assessment}
-                                readOnly={partialReadOnly || readOnly}
-                                disabled={disabled || perOptionsPending}
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings.dateOfPreviousPerAssessmentInputLabel}
-                            numPreferredColumns={2}
-                        >
-                            <DateInput
-                                name="date_of_previous_assessment"
-                                onChange={setFieldValue}
-                                value={value?.date_of_previous_assessment}
-                                error={error?.date_of_previous_assessment}
-                                disabled={disabled}
-                                readOnly
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings.typeOfPreviousPerAssessmentInputLabel}
-                            numPreferredColumns={2}
-                        >
-                            <SelectInput
-                                name="type_of_previous_assessment"
-                                options={perOptionsResponse?.overviewassessmenttypes}
-                                keySelector={numericIdSelector}
-                                labelSelector={stringNameSelector}
-                                onChange={setFieldValue}
-                                value={value?.type_of_previous_assessment}
-                                error={error?.type_of_previous_assessment}
-                                disabled={disabled || perOptionsPending}
-                                readOnly
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings.branchesInvolvedInputLabel}
-                            description={strings.branchesInvolvedInputDescription}
-                        >
-                            <TextInput
-                                name="branches_involved"
-                                value={value?.branches_involved}
-                                onChange={setFieldValue}
-                                error={error?.branches_involved}
-                                readOnly={partialReadOnly || readOnly}
-                                disabled={disabled}
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings.whatMethodHasThisAssessmentUsedInputLabel}
-                            numPreferredColumns={2}
-                        >
-                            <SelectInput
-                                name="assessment_method"
-                                options={per_overviewassessmentmethods}
-                                value={value?.assessment_method}
-                                keySelector={perAssessmentMethodsKeySelector}
-                                labelSelector={stringValueSelector}
-                                onChange={setFieldValue}
-                                error={error?.assessment_method}
-                                readOnly={partialReadOnly || readOnly}
-                                disabled={disabled}
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings.epiConsiderationsInputLabel}
-                            description={strings.epiConsiderationsInputDescription}
-                        >
-                            <BooleanInput
-                                name="assess_preparedness_of_country"
-                                value={value?.assess_preparedness_of_country}
-                                onChange={setFieldValue}
-                                error={error?.assess_preparedness_of_country}
-                                readOnly={partialReadOnly || readOnly}
-                                disabled={disabled}
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings.urbanConsiderationsInputLabel}
-                            description={strings.urbanConsiderationsInputDescription}
-                        >
-                            <BooleanInput
-                                name="assess_urban_aspect_of_country"
-                                value={value.assess_urban_aspect_of_country}
-                                onChange={setFieldValue}
-                                error={error?.assess_urban_aspect_of_country}
-                                readOnly={partialReadOnly || readOnly}
-                                disabled={disabled}
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings.climateAndEnvironmentalConsiderationsInputLabel}
-                            // eslint-disable-next-line max-len
-                            description={strings.climateAndEnvironmentalConsiderationsInputDescription}
-                        >
-                            <BooleanInput
-                                name="assess_climate_environment_of_country"
-                                value={value?.assess_climate_environment_of_country}
-                                onChange={setFieldValue}
-                                error={error?.assess_climate_environment_of_country}
-                                readOnly={partialReadOnly || readOnly}
-                                disabled={disabled}
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings.migrationConsiderationsInputLabel}
-                            description={strings.migrationConsiderationsInputDescription}
-                        >
-                            <BooleanInput
-                                name="assess_migration_aspect_of_country"
-                                value={value?.assess_migration_aspect_of_country}
-                                onChange={setFieldValue}
-                                error={error?.assess_migration_aspect_of_country}
-                                readOnly={partialReadOnly || readOnly}
-                                disabled={disabled}
-                            />
-                        </InputSection>
-                    </ListView>
-                </Container>
-                <Container
-                    heading={strings.processCycleHeading}
-                    spacing="lg"
-                >
-                    <InputSection
-                        title={strings.perProcessCycleNumberInputLabel}
-                        description={strings.assessmentNumberInputDescription}
-                        numPreferredColumns={2}
+                    <DateInput
+                        name="date_of_orientation"
+                        ariaLabel={strings.dateOfOrientationInputLabel}
+                        onChange={setFieldValue}
+                        value={value?.date_of_orientation}
+                        error={getErrorString(error?.date_of_orientation)}
+                        readOnly={setupFieldReadOnly}
+                    />
+                </FieldGroup>
+                <FieldGroup heading={strings.uploadADocInputLabel}>
+                    <GoMultiFileInput
+                        name="orientation_documents"
+                        accept=".docx, .pdf"
+                        url="/api/v2/per-file/multiple/"
+                        value={value?.orientation_documents}
+                        onChange={setFieldValue}
+                        fileIdToUrlMap={fileIdToUrlMap}
+                        setFileIdToUrlMap={setFileIdToUrlMap}
+                        error={getErrorString(error?.orientation_documents)}
                     >
-                        <NumberInput
-                            readOnly
-                            name="assessment_number"
-                            value={value?.assessment_number}
-                            onChange={setFieldValue}
-                            error={error?.assessment_number}
-                            disabled={disabled}
-                        />
-                    </InputSection>
-                </Container>
-                <Container
-                    heading={strings.workPlanHeading}
-                    spacing="lg"
+                        {strings.uploadButtonLabel}
+                    </GoMultiFileInput>
+                </FieldGroup>
+            </FormSection>
+            <FormSection
+                heading={strings.assessmentSectionHeading}
+            >
+                <FieldGroup
+                    heading={strings.dateOfAssessmentInputLabel}
+                    description={strings.dateOfAssessmentInputDescription}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                    required={isNotDefined(value?.date_of_orientation)}
                 >
-                    <ListView layout="block">
-                        <InputSection
-                            title={strings.workPlanDevelopmentDateInputLabel}
-                            numPreferredColumns={2}
-                        >
-                            <DateInput
-                                name="workplan_development_date"
-                                value={value?.workplan_development_date}
-                                error={error?.workplan_development_date}
-                                onChange={setFieldValue}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings.workPlanRevisionDateInputLabel}
-                            numPreferredColumns={2}
-                        >
-                            <DateInput
-                                name="workplan_revision_date"
-                                onChange={setFieldValue}
-                                value={value?.workplan_revision_date}
-                                error={error?.workplan_revision_date}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                        </InputSection>
-                    </ListView>
-                </Container>
-                <Container
-                    heading={strings.contactInformationInputLabel}
-                    spacing="lg"
+                    <DateInput
+                        name="date_of_assessment"
+                        ariaLabel={strings.dateOfAssessmentInputLabel}
+                        onChange={setFieldValue}
+                        value={value?.date_of_assessment}
+                        error={getErrorString(error?.date_of_assessment)}
+                        readOnly={setupFieldReadOnly}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.typeOfAssessmentInputLabel}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                    required={isDefined(value.date_of_assessment)}
                 >
-                    <ListView layout="block">
-                        <InputSection
-                            title={strings.nsFocalPointInputLabel}
-                            description={strings.nsFocalPointInputDescription}
-                            numPreferredColumns={4}
-                        >
-                            <TextInput
-                                label={strings.focalPointNameInputLabel}
-                                name="ns_focal_point_name"
-                                value={value?.ns_focal_point_name}
-                                onChange={setFieldValue}
-                                error={error?.ns_focal_point_name}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                            <TextInput
-                                label={strings.focalPointEmailInputLabel}
-                                name="ns_focal_point_email"
-                                value={value?.ns_focal_point_email}
-                                onChange={setFieldValue}
-                                error={error?.ns_focal_point_email}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                            <TextInput
-                                label={strings.focalPointPhoneNumberInputLabel}
-                                name="ns_focal_point_phone"
-                                value={value?.ns_focal_point_phone}
-                                onChange={setFieldValue}
-                                error={error?.ns_focal_point_phone}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings.nsSecondFocalPointInputLabel}
-                            description={strings.nsSecondFocalPointInputDescription}
-                            numPreferredColumns={4}
-                        >
-                            <TextInput
-                                label={strings.focalPointNameInputLabel}
-                                name="ns_second_focal_point_name"
-                                value={value?.ns_second_focal_point_name}
-                                onChange={setFieldValue}
-                                error={error?.ns_second_focal_point_name}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                            <TextInput
-                                label={strings.focalPointEmailInputLabel}
-                                name="ns_second_focal_point_email"
-                                value={value?.ns_second_focal_point_email}
-                                onChange={setFieldValue}
-                                error={error?.ns_second_focal_point_email}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                            <TextInput
-                                label={strings.focalPointPhoneNumberInputLabel}
-                                name="ns_second_focal_point_phone"
-                                value={value?.ns_second_focal_point_phone}
-                                onChange={setFieldValue}
-                                error={error?.ns_second_focal_point_phone}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings.partnerFocalPointInputLabel}
-                            numPreferredColumns={4}
-                        >
-                            <TextInput
-                                label={strings.focalPointNameInputLabel}
-                                name="partner_focal_point_name"
-                                value={value?.partner_focal_point_name}
-                                onChange={setFieldValue}
-                                error={error?.partner_focal_point_name}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                            <TextInput
-                                label={strings.focalPointEmailInputLabel}
-                                name="partner_focal_point_email"
-                                value={value?.partner_focal_point_email}
-                                onChange={setFieldValue}
-                                error={error?.partner_focal_point_email}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                            <TextInput
-                                label={strings.focalPointPhoneNumberInputLabel}
-                                name="partner_focal_point_phone"
-                                value={value?.partner_focal_point_phone}
-                                onChange={setFieldValue}
-                                error={error?.partner_focal_point_phone}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                            <TextInput
-                                label={strings.focalPointOrganizationInputLabel}
-                                name="partner_focal_point_organization"
-                                value={value?.partner_focal_point_organization}
-                                onChange={setFieldValue}
-                                error={error?.partner_focal_point_organization}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings.perFacilitatorInputLabel}
-                            numPreferredColumns={4}
-                        >
-                            <TextInput
-                                label={strings.focalPointNameInputLabel}
-                                name="facilitator_name"
-                                value={value?.facilitator_name}
-                                onChange={setFieldValue}
-                                error={error?.facilitator_name}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                            <TextInput
-                                label={strings.focalPointEmailInputLabel}
-                                name="facilitator_email"
-                                value={value?.facilitator_email}
-                                onChange={setFieldValue}
-                                error={error?.facilitator_email}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                            <TextInput
-                                label={strings.focalPointPhoneNumberInputLabel}
-                                name="facilitator_phone"
-                                value={value?.facilitator_phone}
-                                onChange={setFieldValue}
-                                error={error?.facilitator_phone}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                            <TextInput
-                                label={strings.otherContactMethodInputLabel}
-                                name="facilitator_contact"
-                                value={value?.facilitator_contact}
-                                onChange={setFieldValue}
-                                error={error?.facilitator_contact}
-                                disabled={disabled}
-                                readOnly={readOnly}
-                            />
-                        </InputSection>
-                    </ListView>
-                </Container>
+                    <SelectInput
+                        name="type_of_assessment"
+                        ariaLabel={strings.typeOfAssessmentInputLabel}
+                        options={perOptionsResponse?.overviewassessmenttypes}
+                        keySelector={numericIdSelector}
+                        labelSelector={stringNameSelector}
+                        onChange={setFieldValue}
+                        value={value?.type_of_assessment}
+                        error={getErrorString(error?.type_of_assessment)}
+                        readOnly={setupFieldReadOnly}
+                        disabled={disabled || perOptionsPending}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.dateOfPreviousPerAssessmentInputLabel}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <DateInput
+                        name="date_of_previous_assessment"
+                        ariaLabel={strings.dateOfPreviousPerAssessmentInputLabel}
+                        onChange={setFieldValue}
+                        value={value?.date_of_previous_assessment}
+                        error={getErrorString(error?.date_of_previous_assessment)}
+                        readOnly
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.typeOfPreviousPerAssessmentInputLabel}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <SelectInput
+                        name="type_of_previous_assessment"
+                        ariaLabel={strings.typeOfPreviousPerAssessmentInputLabel}
+                        options={perOptionsResponse?.overviewassessmenttypes}
+                        keySelector={numericIdSelector}
+                        labelSelector={stringNameSelector}
+                        onChange={setFieldValue}
+                        value={value?.type_of_previous_assessment}
+                        error={getErrorString(error?.type_of_previous_assessment)}
+                        disabled={disabled || perOptionsPending}
+                        readOnly
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.branchesInvolvedInputLabel}
+                    description={strings.branchesInvolvedInputDescription}
+                >
+                    <TextInput
+                        name="branches_involved"
+                        ariaLabel={strings.branchesInvolvedInputLabel}
+                        value={value?.branches_involved}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.branches_involved)}
+                        readOnly={setupFieldReadOnly}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.whatMethodHasThisAssessmentUsedInputLabel}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <SelectInput
+                        name="assessment_method"
+                        ariaLabel={strings.whatMethodHasThisAssessmentUsedInputLabel}
+                        options={per_overviewassessmentmethods}
+                        value={value?.assessment_method}
+                        keySelector={perAssessmentMethodsKeySelector}
+                        labelSelector={stringValueSelector}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.assessment_method)}
+                        readOnly={setupFieldReadOnly}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.epiConsiderationsInputLabel}
+                    description={strings.epiConsiderationsInputDescription}
+                >
+                    <BooleanInput
+                        name="assess_preparedness_of_country"
+                        ariaLabel={strings.epiConsiderationsInputLabel}
+                        value={value?.assess_preparedness_of_country}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.assess_preparedness_of_country)}
+                        readOnly={setupFieldReadOnly}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.urbanConsiderationsInputLabel}
+                    description={strings.urbanConsiderationsInputDescription}
+                >
+                    <BooleanInput
+                        name="assess_urban_aspect_of_country"
+                        ariaLabel={strings.urbanConsiderationsInputLabel}
+                        value={value?.assess_urban_aspect_of_country}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.assess_urban_aspect_of_country)}
+                        readOnly={setupFieldReadOnly}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.climateAndEnvironmentalConsiderationsInputLabel}
+                    description={strings.climateAndEnvironmentalConsiderationsInputDescription}
+                >
+                    <BooleanInput
+                        name="assess_climate_environment_of_country"
+                        ariaLabel={strings.climateAndEnvironmentalConsiderationsInputLabel}
+                        value={value?.assess_climate_environment_of_country}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.assess_climate_environment_of_country)}
+                        readOnly={setupFieldReadOnly}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.migrationConsiderationsInputLabel}
+                    description={strings.migrationConsiderationsInputDescription}
+                >
+                    <BooleanInput
+                        name="assess_migration_aspect_of_country"
+                        ariaLabel={strings.migrationConsiderationsInputLabel}
+                        value={value?.assess_migration_aspect_of_country}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.assess_migration_aspect_of_country)}
+                        readOnly={setupFieldReadOnly}
+                    />
+                </FieldGroup>
+            </FormSection>
+            <FormSection
+                heading={strings.processCycleHeading}
+            >
+                <FieldGroup
+                    heading={strings.perProcessCycleNumberInputLabel}
+                    description={strings.assessmentNumberInputDescription}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <NumberInput
+                        name="assessment_number"
+                        ariaLabel={strings.perProcessCycleNumberInputLabel}
+                        value={value?.assessment_number}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.assessment_number)}
+                        readOnly
+                    />
+                </FieldGroup>
+            </FormSection>
+            <FormSection
+                heading={strings.workPlanHeading}
+            >
+                <FieldGroup
+                    heading={strings.workPlanDevelopmentDateInputLabel}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <DateInput
+                        name="workplan_development_date"
+                        ariaLabel={strings.workPlanDevelopmentDateInputLabel}
+                        value={value?.workplan_development_date}
+                        error={getErrorString(error?.workplan_development_date)}
+                        onChange={setFieldValue}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.workPlanRevisionDateInputLabel}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <DateInput
+                        name="workplan_revision_date"
+                        ariaLabel={strings.workPlanRevisionDateInputLabel}
+                        onChange={setFieldValue}
+                        value={value?.workplan_revision_date}
+                        error={getErrorString(error?.workplan_revision_date)}
+                    />
+                </FieldGroup>
+            </FormSection>
+            <FormSection
+                heading={strings.contactInformationInputLabel}
+            >
+                <FieldGroup
+                    heading={strings.nsFocalPointInputLabel}
+                    description={strings.nsFocalPointInputDescription}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <TextInput
+                        name="ns_focal_point_name"
+                        label={strings.focalPointNameInputLabel}
+                        value={value?.ns_focal_point_name}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.ns_focal_point_name)}
+                    />
+                    <TextInput
+                        name="ns_focal_point_email"
+                        label={strings.focalPointEmailInputLabel}
+                        value={value?.ns_focal_point_email}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.ns_focal_point_email)}
+                    />
+                    <TextInput
+                        name="ns_focal_point_phone"
+                        label={strings.focalPointPhoneNumberInputLabel}
+                        value={value?.ns_focal_point_phone}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.ns_focal_point_phone)}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.nsSecondFocalPointInputLabel}
+                    description={strings.nsSecondFocalPointInputDescription}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <TextInput
+                        name="ns_second_focal_point_name"
+                        label={strings.focalPointNameInputLabel}
+                        value={value?.ns_second_focal_point_name}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.ns_second_focal_point_name)}
+                    />
+                    <TextInput
+                        name="ns_second_focal_point_email"
+                        label={strings.focalPointEmailInputLabel}
+                        value={value?.ns_second_focal_point_email}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.ns_second_focal_point_email)}
+                    />
+                    <TextInput
+                        name="ns_second_focal_point_phone"
+                        label={strings.focalPointPhoneNumberInputLabel}
+                        value={value?.ns_second_focal_point_phone}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.ns_second_focal_point_phone)}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.partnerFocalPointInputLabel}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <TextInput
+                        name="partner_focal_point_name"
+                        label={strings.focalPointNameInputLabel}
+                        value={value?.partner_focal_point_name}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.partner_focal_point_name)}
+                    />
+                    <TextInput
+                        name="partner_focal_point_email"
+                        label={strings.focalPointEmailInputLabel}
+                        value={value?.partner_focal_point_email}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.partner_focal_point_email)}
+                    />
+                    <TextInput
+                        name="partner_focal_point_phone"
+                        label={strings.focalPointPhoneNumberInputLabel}
+                        value={value?.partner_focal_point_phone}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.partner_focal_point_phone)}
+                    />
+                    <TextInput
+                        name="partner_focal_point_organization"
+                        label={strings.focalPointOrganizationInputLabel}
+                        value={value?.partner_focal_point_organization}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.partner_focal_point_organization)}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.perFacilitatorInputLabel}
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
+                    <TextInput
+                        name="facilitator_name"
+                        label={strings.focalPointNameInputLabel}
+                        value={value?.facilitator_name}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.facilitator_name)}
+                    />
+                    <TextInput
+                        name="facilitator_email"
+                        label={strings.focalPointEmailInputLabel}
+                        value={value?.facilitator_email}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.facilitator_email)}
+                    />
+                    <TextInput
+                        name="facilitator_phone"
+                        label={strings.focalPointPhoneNumberInputLabel}
+                        value={value?.facilitator_phone}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.facilitator_phone)}
+                    />
+                    <TextInput
+                        name="facilitator_contact"
+                        label={strings.otherContactMethodInputLabel}
+                        value={value?.facilitator_contact}
+                        onChange={setFieldValue}
+                        error={getErrorString(error?.facilitator_contact)}
+                    />
+                </FieldGroup>
+            </FormSection>
+            <ListView layoutOptions={{ align: 'center' }}>
+                <Button
+                    name={undefined}
+                    onConfirm={handleSetupPerProcess}
+                    confirmHeading={strings.submitConfirmHeading}
+                    confirmMessage={strings.submitConfirmMessage}
+                    disabled={submissionDisabled || savePerPending}
+                >
+                    {strings.submitButtonLabel}
+                </Button>
             </ListView>
-        </Container>
+        </TabPage>
     );
 }
 

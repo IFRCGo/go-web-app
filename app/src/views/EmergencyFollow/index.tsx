@@ -6,8 +6,8 @@ import {
     Navigate,
     useParams,
 } from 'react-router-dom';
-import { Message } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Message } from '@ifrc-go/ui/next';
 import { isNotDefined } from '@togglecorp/fujs';
 
 import DomainContext from '#contexts/domain';
@@ -41,11 +41,11 @@ export function Component() {
     });
 
     if (pending) {
-        return <Message title={strings.emergencyFollowFollowingEvent} />;
+        return <Message heading={strings.emergencyFollowFollowingEvent} />;
     }
 
     if (error) {
-        return <Message title={strings.emergencyFollowEventError} />;
+        return <Message heading={strings.emergencyFollowEventError} />;
     }
 
     // FIXME: Add a wrapper around navigate

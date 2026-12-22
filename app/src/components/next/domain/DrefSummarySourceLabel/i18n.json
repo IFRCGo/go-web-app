@@ -1,0 +1,9 @@
+{
+    "namespace": "common",
+    "strings": {
+        "drefSummarySourceLabelTemplate": "From {source}: {section}",
+        "drefSummarySourceLabelApplication": "DREF Application",
+        "drefSummarySourceLabelOperationalUpdate": "DREF Operational Update",
+        "drefSummarySourceLabelFinalReport": "DREF Final Report"
+    }
+}
