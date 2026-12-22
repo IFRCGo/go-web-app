@@ -17,6 +17,8 @@ export interface Props {
     disabled?: boolean;
     /** Marks the tab as having errors (a form step with invalid fields) */
     errored?: boolean;
+    /** In a step list, marks an earlier step as done */
+    completed?: boolean;
     before?: React.ReactNode;
 }
 
@@ -24,7 +26,10 @@ function getOrigin() {
     return typeof window === 'undefined' ? 'http://localhost' : window.location.origin;
 }
 
-/** One link of a NavigationTabList, routed through the link context */
+/**
+ * One link of a NavigationTabList, routed through the link context. In a
+ * step list, `completed` marks the steps already done.
+ */
 function NavigationTab(props: Props) {
     const {
         className,
@@ -33,6 +38,7 @@ function NavigationTab(props: Props) {
         children,
         disabled,
         errored,
+        completed,
         before,
     } = props;
 
@@ -47,6 +53,7 @@ function NavigationTab(props: Props) {
             active={active}
             disabled={disabled}
             errored={errored}
+            stepCompleted={variant === 'step' && completed}
             before={before}
         >
             {children}

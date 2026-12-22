@@ -5,6 +5,7 @@ import {
 } from 'vitest';
 
 import HeadingLevelContext from '#contexts/heading-level';
+import textLayoutStyles from '#next/base/TextLayout/styles.module.css';
 
 import Heading from '.';
 
@@ -45,4 +46,12 @@ test('the look follows the level unless a variant is set', () => {
 
 test('renders nothing without children', () => {
     expect(renderToStaticMarkup(<Heading />)).toBe('');
+});
+
+test('an ellipsized heading stays on one line and shows its text on hover', () => {
+    const html = renderToStaticMarkup(<Heading withEllipsis>Floods in the north</Heading>);
+    expect(html).toContain(textLayoutStyles.ellipsized);
+    expect(html).toContain('title="Floods in the north"');
+    const plain = renderToStaticMarkup(<Heading>Floods</Heading>);
+    expect(plain).not.toContain(textLayoutStyles.ellipsized);
 });

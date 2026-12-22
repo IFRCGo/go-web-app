@@ -15,8 +15,12 @@
         font-weight: var(--go-ui-font-weight-bold);
     }
 
+    /* NOTE: the value's line keeps the row height; the dots match a compact BlockLoading */
+    .spinner {
+        font-size: var(--go-ui-font-size-xl);
+    }
+
     .supplement {
-        color: var(--go-ui-color-text-light);
         font-size: var(--go-ui-font-size-xl);
     }
 

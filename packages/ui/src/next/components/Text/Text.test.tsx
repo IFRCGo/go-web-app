@@ -4,6 +4,8 @@ import {
     test,
 } from 'vitest';
 
+import textLayoutStyles from '#next/base/TextLayout/styles.module.css';
+import descriptionStyles from '#next/components/Description/styles.module.css';
 import specs from '#utils/specs.module.css';
 
 import Description from '../Description';
@@ -38,7 +40,26 @@ test('status replaces the colour but keeps the weight', () => {
     expect(html).toContain(specs.fontWeightSemibold);
 });
 
+test('Description can stop after a number of lines, with its full text on hover', () => {
+    const html = renderToStaticMarkup(<Description maxLines={2}>A long description</Description>);
+    expect(html).toContain(textLayoutStyles.lineClampTwo);
+    expect(html).toContain('title="A long description"');
+});
+
+test('Description can keep the line breaks of plain text', () => {
+    expect(renderToStaticMarkup(<Description withLineBreaks>{'a\n\nb'}</Description>))
+        .toContain(descriptionStyles.withLineBreaks);
+    expect(renderToStaticMarkup(<Description>a</Description>))
+        .not.toContain(descriptionStyles.withLineBreaks);
+});
+
 test('Description renders a block and nothing when empty', () => {
     expect(renderToStaticMarkup(<Description>d</Description>)).toMatch(/^<div /);
     expect(renderToStaticMarkup(<Description />)).toBe('');
+});
+
+test('an ellipsized text stays on one line and shows its text on hover', () => {
+    const html = renderToStaticMarkup(<Text withEllipsis>Central African Republic</Text>);
+    expect(html).toContain(textLayoutStyles.ellipsized);
+    expect(html).toContain('title="Central African Republic"');
 });

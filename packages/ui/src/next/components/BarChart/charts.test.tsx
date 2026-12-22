@@ -10,6 +10,8 @@ import PieChart from '../PieChart';
 import TimeSeriesChart from '../TimeSeriesChart';
 import BarChart from '.';
 
+import imageStyles from '../Image/styles.module.css';
+
 interface Row {
     id: string;
     value: number;
@@ -69,6 +71,24 @@ test('bars are sorted, capped and named', () => {
     expect(html).not.toContain('>a<');
 });
 
+test('bars can keep the data order and take a colour each', () => {
+    const html = renderToStaticMarkup(
+        <BarChart
+            ariaLabel="By area"
+            data={rows}
+            keySelector={idSelector}
+            valueSelector={valueSelector}
+            labelSelector={idSelector}
+            colorSelector={(row) => (row.id === 'a' ? 'red' : 'blue')}
+            withoutSorting
+        />,
+    );
+    expect(html.indexOf('>a<')).toBeLessThan(html.indexOf('>b<'));
+    expect(html.indexOf('>b<')).toBeLessThan(html.indexOf('>c<'));
+    expect(html).toContain('background-color:red');
+    expect(html.match(/background-color:blue/g)).toHaveLength(2);
+});
+
 test('the pie is a named image with a text legend', () => {
     const html = renderToStaticMarkup(
         <PieChart
@@ -85,8 +105,25 @@ test('the pie is a named image with a text legend', () => {
     expect(html).toContain('(50%)');
 });
 
+test('a small pie fits beside a key figure', () => {
+    const html = renderToStaticMarkup(
+        <PieChart
+            ariaLabel="Share"
+            data={rows}
+            keySelector={idSelector}
+            valueSelector={valueSelector}
+            labelSelector={idSelector}
+            colors={['red', 'blue']}
+            size="sm"
+        />,
+    );
+    expect(html).toContain('width="80"');
+});
+
 test('images load lazily; embeds are lazy and titled', () => {
     expect(renderToStaticMarkup(<Image src="/a.png" alt="A map" />)).toContain('loading="lazy"');
+    expect(renderToStaticMarkup(<Image src="/a.png" alt="" size="xs" />))
+        .toContain(imageStyles.thumbnailSize);
     expect(renderToStaticMarkup(<Iframe src="https://example.org" title="Dashboard" />))
         .toContain('title="Dashboard"');
 });

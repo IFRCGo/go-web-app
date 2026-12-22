@@ -142,7 +142,8 @@ function Table<DATUM, KEY extends TableKey>(props: Props<DATUM, KEY>) {
                 ...column,
                 columnClassName: styles.narrowColumn,
                 cellContainerClassName: styles.indicatorCell,
-                cellContainerRendererParams: () => ({ withoutBorder: true }),
+                // NOTE: only the sub-rows' timeline runs through the separators
+                cellContainerRendererParams: () => ({ withoutBorder: active }),
                 cellRendererParams: active
                     ? (_: KEY, __: DATUM, index: number, rows: DATUM[]) => ({
                         position: getIndicatorPosition(index, rows.length),
@@ -212,7 +213,7 @@ function Table<DATUM, KEY extends TableKey>(props: Props<DATUM, KEY>) {
                                 className={styles.subRowCell}
                                 colSpan={rowColumns.length - 1}
                             >
-                                <StateMessage pending compact />
+                                <StateMessage pending compact layout="inline" />
                             </TableData>
                         </TableRow>
                     </>

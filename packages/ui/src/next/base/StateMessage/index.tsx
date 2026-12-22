@@ -18,6 +18,8 @@ export interface Props {
     /** Wording for this instance; falls back to the context defaults, then the library strings */
     messages?: DefaultMessages;
     compact?: boolean;
+    /** See MessageLayout */
+    layout?: 'block' | 'inline';
     withoutIcon?: boolean;
 }
 
@@ -35,6 +37,7 @@ function StateMessage(props: Props) {
         filtered = false,
         messages,
         compact,
+        layout,
         withoutIcon,
     } = props;
 
@@ -50,6 +53,7 @@ function StateMessage(props: Props) {
             <MessageLayout
                 className={className}
                 compact={compact}
+                layout={layout}
                 pending={!withoutIcon}
                 title={messages?.pending ?? defaultMessages.pending ?? strings.messageTitleFetching}
             />
@@ -61,6 +65,7 @@ function StateMessage(props: Props) {
             <MessageLayout
                 className={className}
                 compact={compact}
+                layout={layout}
                 status="negative"
                 icon={withoutIcon ? undefined : <AnalysisIcon />}
                 title={messages?.errored
@@ -75,7 +80,9 @@ function StateMessage(props: Props) {
             <MessageLayout
                 className={className}
                 compact={compact}
+                layout={layout}
                 icon={withoutIcon ? undefined : <AnalysisIcon />}
+                muted
                 title={messages?.filtered
                     ?? defaultMessages.filtered
                     ?? strings.messageTitleFilteredDataNotAvailable}
@@ -87,7 +94,9 @@ function StateMessage(props: Props) {
         <MessageLayout
             className={className}
             compact={compact}
+            layout={layout}
             icon={withoutIcon ? undefined : <AnalysisIcon />}
+            muted
             title={messages?.empty ?? defaultMessages.empty ?? strings.messageTitleDataNotAvailable}
         />
     );

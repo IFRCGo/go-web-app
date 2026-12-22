@@ -50,6 +50,8 @@ function PageHeader(props: Props) {
         return null;
     }
 
+    const hasTopRow = !!(breadcrumbs || backLink || actions);
+
     const header = (
         <PageContainer
             containerAs="header"
@@ -60,8 +62,12 @@ function PageHeader(props: Props) {
             )}
             background={background}
         >
-            <ListLayout layout="block" spacing="xl">
-                {(breadcrumbs || backLink || actions) && (
+            <ListLayout
+                layout="block"
+                spacing="2xl"
+                className={_cs(!hasTopRow && styles.withoutTopRow)}
+            >
+                {hasTopRow && (
                     <InlineLayout
                         wrapBreakpoint="lg"
                         after={actions && (

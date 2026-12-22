@@ -118,8 +118,6 @@ function Tab<const NAME extends TabKey>(props: Props<NAME>) {
                 errored={errored}
                 before={before}
                 stepCompleted={variant === 'step' && (currentStep ?? 0) > step}
-                isFirstStep={variant === 'step' && step === 1}
-                isLastStep={variant === 'step' && step === tabs.length}
             >
                 {children}
             </TabLayout>

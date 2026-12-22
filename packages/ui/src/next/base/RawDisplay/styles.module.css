@@ -2,3 +2,20 @@
     display: inline;
     font-size: inherit;
 }
+
+/* NOTE: a change on a read-only display, in the colours inputs use (InputContainer) */
+.highlight-add.highlight-add {
+    background-color: color-mix(in srgb, var(--go-ui-color-green) 20%, transparent);
+}
+
+.highlight-update.highlight-update {
+    background-color: color-mix(in srgb, var(--go-ui-color-semantic-yellow) 30%, transparent);
+}
+
+.highlight-remove.highlight-remove {
+    background-color: color-mix(in srgb, var(--go-ui-color-red) 20%, transparent);
+}
+
+.previous-value {
+    font-weight: var(--go-ui-font-weight-semibold);
+}

@@ -1,0 +1,60 @@
+.cell {
+    margin: 0;
+    break-inside: avoid;
+
+    &.with-break-inside {
+        break-inside: auto;
+    }
+}
+
+.print-grid {
+    display: grid;
+
+    &.cells-variant {
+        gap: var(--go-ui-width-separator-md);
+    }
+
+    &.with-thin-gap {
+        gap: var(--go-ui-width-separator-sm);
+    }
+
+    /* NOTE: a margin above every cell instead of the row gap, so the first
+       row and a row that starts a new page keep it too */
+    &.with-gap-above {
+        row-gap: 0;
+
+        .cell {
+            margin-block-start: var(--go-ui-width-separator-md);
+        }
+
+        &.with-thin-gap .cell {
+            margin-block-start: var(--go-ui-width-separator-sm);
+        }
+
+        .cell.without-gap-above {
+            margin-block-start: 0;
+        }
+    }
+
+    &.without-page-break {
+        break-inside: avoid;
+    }
+}
+
+/* NOTE: one class, so a change highlight or a heading shade on the cell wins */
+.with-cell-look {
+    background-color: var(--go-ui-color-background);
+}
+
+.with-dark-cell-look {
+    background-color: var(--go-ui-color-element-background);
+}
+
+/* NOTE: pulls the cell over the gap above it */
+.cells-variant .without-gap-above {
+    margin-block-start: calc(-1 * var(--go-ui-width-separator-md));
+}
+
+.with-thin-gap .without-gap-above {
+    margin-block-start: calc(-1 * var(--go-ui-width-separator-sm));
+}

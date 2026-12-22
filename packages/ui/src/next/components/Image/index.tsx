@@ -15,8 +15,11 @@ export interface Props {
     /** What the image shows; an empty string for a decorative image */
     alt: string;
     caption?: React.ReactNode;
-    /** Height of the image; defaults to its natural height */
-    size?: 'sm' | 'md' | 'lg';
+    /**
+     * Height of the image; defaults to its natural height. xs is a small
+     * square thumbnail beside text, such as a document's preview
+     */
+    size?: 'xs' | 'sm' | 'md' | 'lg';
     /** Fits the whole image in its box instead of filling the box */
     withContainedFit?: boolean;
     withoutBackground?: boolean;
@@ -39,18 +42,29 @@ function Image(props: Props) {
 
     const strings = useTranslation(i18n);
     const [expanded, setExpanded] = useState(false);
+    // NOTE: the source that failed, so a new source is tried again
+    const [failedSrc, setFailedSrc] = useState<string>();
 
     if (!src) {
         return null;
     }
 
-    const image = (
+    // NOTE: a failed image leaves an empty box of its size, not the browser's
+    // broken image with its alternative text; the text stays for screen readers
+    const image = failedSrc === src ? (
+        <span
+            className={_cs(styles.imgElement, styles.placeholder)}
+            role={alt ? 'img' : undefined}
+            aria-label={alt || undefined}
+        />
+    ) : (
         <img
             className={styles.imgElement}
             src={src}
             alt={alt}
             loading="lazy"
             decoding="async"
+            onError={() => setFailedSrc(src)}
         />
     );
 
@@ -59,6 +73,7 @@ function Image(props: Props) {
             <figure
                 className={_cs(
                     styles.image,
+                    size === 'xs' && styles.thumbnailSize,
                     size === 'sm' && styles.smallSize,
                     size === 'md' && styles.mediumSize,
                     size === 'lg' && styles.largeSize,

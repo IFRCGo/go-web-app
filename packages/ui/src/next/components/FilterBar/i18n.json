@@ -1,0 +1,11 @@
+{
+    "namespace": "common",
+    "strings": {
+        "filterBarSearchLabel": "Search",
+        "filterBarClearLabel": "Clear Filters",
+        "filterBarApplyLabel": "Apply Filters",
+        "filterBarSelectedLabel": "Selected filters",
+        "filterBarRemoveLabel": "Remove {label}",
+        "filterBarClearSearchLabel": "Clear search"
+    }
+}

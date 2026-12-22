@@ -35,6 +35,21 @@
         white-space: nowrap;
     }
 
+    /* NOTE: doubled to win over balanced wrapping */
+    &.ellipsized.ellipsized {
+        display: inline-block;
+        max-width: 100%;
+        overflow: hidden;
+        vertical-align: bottom;
+        text-overflow: ellipsis;
+        text-wrap: nowrap;
+    }
+
+    /* NOTE: an icon in the text sits on its middle, not on its baseline */
+    svg {
+        vertical-align: -0.125em;
+    }
+
     &.line-clamp-one,
     &.line-clamp-two,
     &.line-clamp-three,

@@ -9,11 +9,11 @@ import {
     createLinkColumn,
     createNumberColumn,
     createTagColumn,
+    FilterBar,
     MenuItem,
     Section,
     type Sorting,
     Table,
-    TextInput,
     useListState,
 } from '@ifrc-go/ui/next';
 import type {
@@ -125,13 +125,11 @@ function PagedExample() {
     return (
         <Section
             heading="Operations"
-            filters={(
-                <TextInput
-                    name="title"
-                    ariaLabel="Title"
-                    placeholder="Search titles"
-                    value={listState.rawFilter.title}
-                    onChange={listState.setFilterField}
+            filterBar={(
+                <FilterBar
+                    searchLabel="Search titles"
+                    searchText={listState.rawFilter.title}
+                    onSearchTextChange={(value) => listState.setFilterField(value, 'title')}
                 />
             )}
             list={{ state: listState, response, pending: false }}

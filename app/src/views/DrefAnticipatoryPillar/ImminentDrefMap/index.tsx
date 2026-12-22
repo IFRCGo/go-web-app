@@ -5,6 +5,7 @@ import {
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DataDisplay,
+    FilterBar,
     ListView,
     Section,
     Text,
@@ -105,14 +106,16 @@ function ImminentDrefMap() {
             // every filter change would tear down and re-initialise the map canvas
             pending={pending}
             errored={isDefined(error)}
-            filters={(
-                <DisasterTypeSelectInput
-                    name="disasterType"
-                    ariaLabel={strings.imminentMapDisasterTypeLabel}
-                    placeholder={strings.imminentMapDisasterTypePlaceholder}
-                    value={rawFilter.disasterType}
-                    onChange={setFilterField}
-                />
+            filterBar={(
+                <FilterBar>
+                    <DisasterTypeSelectInput
+                        name="disasterType"
+                        ariaLabel={strings.imminentMapDisasterTypeLabel}
+                        placeholder={strings.imminentMapDisasterTypePlaceholder}
+                        value={rawFilter.disasterType}
+                        onChange={setFilterField}
+                    />
+                </FilterBar>
             )}
         >
             <CountryPointsMap

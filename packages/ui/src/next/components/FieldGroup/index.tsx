@@ -69,7 +69,7 @@ function FieldGroup(props: Props) {
     } = props;
 
     const headingId = useId();
-    const { level, contextValue } = useNestedHeadingLevel();
+    const { level, contextValue } = useNestedHeadingLevel('group');
     const parentHeadingLevel = useContext(HeadingLevelContext);
 
     const inputs = (

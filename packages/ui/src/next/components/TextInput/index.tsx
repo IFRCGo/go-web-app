@@ -5,6 +5,7 @@ import {
     type CommonInputProps,
     type DiffProps,
     useInputState,
+    useLabelAsPlaceholder,
 } from '#next/utils/input';
 import { getHighlightMode } from '#utils/common';
 
@@ -75,11 +76,16 @@ function TextInput<const NAME>(props: Props<NAME>) {
         warning,
         error,
     });
+    const {
+        placeholder: resolvedPlaceholder,
+        withHiddenLabel,
+    } = useLabelAsPlaceholder(label, placeholder);
 
     return (
         <InputContainer
             className={className}
             label={label}
+            withHiddenLabel={withHiddenLabel}
             hint={hint}
             warning={warning}
             error={error}
@@ -104,7 +110,7 @@ function TextInput<const NAME>(props: Props<NAME>) {
                     value={value}
                     onChange={onChange}
                     type={type}
-                    placeholder={placeholder}
+                    placeholder={resolvedPlaceholder}
                     autoComplete={autoComplete}
                     autoFocus={autoFocus}
                     maxLength={maxLength}

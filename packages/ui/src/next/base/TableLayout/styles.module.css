@@ -27,23 +27,40 @@
                     z-index: 1;
                     background-color: var(--go-ui-color-background);
 
+                    /* NOTE: the heading text is the size of the cells' text, as in the designs */
                     .header-component {
                         padding: var(--go-ui-spacing-xs);
-                        font-size: var(--go-ui-font-size-sm);
                     }
                 }
             }
         }
     }
 
-    .message {
-        &.pending {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+    &.pending-overlaid {
+        .table-overflow-wrapper {
+            opacity: var(--go-ui-opacity-disabled-element);
         }
+
+        .message {
+            position: absolute;
+            z-index: 1;
+            inset: 0;
+        }
+    }
+}
+
+/* NOTE: while the table has room, a stretching column takes all the free
+ * width and the other columns keep the width of their content */
+.with-free-width {
+    --num-stretch-columns: 1;
+
+    .stretch-column {
+        width: calc(100% / var(--num-stretch-columns));
+    }
+
+    .comfortable-content {
+        width: max-content;
+        min-width: 100%;
     }
 }
 

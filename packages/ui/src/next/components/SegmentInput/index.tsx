@@ -1,5 +1,3 @@
-import { _cs } from '@togglecorp/fujs';
-
 import ButtonLayout from '#next/base/ButtonLayout';
 import RadioGroupLayout, {
     type RadioKey,
@@ -46,7 +44,8 @@ function Segment<KEY extends RadioKey>(props: RadioOptionProps<KEY>) {
             onSelect={onSelect}
         >
             <ButtonLayout
-                className={_cs(styles.segmentLook, checked && styles.checked)}
+                // NOTE: the v2 segment size, md padding instead of the button's
+                spacingOffset={3}
                 tone={checked ? 'primary' : 'neutral'}
                 fill={checked ? 'solid' : 'none'}
                 disabled={disabled}

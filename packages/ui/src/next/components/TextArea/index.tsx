@@ -11,6 +11,7 @@ import {
     type CommonInputProps,
     type DiffProps,
     useInputState,
+    useLabelAsPlaceholder,
 } from '#next/utils/input';
 import {
     getHighlightMode,
@@ -86,6 +87,10 @@ function TextArea<const NAME>(props: Props<NAME>) {
         warning,
         error,
     });
+    const {
+        placeholder: resolvedPlaceholder,
+        withHiddenLabel,
+    } = useLabelAsPlaceholder(label, placeholder);
 
     const editable = !disabled && !readOnly;
 
@@ -122,6 +127,7 @@ function TextArea<const NAME>(props: Props<NAME>) {
         <InputContainer
             className={className}
             label={label}
+            withHiddenLabel={withHiddenLabel}
             hint={hint}
             warning={warning}
             error={error}
@@ -150,7 +156,7 @@ function TextArea<const NAME>(props: Props<NAME>) {
                         onChange={handleChange}
                         onFocus={withAutoBullets ? handleFocus : undefined}
                         onKeyUp={withAutoBullets ? handleKeyUp : undefined}
-                        placeholder={placeholder}
+                        placeholder={resolvedPlaceholder}
                         rows={rows}
                         maxLength={maxLength}
                         disabled={disabled}

@@ -5,6 +5,7 @@ import {
 } from 'vitest';
 
 import chipStyles from '#next/base/ChipLayout/styles.module.css';
+import specs from '#utils/specs.module.css';
 
 import Tag from '.';
 
@@ -26,4 +27,10 @@ test('status sets the tone and the variant sets the fill', () => {
     const html = renderToStaticMarkup(<Tag label="Late" status="warning" variant="secondary" />);
     expect(html).toContain(chipStyles.toneWarning);
     expect(html).toContain(chipStyles.withBorder);
+});
+
+test('a tag is a compact chip, about as tall as the small text beside it', () => {
+    const html = renderToStaticMarkup(<Tag label="Emergency Appeal" />);
+    expect(html).toContain(specs.textSizeSm);
+    expect(html).toContain(specs.spacingNone);
 });

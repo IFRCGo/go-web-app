@@ -31,7 +31,7 @@
     /* NOTE: named icon sizes kept for v2 until 3.0; next uses the scale above */
     --go-ui-height-brand-icon: 2.25rem;
     --go-ui-height-social-icon: var(--go-ui-height-icon-xl);
-    --go-ui-height-key-figure-icon: var(--go-ui-height-icon-lg);
+    --go-ui-height-key-figure-icon: var(--go-ui-height-icon-2xl);
     --go-ui-height-status-icon: 2.536rem;
     --go-ui-height-compact-status-icon: var(--go-ui-height-icon-lg);
 
@@ -40,7 +40,10 @@
     --go-ui-line-height-sm: 1.25;
     --go-ui-line-height-md: 1.5;
 
-    --go-ui-height-map-sm: min(28rem, 60vh);
+    /* NOTE: the designs' 5% tracking for headings in capitals (sections, category cards) */
+    --go-ui-letter-spacing-wide: 0.05em;
+
+    --go-ui-height-map-sm: min(32rem, 60vh);
     --go-ui-height-map-md: min(40rem, 70vh);
     --go-ui-height-map-lg: min(56rem, 80vh);
 
@@ -48,6 +51,15 @@
     --go-ui-height-chart-md: 16rem;
     --go-ui-height-chart-lg: 20rem;
     --go-ui-height-chart-xl: 24rem;
+
+    /* NOTE: a small square preview beside text, such as a document's */
+    --go-ui-size-thumbnail: 4rem;
+
+    --go-ui-height-progress-bar-md: 0.5rem;
+    --go-ui-height-progress-bar-lg: 0.75rem;
+
+    /* NOTE: a container that scrolls its content stops at this height */
+    --go-ui-height-scrollable-container: 18rem;
 
     --go-ui-font-weight-light: 300;
     --go-ui-font-weight-normal: 400;
@@ -261,6 +273,15 @@
     --go-ui-width-column-md: 16rem;
     --go-ui-width-column-lg: 20rem;
     --go-ui-width-column-xl: 30rem;
+    /* NOTE: table columns of values in one format, each just wide enough for its format
+    and for a short sortable header */
+    --go-ui-width-column-date: 8rem;
+    --go-ui-width-column-code: 9rem;
+    --go-ui-width-column-count: 7.5rem;
+    --go-ui-width-column-amount: 9rem;
+    /* NOTE: a filter box holds a placeholder of about twenty characters, as in the design */
+    --go-ui-width-filter-input: 12.5rem;
+    --go-ui-width-filter-search: 17.5rem;
     --go-ui-page-header-description-width-max: var(--go-ui-width-content-max);
     /* 1280px + 1.5rem padding on both sides */
     --go-ui-page-width-max: 83rem;
@@ -269,6 +290,16 @@
     --go-ui-page-size-unit: calc(min(100vw, var(--go-ui-width-content-max)) / 100);
 
     --go-ui-export-page-margin: 10mm 10mm 16mm 10mm;
+    /* NOTE: the A4 sheet and the export look of the print family (@ifrc-go/ui/next/print) */
+    --go-ui-width-export-page: 210mm;
+    --go-ui-height-export-page: 297mm;
+    --go-ui-font-family-export: 'Open Sans', sans-serif;
+    --go-ui-font-family-export-heading: Montserrat, sans-serif;
+    --go-ui-height-export-logo: 6rem;
+    --go-ui-height-export-image-min: 20mm;
+    --go-ui-height-export-image-max: 120mm;
+    --go-ui-height-export-image-page: 240mm;
+    --go-ui-height-export-image-large: 200mm;
 
     --go-ui-width-scrollbar: 4pt;
     --go-ui-color-scrollbar-foreground: rgba(0, 0, 0, .2);

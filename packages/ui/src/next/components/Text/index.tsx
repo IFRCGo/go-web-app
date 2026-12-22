@@ -17,6 +17,8 @@ export interface Props {
     /** Colours the text with a status colour; the weight still follows the variant */
     status?: StatusType;
     textSize?: TextSizeType;
+    /** Keeps the text on one line, cut short with its full text on hover */
+    withEllipsis?: boolean;
 }
 
 /**
@@ -30,6 +32,7 @@ function Text(props: Props) {
         variant = 'default',
         status,
         textSize,
+        withEllipsis,
     } = props;
 
     const { textColor, fontWeight } = textVariantToStyle[variant];
@@ -40,6 +43,8 @@ function Text(props: Props) {
             textColor={status ?? textColor}
             fontWeight={fontWeight}
             textSize={textSize}
+            withEllipsis={withEllipsis}
+            title={withEllipsis && typeof children === 'string' ? children : undefined}
         >
             {children}
         </TextLayout>

@@ -1,5 +1,6 @@
 import ListLayout, {
     type BlockLayoutOptions,
+    type GridCarouselLayoutOptions,
     type GridLayoutOptions,
     type GridWithSidebarLayoutOptions,
     type InlineLayoutOptions,
@@ -27,7 +28,7 @@ interface BlockProps extends BaseProps {
 
 interface GridProps extends BaseProps {
     layout: 'grid';
-    layoutOptions?: GridLayoutOptions | GridWithSidebarLayoutOptions;
+    layoutOptions?: GridLayoutOptions | GridWithSidebarLayoutOptions | GridCarouselLayoutOptions;
 }
 
 export type Props = InlineProps | BlockProps | GridProps;

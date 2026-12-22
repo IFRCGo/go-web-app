@@ -12,8 +12,8 @@ export interface NavigationContextProps {
 
 // NOTE: private to a navigation tab list; its tabs read their look from here
 const NavigationContext = createContext<NavigationContextProps>({
-    tone: 'primary',
-    variant: 'nav',
+    tone: 'neutral',
+    variant: 'tab',
 });
 
 export default NavigationContext;

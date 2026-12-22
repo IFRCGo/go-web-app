@@ -1,6 +1,13 @@
 import { useContext } from 'react';
-import { ArrowRightUpLineIcon } from '@ifrc-go/icons';
-import { isFalsyString } from '@togglecorp/fujs';
+import {
+    ArrowRightUpLineIcon,
+    CheckLineIcon,
+} from '@ifrc-go/icons';
+import {
+    _cs,
+    isDefined,
+    isFalsyString,
+} from '@togglecorp/fujs';
 
 import LinkContext, { getHrefKind } from '#contexts/link';
 import MenuContext from '#contexts/menu';
@@ -22,6 +29,7 @@ interface LinkProps {
     href: string | null | undefined;
     name?: never;
     onClick?: never;
+    checked?: never;
     onConfirm?: never;
     confirmMessage?: never;
     confirmHeading?: never;
@@ -31,6 +39,11 @@ interface ActionProps<NAME> {
     href?: never;
     name: NAME;
     onClick: (name: NAME, event: React.MouseEvent<HTMLButtonElement>) => void;
+    /**
+     * Makes the item one choice of several (such as the current sort), shown
+     * with a check mark when chosen
+     */
+    checked?: boolean;
     onConfirm?: never;
     confirmMessage?: never;
     confirmHeading?: never;
@@ -40,6 +53,7 @@ interface ConfirmProps<NAME> {
     href?: never;
     name: NAME;
     onClick?: never;
+    checked?: never;
     /** Called once the user confirms; the item label is the confirming action */
     onConfirm: (name: NAME) => void;
     confirmMessage: React.ReactNode;
@@ -55,7 +69,8 @@ function getOrigin() {
 /**
  * One entry of a Menu. With `href` it is a link (internal links go through
  * the router from the link context), with `onClick` an action, and with
- * `onConfirm` an action that asks first. Choosing it closes the menu.
+ * `onConfirm` an action that asks first. An action with `checked` is one
+ * choice of several (a menuitemradio). Choosing it closes the menu.
  */
 function MenuItem<const NAME>(props: Props<NAME>) {
     const {
@@ -67,6 +82,7 @@ function MenuItem<const NAME>(props: Props<NAME>) {
         href,
         name,
         onClick,
+        checked,
         onConfirm,
         confirmMessage,
         confirmHeading,
@@ -82,13 +98,23 @@ function MenuItem<const NAME>(props: Props<NAME>) {
     };
 
     const external = !isFalsyString(href) && getHrefKind(href, getOrigin()) === 'external';
+    const choice = isDefined(checked);
 
     const content = (
         <ButtonLayout
             className={className}
             tone="neutral"
             fill="none"
-            before={before}
+            // NOTE: a step more room than a button, so menu items are easy to tell apart
+            spacingOffset={1}
+            before={choice ? (
+                <span className={styles.choiceBefore}>
+                    <CheckLineIcon
+                        className={_cs(styles.checkMark, checked && styles.checked)}
+                    />
+                    {before}
+                </span>
+            ) : before}
             after={external ? <ArrowRightUpLineIcon /> : undefined}
             disabled={disabled}
             withFullWidth
@@ -115,7 +141,8 @@ function MenuItem<const NAME>(props: Props<NAME>) {
         return (
             <RawButton
                 className={styles.menuItem}
-                role="menuitem"
+                role={choice ? 'menuitemradio' : 'menuitem'}
+                aria-checked={checked}
                 name={name as NAME}
                 onClick={handleClick}
                 disabled={disabled}

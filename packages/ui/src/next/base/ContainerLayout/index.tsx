@@ -1,7 +1,9 @@
 import {
     type RefObject,
     useContext,
+    useLayoutEffect,
     useMemo,
+    useRef,
 } from 'react';
 import {
     _cs,
@@ -53,21 +55,30 @@ export interface Props extends Omit<React.HTMLProps<HTMLDivElement>, 'ref' | 'wr
     /** A rendered heading (the flavour picks its level and look) */
     heading?: React.ReactNode;
     description?: React.ReactNode;
+    /** Above the description, at the start: a note such as when the content was last updated */
+    beforeDescription?: React.ReactNode;
     icon?: React.ReactNode;
     /** Controls on the heading row; several are spaced automatically */
     actions?: React.ReactNode;
+    /** center: centres the heading and the description, which keeps to the content width */
     headerAlign?: 'start' | 'center';
     headerWrapBreakpoint?: WrapBreakpoint;
     withHeaderBorder?: boolean;
     /** Puts the header on a white well with a separator below (form sections) */
     withHeaderWell?: boolean;
     /**
+     * Lays the header out as the designs' section headers: the description sits
+     * close below the heading in smaller text and keeps to the content width
+     */
+    withSectionHeader?: boolean;
+    /**
      * Heading-row actions (a tag, a small button) do not make the row taller,
      * so the separators of cards side by side line up
      */
     withCompactActions?: boolean;
 
-    filters?: React.ReactNode;
+    /** A FilterBar for the content; a loading overlay leaves it free */
+    filterBar?: React.ReactNode;
 
     footer?: React.ReactNode;
     /** Controls at the footer end; several are spaced automatically */
@@ -83,7 +94,11 @@ export interface Props extends Omit<React.HTMLProps<HTMLDivElement>, 'ref' | 'wr
     withContentWell?: boolean;
 
     pending?: boolean;
-    /** Keep showing the children under a spinner while pending */
+    /**
+     * Keep showing the children under a spinner while pending. Keep it set
+     * while the content can reload, so the content is not remounted when
+     * `pending` changes.
+     */
     overlayPending?: boolean;
     errored?: boolean;
     empty?: boolean;
@@ -101,6 +116,11 @@ export interface Props extends Omit<React.HTMLProps<HTMLDivElement>, 'ref' | 'wr
     withBorder?: boolean;
 
     spacing?: SpacingType;
+    /**
+     * Gap from the filters to the content and between the content's items;
+     * defaults to the spacing
+     */
+    contentSpacing?: SpacingType;
     spacingOffset?: number;
     withoutSpacingOpticalCorrection?: boolean;
 
@@ -122,15 +142,17 @@ function ContainerLayout(props: Props) {
 
         heading,
         description,
+        beforeDescription,
         icon,
         actions,
         headerAlign = 'start',
         headerWrapBreakpoint = 'md',
         withHeaderBorder,
         withHeaderWell,
+        withSectionHeader,
         withCompactActions,
 
-        filters,
+        filterBar,
 
         footer,
         footerActions,
@@ -160,6 +182,7 @@ function ContainerLayout(props: Props) {
         withBorder,
 
         spacing: spacingFromProps,
+        contentSpacing: contentSpacingFromProps,
         spacingOffset: spacingOffsetFromProps = 0,
         withoutSpacingOpticalCorrection,
 
@@ -170,8 +193,11 @@ function ContainerLayout(props: Props) {
         ...divProps
     } = props;
 
+    const overlayContentRef = useRef<HTMLDivElement>(null);
+    const focusBeforeOverlayRef = useRef<HTMLElement>(undefined);
     const defaults = useContext(LayoutDefaultsContext);
     const spacing = spacingFromProps ?? defaults.spacing;
+    const contentSpacing = contentSpacingFromProps ?? spacing;
     const spacingOffset = spacingOffsetFromProps + defaults.spacingOffset;
 
     const parentSurface = useContext(SurfaceContext);
@@ -221,7 +247,7 @@ function ContainerLayout(props: Props) {
             // eslint-disable-next-line react/jsx-props-no-spreading
             {...(layoutOptions as object)}
             layout={layout as 'block'}
-            spacing={spacing}
+            spacing={contentSpacing}
             spacingOffset={spacingOffset}
         >
             {children}
@@ -242,6 +268,34 @@ function ContainerLayout(props: Props) {
 
     const showChildren = !empty && !errored && (!pending || overlayPending);
     const childrenUnderOverlay = pending && overlayPending;
+
+    useLayoutEffect(() => {
+        const element = overlayContentRef.current;
+        if (isNotDefined(element)) {
+            return;
+        }
+        // NOTE: content under the spinner cannot be reached while it reloads;
+        // inert blurs what is focused in it (such as the button that started
+        // the reload), so that gets the focus back when the reload ends
+        if (childrenUnderOverlay) {
+            const { activeElement } = document;
+            if (activeElement instanceof HTMLElement && element.contains(activeElement)) {
+                focusBeforeOverlayRef.current = activeElement;
+            }
+            element.inert = true;
+            return;
+        }
+
+        element.inert = false;
+        const focusedElement = focusBeforeOverlayRef.current;
+        focusBeforeOverlayRef.current = undefined;
+        const focusLost = isNotDefined(document.activeElement)
+            || document.activeElement === document.body;
+        if (focusLost && isDefined(focusedElement) && element.contains(focusedElement)) {
+            focusedElement.focus({ preventScroll: true });
+        }
+    }, [childrenUnderOverlay, showChildren]);
+
     const mainContent = (isDefined(children) || empty || pending || errored || filtered) && (
         <ContainerStateContext.Provider value={containerState}>
             <StateMessage
@@ -254,19 +308,22 @@ function ContainerLayout(props: Props) {
                 compact={withCompactMessage}
                 withoutIcon={withoutMessageIcon}
             />
-            {showChildren && childrenUnderOverlay && (
-                // NOTE: content under the spinner cannot be reached while it reloads
-                <div className={styles.inertContent} inert>
+            {showChildren && overlayPending && (
+                // NOTE: the content keeps one tree while pending toggles, so
+                // nothing in it remounts when it reloads
+                <div ref={overlayContentRef} className={styles.overlayContent}>
                     {overflowChildren}
                 </div>
             )}
-            {showChildren && !childrenUnderOverlay && overflowChildren}
+            {showChildren && !overlayPending && overflowChildren}
         </ContainerStateContext.Provider>
     );
 
     const showHeadingRow = isDefined(heading) || isDefined(icon) || isDefined(actions);
     const actionsClassName = withCompactActions ? styles.compactActions : undefined;
-    const showHeader = showHeadingRow || isDefined(description);
+    const showHeader = showHeadingRow || isDefined(description) || isDefined(beforeDescription);
+    const headerCentered = headerAlign === 'center';
+    const headingClassName = headerCentered ? styles.centeredHeading : undefined;
     const showFooter = isDefined(footer) || isDefined(footerActions);
 
     return (
@@ -298,7 +355,9 @@ function ContainerLayout(props: Props) {
                     <ListLayout
                         layout="block"
                         spacing={spacing}
-                        spacingOffset={spacingOffset}
+                        spacingOffset={withSectionHeader && !!heading
+                            ? spacingOffset - 2
+                            : spacingOffset}
                         backgroundColor={withHeaderWell ? 'foreground' : undefined}
                         withPadding={withHeaderWell}
                     >
@@ -308,6 +367,7 @@ function ContainerLayout(props: Props) {
                                 spacingOffset={spacingOffset - 1}
                                 withoutSpacingOpticalCorrection={withoutSpacingOpticalCorrection}
                                 wrapBreakpoint={headerWrapBreakpoint}
+                                childrenContainerClassName={headingClassName}
                                 before={icon}
                                 after={actions && (
                                     <ListLayout
@@ -322,8 +382,25 @@ function ContainerLayout(props: Props) {
                                 {heading}
                             </InlineLayout>
                         )}
+                        {beforeDescription && (
+                            <div className={showHeadingRow ? undefined : styles.leadingNote}>
+                                {beforeDescription}
+                            </div>
+                        )}
                         {description && (
-                            <TextLayout as="div" textAlign={headerAlign === 'center' ? 'center' : undefined}>
+                            <TextLayout
+                                as="div"
+                                className={headerCentered
+                                    ? styles.centeredDescription
+                                    : withSectionHeader && styles.sectionDescription}
+                                textAlign={headerCentered ? 'center' : undefined}
+                                // NOTE: under a heading it is a subtitle; a section's intro
+                                // (no heading) keeps the body size, at medium weight when centred
+                                textSize={withSectionHeader && !!heading ? 'sm' : undefined}
+                                fontWeight={withSectionHeader && !heading && headerCentered
+                                    ? 'medium'
+                                    : undefined}
+                            >
                                 {description}
                             </TextLayout>
                         )}
@@ -334,7 +411,8 @@ function ContainerLayout(props: Props) {
                         spacing={spacing}
                         spacingOffset={spacingOffset}
                         withoutSpacingOpticalCorrection={withoutSpacingOpticalCorrection}
-                        wrapBreakpoint={footerWrapBreakpoint}
+                        // NOTE: actions alone stay at the end, which wrapping would undo
+                        wrapBreakpoint={isDefined(footer) ? footerWrapBreakpoint : 'none'}
                         after={footerActions && (
                             <ListLayout spacing={spacing} spacingOffset={spacingOffset - 1}>
                                 {footerActions}
@@ -357,24 +435,28 @@ function ContainerLayout(props: Props) {
                 )}
                 withOverflow={withOverflow}
             >
-                {isDefined(filters) && (
-                    <ListLayout layout="block" spacing={spacing} spacingOffset={spacingOffset}>
-                        {/* NOTE: a search landmark: these inputs filter the content */}
-                        <search>
-                            <ListLayout
-                                gridContentClassName={styles.filters}
-                                layout="grid"
-                                numPreferredColumns={6}
-                                spacing={spacing}
-                                spacingOffset={spacingOffset - 1}
-                            >
-                                {filters}
-                            </ListLayout>
-                        </search>
-                        {mainContent}
+                {isDefined(filterBar) && (
+                    <ListLayout
+                        className={styles.filtersStack}
+                        layout="block"
+                        spacing={contentSpacing}
+                        // NOTE: the filter row stands well apart from what it filters, as
+                        // in the designs, unless the container sets its own content spacing
+                        spacingOffset={isDefined(contentSpacingFromProps)
+                            ? spacingOffset
+                            : spacingOffset + 1}
+                        withoutSpacingOpticalCorrection={
+                            layoutOptions?.withoutSpacingOpticalCorrection
+                        }
+                    >
+                        {filterBar}
+                        {/* NOTE: the box a loading overlay covers, leaving the filters free */}
+                        <div className={styles.filteredContent}>
+                            {mainContent}
+                        </div>
                     </ListLayout>
                 )}
-                {isNotDefined(filters) && mainContent}
+                {isNotDefined(filterBar) && mainContent}
             </BlockLayout>
         </SurfaceContext.Provider>
     );

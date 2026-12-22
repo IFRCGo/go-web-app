@@ -1,0 +1,26 @@
+.print-diff-text {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}
+
+/* NOTE: shared by the word-level diff and the whole-value change of print displays */
+.added {
+    background-color: color-mix(in srgb, var(--go-ui-color-green) 10%, transparent);
+    text-decoration: none;
+    color: var(--go-ui-color-green);
+}
+
+.removed {
+    background-color: color-mix(in srgb, var(--go-ui-color-red) 10%, transparent);
+    text-decoration: line-through;
+    color: var(--go-ui-color-red);
+}
+
+/* NOTE: the v2 export look of a whole-value change: the previous value, then the value, wrapping */
+.value-change {
+    display: flex;
+    align-content: start;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--go-ui-spacing-2xs);
+}

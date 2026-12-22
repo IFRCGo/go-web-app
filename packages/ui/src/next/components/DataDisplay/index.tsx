@@ -3,7 +3,13 @@ import { _cs } from '@togglecorp/fujs';
 
 import DataDisplayListContext, { type DataDisplayVariant } from '#contexts/data-display-list';
 import SurfaceContext, { getContrastBackground } from '#contexts/surface';
-import RawDisplay, { type Props as RawDisplayProps } from '#next/base/RawDisplay';
+import RawDisplay from '#next/base/RawDisplay';
+import {
+    type DiffableDisplayProps,
+    previousValueClassName,
+    resolveDisplayDiff,
+} from '#next/base/RawDisplay/diff';
+import TextLayout from '#next/base/TextLayout';
 import {
     getBackgroundColorClassName,
     getTextColorClassName,
@@ -27,6 +33,8 @@ interface BaseProps {
     description?: React.ReactNode;
     /** An explanation, behind an info icon next to the label */
     info?: React.ReactNode;
+    /** Controls after the value, such as a button that opens a breakdown */
+    actions?: React.ReactNode;
     /**
      * Which part is emphasised; defaults to the surrounding DataDisplayList,
      * then strong-label
@@ -41,9 +49,16 @@ interface BaseProps {
     /** contrast: a rounded background that stands out from the surface */
     surface?: 'contrast';
     withoutLabelColon?: boolean;
+    /** The value before its label, with no colon, as in "1,402 people reached" */
+    withValueFirst?: boolean;
 }
 
-export type Props = BaseProps & RawDisplayProps;
+/**
+ * The value props, typed by `valueType`. With `withDiffView` and `prevValue`
+ * a change is highlighted the way inputs show it (added, updated or
+ * removed), with the previous value under the value
+ */
+export type Props = BaseProps & DiffableDisplayProps;
 
 /**
  * A label and its value, with an optional icon, description and info. The
@@ -58,14 +73,22 @@ function DataDisplay(props: Props) {
         icon,
         description,
         info,
+        actions,
         variant: variantFromProps,
         status,
         textSize: textSizeFromProps,
         layout = 'inline',
         surface,
         withoutLabelColon,
-        ...rawDisplayProps
+        withValueFirst,
+        ...valueProps
     } = props;
+
+    const {
+        rawDisplayProps,
+        highlightClassName,
+        prevDisplayProps,
+    } = resolveDisplayDiff(valueProps);
 
     const list = useContext(DataDisplayListContext);
     const { background } = useContext(SurfaceContext);
@@ -74,15 +97,17 @@ function DataDisplay(props: Props) {
     const textSize = textSizeFromProps ?? list?.textSize;
 
     const Element = list ? 'div' : 'dl';
-    const withColon = layout === 'inline' && !withoutLabelColon;
+    const withColon = layout === 'inline' && !withoutLabelColon && !withValueFirst;
 
     return (
         <Element
             className={_cs(
                 styles.dataDisplay,
                 layout === 'block' && styles.blockLayout,
+                withValueFirst && styles.withValueFirst,
                 getTextSizeClassName(textSize),
                 surface === 'contrast' && styles.withSurface,
+                surface === 'contrast' && (textSize === 'sm' || textSize === 'xs') && styles.withCompactSurface,
                 surface === 'contrast' && getBackgroundColorClassName(getContrastBackground(background)),
                 className,
             )}
@@ -114,15 +139,33 @@ function DataDisplay(props: Props) {
                     rawDisplayProps.valueType === 'text' && styles.textValue,
                     variant === 'strong-value' && styles.strong,
                     getTextColorClassName(status),
+                    highlightClassName && styles.highlighted,
+                    highlightClassName,
                 )}
             >
                 {/* eslint-disable-next-line react/jsx-props-no-spreading */}
                 <RawDisplay {...rawDisplayProps} />
             </dd>
-            {description && (
-                <dd className={styles.description}>
-                    {description}
+            {actions && (
+                <dd className={styles.actions}>
+                    {actions}
                 </dd>
+            )}
+            {prevDisplayProps && (
+                <dd className={_cs(styles.previousValue, previousValueClassName)}>
+                    {/* eslint-disable-next-line react/jsx-props-no-spreading */}
+                    <RawDisplay {...prevDisplayProps} />
+                </dd>
+            )}
+            {description && (
+                <TextLayout
+                    as="dd"
+                    className={styles.description}
+                    textColor="light"
+                    textSize="sm"
+                >
+                    {description}
+                </TextLayout>
             )}
         </Element>
     );

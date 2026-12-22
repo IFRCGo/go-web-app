@@ -1,0 +1,34 @@
+/* NOTE: block flow with margins (not flex gaps) fragments best across pages */
+.print-section {
+    margin-block-end: var(--go-ui-spacing-lg);
+
+    &:has(> .content:empty) {
+        display: none;
+    }
+
+    &.break-before {
+        break-before: page;
+
+        @media screen {
+            &::before {
+                display: block;
+                margin-block: var(--go-ui-spacing-lg);
+                border-top: var(--go-ui-width-separator-thin) dashed var(--go-ui-color-separator);
+                content: '';
+            }
+        }
+    }
+
+    &.break-after {
+        break-after: page;
+
+        @media screen {
+            &::after {
+                display: block;
+                margin-block: var(--go-ui-spacing-lg);
+                border-top: var(--go-ui-width-separator-thin) dashed var(--go-ui-color-separator);
+                content: '';
+            }
+        }
+    }
+}

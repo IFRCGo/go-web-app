@@ -5,6 +5,7 @@ import {
     Checklist,
     DateInput,
     FileInputButton,
+    Link,
     ListView,
     NumberInput,
     PasswordInput,
@@ -87,6 +88,20 @@ function OptionInputs() {
     return (
         <ListView layout="block">
             <Checkbox name="c" label="I agree" value={ok} onChange={setOk} />
+            <Checkbox
+                name="consent"
+                label={(
+                    <>
+                        I have read the
+                        {' '}
+                        <Link href="https://www.ifrc.org/">Fundamental Principles</Link>
+                        {' '}
+                        and agree to share this overview
+                    </>
+                )}
+                value={ok}
+                onChange={setOk}
+            />
             <Switch name="s" label="Notify me" value={ok} onChange={setOk} />
             <RadioInput name="r" label="Hazard" options={hazards} keySelector={keySelector} labelSelector={labelSelector} value={hazard} onChange={setHazard} />
             <Checklist name="l" label="Hazards" options={hazards} keySelector={keySelector} labelSelector={labelSelector} value={many} onChange={setMany} />

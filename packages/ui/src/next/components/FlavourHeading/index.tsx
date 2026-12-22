@@ -1,3 +1,5 @@
+import { _cs } from '@togglecorp/fujs';
+
 import type { HeadingLevel } from '#contexts/heading-level';
 
 import Heading, { type HeadingVariant } from '../Heading';
@@ -13,6 +15,11 @@ interface Props {
     info?: React.ReactNode;
     /** Shows an asterisk after the heading */
     required?: boolean;
+    /**
+     * Keeps the heading on one line, cut with an ellipsis (the info icon stays
+     * visible); a text heading shows in full on hover
+     */
+    withEllipsis?: boolean;
 }
 
 /** The heading of a container flavour, with its info trigger (internal) */
@@ -26,14 +33,19 @@ function FlavourHeading(props: Props) {
         children,
         info,
         required,
+        withEllipsis,
     } = props;
 
     const heading = (
         <Heading
-            className={info ? styles.inlineHeading : undefined}
+            className={_cs(
+                info && !withEllipsis && styles.inlineHeading,
+                withEllipsis && styles.ellipsized,
+            )}
             id={id}
             level={level}
             variant={variant}
+            title={withEllipsis && typeof children === 'string' ? children : undefined}
         >
             {children}
             {required && (
@@ -47,6 +59,17 @@ function FlavourHeading(props: Props) {
 
     if (!info) {
         return heading;
+    }
+
+    if (withEllipsis) {
+        return (
+            <div className={styles.ellipsizedRow}>
+                {heading}
+                <span className={styles.icon}>
+                    <MoreInfo heading={children}>{info}</MoreInfo>
+                </span>
+            </div>
+        );
     }
 
     // NOTE: the heading and the icon flow inline, so the icon follows the

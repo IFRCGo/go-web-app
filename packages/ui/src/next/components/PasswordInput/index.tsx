@@ -14,6 +14,7 @@ import {
     type AccessibleNameProps,
     type CommonInputProps,
     useInputState,
+    useLabelAsPlaceholder,
 } from '#next/utils/input';
 
 import Button from '../Button';
@@ -73,11 +74,16 @@ function PasswordInput<const NAME>(props: Props<NAME>) {
         warning,
         error,
     });
+    const {
+        placeholder: resolvedPlaceholder,
+        withHiddenLabel,
+    } = useLabelAsPlaceholder(label, placeholder);
 
     return (
         <InputContainer
             className={className}
             label={label}
+            withHiddenLabel={withHiddenLabel}
             hint={hint}
             warning={warning}
             error={error}
@@ -108,7 +114,7 @@ function PasswordInput<const NAME>(props: Props<NAME>) {
                     value={value}
                     onChange={onChange}
                     type={visible ? 'text' : 'password'}
-                    placeholder={placeholder}
+                    placeholder={resolvedPlaceholder}
                     autoComplete={autoComplete}
                     autoFocus={autoFocus}
                     disabled={disabled}

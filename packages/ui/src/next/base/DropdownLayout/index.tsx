@@ -102,9 +102,11 @@ function DropdownLayout(props: Props) {
 
     let dropdownIcon: React.ReactNode;
     if (!withoutDropdownIcon) {
+        // NOTE: a text-like trigger has no gap to tuck the icon's own space into
+        const dropdownIconClassName = shape === 'inline' ? undefined : styles.dropdownIcon;
         dropdownIcon = open
-            ? <ArrowUpSmallFillIcon className={styles.dropdownIcon} />
-            : <ArrowDownSmallFillIcon className={styles.dropdownIcon} />;
+            ? <ArrowUpSmallFillIcon className={dropdownIconClassName} />
+            : <ArrowDownSmallFillIcon className={dropdownIconClassName} />;
     }
 
     return (

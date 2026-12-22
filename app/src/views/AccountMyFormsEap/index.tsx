@@ -8,6 +8,7 @@ import {
     createDateColumn,
     createElementColumn,
     createStringColumn,
+    FilterBar,
     ListView,
     Section,
     Table,
@@ -340,11 +341,13 @@ export function Component() {
                         {strings.eapRegistrationLink}
                     </Link>
                 )}
-                filters={(
-                    <Filters
-                        value={rawFilter}
-                        onChange={setFilterField}
-                    />
+                filterBar={(
+                    <FilterBar>
+                        <Filters
+                            value={rawFilter}
+                            onChange={setFilterField}
+                        />
+                    </FilterBar>
                 )}
                 list={{
                     state: filterState,

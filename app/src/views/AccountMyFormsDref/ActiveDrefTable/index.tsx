@@ -11,6 +11,7 @@ import {
     createStringColumn,
     DataDisplay,
     DataDisplayList,
+    FilterBar,
     Section,
     Table,
 } from '@ifrc-go/ui/next';
@@ -394,11 +395,13 @@ function ActiveDrefTable(props: Props) {
         <Section
             heading={strings.activeDrefTitle}
             actions={actions}
-            filters={(
-                <Filters
-                    value={rawFilter}
-                    onChange={setFilterField}
-                />
+            filterBar={(
+                <FilterBar>
+                    <Filters
+                        value={rawFilter}
+                        onChange={setFilterField}
+                    />
+                </FilterBar>
             )}
             list={{
                 state: filterState,

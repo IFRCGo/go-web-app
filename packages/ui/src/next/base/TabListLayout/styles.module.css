@@ -18,9 +18,20 @@
         }
     }
 
+    /* NOTE: a line between the views, as far from each as the gap between them */
+    &.variant-view {
+        .content > :not(:first-child) {
+            border-inline-start: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator);
+            padding-inline-start: var(--go-ui-spacing-md);
+        }
+    }
+
+    /* NOTE: the steps share the whole width equally */
     &.variant-step {
-        .content {
-            width: fit-content;
+        grid-template-columns: 0fr 1fr 0fr;
+
+        .content > * {
+            flex: 1 1 0;
         }
     }
 

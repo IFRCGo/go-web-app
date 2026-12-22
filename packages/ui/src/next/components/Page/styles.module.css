@@ -4,8 +4,45 @@
     flex-grow: 1;
 
     .header,
-    .navigation {
+    .header-tabs {
         background-color: var(--go-ui-color-background);
+    }
+
+    .tab-list {
+        flex-grow: 1;
+        min-width: 0;
+    }
+
+    /* NOTE: the area stays mounted as the portal target, and takes no space while empty */
+    .tab-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--go-ui-spacing-sm);
+        margin-inline-start: auto;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    .tab-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--go-ui-spacing-sm) var(--go-ui-spacing-lg);
+    }
+
+    /* NOTE: the header's own padding already sets the header tabs apart from the heading */
+    .header-tabs .tab-row {
+        padding-block-start: 0;
+    }
+
+    /* NOTE: keeps the gap the key figures row would leave, so a header without
+    one ends as low under its heading as in the designs */
+    .header.without-info {
+        padding-block-end: var(--go-ui-spacing-2xl);
     }
 
     .main {
@@ -17,7 +54,46 @@
         }
 
         .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--go-ui-spacing-4xl);
             padding: var(--go-ui-spacing-4xl) var(--go-ui-spacing-lg);
+        }
+    }
+
+    .navigation-block {
+        display: flex;
+        flex-direction: column;
+        gap: var(--go-ui-spacing-lg);
+
+        /* NOTE: the date and the actions lead the tab's content, so it follows them closely */
+        &:has(> .tab-info > .last-updated, > .tab-info > .tab-actions:not(:empty)) {
+            margin-block-end: calc(var(--go-ui-spacing-lg) - var(--go-ui-spacing-4xl));
+        }
+    }
+
+    /* NOTE: the side cells carry the separator, so the tabs stay centred */
+    .navigation {
+        display: grid;
+        grid-template-columns: 1fr minmax(0, max-content) 1fr;
+
+        .separator {
+            display: flex;
+            align-items: center;
+            border-bottom: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator);
+        }
+    }
+
+    /* NOTE: under the navigation: the last updated date, then the current tab's actions on their own row at the end */
+    .tab-info {
+        display: flex;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: var(--go-ui-spacing-sm);
+
+        /* NOTE: with no date and no actions, it takes no space */
+        &:not(:has(> .last-updated, > .tab-actions:not(:empty))) {
+            display: none;
         }
     }
 }

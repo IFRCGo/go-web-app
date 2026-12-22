@@ -8,11 +8,11 @@ import inputContainerStyles from '#next/base/InputContainer/styles.module.css';
 
 import Checkbox from '../Checkbox';
 import DateInput from '../DateInput';
+import FilterBar from '../FilterBar';
 import FormSection from '../FormSection';
 import NumberInput from '../NumberInput';
 import PasswordInput from '../PasswordInput';
 import SearchSelectInput from '../SearchSelectInput';
-import Section from '../Section';
 import TextArea from '../TextArea';
 import TextInput from '.';
 
@@ -24,6 +24,7 @@ function forbiddenCombinations() {
             <TextInput name="a" label="Title" value="" onChange={noop} />
             <TextInput name="a" ariaLabel="Title" value="" onChange={noop} />
             <TextInput name="a" label="Title" value="" onChange={noop} withDiffView prevValue={undefined} />
+            <TextInput name="a" label="Title" value="" onChange={noop} withDiffView={false} prevValue="old" />
             {/* @ts-expect-error an input needs a name for assistive technology */}
             <TextInput name="a" value="" onChange={noop} />
             {/* @ts-expect-error a visible label already names the input */}
@@ -123,8 +124,12 @@ test('state and look come from the surroundings unless set', () => {
     expect(inForm).toContain(inputContainerStyles.formVariant);
 
     const inFilters = renderToStaticMarkup(
-        <Section filters={<TextInput name="q" label="Search" value="" onChange={noop} />} />,
+        <FilterBar>
+            <TextInput name="q" label="Search" value="" onChange={noop} />
+            <TextInput name="r" label="Region" value="" onChange={noop} variant="general" />
+        </FilterBar>,
     );
+    expect(inFilters).toContain(inputContainerStyles.formVariant);
     expect(inFilters).toContain(inputContainerStyles.generalVariant);
 });
 

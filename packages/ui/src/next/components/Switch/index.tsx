@@ -1,5 +1,7 @@
+import { useContext } from 'react';
 import { _cs } from '@togglecorp/fujs';
 
+import SurfaceContext, { getContrastBackground } from '#contexts/surface';
 import CheckboxLayout from '#next/base/CheckboxLayout';
 import InputError from '#next/base/InputError';
 import InputWarning from '#next/base/InputWarning';
@@ -8,6 +10,7 @@ import {
     type CommonInputProps,
     useInputState,
 } from '#next/utils/input';
+import { getBackgroundColorClassName } from '#utils/style';
 
 import styles from './styles.module.css';
 
@@ -17,6 +20,8 @@ interface BaseProps<NAME> extends Omit<CommonInputProps<NAME>, 'variant' | 'hint
     description?: React.ReactNode;
     /** Shows the label before the switch */
     withLabelFirst?: boolean;
+    /** contrast: a rounded background that stands out from the surface, as DataDisplay's */
+    surface?: 'contrast';
 }
 
 export type Props<NAME> = BaseProps<NAME> & AccessibleNameProps;
@@ -37,7 +42,10 @@ function Switch<const NAME>(props: Props<NAME>) {
         onChange,
         description,
         withLabelFirst,
+        surface,
     } = props;
+
+    const { background } = useContext(SurfaceContext);
 
     const {
         disabled,
@@ -54,7 +62,14 @@ function Switch<const NAME>(props: Props<NAME>) {
     });
 
     return (
-        <div className={_cs(styles.switch, className)}>
+        <div
+            className={_cs(
+                styles.switch,
+                surface === 'contrast' && styles.withSurface,
+                surface === 'contrast' && getBackgroundColorClassName(getContrastBackground(background)),
+                className,
+            )}
+        >
             <CheckboxLayout
                 name={name}
                 role="switch"

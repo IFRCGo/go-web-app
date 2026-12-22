@@ -1,0 +1,14 @@
+.print-signature {
+    padding-block-start: var(--go-ui-spacing-sm);
+    break-inside: avoid;
+
+    .line {
+        border: var(--go-ui-width-separator-sm) solid var(--go-ui-color-separator);
+    }
+
+    .label {
+        text-align: center;
+        color: var(--go-ui-color-text-black);
+        font-weight: var(--go-ui-font-weight-semibold);
+    }
+}

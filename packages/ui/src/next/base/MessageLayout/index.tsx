@@ -3,6 +3,7 @@ import { _cs } from '@togglecorp/fujs';
 import type { StatusType } from '#utils/style';
 
 import Spinner from '../Spinner';
+import TextLayout from '../TextLayout';
 
 import styles from './styles.module.css';
 
@@ -16,8 +17,12 @@ export interface Props {
     actions?: React.ReactNode;
     /** Smaller sizing for cards and other constrained surfaces */
     compact?: boolean;
+    /** block: icon above the text; inline: one row with no minimum height, as in a table row */
+    layout?: 'block' | 'inline';
     /** A spinner in place of the icon */
     pending?: boolean;
+    /** A quieter look, for content that is simply absent (no data, nothing matches the filters) */
+    muted?: boolean;
 }
 
 /**
@@ -33,7 +38,9 @@ function MessageLayout(props: Props) {
         description,
         actions,
         compact = false,
+        layout = 'block',
         pending = false,
+        muted = false,
     } = props;
 
     return (
@@ -42,8 +49,9 @@ function MessageLayout(props: Props) {
             aria-busy={pending}
             className={_cs(
                 styles.message,
-                status === 'negative' && styles.errored,
                 compact && styles.compact,
+                muted && styles.muted,
+                layout === 'inline' && styles.inlineLayout,
                 className,
             )}
         >
@@ -52,7 +60,16 @@ function MessageLayout(props: Props) {
                     {pending ? <Spinner className={styles.spinner} decorative /> : icon}
                 </div>
             )}
-            {title && <div className={styles.title}>{title}</div>}
+            {/* NOTE: the colour goes through the text colour context, so links in it mute too */}
+            {title && (
+                <TextLayout
+                    as="div"
+                    className={styles.title}
+                    textColor={status === 'negative' ? 'negative' : 'light'}
+                >
+                    {title}
+                </TextLayout>
+            )}
             {description && <div className={styles.description}>{description}</div>}
             {actions && <div className={styles.actions}>{actions}</div>}
         </div>

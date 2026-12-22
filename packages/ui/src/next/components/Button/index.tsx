@@ -2,6 +2,7 @@ import {
     useContext,
     useState,
 } from 'react';
+import { _cs } from '@togglecorp/fujs';
 
 import FormStateContext from '#contexts/form-state';
 import ButtonLayout from '#next/base/ButtonLayout';
@@ -26,6 +27,11 @@ interface BaseProps<NAME> {
     /** A submit button is also disabled when its form section is disabled or read-only */
     disabled?: boolean;
     type?: 'button' | 'submit' | 'reset';
+    /**
+     * Takes clicks anywhere in its item (an item of a list with separators),
+     * so the whole item opens; the button stays the named control
+     */
+    withStretchedTarget?: boolean;
 }
 
 interface ClickProps<NAME> {
@@ -84,6 +90,7 @@ function Button<const NAME>(props: Props<NAME>) {
         after,
         disabled: disabledFromProps,
         type = 'button',
+        withStretchedTarget,
         onClick,
         onConfirm,
         confirmMessage,
@@ -108,7 +115,7 @@ function Button<const NAME>(props: Props<NAME>) {
     return (
         <>
             <RawButton
-                className={styles.button}
+                className={_cs(styles.button, withStretchedTarget && styles.withStretchedTarget)}
                 elementRef={elementRef}
                 name={name}
                 onClick={handleClick}
@@ -126,7 +133,9 @@ function Button<const NAME>(props: Props<NAME>) {
                 >
                     {children}
                 </ButtonLayout>
-                {variant === 'icon' && (
+                {/* NOTE: a stretched target covers its whole item, so no tooltip
+                follows the pointer around it */}
+                {variant === 'icon' && !withStretchedTarget && (
                     <TooltipLayout description={ariaLabel} withoutTriggerDescription />
                 )}
             </RawButton>

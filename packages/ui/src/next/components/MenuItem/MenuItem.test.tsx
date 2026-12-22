@@ -30,6 +30,11 @@ function forbiddenCombinations() {
             <MenuItem href="/a/" name="x" onClick={noop}>Both</MenuItem>
             {/* @ts-expect-error a confirmation needs its message */}
             <MenuItem name="x" onConfirm={noop}>Delete</MenuItem>
+            <MenuItem name="x" onClick={noop} checked>Newest first</MenuItem>
+            {/* @ts-expect-error a link is not one of several choices */}
+            <MenuItem href="/a/" checked>Reports</MenuItem>
+            {/* @ts-expect-error a confirmed action is not one of several choices */}
+            <MenuItem name="x" onConfirm={noop} confirmMessage="Delete?" checked={false}>Delete</MenuItem>
             {/* @ts-expect-error type is reserved for HTML; the props decide the form */}
             <MenuItem type="link" href="/a/">Old</MenuItem>
             <Menu label="Actions"><span /></Menu>
@@ -55,6 +60,20 @@ test('items render as menu items through the router or as buttons', () => {
     );
     expect(html).toMatch(/<a data-router="true" href="\/reports\/"[^>]*role="menuitem"/);
     expect(html).toMatch(/<button[^>]*role="menuitem"/);
+});
+
+test('a checked item is a menu radio with its state; plain items have none', () => {
+    const html = renderToStaticMarkup(
+        <>
+            <MenuItem name="new" onClick={noop} checked>Newest first</MenuItem>
+            <MenuItem name="old" onClick={noop} checked={false}>Oldest first</MenuItem>
+            <MenuItem name="x" onClick={noop}>Export</MenuItem>
+        </>,
+    );
+    expect(html).toMatch(/<button[^>]*role="menuitemradio"[^>]*aria-checked="true"/);
+    expect(html).toMatch(/<button[^>]*role="menuitemradio"[^>]*aria-checked="false"/);
+    expect(html).toMatch(/<button[^>]*role="menuitem"[^>]*>/);
+    expect(html.match(/aria-checked/g)).toHaveLength(2);
 });
 
 test('a menu trigger reports its popup; icon-only triggers are named', () => {

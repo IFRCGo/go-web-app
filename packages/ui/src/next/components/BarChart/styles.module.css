@@ -1,32 +1,60 @@
 .bar-chart {
-    display: flex;
-    flex-direction: column;
-    gap: var(--go-ui-spacing-sm);
+    --row-gap: var(--go-ui-spacing-sm);
+
+    /* NOTE: the rows share the columns, so the tracks line up whatever the
+    width of their values; the value follows its track. The label column may
+    shrink below its text, which is cut short so every row keeps one line */
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) max-content;
+    column-gap: var(--go-ui-spacing-sm);
+    row-gap: var(--row-gap);
 
     .row {
         display: grid;
-        grid-template-columns: 3fr 6fr minmax(max-content, 1fr);
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
         align-items: center;
-        gap: var(--go-ui-spacing-md);
 
         .label {
+            overflow: hidden;
+            text-align: end;
+            text-overflow: ellipsis;
+            white-space: nowrap;
             font-weight: var(--go-ui-font-weight-medium);
         }
 
-        .track {
-            border-radius: var(--go-ui-border-radius-full);
-            background-color: var(--go-ui-color-gray-30);
-            height: 0.6rem;
+        /* NOTE: the line runs through the row gaps, so it reads as one axis */
+        .bar-area {
+            display: flex;
+            position: relative;
+            align-items: center;
+            align-self: stretch;
+            padding-inline-start: var(--go-ui-spacing-2xs);
 
-            .bar {
+            &::before {
+                position: absolute;
+                inset-block: calc(-1 * var(--row-gap) / 2);
+                inset-inline-start: 0;
+                background-color: var(--go-ui-color-separator);
+                width: var(--go-ui-width-separator-thin);
+                content: '';
+            }
+
+            .track {
+                flex-grow: 1;
                 border-radius: var(--go-ui-border-radius-full);
-                background-color: var(--go-ui-color-primary-red);
-                height: 100%;
+                background-color: var(--go-ui-color-gray-30);
+                height: 0.6rem;
+
+                .bar {
+                    border-radius: var(--go-ui-border-radius-full);
+                    background-color: var(--go-ui-color-primary-red);
+                    height: 100%;
+                }
             }
         }
 
         .value {
-            text-align: end;
             font-variant-numeric: tabular-nums;
             font-weight: var(--go-ui-font-weight-medium);
         }

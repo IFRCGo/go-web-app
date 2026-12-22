@@ -1,9 +1,13 @@
 import {
     useContext,
     useMemo,
+    useState,
 } from 'react';
 import { ArrowLeftLineIcon } from '@ifrc-go/icons';
-import { _cs } from '@togglecorp/fujs';
+import {
+    _cs,
+    isDefined,
+} from '@togglecorp/fujs';
 
 import FormStateContext, { type FormStateContextProps } from '#contexts/form-state';
 import SurfaceContext from '#contexts/surface';
@@ -14,8 +18,11 @@ import {
     type AsyncStateProps,
     getAsyncStateLayoutProps,
 } from '#next/utils/container';
+import type { DateLike } from '#utils/common';
 
+import LastUpdated from '../LastUpdated';
 import Link from '../Link';
+import TabActionsContext from './tabActions';
 
 import styles from './styles.module.css';
 
@@ -36,8 +43,23 @@ export interface Props extends AsyncStateProps {
     info?: React.ReactNode;
     /** Above the header: read-only and warning banners */
     banner?: React.ReactNode;
-    /** Under the header: the page's tab list */
+    /**
+     * Page-wide content at the top of the main area, above the navigation
+     * tabs, so it stays in place whichever tab is open (an introduction)
+     */
+    intro?: React.ReactNode;
+    /**
+     * The page's own navigation (a NavigationTabList), at the top of the main
+     * area, over the last updated date and the current tab's actions
+     */
     navigation?: React.ReactNode;
+    /** When the page's data was last updated, under the navigation (or atop the main area) */
+    lastUpdated?: DateLike | null;
+    /**
+     * A tab list that belongs to the header, such as a form's steps; its row
+     * ends with the current tab's actions when there is no navigation
+     */
+    headerTabs?: React.ReactNode;
     /** A photo behind the header; its text switches to the on-dark colours */
     background?: React.ReactNode;
     /** default: white main area; form: gray main area for forms */
@@ -54,10 +76,14 @@ const surfaces = {
     form: { background: 'background', dark: false },
 } as const;
 
+const headerSurface = { background: 'background', dark: false } as const;
+
 /**
  * A page: banner, header (breadcrumbs or back link, title, description,
- * actions, info), navigation and the main area, whose children are stacked
- * with the page spacing. Sections inside get h2 headings.
+ * actions, info, header tabs) and the main area, which starts with the
+ * intro and the navigation and stacks its children with the page spacing. Sections inside
+ * get h2 headings. Under the navigation comes the last updated date, then a
+ * row ending with the actions of the TabPage shown in the main area.
  */
 function Page(props: Props) {
     const {
@@ -71,7 +97,10 @@ function Page(props: Props) {
         actions,
         info,
         banner,
+        intro,
         navigation,
+        lastUpdated,
+        headerTabs,
         background,
         variant = 'default',
         disabled,
@@ -87,44 +116,83 @@ function Page(props: Props) {
         inputVariant: parentFormState.inputVariant,
     }), [disabled, readOnly, parentFormState]);
 
+    const [tabActionsElement, setTabActionsElement] = useState<HTMLDivElement | null>(null);
+    const tabActions = (
+        <div
+            ref={setTabActionsElement}
+            className={styles.tabActions}
+        />
+    );
+    const lastUpdatedElement = isDefined(lastUpdated) && (
+        <LastUpdated className={styles.lastUpdated} date={lastUpdated} />
+    );
+
     return (
         <div ref={elementRef} className={_cs(styles.page, className)}>
             {banner}
-            <PageHeader
-                className={styles.header}
-                breadcrumbs={breadcrumbs}
-                backLink={backLink && (
-                    <Link href={backLink.href} before={<ArrowLeftLineIcon />}>
-                        {backLink.label}
-                    </Link>
+            <SurfaceContext.Provider value={headerSurface}>
+                <PageHeader
+                    className={_cs(styles.header, !info && !headerTabs && styles.withoutInfo)}
+                    breadcrumbs={breadcrumbs}
+                    backLink={backLink && (
+                        <Link href={backLink.href} before={<ArrowLeftLineIcon />}>
+                            {backLink.label}
+                        </Link>
+                    )}
+                    overline={overline}
+                    heading={heading}
+                    description={description}
+                    actions={actions}
+                    info={info}
+                    background={background}
+                />
+                {headerTabs && (
+                    <PageContainer
+                        className={styles.headerTabs}
+                        contentClassName={styles.tabRow}
+                    >
+                        <div className={styles.tabList}>
+                            {headerTabs}
+                        </div>
+                        {!navigation && tabActions}
+                    </PageContainer>
                 )}
-                overline={overline}
-                heading={heading}
-                description={description}
-                actions={actions}
-                info={info}
-                background={background}
-            />
-            {navigation && (
-                <PageContainer className={styles.navigation}>
-                    {navigation}
-                </PageContainer>
-            )}
+            </SurfaceContext.Provider>
             <PageContainer
                 contentAs="main"
                 className={_cs(styles.main, variant === 'form' && styles.formVariant)}
                 contentClassName={styles.mainContent}
             >
+                {intro}
+                {navigation ? (
+                    <div className={styles.navigationBlock}>
+                        <div className={styles.navigation}>
+                            <div className={styles.separator} />
+                            <div className={styles.tabList}>
+                                {navigation}
+                            </div>
+                            <div className={styles.separator} />
+                        </div>
+                        <div className={styles.tabInfo}>
+                            {lastUpdatedElement}
+                            {tabActions}
+                        </div>
+                    </div>
+                ) : lastUpdatedElement}
                 <SurfaceContext.Provider value={surfaces[variant]}>
                     <FormStateContext.Provider value={formState}>
-                        <ContainerLayout
-                            layout="block"
-                            spacing="4xl"
-                            // eslint-disable-next-line react/jsx-props-no-spreading
-                            {...getAsyncStateLayoutProps(asyncStateProps)}
+                        <TabActionsContext.Provider
+                            value={(navigation || headerTabs) ? tabActionsElement : null}
                         >
-                            {children}
-                        </ContainerLayout>
+                            <ContainerLayout
+                                layout="block"
+                                spacing="4xl"
+                                // eslint-disable-next-line react/jsx-props-no-spreading
+                                {...getAsyncStateLayoutProps(asyncStateProps)}
+                            >
+                                {children}
+                            </ContainerLayout>
+                        </TabActionsContext.Provider>
                     </FormStateContext.Provider>
                 </SurfaceContext.Provider>
             </PageContainer>

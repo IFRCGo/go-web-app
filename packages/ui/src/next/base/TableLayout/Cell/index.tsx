@@ -1,10 +1,7 @@
 import type { ReactNode } from 'react';
-import {
-    _cs,
-    isNotDefined,
-} from '@togglecorp/fujs';
+import { isNotDefined } from '@togglecorp/fujs';
 
-import styles from './styles.module.css';
+import TextLayout from '#next/base/TextLayout';
 
 export interface CellProps<T extends ReactNode>{
     className?: string;
@@ -24,15 +21,13 @@ function Cell<T extends ReactNode>(props: CellProps<T>) {
     }
 
     return (
-        <div
-            className={_cs(
-                styles.cell,
-                withLightText && styles.withLightText,
-                className,
-            )}
+        <TextLayout
+            as="div"
+            className={className}
+            textColor={withLightText ? 'light' : undefined}
         >
             {value}
-        </div>
+        </TextLayout>
     );
 }
 

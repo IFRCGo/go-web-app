@@ -6,8 +6,13 @@ import {
     FieldGroup,
     FormSection,
     KeyFigureCard,
+    Link,
+    NavigationTab,
+    NavigationTabList,
     Page,
     Section,
+    Switch,
+    TabPage,
     Text,
     TextInput,
     useDialogState,
@@ -73,6 +78,36 @@ export const PageLayout: Story = {
     ),
 };
 
+export const TabPageWithTitle: Story = {
+    render: () => (
+        <Page heading="Surge" navigation={<Text>Tabs</Text>}>
+            <TabPage heading="ERU Basecamp: Large" description="Accommodation for up to 60 to 100 persons." backLink={{ href: '/surge/catalogue/basecamp/', label: 'Go back' }}>
+                <Section heading="Capacity"><Text>Content</Text></Section>
+                <Section heading="Emergency services"><Text>Content</Text></Section>
+            </TabPage>
+        </Page>
+    ),
+};
+
+export const TabPageWithActions: Story = {
+    render: () => (
+        <Page
+            heading="Nepal Floods 2026"
+            navigation={(
+                <NavigationTabList ariaLabel="Emergency sections">
+                    <NavigationTab href="/details/">Details</NavigationTab>
+                    <NavigationTab href="/background/" active>Background</NavigationTab>
+                    <NavigationTab href="/reports/">Reports</NavigationTab>
+                </NavigationTabList>
+            )}
+        >
+            <TabPage actions={<Link href="/previous-events/">Previous events</Link>}>
+                <Section heading="Situation"><Text>The tab&apos;s own action sits at the end of the tab row, and moves under the tabs when they do not fit beside it.</Text></Section>
+            </TabPage>
+        </Page>
+    ),
+};
+
 export const Form: Story = {
     render: () => (
         <Page heading="EAP Application" variant="form">
@@ -98,6 +133,20 @@ export const Disclosure: Story = {
         <Section heading="FAQ">
             <ExpandableSection heading="What is a DREF?" name="faq" initiallyExpanded>The Disaster Response Emergency Fund.</ExpandableSection>
             <ExpandableSection heading="Who can apply?" name="faq">National Societies.</ExpandableSection>
+        </Section>
+    ),
+};
+
+export const DisclosureWithActions: Story = {
+    render: () => (
+        <Section heading="Regions">
+            <ExpandableSection
+                heading="Asia Pacific"
+                description="2 countries selected"
+                actions={<Switch name="asia" ariaLabel="Asia Pacific" value onChange={fn()} />}
+            >
+                <Text>Countries of the region</Text>
+            </ExpandableSection>
         </Section>
     ),
 };

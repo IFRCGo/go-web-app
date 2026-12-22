@@ -56,8 +56,16 @@ function FormSection(props: Props) {
     } = props;
 
     const headingId = useId();
-    const { level, contextValue } = useNestedHeadingLevel();
     const parentHeadingLevel = useContext(HeadingLevelContext);
+    // NOTE: a form section within a section, a card, a dialog or a group
+    // steps down to the card look
+    const headingVariant = (
+        parentHeadingLevel.variant === 'section'
+        || parentHeadingLevel.variant === 'category'
+        || parentHeadingLevel.variant === 'card'
+        || parentHeadingLevel.variant === 'group'
+    ) ? 'card' : 'section';
+    const { level, contextValue } = useNestedHeadingLevel(headingVariant);
     const parentFormState = useContext(FormStateContext);
 
     const formState = useMemo<FormStateContextProps>(() => ({
@@ -88,7 +96,12 @@ function FormSection(props: Props) {
                 aria-labelledby={heading ? headingId : undefined}
                 className={className}
                 heading={heading && (
-                    <FlavourHeading id={headingId} level={level} variant="card" info={info}>
+                    <FlavourHeading
+                        id={headingId}
+                        level={level}
+                        variant={headingVariant}
+                        info={info}
+                    >
                         {heading}
                     </FlavourHeading>
                 )}

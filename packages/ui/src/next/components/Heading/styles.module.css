@@ -10,11 +10,20 @@
     &.section {
         /* FIXME: 1.125rem is not on the text size scale (designer-gated heading scale) */
         text-transform: uppercase;
+        line-height: var(--go-ui-line-height-none);
+        letter-spacing: var(--go-ui-letter-spacing-wide);
         font-size: 1.125rem;
 
         @media print {
             color: var(--go-ui-color-primary-red);
         }
+    }
+
+    /* NOTE: the designs' category card title (OCAC ASSESSMENT, NS DOCUMENTS) */
+    &.category {
+        text-transform: uppercase;
+        letter-spacing: var(--go-ui-letter-spacing-wide);
+        font-size: var(--go-ui-font-size-md);
     }
 
     &.card {
