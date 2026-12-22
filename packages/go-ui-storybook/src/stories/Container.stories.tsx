@@ -55,7 +55,10 @@ export const FooterAction: Story = {
         filters: 'Filter content',
         children: 'Container content',
         footerActions: (
-            <Button key="container-footer-action" name={undefined}>
+            <Button
+                key="container-footer-action"
+                name={undefined}
+            >
                 Save
             </Button>
         ),
