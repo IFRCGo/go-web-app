@@ -1,3 +1,4 @@
+/* FIXME: the library has no app shell (sticky bottom banners, environment strip, navigation loading bar, entry animations) */
 .root {
     display: flex;
     position: relative;
@@ -18,16 +19,6 @@
 
             @media print {
                 display: none;
-            }
-        }
-
-        .cookies-banner {
-            background-color: var(--go-ui-color-primary-blue);
-            width: 100%;
-            color: var(--go-ui-color-white);
-
-            .alert-info-icon {
-                font-size: 3rem;
             }
         }
     }

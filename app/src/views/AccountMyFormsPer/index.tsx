@@ -133,7 +133,6 @@ export function Component() {
                 'assessment_number',
                 strings.tablePerCycleTitle,
                 (item) => item.assessment_number,
-                { width: 'xs' },
             ),
             createStringColumn<PerProcessStatusItem, number>(
                 'phase',

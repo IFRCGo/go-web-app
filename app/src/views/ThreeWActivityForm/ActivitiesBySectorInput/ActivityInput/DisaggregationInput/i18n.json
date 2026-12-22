@@ -13,6 +13,7 @@
         "maleHeader": "Male",
         "femaleHeader": "Female",
         "otherHeader": "Other",
-        "disaggregationSwitchLabel": "Disaggregation for disabled available"
+        "disaggregationSwitchLabel": "Disaggregation for disabled available",
+        "disaggregationCountLabel": "{gender}, {ageGroup}"
     }
 }

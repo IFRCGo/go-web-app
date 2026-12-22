@@ -1,16 +1,11 @@
-import {
-    useCallback,
-    useMemo,
-} from 'react';
 import { AddLineIcon } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
     Checkbox,
-    Container,
-    InlineLayout,
-    ListView,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    FieldGroup,
+    FormSection,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -62,15 +57,13 @@ function ActivitiesBySectorInput(props: Props) {
 
     const strings = useTranslation(i18n);
 
-    const selectedActions = useMemo(() => (
-        listToMap(
-            activities?.map((activity) => activity.action).filter(isDefined),
-            (item) => item,
-            () => true,
-        )
-    ), [activities]);
+    const selectedActions = listToMap(
+        activities?.map((activity) => activity.action).filter(isDefined),
+        (item) => item,
+        () => true,
+    );
 
-    const handleActionCheckboxChange = useCallback((_: boolean, actionId: number) => {
+    const handleActionCheckboxChange = (_: boolean, actionId: number) => {
         setValue((oldValues) => {
             const activityIndex = oldValues?.activities?.findIndex(
                 (activity) => activity.action === actionId,
@@ -95,12 +88,9 @@ function ActivitiesBySectorInput(props: Props) {
                 activities: newActivities,
             });
         }, true);
-    }, [
-        setValue,
-        sectorKey,
-    ]);
+    };
 
-    const handleCustomActivityAdd = useCallback(() => {
+    const handleCustomActivityAdd = () => {
         setValue((oldValues) => {
             const newActivities = [
                 ...(oldValues?.activities ?? []),
@@ -116,12 +106,9 @@ function ActivitiesBySectorInput(props: Props) {
                 activities: newActivities,
             });
         }, true);
-    }, [
-        sectorKey,
-        setValue,
-    ]);
+    };
 
-    const handleItemRemove = useCallback((clientId: string) => {
+    const handleItemRemove = (clientId: string) => {
         setValue((oldValues) => {
             const activityIndex = oldValues?.activities?.findIndex(
                 (activity) => activity.client_id === clientId,
@@ -136,23 +123,16 @@ function ActivitiesBySectorInput(props: Props) {
                 activities: newActivities,
             });
         }, true);
-    }, [setValue]);
+    };
 
-    const actionsMap = useMemo(() => (
-        listToMap(
-            actions,
-            (action) => action.id,
-            (action) => action,
-        )
-    ), [actions]);
+    const actionsMap = listToMap(
+        actions,
+        (action) => action.id,
+        (action) => action,
+    );
 
-    const actionActivities = useMemo(() => (
-        activities?.filter((activity) => isDefined(activity.action))
-    ), [activities]);
-
-    const customActivities = useMemo(() => (
-        activities?.filter((activity) => isNotDefined(activity.action))
-    ), [activities]);
+    const actionActivities = activities?.filter((activity) => isDefined(activity.action));
+    const customActivities = activities?.filter((activity) => isNotDefined(activity.action));
 
     const {
         setValue: setActivity,
@@ -161,82 +141,67 @@ function ActivitiesBySectorInput(props: Props) {
         setFieldValue,
     );
 
-    const activitiesError = useMemo(
-        () => getErrorObject(getErrorObject(error)?.activities),
-        [error],
-    );
+    const activitiesError = getErrorObject(getErrorObject(error)?.activities);
 
     return (
-        <Container
+        <FormSection
             heading={sectorDetails?.title}
-            withHeaderBorder
-            withPadding
-            withBackground
-        >
-            <ListView layout="block">
-                <ListView
-                    layout="grid"
-                    numPreferredGridColumns={3}
+            actions={(
+                <Button
+                    name={undefined}
+                    onClick={handleCustomActivityAdd}
+                    variant="tertiary"
+                    before={<AddLineIcon />}
+                    disabled={disabled}
                 >
-                    {actions?.map((action) => (
-                        <Checkbox
-                            key={action.id}
-                            name={action.id}
-                            value={selectedActions?.[action.id]}
-                            onChange={handleActionCheckboxChange}
-                            label={action.title}
-                            disabled={disabled}
-                        />
-                    ))}
-                </ListView>
-                <InlineLayout
-                    after={(
-                        <Button
-                            name={undefined}
-                            onClick={handleCustomActivityAdd}
-                            styleVariant="translucent"
-                            disabled={disabled}
-                            before={(
-                                <AddLineIcon />
-                            )}
-                            spacing="sm"
-                        >
-                            {strings.addCustomActivity}
-                        </Button>
-                    )}
+                    {strings.addCustomActivity}
+                </Button>
+            )}
+        >
+            <FieldGroup
+                layoutOptions={{ numPreferredColumns: 3 }}
+                withFullWidth
+            >
+                {actions?.map((action) => (
+                    <Checkbox
+                        key={action.id}
+                        name={action.id}
+                        label={action.title}
+                        value={selectedActions?.[action.id]}
+                        onChange={handleActionCheckboxChange}
+                    />
+                ))}
+            </FieldGroup>
+            {actionActivities?.map((activity) => (
+                <ActivityInput
+                    clientId={activity.client_id}
+                    key={activity.client_id}
+                    value={activity}
+                    onChange={setActivity}
+                    mainIndex={activity.mainIndex}
+                    sectorKey={sectorKey}
+                    actionDetails={isDefined(activity.action)
+                        ? actionsMap?.[activity.action]
+                        : undefined}
+                    error={activitiesError?.[activity.client_id]}
+                    type="action"
                 />
-                {actionActivities?.map((activity) => (
-                    <ActivityInput
-                        clientId={activity.client_id}
-                        key={activity.client_id}
-                        value={activity}
-                        disabled={disabled}
-                        onChange={setActivity}
-                        mainIndex={activity.mainIndex}
-                        sectorKey={sectorKey}
-                        handleRemoveClick={undefined}
-                        actionDetails={activity.action ? actionsMap?.[activity.action] : undefined}
-                        error={activitiesError?.[activity.client_id]}
-                        type="action"
-                    />
-                ))}
-                {customActivities?.map((activity, index) => (
-                    <ActivityInput
-                        clientId={activity.client_id}
-                        key={activity.client_id}
-                        mainIndex={activity.mainIndex}
-                        sectorKey={sectorKey}
-                        value={activity}
-                        disabled={disabled}
-                        onChange={setActivity}
-                        itemNumber={index + 1}
-                        handleRemoveClick={handleItemRemove}
-                        error={activitiesError?.[activity.client_id]}
-                        type="custom"
-                    />
-                ))}
-            </ListView>
-        </Container>
+            ))}
+            {customActivities?.map((activity, index) => (
+                <ActivityInput
+                    clientId={activity.client_id}
+                    key={activity.client_id}
+                    mainIndex={activity.mainIndex}
+                    sectorKey={sectorKey}
+                    value={activity}
+                    onChange={setActivity}
+                    itemNumber={index + 1}
+                    handleRemoveClick={handleItemRemove}
+                    error={activitiesError?.[activity.client_id]}
+                    type="custom"
+                />
+            ))}
+        </FormSection>
     );
 }
 

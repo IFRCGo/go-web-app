@@ -2,6 +2,7 @@
     "namespace": "cookiePolicy",
     "strings": {
         "cookiePolicyTitle": "Cookie Policy",
+        "cookiePolicyNavigationLabel": "Cookie policy sections",
         "disclaimerTitle": "Disclaimer",
         "disclaimerDescription": "All the information contained in the website is Copyright © The International Federation of Red Cross and Red Crescent Societies. All rights reserved.",
         "useOfOurInformationTitle": "Use Of Our Information",

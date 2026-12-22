@@ -1,0 +1,8 @@
+{
+    "namespace": "common",
+    "strings": {
+        "exportButtonLabel": "Export",
+        "exportButtonDownloadingLabel": "Downloading... ({progress}%)",
+        "exportButtonPendingLabel": "Downloading..."
+    }
+}

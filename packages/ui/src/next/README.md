@@ -127,6 +127,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 - Passing `className` or `style` to a next component in a view is a lint warning. A needed variation is added to the library (variant, token, `layoutOptions` field); an app wrapper built from `/base`, marked `FIXME`, is the fallback.
 - Shared domain components get next versions in `app/src/components/next/domain/<Name>/`, beside the v2 ones. Their strings use the `common` namespace with keys prefixed by the component name. A next version is added together with its first caller, and the v2 version is removed with its last caller.
 - Table columns for GO records with a known width (country, appeal code, emergency, title, disaster type, budget) come from `#utils/domain/tableColumns`; views do not set their width.
+- A form shows its own server error, or a prompt to fix its fields, with `#components/next/FormErrorAlert`.
 
 ## Exports: the print family
 

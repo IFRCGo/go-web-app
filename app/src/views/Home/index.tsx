@@ -5,20 +5,19 @@ import {
     FundingIcon,
     TargetedPopulationIcon,
 } from '@ifrc-go/icons';
-import {
-    Container,
-    InfoPopup,
-    KeyFigureView,
-    ListView,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    KeyFigureCard,
+    ListView,
+} from '@ifrc-go/ui/next';
 import { getPercentage } from '@ifrc-go/ui/utils';
+import { isDefined } from '@togglecorp/fujs';
 
 import ActiveOperationMap from '#components/domain/ActiveOperationMap';
 import AppealsOverYearsChart from '#components/domain/AppealsOverYearsChart';
-import AppealsTable from '#components/domain/AppealsTable';
-import HighlightedOperations from '#components/domain/HighlightedOperations';
-import Page from '#components/Page';
+import AppealsTable from '#components/next/domain/AppealsTable';
+import HighlightedOperations from '#components/next/domain/HighlightedOperations';
+import Page from '#components/next/Page';
 import { useRequest } from '#utils/restRequest';
 
 import i18n from './i18n.json';
@@ -34,68 +33,48 @@ export function Component() {
         url: '/api/v2/appeal/aggregated',
     });
 
-    const pending = aggregatedAppealPending;
-
-    const keyFigures = !pending && aggregatedAppealResponse && (
+    const keyFigures = (aggregatedAppealPending || isDefined(aggregatedAppealResponse)) && (
         <ListView
             layout="grid"
-            numPreferredGridColumns={5}
+            layoutOptions={{ numPreferredColumns: 5 }}
         >
-            <KeyFigureView
+            <KeyFigureCard
+                pending={aggregatedAppealPending}
                 icon={<DrefIcon />}
-                value={aggregatedAppealResponse.active_drefs}
-                valueType="number"
-                size="lg"
-                info={(
-                    <InfoPopup
-                        title={strings.keyFiguresDrefTitle}
-                        description={strings.keyFiguresDrefDescription}
-                    />
-                )}
+                value={aggregatedAppealResponse?.active_drefs}
+                info={strings.keyFiguresDrefDescription}
                 label={strings.homeKeyFiguresActiveDrefs}
             />
-            <KeyFigureView
+            <KeyFigureCard
+                pending={aggregatedAppealPending}
                 icon={<AppealsIcon />}
-                value={aggregatedAppealResponse.active_appeals}
-                valueType="number"
-                size="lg"
-                info={(
-                    <InfoPopup
-                        title={strings.keyFiguresActiveAppealsTitle}
-                        description={strings.keyFigureActiveAppealDescription}
-                    />
-                )}
+                value={aggregatedAppealResponse?.active_appeals}
+                info={strings.keyFigureActiveAppealDescription}
                 label={strings.homeKeyFiguresActiveAppeals}
             />
-            <KeyFigureView
+            <KeyFigureCard
+                pending={aggregatedAppealPending}
                 icon={<FundingIcon />}
-                value={aggregatedAppealResponse.amount_requested_dref_included}
-                valueType="number"
-                size="lg"
-                valueOptions={{ compact: true }}
+                value={aggregatedAppealResponse?.amount_requested_dref_included}
+                format="compact"
                 label={strings.homeKeyFiguresBudget}
             />
-            <KeyFigureView
+            <KeyFigureCard
+                pending={aggregatedAppealPending}
                 icon={<FundingCoverageIcon />}
                 value={getPercentage(
                     aggregatedAppealResponse?.amount_funded_dref_included,
                     aggregatedAppealResponse?.amount_requested_dref_included,
                 )}
-                valueType="number"
-                valueOptions={{
-                    compact: true,
-                    suffix: '%',
-                }}
+                format="percent"
                 label={strings.homeKeyFiguresAppealsFunding}
-                size="lg"
             />
-            <KeyFigureView
+            <KeyFigureCard
+                pending={aggregatedAppealPending}
                 icon={<TargetedPopulationIcon />}
-                value={aggregatedAppealResponse.target_population}
-                valueType="number"
-                valueOptions={{ compact: true }}
+                value={aggregatedAppealResponse?.target_population}
+                format="compact"
                 label={strings.homeKeyFiguresTargetPop}
-                size="lg"
             />
         </ListView>
     );
@@ -105,11 +84,7 @@ export function Component() {
             title={strings.homeTitle}
             heading={strings.homeHeading}
             description={strings.homeDescription}
-            info={(
-                <Container pending={pending}>
-                    {keyFigures}
-                </Container>
-            )}
+            info={keyFigures}
         >
             <HighlightedOperations variant="global" />
             <ActiveOperationMap

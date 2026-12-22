@@ -1,0 +1,9 @@
+{
+    "namespace": "common",
+    "strings": {
+        "recoverAccountFormEmailInputLabel": "Email",
+        "recoverAccountFormSuccessMessageTitle": "Account recovery submitted!",
+        "recoverAccountFormSuccessMessageDescription": "Please check your email for further action!",
+        "recoverAccountFormFailureMessageTitle": "Could not recover account!"
+    }
+}

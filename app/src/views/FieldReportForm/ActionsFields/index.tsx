@@ -1,14 +1,14 @@
-import React, { useMemo } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Container,
-    InputSection,
-    ListView,
-    MultiSelectInput,
+    FieldGroup,
+    FormSection,
     NumberInput,
     RadioInput,
+    SelectInput,
+    TabPage,
     TextArea,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
+import { stringValueSelector } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     listToMap,
@@ -17,11 +17,11 @@ import {
     type EntriesAsList,
     type Error,
     getErrorObject,
-    getErrorString as listErrorToString,
+    getErrorString,
     useFormArray,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
+import { type GlobalEnums } from '#contexts/domain';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import {
     type CategoryType,
@@ -37,13 +37,34 @@ import i18n from './i18n.json';
 
 type ExternalPartnerOptions = GoApiResponse<'/api/v2/external_partner/'>['results'];
 type SupportedActivityOptions = GoApiResponse<'/api/v2/supported_activity/'>['results'];
+type BulletinOption = NonNullable<GlobalEnums['api_field_report_bulletin']>[number];
+
+interface NamedOption {
+    id: number;
+    name?: string | null;
+}
+
+function idSelector(option: NamedOption) {
+    return option.id;
+}
+function nameSelector(option: NamedOption) {
+    return option.name ?? '?';
+}
+function bulletinKeySelector(option: BulletinOption) {
+    return option.key;
+}
+
+interface OrganizationOption {
+    key: OrganizationType;
+    title: string;
+    description: string;
+}
 
 interface Props {
     reportType: ReportType;
     error: Error<PartialFormValue> | undefined;
     onValueChange: (...entries: EntriesAsList<PartialFormValue>) => void;
     value: PartialFormValue;
-    disabled?: boolean;
     externalPartnerOptions: ExternalPartnerOptions | undefined;
     supportedActivityOptions: SupportedActivityOptions | undefined;
     actionOptions: Record<
@@ -63,25 +84,15 @@ function ActionsFields(props: Props) {
         reportType,
         externalPartnerOptions,
         supportedActivityOptions,
-        disabled,
     } = props;
 
-    const error = React.useMemo(
-        () => getErrorObject(formError),
-        [formError],
-    );
+    const error = getErrorObject(formError);
 
     const {
         api_field_report_bulletin: bulletinOptions,
     } = useGlobalEnums();
 
-    interface OrganizationOption {
-        key: OrganizationType;
-        title: string;
-        description: string;
-    }
-
-    const organizations: OrganizationOption[] = useMemo(() => [
+    const organizations: OrganizationOption[] = [
         {
             key: 'NTLS',
             title: strings.checkboxSectionsNSActionsEVTEPILabel,
@@ -97,21 +108,15 @@ function ActionsFields(props: Props) {
             title: strings.checkboxSectionsPNSActionsEVTLabel,
             description: strings.checkboxSectionsPNSActionsEVTEPIDescription,
         },
-    ], [
-        strings.checkboxSectionsNSActionsEVTEPILabel,
-        strings.checkboxSectionsNSActionsEVTEPIDescription,
-        strings.checkboxSectionsFederationActionsEVTEPILabel,
-        strings.checkboxSectionsFederationActionsEVTEPIDescription,
-        strings.checkboxSectionsPNSActionsEVTLabel,
-        strings.checkboxSectionsPNSActionsEVTEPIDescription,
-    ]);
+    ];
 
-    const mapping = useMemo(() => listToMap(
+    const mapping = listToMap(
         value.actions_taken,
         (item) => item.organization,
         (_, __, index) => index,
-    ), [value.actions_taken]);
+    );
 
+    const actionsTakenListError = getErrorString(error?.actions_taken);
     const actionsError = getErrorObject(error?.actions_taken);
 
     // FIXME: We might need to use useFormArrayWithEmptyCheck
@@ -124,19 +129,18 @@ function ActionsFields(props: Props) {
 
     if (reportType === 'COVID') {
         return (
-            <Container heading={strings.actionTakenTitle}>
-                <ListView layout="block">
-                    <ListView
-                        layout="grid"
-                        numPreferredGridColumns={3}
+            <TabPage>
+                <FormSection heading={strings.actionTakenTitle}>
+                    <FieldGroup
+                        withFullWidth
+                        layoutOptions={{ numPreferredColumns: 3 }}
                     >
                         <NumberInput
                             label={strings.section1FieldsAssistedGovEVTEPILabel}
                             name="gov_num_assisted"
                             value={value.gov_num_assisted}
                             onChange={onValueChange}
-                            error={error?.gov_num_assisted}
-                            disabled={disabled}
+                            error={getErrorString(error?.gov_num_assisted)}
                         />
                         <NumberInput
                             label={strings.section1FieldsAssistedRCRCEVTEPILabel}
@@ -144,8 +148,7 @@ function ActionsFields(props: Props) {
                             name="num_assisted"
                             value={value.num_assisted}
                             onChange={onValueChange}
-                            error={error?.num_assisted}
-                            disabled={disabled}
+                            error={getErrorString(error?.num_assisted)}
                         />
                         <NumberInput
                             label={strings.section1FieldsLocalStaffEVTEPILabel}
@@ -153,8 +156,7 @@ function ActionsFields(props: Props) {
                             name="num_localstaff"
                             value={value.num_localstaff}
                             onChange={onValueChange}
-                            error={error?.num_localstaff}
-                            disabled={disabled}
+                            error={getErrorString(error?.num_localstaff)}
                         />
                         <NumberInput
                             label={strings.section1FieldsVolunteersEVTEPILabel}
@@ -162,154 +164,137 @@ function ActionsFields(props: Props) {
                             name="num_volunteers"
                             value={value.num_volunteers}
                             onChange={onValueChange}
-                            error={error?.num_volunteers}
-                            disabled={disabled}
+                            error={getErrorString(error?.num_volunteers)}
                         />
-                    </ListView>
-                    <ListView layout="block">
-                        <NonFieldError error={getErrorObject(error?.actions_taken)} />
-                        {organizations.map((organization) => {
-                            const index = mapping?.[organization.key];
-                            return (
-                                <InputSection
-                                    key={organization.key}
-                                    title={organization.title}
-                                    description={organization.description}
-                                >
-                                    <ActionInput
-                                        name={index}
-                                        organizationType={organization.key}
-                                        // eslint-disable-next-line max-len
-                                        value={isDefined(index) ? value.actions_taken?.[index] : undefined}
-                                        // eslint-disable-next-line max-len
-                                        error={isDefined(index) ? actionsError?.[organization.key] : undefined}
-                                        onChange={setActionValue}
-                                        actionOptions={actionOptions?.[organization.key]}
-                                        disabled={disabled}
-                                        reportType={reportType}
-                                        healthNotes={(
-                                            <TextArea
-                                                label={strings.actionFieldsNotesLabel}
-                                                name="notes_health"
-                                                onChange={onValueChange}
-                                                value={value?.notes_health}
-                                                error={error?.notes_health}
-                                                placeholder={strings.actionsNotesPlaceholder}
-                                                disabled={disabled}
-                                            />
-                                        )}
-                                        nsNotes={(
-                                            <TextArea
-                                                label={strings.actionFieldsNotesLabel}
-                                                name="notes_ns"
-                                                onChange={onValueChange}
-                                                value={value?.notes_ns}
-                                                error={error?.notes_ns}
-                                                placeholder={strings.actionsNotesPlaceholder}
-                                                disabled={disabled}
-                                            />
-                                        )}
-                                        socioecoNotes={(
-                                            <TextArea
-                                                label={strings.actionFieldsNotesLabel}
-                                                name="notes_socioeco"
-                                                onChange={onValueChange}
-                                                value={value?.notes_socioeco}
-                                                error={error?.notes_socioeco}
-                                                placeholder={strings.actionsNotesPlaceholder}
-                                                disabled={disabled}
-                                            />
-                                        )}
+                    </FieldGroup>
+                    {isDefined(actionsTakenListError) && (
+                        <FieldGroup error={actionsTakenListError} />
+                    )}
+                    {organizations.map((organization) => {
+                        const index = mapping?.[organization.key];
+                        return (
+                            <ActionInput
+                                key={organization.key}
+                                heading={organization.title}
+                                description={organization.description}
+                                name={index}
+                                organizationType={organization.key}
+                                value={isDefined(index) ? value.actions_taken?.[index] : undefined}
+                                error={isDefined(index)
+                                    ? actionsError?.[organization.key]
+                                    : undefined}
+                                onChange={setActionValue}
+                                actionOptions={actionOptions?.[organization.key]}
+                                reportType={reportType}
+                                healthNotes={(
+                                    <TextArea
+                                        label={strings.actionFieldsNotesLabel}
+                                        name="notes_health"
+                                        onChange={onValueChange}
+                                        value={value?.notes_health}
+                                        error={getErrorString(error?.notes_health)}
+                                        placeholder={strings.actionsNotesPlaceholder}
                                     />
-                                </InputSection>
-                            );
-                        })}
-                        <InputSection
-                            title={strings.actionsOthersEVTEPILabel}
-                            description={strings.actionsOthersEPICOVDescription}
-                        >
-                            <TextArea
-                                name="actions_others"
-                                value={value.actions_others}
-                                onChange={onValueChange}
-                                error={error?.actions_others}
-                                placeholder={strings.othersActionsPlaceholder}
-                                disabled={disabled}
+                                )}
+                                nsNotes={(
+                                    <TextArea
+                                        label={strings.actionFieldsNotesLabel}
+                                        name="notes_ns"
+                                        onChange={onValueChange}
+                                        value={value?.notes_ns}
+                                        error={getErrorString(error?.notes_ns)}
+                                        placeholder={strings.actionsNotesPlaceholder}
+                                    />
+                                )}
+                                socioecoNotes={(
+                                    <TextArea
+                                        label={strings.actionFieldsNotesLabel}
+                                        name="notes_socioeco"
+                                        onChange={onValueChange}
+                                        value={value?.notes_socioeco}
+                                        error={getErrorString(error?.notes_socioeco)}
+                                        placeholder={strings.actionsNotesPlaceholder}
+                                    />
+                                )}
                             />
-                        </InputSection>
-                        <InputSection
-                            title={strings.combinedLabelExternalSupported}
-                        >
-                            <MultiSelectInput
-                                name="external_partners"
-                                value={value.external_partners}
-                                error={listErrorToString(error?.external_partners)}
-                                // FIXME: do not use inline functions
-                                keySelector={(item) => item.id}
-                                labelSelector={(item) => item.name ?? '?'}
-                                options={externalPartnerOptions}
-                                onChange={onValueChange}
-                                disabled={disabled}
-                            />
-                            <MultiSelectInput
-                                name="supported_activities"
-                                value={value.supported_activities}
-                                error={listErrorToString(error?.supported_activities)}
-                                options={supportedActivityOptions}
-                                // FIXME: do not use inline functions
-                                keySelector={(item) => item.id}
-                                labelSelector={(item) => item.name ?? '?'}
-                                onChange={onValueChange}
-                                disabled={disabled}
-                            />
-                        </InputSection>
-                    </ListView>
-                </ListView>
-            </Container>
+                        );
+                    })}
+                    <FieldGroup
+                        heading={strings.actionsOthersEVTEPILabel}
+                        description={strings.actionsOthersEPICOVDescription}
+                    >
+                        <TextArea
+                            name="actions_others"
+                            ariaLabel={strings.actionsOthersEVTEPILabel}
+                            value={value.actions_others}
+                            onChange={onValueChange}
+                            error={getErrorString(error?.actions_others)}
+                            placeholder={strings.othersActionsPlaceholder}
+                        />
+                    </FieldGroup>
+                    <FieldGroup heading={strings.combinedLabelExternalSupported}>
+                        <SelectInput
+                            name="external_partners"
+                            label={strings.externalPartnersInputLabel}
+                            multiple
+                            value={value.external_partners}
+                            error={getErrorString(error?.external_partners)}
+                            keySelector={idSelector}
+                            labelSelector={nameSelector}
+                            options={externalPartnerOptions}
+                            onChange={onValueChange}
+                        />
+                        <SelectInput
+                            name="supported_activities"
+                            label={strings.supportedActivitiesInputLabel}
+                            multiple
+                            value={value.supported_activities}
+                            error={getErrorString(error?.supported_activities)}
+                            keySelector={idSelector}
+                            labelSelector={nameSelector}
+                            options={supportedActivityOptions}
+                            onChange={onValueChange}
+                        />
+                    </FieldGroup>
+                </FormSection>
+            </TabPage>
         );
     }
 
     return (
-        <Container heading={strings.actionTakenTitle}>
-            <ListView layout="block">
-                <ListView
-                    layout="grid"
-                    numPreferredGridColumns={3}
-                    withBackground
-                    withPadding
-                    spacing="lg"
+        <TabPage>
+            <FormSection heading={strings.actionTakenTitle}>
+                <FieldGroup
+                    withFullWidth
+                    layoutOptions={{ numPreferredColumns: 3 }}
                 >
                     <NumberInput
                         label={strings.section1FieldsAssistedGovEVTEPILabel}
                         name="gov_num_assisted"
                         value={value.gov_num_assisted}
                         onChange={onValueChange}
-                        error={error?.gov_num_assisted}
-                        disabled={disabled}
+                        error={getErrorString(error?.gov_num_assisted)}
                     />
                     <NumberInput
                         label={strings.section1FieldsAssistedRCRCEVTEPILabel}
                         name="num_assisted"
                         value={value.num_assisted}
                         onChange={onValueChange}
-                        error={error?.num_assisted}
-                        disabled={disabled}
+                        error={getErrorString(error?.num_assisted)}
                     />
                     <NumberInput
                         label={strings.section1FieldsLocalStaffEVTEPILabel}
                         name="num_localstaff"
                         value={value.num_localstaff}
                         onChange={onValueChange}
-                        error={error?.num_localstaff}
-                        disabled={disabled}
+                        error={getErrorString(error?.num_localstaff)}
                     />
                     <NumberInput
                         label={strings.section1FieldsVolunteersEVTEPILabel}
                         name="num_volunteers"
                         value={value.num_volunteers}
                         onChange={onValueChange}
-                        error={error?.num_volunteers}
-                        disabled={disabled}
+                        error={getErrorString(error?.num_volunteers)}
                     />
                     <NumberInput
                         label={strings.section1FieldsExpatsEVTEPILabel}
@@ -317,68 +302,59 @@ function ActionsFields(props: Props) {
                         name="num_expats_delegates"
                         value={value.num_expats_delegates}
                         onChange={onValueChange}
-                        error={error?.num_expats_delegates}
-                        disabled={disabled}
+                        error={getErrorString(error?.num_expats_delegates)}
                     />
-                </ListView>
-                <ListView layout="block">
-                    <NonFieldError error={getErrorObject(error?.actions_taken)} />
-                    {organizations.map((organization) => {
-                        const index = mapping?.[organization.key];
-                        return (
-                            <InputSection
-                                key={organization.key}
-                                title={organization.title}
-                                description={organization.description}
-                            >
-                                <ActionInput
-                                    name={index}
-                                    organizationType={organization.key}
-                                    value={isDefined(index)
-                                        ? value.actions_taken?.[index]
-                                        : undefined}
-                                    // eslint-disable-next-line max-len
-                                    error={isDefined(index) ? actionsError?.[organization.key] : undefined}
-                                    onChange={setActionValue}
-                                    actionOptions={actionOptions?.[organization.key]}
-                                    disabled={disabled}
-                                    reportType={reportType}
-                                />
-                            </InputSection>
-                        );
-                    })}
-                    <InputSection
-                        title={strings.informationBulletinLabel}
-                        description={strings.informationBulletinDescription}
-                    >
-                        <RadioInput
-                            name="bulletin"
-                            options={bulletinOptions}
-                            // FIXME: do not use inline functions
-                            keySelector={(item) => item.key}
-                            labelSelector={(item) => item.value}
-                            value={value.bulletin}
-                            onChange={onValueChange}
-                            error={error?.bulletin}
-                            disabled={disabled}
+                </FieldGroup>
+                {isDefined(actionsTakenListError) && (
+                    <FieldGroup error={actionsTakenListError} />
+                )}
+                {organizations.map((organization) => {
+                    const index = mapping?.[organization.key];
+                    return (
+                        <ActionInput
+                            key={organization.key}
+                            heading={organization.title}
+                            description={organization.description}
+                            name={index}
+                            organizationType={organization.key}
+                            value={isDefined(index) ? value.actions_taken?.[index] : undefined}
+                            error={isDefined(index) ? actionsError?.[organization.key] : undefined}
+                            onChange={setActionValue}
+                            actionOptions={actionOptions?.[organization.key]}
+                            reportType={reportType}
                         />
-                    </InputSection>
-                    <InputSection
-                        title={strings.actionsOthersEVTEPILabel}
-                        description={strings.actionsOthersEVTEPIDescription}
-                    >
-                        <TextArea
-                            name="actions_others"
-                            value={value.actions_others}
-                            onChange={onValueChange}
-                            error={error?.actions_others}
-                            placeholder={strings.othersActionsPlaceholder}
-                            disabled={disabled}
-                        />
-                    </InputSection>
-                </ListView>
-            </ListView>
-        </Container>
+                    );
+                })}
+                <FieldGroup
+                    heading={strings.informationBulletinLabel}
+                    description={strings.informationBulletinDescription}
+                >
+                    <RadioInput
+                        name="bulletin"
+                        ariaLabel={strings.informationBulletinLabel}
+                        options={bulletinOptions}
+                        keySelector={bulletinKeySelector}
+                        labelSelector={stringValueSelector}
+                        value={value.bulletin}
+                        onChange={onValueChange}
+                        error={getErrorString(error?.bulletin)}
+                    />
+                </FieldGroup>
+                <FieldGroup
+                    heading={strings.actionsOthersEVTEPILabel}
+                    description={strings.actionsOthersEVTEPIDescription}
+                >
+                    <TextArea
+                        name="actions_others"
+                        ariaLabel={strings.actionsOthersEVTEPILabel}
+                        value={value.actions_others}
+                        onChange={onValueChange}
+                        error={getErrorString(error?.actions_others)}
+                        placeholder={strings.othersActionsPlaceholder}
+                    />
+                </FieldGroup>
+            </FormSection>
+        </TabPage>
     );
 }
 

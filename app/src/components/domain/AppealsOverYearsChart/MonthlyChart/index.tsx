@@ -4,12 +4,15 @@ import {
     useState,
 } from 'react';
 import {
-    Button,
-    Container,
     ListView,
     TimeSeriesChart,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    FilterBar,
+    Section,
+    SelectInput,
+} from '@ifrc-go/ui/next';
 import {
     getDatesSeparatedByMonths,
     getFormattedDateKey,
@@ -58,17 +61,39 @@ const dateFormatter = new Intl.DateTimeFormat(
 
 const currentDate = new Date();
 
+interface YearOption {
+    key: number;
+    label: string;
+}
+// NOTE: the same ten years as the yearly view
+const yearOptions: YearOption[] = Array.from(
+    { length: 11 },
+    (_, index) => {
+        const optionYear = currentDate.getFullYear() - index;
+        return { key: optionYear, label: String(optionYear) };
+    },
+);
+function yearKeySelector(option: YearOption) {
+    return option.key;
+}
+function yearLabelSelector(option: YearOption) {
+    return option.label;
+}
+
 interface Props {
     regionId?: number;
     year: number;
-    onBackButtonClick: (year: undefined) => void;
+    onYearChange: (year: number) => void;
+    /** The switch to the yearly view, at the end of the filter row */
+    viewSwitch: React.ReactNode;
 }
 
 function MonthlyChart(props: Props) {
     const {
         year,
         regionId,
-        onBackButtonClick,
+        onYearChange,
+        viewSwitch,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -181,13 +206,26 @@ function MonthlyChart(props: Props) {
     );
 
     return (
-        <Container
+        <Section
             className={styles.monthlyChart}
             heading={heading}
-            withHeaderBorder
+            filterBar={(
+                <FilterBar
+                    viewSwitch={viewSwitch}
+                >
+                    <SelectInput
+                        name="year"
+                        label={strings.homeMonthlyChartYearLabel}
+                        value={year}
+                        onChange={onYearChange}
+                        options={yearOptions}
+                        keySelector={yearKeySelector}
+                        labelSelector={yearLabelSelector}
+                        withoutClearButton
+                    />
+                </FilterBar>
+            )}
             pending={pending}
-            filtered={false}
-            empty={false}
             errored={isDefined(monthlyEmergencyAppealError) || isDefined(monthlyDrefError)}
         >
             <ListView
@@ -207,17 +245,9 @@ function MonthlyChart(props: Props) {
                 <PointDetails
                     heading={dateFormatter.format(activePointData?.date) ?? '--'}
                     data={activePointData}
-                    action={activePointData && (
-                        <Button
-                            name={undefined}
-                            onClick={onBackButtonClick}
-                        >
-                            {strings.homeMonthlyChartBackButtonLabel}
-                        </Button>
-                    )}
                 />
             </ListView>
-        </Container>
+        </Section>
     );
 }
 

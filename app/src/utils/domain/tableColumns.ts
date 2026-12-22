@@ -1,5 +1,6 @@
 import {
     type ColumnOptions,
+    createElementColumn,
     createLinkColumn,
     createNumberColumn,
     createStringColumn,
@@ -9,6 +10,7 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
+import CountryListDisplay, { type Props as CountryListDisplayProps } from '#components/next/domain/CountryListDisplay';
 import { type RouteHrefResolver } from '#hooks/domain/useRouteHref';
 import { type WrappedRoutes } from '#routes';
 import { type UrlParams } from '#utils/domain/link';
@@ -118,6 +120,25 @@ export function createCountryColumn<DATUM, KEY>(
     );
 }
 
+/** Several countries as links, with the rest behind "and N more" */
+export function createCountryListColumn<DATUM, KEY>(
+    id: string,
+    title: string,
+    countriesSelector: (datum: DATUM) => CountryLike[] | null | undefined,
+    options?: DomainColumnOptions,
+) {
+    return createElementColumn<DATUM, KEY, CountryListDisplayProps>(
+        id,
+        title,
+        CountryListDisplay,
+        (_, datum) => ({
+            countries: countriesSelector(datum),
+            heading: title,
+        }),
+        { ...options, width: 'sm' },
+    );
+}
+
 /** An appeal code; with `emergencyLink` it links to the appeal's emergency */
 export function createAppealCodeColumn<DATUM, KEY>(
     id: string,
@@ -130,7 +151,7 @@ export function createAppealCodeColumn<DATUM, KEY>(
     options?: DomainColumnOptions,
 ) {
     if (!emergencyLink) {
-        return createStringColumn<DATUM, KEY>(id, title, accessor, { ...options, width: 'sm' });
+        return createStringColumn<DATUM, KEY>(id, title, accessor, { ...options, width: 'code' });
     }
 
     const { eventIdSelector, getRouteHref } = emergencyLink;
@@ -144,7 +165,7 @@ export function createAppealCodeColumn<DATUM, KEY>(
                 ? getRouteHref({ to: 'emergenciesLayout', urlParams: { emergencyId: eventId } })
                 : undefined;
         },
-        { ...options, width: 'sm' },
+        { ...options, width: 'code' },
     );
 }
 
@@ -168,6 +189,6 @@ export function createBudgetColumn<DATUM, KEY>(
         id,
         title,
         accessor,
-        { ...options, width: 'sm', formatOptions: { suffix: ' CHF' } },
+        { ...options, width: 'amount', formatOptions: { suffix: ' CHF' } },
     );
 }

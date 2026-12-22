@@ -1,15 +1,15 @@
-import React, { useMemo } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Container,
-    InputSection,
-    ListView,
+    FieldGroup,
+    FormSection,
     NumberInput,
     RadioInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    TabPage,
+} from '@ifrc-go/ui/next';
 import {
     hasSomeDefinedValue,
     resolveToString,
+    stringValueSelector,
 } from '@ifrc-go/ui/utils';
 import {
     isDefined,
@@ -19,9 +19,10 @@ import {
     type EntriesAsList,
     type Error,
     getErrorObject,
+    getErrorString,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
+import { type GlobalEnums } from '#contexts/domain';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useUserMe from '#hooks/domain/useUserMe';
 import {
@@ -41,12 +42,27 @@ import ContactInput, { type ContactValue } from './ContactInput';
 
 import i18n from './i18n.json';
 
+type RequestOption = NonNullable<GlobalEnums['api_request_choices']>[number];
+type VisibilityOption = NonNullable<GlobalEnums['api_visibility_choices']>[number];
+
+function requestKeySelector(option: RequestOption) {
+    return option.key;
+}
+function visibilityKeySelector(option: VisibilityOption) {
+    return option.key;
+}
+
+interface ContactOption {
+    key: ContactType;
+    title: string;
+    description: string;
+}
+
 interface Props {
     error: Error<PartialFormValue> | undefined;
     onValueChange: (...entries: EntriesAsList<PartialFormValue>) => void;
     value: PartialFormValue;
     reportType: ReportType;
-    disabled?: boolean;
     isReviewCountry?: boolean;
 }
 
@@ -57,7 +73,6 @@ function ResponseFields(props: Props) {
         value,
         reportType,
         isReviewCountry,
-        disabled,
     } = props;
 
     const userMe = useUserMe();
@@ -70,10 +85,7 @@ function ResponseFields(props: Props) {
 
     const strings = useTranslation(i18n);
 
-    const error = React.useMemo(
-        () => getErrorObject(formError),
-        [formError],
-    );
+    const error = getErrorObject(formError);
 
     const {
         setValue: setContactValue,
@@ -93,60 +105,47 @@ function ResponseFields(props: Props) {
         },
     );
 
-    const requestOptions = useMemo(() => api_request_choices?.filter((item) => (
+    const requestOptions = api_request_choices?.filter((item) => (
         item.key !== REQUEST_CHOICES_NO
-    )), [api_request_choices]);
+    ));
 
-    const visibilityDescriptionMapping = useMemo(() => ({
+    const visibilityDescriptionMapping = {
         [VISIBILITY_PUBLIC]: strings.fieldReportConstantVisibilityPublicTooltipTitle,
         [VISIBILITY_RCRC_MOVEMENT]: strings.fieldReportConstantVisibilityRCRCMovementTooltipTitle,
         // eslint-disable-next-line max-len
         [VISIBILITY_IFRC_SECRETARIAT]: strings.fieldReportConstantVisibilityIFRCSecretariatTooltipTitle,
         [VISIBILITY_IFRC_NS]: strings.fieldReportConstantVisibilityIFRCandNSTooltipTitle,
-    }), [
-        strings.fieldReportConstantVisibilityPublicTooltipTitle,
-        strings.fieldReportConstantVisibilityRCRCMovementTooltipTitle,
-        strings.fieldReportConstantVisibilityIFRCSecretariatTooltipTitle,
-        strings.fieldReportConstantVisibilityIFRCandNSTooltipTitle,
-    ]);
+    };
 
-    const visibilityOptions = useMemo(
-        () => {
-            if (isReviewCountry) {
-                return api_visibility_choices?.filter(
-                    (item) => item.key === VISIBILITY_IFRC_NS,
-                );
-            }
+    const getVisibilityOptions = () => {
+        if (isReviewCountry) {
+            return api_visibility_choices?.filter(
+                (item) => item.key === VISIBILITY_IFRC_NS,
+            );
+        }
 
-            if (userOrgType === ORGANIZATION_TYPE_OTHER) {
-                return api_visibility_choices?.filter(
-                    (item) => (
-                        item.key === VISIBILITY_PUBLIC
-                        || item.key === VISIBILITY_RCRC_MOVEMENT
-                    ),
-                );
-            }
-            if (userOrgType === 'NTLS') {
-                return api_visibility_choices?.filter(
-                    (item) => (
-                        item.key === VISIBILITY_PUBLIC
-                        || item.key === VISIBILITY_RCRC_MOVEMENT
-                        || item.key === VISIBILITY_IFRC_NS
-                    ),
-                );
-            }
-            return api_visibility_choices;
-        },
-        [api_visibility_choices, userOrgType, isReviewCountry],
-    );
+        if (userOrgType === ORGANIZATION_TYPE_OTHER) {
+            return api_visibility_choices?.filter(
+                (item) => (
+                    item.key === VISIBILITY_PUBLIC
+                    || item.key === VISIBILITY_RCRC_MOVEMENT
+                ),
+            );
+        }
+        if (userOrgType === 'NTLS') {
+            return api_visibility_choices?.filter(
+                (item) => (
+                    item.key === VISIBILITY_PUBLIC
+                    || item.key === VISIBILITY_RCRC_MOVEMENT
+                    || item.key === VISIBILITY_IFRC_NS
+                ),
+            );
+        }
+        return api_visibility_choices;
+    };
+    const visibilityOptions = getVisibilityOptions();
 
-    interface ContactOption {
-        key: ContactType;
-        title: string;
-        description: string;
-    }
-
-    const contacts: ContactOption[] = useMemo(() => [
+    const contacts: ContactOption[] = [
         {
             key: 'Originator',
             title: strings.fieldsStep4ContactRowsOriginatorLabel,
@@ -167,251 +166,217 @@ function ResponseFields(props: Props) {
             title: strings.fieldsStep4ContactRowsMediaContactLabel,
             description: strings.fieldsStep4ContactRowsMediaContactEVTEPIEWDesc,
         },
-    ], [
-        strings.fieldsStep4ContactRowsOriginatorLabel,
-        strings.fieldsStep4ContactRowsOriginatorEVTEPIEWDesc,
-        strings.fieldsStep4ContactRowsNSContactLabel,
-        strings.fieldsStep4ContactRowsNSContactEVTEPIDesc,
-        strings.fieldsStep4ContactRowsFederationContactLabel,
-        strings.fieldsStep4ContactRowsFederationContactEVTEPIDesc,
-        strings.fieldsStep4ContactRowsMediaContactLabel,
-        strings.fieldsStep4ContactRowsMediaContactEVTEPIEWDesc,
-    ]);
+    ];
 
-    const contactsIndexMapping = useMemo(() => listToMap(
+    const contactsIndexMapping = listToMap(
         value.contacts,
         (item) => item.ctype,
         (_, __, index) => index,
-    ), [value.contacts]);
+    );
 
+    // NOTE: a planned response needs both its choice and its amount once either is set
+    const drefRequired = isDefined(value.dref) || isDefined(value.dref_amount);
+    const appealRequired = isDefined(value.appeal) || isDefined(value.appeal_amount);
+    const factRequired = isDefined(value.fact) || isDefined(value.num_fact);
+    const eruRequired = isDefined(value.emergency_response_unit)
+        || isDefined(value.num_emergency_response_unit);
+    const forecastBasedActionRequired = isDefined(value.forecast_based_action)
+        || isDefined(value.forecast_based_action_amount);
+
+    const contactsListError = getErrorString(error?.contacts);
     const contactsError = getErrorObject(error?.contacts);
 
     return (
-        <ListView
-            layout="block"
-            spacing="xl"
-        >
+        <TabPage>
             {reportType !== 'COVID' && (
-                <Container
+                <FormSection
                     heading={strings.fieldReportFormResponseTitle}
-                    headerDescription={strings.fieldReportFormResponseLabel}
+                    description={strings.fieldReportFormResponseLabel}
                 >
-                    <ListView layout="block">
-                        <InputSection
-                            title={strings.fieldsStep4PlannedResponseRowsDREFEVTEPILabel}
-                            numPreferredColumns={2}
-                            withAsteriskOnTitle={isDefined(value.dref_amount)
-                                || isDefined(value.dref)}
-                        >
-                            <RadioInput
-                                error={error?.dref}
-                                name="dref"
-                                onChange={onValueChange}
-                                options={requestOptions}
-                                // FIXME: do not use inline functions
-                                keySelector={(item) => item.key}
-                                labelSelector={(item) => item.value}
-                                value={value.dref}
-                                disabled={disabled}
-                                clearable
-                                // withAsterisk={isDefined(value.dref_amount)
-                                // || isDefined(value.dref)}
-                            />
-                            <NumberInput
-                                label={strings.fieldsStep4PlannedResponseRowsDREFValueFieldLabel}
-                                name="dref_amount"
-                                value={value.dref_amount}
-                                onChange={onValueChange}
-                                disabled={disabled}
-                                error={error?.dref_amount}
-                                withAsterisk={isDefined(value.dref_amount) || isDefined(value.dref)}
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings
-                                .fieldsStep4PlannedResponseRowsEmergencyAppealEVTEPIEWLabel}
-                            numPreferredColumns={2}
-                            // eslint-disable-next-line max-len
-                            withAsteriskOnTitle={isDefined(value.appeal_amount) || isDefined(value.appeal)}
-                        >
-                            <RadioInput
-                                error={error?.appeal}
-                                name="appeal"
-                                onChange={onValueChange}
-                                options={requestOptions}
-                                // FIXME: do not use inline functions
-                                keySelector={(item) => item.key}
-                                labelSelector={(item) => item.value}
-                                value={value.appeal}
-                                clearable
-                                disabled={disabled}
-                                // withAsterisk={isDefined(value.appeal_amount)
-                                // || isDefined(value.appeal)}
-                            />
-                            <NumberInput
-                                // eslint-disable-next-line max-len
-                                label={strings.fieldsStep4PlannedResponseRowsEmergencyAppealValueFieldLabel}
-                                name="appeal_amount"
-                                value={value.appeal_amount}
-                                onChange={onValueChange}
-                                error={error?.appeal_amount}
-                                disabled={disabled}
-                                withAsterisk={isDefined(value.appeal_amount)
-                                    || isDefined(value.appeal)}
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings.fieldsStep4PlannedResponseRowsFactEVTEPIEWLabel}
-                            numPreferredColumns={2}
-                            withAsteriskOnTitle={isDefined(value.num_fact) || isDefined(value.fact)}
-                        >
-                            <RadioInput
-                                error={error?.fact}
-                                name="fact"
-                                onChange={onValueChange}
-                                options={requestOptions}
-                                // FIXME: do not use inline functions
-                                keySelector={(item) => item.key}
-                                labelSelector={(item) => item.value}
-                                value={value.fact}
-                                clearable
-                                disabled={disabled}
-                            // withAsterisk={isDefined(value.num_fact) || isDefined(value.fact)}
-                            />
-                            <NumberInput
-                                label={strings.fieldsStep4PlannedResponseRowsFactValueFieldLabel}
-                                name="num_fact"
-                                value={value.num_fact}
-                                onChange={onValueChange}
-                                error={error?.num_fact}
-                                disabled={disabled}
-                                withAsterisk={isDefined(value.num_fact) || isDefined(value.fact)}
-                            />
-                        </InputSection>
-                        <InputSection
-                            title={strings.fieldsStep4PlannedResponseRowsERUEVTEPIEWLabel}
-                            numPreferredColumns={2}
-                            // eslint-disable-next-line max-len
-                            withAsteriskOnTitle={isDefined(value.num_emergency_response_unit) || isDefined(value.emergency_response_unit)}
-                        >
-                            <RadioInput
-                                error={error?.emergency_response_unit}
-                                name="emergency_response_unit"
-                                onChange={onValueChange}
-                                options={requestOptions}
-                                // FIXME: do not use inline functions
-                                keySelector={(item) => item.key}
-                                labelSelector={(item) => item.value}
-                                value={value.emergency_response_unit}
-                                clearable
-                                disabled={disabled}
-                            />
-                            <NumberInput
-                                label={strings.fieldsStep4PlannedResponseRowsERUValueFieldLabel}
-                                name="num_emergency_response_unit"
-                                value={value.num_emergency_response_unit}
-                                onChange={onValueChange}
-                                error={error?.num_emergency_response_unit}
-                                disabled={disabled}
-                                // eslint-disable-next-line max-len
-                                withAsterisk={isDefined(value.num_emergency_response_unit) || isDefined(value.emergency_response_unit)}
-                            />
-                        </InputSection>
-                        {reportType === 'EW' && (
-                            <InputSection
-                                title={strings
-                                    .fieldsStep4PlannedResponseRowsForecastBasedActionEWLabel}
-                                numPreferredColumns={2}
-                                // eslint-disable-next-line max-len
-                                withAsteriskOnTitle={isDefined(value.forecast_based_action) || isDefined(value.forecast_based_action_amount)}
-                            >
-                                <RadioInput
-                                    error={error?.forecast_based_action}
-                                    name="forecast_based_action"
-                                    onChange={onValueChange}
-                                    options={requestOptions}
-                                    // FIXME: do not use inline functions
-                                    keySelector={(item) => item.key}
-                                    labelSelector={(item) => item.value}
-                                    value={value.forecast_based_action}
-                                    clearable
-                                    disabled={disabled}
-                                // eslint-disable-next-line max-len
-                                // withAsterisk={isDefined(value.forecast_based_action) || isDefined(value.forecast_based_action_amount)}
-                                />
-                                <NumberInput
-                                    // eslint-disable-next-line max-len
-                                    label={strings.fieldsStep4PlannedResponseRowsForecastBasedActionValueFieldLabel}
-                                    name="forecast_based_action_amount"
-                                    value={value.forecast_based_action_amount}
-                                    onChange={onValueChange}
-                                    error={error?.forecast_based_action_amount}
-                                    disabled={disabled}
-                                    // eslint-disable-next-line max-len
-                                    withAsterisk={isDefined(value.forecast_based_action) || isDefined(value.forecast_based_action_amount)}
-                                />
-                            </InputSection>
-                        )}
-                    </ListView>
-                </Container>
-            )}
-            <Container heading={strings.fieldReportFormContactsTitle}>
-                <ListView layout="block">
-                    <NonFieldError error={getErrorObject(error?.contacts)} />
-                    {contacts.map((contact) => {
-                        const index = contactsIndexMapping?.[contact.key];
-                        return (
-                            <InputSection
-                                key={contact.key}
-                                title={contact.title}
-                                description={contact.description}
-                                numPreferredColumns={2}
-                            >
-                                <ContactInput
-                                    name={index}
-                                    contactType={contact.key}
-                                    value={isDefined(index) ? value?.contacts?.[index] : undefined}
-                                    error={contactsError?.[contact.key]}
-                                    onChange={setContactValue}
-                                    disabled={disabled}
-                                />
-                            </InputSection>
-                        );
-                    })}
-                    <InputSection
-                        title={strings.fieldReportFormVisibilityLabel}
-                        description={(
-                            visibilityOptions?.map((option) => (
-                                <p
-                                    key={option.key}
-                                >
-                                    {resolveToString(
-                                        strings.fieldReportFormVisibility,
-                                        {
-                                            visibilityValue: option.value,
-                                            visibility: visibilityDescriptionMapping[option.key],
-                                        },
-                                    )}
-                                </p>
-                            ))
-                        )}
-                        withAsteriskOnTitle
+                    <FieldGroup
+                        heading={strings.fieldsStep4PlannedResponseRowsDREFEVTEPILabel}
+                        layoutOptions={{ numPreferredColumns: 2 }}
+                        required={drefRequired}
                     >
                         <RadioInput
-                            error={error?.visibility}
-                            name="visibility"
+                            name="dref"
+                            ariaLabel={strings.fieldsStep4PlannedResponseRowsDREFEVTEPILabel}
+                            options={requestOptions}
+                            keySelector={requestKeySelector}
+                            labelSelector={stringValueSelector}
+                            value={value.dref}
                             onChange={onValueChange}
-                            options={visibilityOptions}
-                            // FIXME: do not use inline functions
-                            keySelector={(item) => item.key}
-                            labelSelector={(item) => item.value}
-                            value={value.visibility}
-                            disabled={disabled}
+                            error={getErrorString(error?.dref)}
+                            withDeselect
                         />
-                    </InputSection>
-                </ListView>
-            </Container>
-        </ListView>
+                        <NumberInput
+                            label={strings.fieldsStep4PlannedResponseRowsDREFValueFieldLabel}
+                            name="dref_amount"
+                            value={value.dref_amount}
+                            onChange={onValueChange}
+                            error={getErrorString(error?.dref_amount)}
+                            required={drefRequired}
+                        />
+                    </FieldGroup>
+                    <FieldGroup
+                        heading={strings.fieldsStep4PlannedResponseRowsEmergencyAppealEVTEPIEWLabel}
+                        layoutOptions={{ numPreferredColumns: 2 }}
+                        required={appealRequired}
+                    >
+                        <RadioInput
+                            name="appeal"
+                            ariaLabel={strings
+                                .fieldsStep4PlannedResponseRowsEmergencyAppealEVTEPIEWLabel}
+                            options={requestOptions}
+                            keySelector={requestKeySelector}
+                            labelSelector={stringValueSelector}
+                            value={value.appeal}
+                            onChange={onValueChange}
+                            error={getErrorString(error?.appeal)}
+                            withDeselect
+                        />
+                        <NumberInput
+                            label={strings
+                                .fieldsStep4PlannedResponseRowsEmergencyAppealValueFieldLabel}
+                            name="appeal_amount"
+                            value={value.appeal_amount}
+                            onChange={onValueChange}
+                            error={getErrorString(error?.appeal_amount)}
+                            required={appealRequired}
+                        />
+                    </FieldGroup>
+                    <FieldGroup
+                        heading={strings.fieldsStep4PlannedResponseRowsFactEVTEPIEWLabel}
+                        layoutOptions={{ numPreferredColumns: 2 }}
+                        required={factRequired}
+                    >
+                        <RadioInput
+                            name="fact"
+                            ariaLabel={strings.fieldsStep4PlannedResponseRowsFactEVTEPIEWLabel}
+                            options={requestOptions}
+                            keySelector={requestKeySelector}
+                            labelSelector={stringValueSelector}
+                            value={value.fact}
+                            onChange={onValueChange}
+                            error={getErrorString(error?.fact)}
+                            withDeselect
+                        />
+                        <NumberInput
+                            label={strings.fieldsStep4PlannedResponseRowsFactValueFieldLabel}
+                            name="num_fact"
+                            value={value.num_fact}
+                            onChange={onValueChange}
+                            error={getErrorString(error?.num_fact)}
+                            required={factRequired}
+                        />
+                    </FieldGroup>
+                    <FieldGroup
+                        heading={strings.fieldsStep4PlannedResponseRowsERUEVTEPIEWLabel}
+                        layoutOptions={{ numPreferredColumns: 2 }}
+                        required={eruRequired}
+                    >
+                        <RadioInput
+                            name="emergency_response_unit"
+                            ariaLabel={strings.fieldsStep4PlannedResponseRowsERUEVTEPIEWLabel}
+                            options={requestOptions}
+                            keySelector={requestKeySelector}
+                            labelSelector={stringValueSelector}
+                            value={value.emergency_response_unit}
+                            onChange={onValueChange}
+                            error={getErrorString(error?.emergency_response_unit)}
+                            withDeselect
+                        />
+                        <NumberInput
+                            label={strings.fieldsStep4PlannedResponseRowsERUValueFieldLabel}
+                            name="num_emergency_response_unit"
+                            value={value.num_emergency_response_unit}
+                            onChange={onValueChange}
+                            error={getErrorString(error?.num_emergency_response_unit)}
+                            required={eruRequired}
+                        />
+                    </FieldGroup>
+                    {reportType === 'EW' && (
+                        <FieldGroup
+                            heading={strings
+                                .fieldsStep4PlannedResponseRowsForecastBasedActionEWLabel}
+                            layoutOptions={{ numPreferredColumns: 2 }}
+                            required={forecastBasedActionRequired}
+                        >
+                            <RadioInput
+                                name="forecast_based_action"
+                                ariaLabel={strings
+                                    .fieldsStep4PlannedResponseRowsForecastBasedActionEWLabel}
+                                options={requestOptions}
+                                keySelector={requestKeySelector}
+                                labelSelector={stringValueSelector}
+                                value={value.forecast_based_action}
+                                onChange={onValueChange}
+                                error={getErrorString(error?.forecast_based_action)}
+                                withDeselect
+                            />
+                            <NumberInput
+                                label={strings
+                                    // eslint-disable-next-line max-len
+                                    .fieldsStep4PlannedResponseRowsForecastBasedActionValueFieldLabel}
+                                name="forecast_based_action_amount"
+                                value={value.forecast_based_action_amount}
+                                onChange={onValueChange}
+                                error={getErrorString(error?.forecast_based_action_amount)}
+                                required={forecastBasedActionRequired}
+                            />
+                        </FieldGroup>
+                    )}
+                </FormSection>
+            )}
+            <FormSection heading={strings.fieldReportFormContactsTitle}>
+                {isDefined(contactsListError) && (
+                    <FieldGroup error={contactsListError} />
+                )}
+                {contacts.map((contact) => {
+                    const index = contactsIndexMapping?.[contact.key];
+                    return (
+                        <ContactInput
+                            key={contact.key}
+                            heading={contact.title}
+                            description={contact.description}
+                            name={index}
+                            contactType={contact.key}
+                            value={isDefined(index) ? value?.contacts?.[index] : undefined}
+                            error={contactsError?.[contact.key]}
+                            onChange={setContactValue}
+                        />
+                    );
+                })}
+                <FieldGroup
+                    heading={strings.fieldReportFormVisibilityLabel}
+                    description={(
+                        visibilityOptions?.map((option) => (
+                            <p key={option.key}>
+                                {resolveToString(
+                                    strings.fieldReportFormVisibility,
+                                    {
+                                        visibilityValue: option.value,
+                                        visibility: visibilityDescriptionMapping[option.key],
+                                    },
+                                )}
+                            </p>
+                        ))
+                    )}
+                    required
+                >
+                    <RadioInput
+                        name="visibility"
+                        ariaLabel={strings.fieldReportFormVisibilityLabel}
+                        options={visibilityOptions}
+                        keySelector={visibilityKeySelector}
+                        labelSelector={stringValueSelector}
+                        value={value.visibility}
+                        onChange={onValueChange}
+                        error={getErrorString(error?.visibility)}
+                    />
+                </FieldGroup>
+            </FormSection>
+        </TabPage>
     );
 }
 

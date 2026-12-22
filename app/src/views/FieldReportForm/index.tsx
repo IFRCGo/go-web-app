@@ -8,17 +8,16 @@ import {
     useLocation,
     useParams,
 } from 'react-router-dom';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    Container,
     ListView,
     Message,
     Tab,
     TabList,
     TabPanel,
     Tabs,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -31,12 +30,12 @@ import {
     useForm,
 } from '@togglecorp/toggle-form';
 
-import { type DistrictItem } from '#components/domain/DistrictSearchMultiSelectInput';
-import { type EventItem } from '#components/domain/EventSearchSelectInput';
-import FormFailedToLoadMessage from '#components/domain/FormFailedToLoadMessage';
-import LanguageMismatchMessage from '#components/domain/LanguageMismatchMessage';
-import NonFieldError from '#components/NonFieldError';
-import Page from '#components/Page';
+import { type DistrictItem } from '#components/next/domain/DistrictSearchSelectInput';
+import { type EventItem } from '#components/next/domain/EventSearchSelectInput';
+import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
+import LanguageMismatchMessage from '#components/next/domain/LanguageMismatchMessage';
+import FormErrorAlert from '#components/next/FormErrorAlert';
+import Page from '#components/next/Page';
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
@@ -463,7 +462,8 @@ export function Component() {
             value={activeTab}
             // NOTE: not using handleTabChange here
             onChange={setActiveTab}
-            styleVariant="step"
+            variant="step"
+            disabled={pending}
         >
             <Page
                 elementRef={formContentRef}
@@ -473,19 +473,13 @@ export function Component() {
                         ? strings.updateHeading
                         : strings.createHeading
                 )}
-                /*
-                actions={
-                    strings.wikiJsLink?.length > 0 ? (
-                        <WikiLink href={strings.wikiJsLink} />
-                    ) : null
-                }
-                */
-                info={!shouldHideForm && (
+                variant="form"
+                disabled={pending}
+                headerTabs={!shouldHideForm && (
                     <TabList>
                         <Tab
                             name="context"
                             step={1}
-                            disabled={pending}
                             errored={checkTabErrors(error, 'context')}
                         >
                             {strings.formItemContextLabel}
@@ -494,7 +488,6 @@ export function Component() {
                             <Tab
                                 name="risk-analysis"
                                 step={2}
-                                disabled={pending}
                                 errored={checkTabErrors(error, 'risk-analysis')}
                             >
                                 {strings.formItemRiskAnalysisLabel}
@@ -504,7 +497,6 @@ export function Component() {
                             <Tab
                                 name="situation"
                                 step={2}
-                                disabled={pending}
                                 errored={checkTabErrors(error, 'situation')}
                             >
                                 {strings.formItemSituationLabel}
@@ -514,7 +506,6 @@ export function Component() {
                             <Tab
                                 name="early-actions"
                                 step={3}
-                                disabled={pending}
                                 errored={checkTabErrors(error, 'early-actions')}
                             >
                                 {strings.formItemEarlyActionsLabel}
@@ -524,7 +515,6 @@ export function Component() {
                             <Tab
                                 name="actions"
                                 step={3}
-                                disabled={pending}
                                 errored={checkTabErrors(error, 'actions')}
                             >
                                 {strings.formItemActionsLabel}
@@ -533,19 +523,17 @@ export function Component() {
                         <Tab
                             name="response"
                             step={4}
-                            disabled={pending}
                             errored={checkTabErrors(error, 'response')}
                         >
                             {strings.formItemResponseLabel}
                         </Tab>
                     </TabList>
                 )}
-                withBackgroundColorInMainSection
             >
                 {fieldReportPending && (
                     <Message
+                        heading={strings.formLoadingMessage}
                         pending
-                        title={strings.formLoadingMessage}
                     />
                 )}
                 {languageMismatch && (
@@ -556,110 +544,97 @@ export function Component() {
                 )}
                 {isDefined(fieldReportResponseError) && (
                     <FormFailedToLoadMessage
-                        title={strings.formLoadErrorTitle}
+                        heading={strings.formLoadErrorTitle}
                         description={fieldReportResponseError.value.messageForNotification}
                     />
                 )}
                 {!shouldHideForm && (
-                    <Container
-                        footer={(
-                            <ListView withCenteredContents>
+                    <>
+                        <FormErrorAlert error={error} />
+                        <TabPanel name="context">
+                            <ContextFields
+                                error={error}
+                                onValueChange={setFieldValue}
+                                value={value}
+                                reportType={reportType}
+                                setDistrictOptions={setDistrictOptions}
+                                districtOptions={districtOptions}
+                                setEventOptions={setEventOptions}
+                                eventOptions={eventOptions}
+                                disabled={pending}
+                            />
+                        </TabPanel>
+                        <TabPanel name="risk-analysis">
+                            <RiskAnalysisFields
+                                error={error}
+                                onValueChange={setFieldValue}
+                                value={value}
+                            />
+                        </TabPanel>
+                        <TabPanel name="situation">
+                            <SituationFields
+                                error={error}
+                                onValueChange={setFieldValue}
+                                value={value}
+                                reportType={reportType}
+                                disabled={pending}
+                            />
+                        </TabPanel>
+                        <TabPanel name="early-actions">
+                            <EarlyActionsFields
+                                reportType={reportType}
+                                error={error}
+                                onValueChange={setFieldValue}
+                                value={value}
+                                actionOptions={actionsByOrganizationType}
+                            />
+                        </TabPanel>
+                        <TabPanel name="actions">
+                            <ActionsFields
+                                reportType={reportType}
+                                error={error}
+                                onValueChange={setFieldValue}
+                                value={value}
+                                actionOptions={actionsByOrganizationType}
+                                externalPartnerOptions={externalPartnersResponse?.results}
+                                supportedActivityOptions={supportedActivitiesResponse?.results}
+                            />
+                        </TabPanel>
+                        <TabPanel name="response">
+                            <ResponseFields
+                                error={error}
+                                onValueChange={setFieldValue}
+                                value={value}
+                                reportType={reportType}
+                                isReviewCountry={isReviewCountry}
+                            />
+                        </TabPanel>
+                        <ListView layoutOptions={{ align: 'center' }}>
+                            <Button
+                                name={prevStep ?? activeTab}
+                                onClick={handleTabChange}
+                                disabled={isNotDefined(prevStep)}
+                            >
+                                {strings.backButtonLabel}
+                            </Button>
+                            {isDefined(nextStep) ? (
                                 <Button
-                                    name={prevStep ?? activeTab}
+                                    name={nextStep}
                                     onClick={handleTabChange}
-                                    disabled={isNotDefined(prevStep)}
-                                >
-                                    {strings.backButtonLabel}
-                                </Button>
-                                <Button
-                                    name={nextStep ?? activeTab}
-                                    onClick={handleTabChange}
-                                    disabled={isNotDefined(nextStep)}
                                 >
                                     {strings.continueButtonLabel}
                                 </Button>
-                            </ListView>
-                        )}
-                        footerActions={(
-                            <Button
-                                name={undefined}
-                                onClick={handleFormSubmit}
-                                disabled={activeTab !== 'response' || pending}
-                            >
-                                {strings.submitButtonLabel}
-                            </Button>
-                        )}
-                        spacing="xl"
-                    >
-                        <ListView layout="block">
-                            <NonFieldError
-                                error={error}
-                                withFallbackError
-                            />
-                            <TabPanel name="context">
-                                <ContextFields
-                                    error={error}
-                                    onValueChange={setFieldValue}
-                                    value={value}
-                                    reportType={reportType}
-                                    setDistrictOptions={setDistrictOptions}
-                                    districtOptions={districtOptions}
-                                    setEventOptions={setEventOptions}
-                                    eventOptions={eventOptions}
-                                    disabled={pending}
-                                />
-                            </TabPanel>
-                            <TabPanel name="risk-analysis">
-                                <RiskAnalysisFields
-                                    error={error}
-                                    onValueChange={setFieldValue}
-                                    value={value}
-                                    disabled={pending}
-                                />
-                            </TabPanel>
-                            <TabPanel name="situation">
-                                <SituationFields
-                                    error={error}
-                                    onValueChange={setFieldValue}
-                                    value={value}
-                                    reportType={reportType}
-                                    disabled={pending}
-                                />
-                            </TabPanel>
-                            <TabPanel name="early-actions">
-                                <EarlyActionsFields
-                                    reportType={reportType}
-                                    error={error}
-                                    onValueChange={setFieldValue}
-                                    value={value}
-                                    actionOptions={actionsByOrganizationType}
-                                    disabled={pending}
-                                />
-                            </TabPanel>
-                            <TabPanel name="actions">
-                                <ActionsFields
-                                    reportType={reportType}
-                                    error={error}
-                                    onValueChange={setFieldValue}
-                                    value={value}
-                                    actionOptions={actionsByOrganizationType}
-                                    externalPartnerOptions={externalPartnersResponse?.results}
-                                    supportedActivityOptions={supportedActivitiesResponse?.results}
-                                    disabled={pending}
-                                />
-                            </TabPanel>
-                            <TabPanel name="response">
-                                <ResponseFields
-                                    error={error}
-                                    onValueChange={setFieldValue}
-                                    value={value}
-                                    reportType={reportType}
-                                    isReviewCountry={isReviewCountry}
-                                    disabled={pending}
-                                />
-                            </TabPanel>
+                            ) : (
+                                <Button
+                                    name={undefined}
+                                    onClick={handleFormSubmit}
+                                    disabled={activeTab !== 'response' || pending}
+                                >
+                                    {strings.submitButtonLabel}
+                                </Button>
+                            )}
                         </ListView>
-                    </Container>
+                    </>
                 )}
             </Page>
         </Tabs>

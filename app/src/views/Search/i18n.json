@@ -4,6 +4,7 @@
         "searchPageTitle": "Search",
         "searchHint": "Hit Enter or click on Go button to start the search",
         "searchGoButtonLabel": "Go",
+        "searchClearButtonLabel": "Clear search",
 
 
         "searchEmergenciesTitle": "Emergencies",

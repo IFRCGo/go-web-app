@@ -13,6 +13,7 @@
         "flashUpdateFormActionTakenByIfrcDescription":"Select the activities taken or coordination done by the IFRC and describe.",
         "flashUpdateFormActionTakenByGovernmentDescription":"Select the activities undertaken by the government and describe.",
         "flashUpdateFormActionTakenTitle":"Actions",
-        "flashUpdateFormActionTakenByRcrcLabel":"Actions Taken by RCRC"
+        "flashUpdateFormActionTakenByRcrcLabel":"Actions Taken by RCRC",
+        "flashUpdateFormActionSummaryLabel": "Description of the actions"
     }
 }

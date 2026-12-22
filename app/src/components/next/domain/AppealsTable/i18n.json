@@ -1,0 +1,19 @@
+{
+    "namespace": "common",
+    "strings": {
+        "appealsTableStartDateHeading": "Start Date",
+        "appealsTableTypeHeading": "Type",
+        "appealsTableCodeHeading": "Code",
+        "appealsTableOperationHeading": "Active Operation",
+        "appealsTableDisasterTypeHeading": "Disaster Type",
+        "appealsTableRequestedAmountHeading": "Requested",
+        "appealsTableFundingHeading": "Funding",
+        "appealsTableCountryHeading": "Country",
+        "appealsTableStartAfterLabel": "Start After",
+        "appealsTableStartBeforeLabel": "Start Before",
+        "appealsTableTypePlaceholder": "All Appeal Types",
+        "appealsTableDisasterTypePlaceholder": "All Disaster Types",
+        "appealsTableProvincesLabel": "Provinces",
+        "appealsTableProvincesPlaceholder": "All Provinces"
+    }
+}

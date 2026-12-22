@@ -3,24 +3,27 @@ import {
     useContext,
 } from 'react';
 import { useParams } from 'react-router-dom';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
+    ListView,
     PasswordInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { isTruthyString } from '@togglecorp/fujs';
 import {
     addCondition,
     createSubmitHandler,
     getErrorObject,
+    getErrorString,
     type ObjectSchema,
     requiredStringCondition,
     undefinedValue,
     useForm,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
-import Page from '#components/Page';
+import AccountFormContainer from '#components/next/domain/AccountFormContainer';
+import FormErrorAlert from '#components/next/FormErrorAlert';
+import Page from '#components/next/Page';
 import UserContext from '#contexts/user';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
@@ -31,7 +34,6 @@ import {
 import { transformObjectError } from '#utils/restRequest/error';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 interface FormFields {
     new_password?: string;
@@ -156,45 +158,44 @@ export function Component() {
 
     return (
         <Page
-            className={styles.recoverAccountConfirm}
             title={strings.pageTitle}
             heading={strings.pageHeading}
+            disabled={pending}
         >
-            <form
-                className={styles.form}
-                onSubmit={handleFormSubmit}
-            >
-                <NonFieldError
-                    error={formError}
-                    withFallbackError
-                />
-                <PasswordInput
-                    name="new_password"
-                    label={strings.newPassword}
-                    value={formValue.new_password}
-                    onChange={setFieldValue}
-                    error={fieldError?.new_password}
-                    disabled={pending}
-                    withAsterisk
-                    autoFocus
-                />
-                <PasswordInput
-                    name="confirmPassword"
-                    label={strings.confirmPassword}
-                    value={formValue.confirmPassword}
-                    onChange={setFieldValue}
-                    error={fieldError?.confirmPassword}
-                    disabled={pending}
-                    withAsterisk
-                />
-                <Button
-                    name={undefined}
-                    type="submit"
-                    className={styles.submitButton}
-                    disabled={pending}
-                >
-                    {strings.submitButtonLabel}
-                </Button>
+            <form onSubmit={handleFormSubmit}>
+                <AccountFormContainer>
+                    <FormErrorAlert error={formError} />
+                    <ListView
+                        layout="block"
+                        spacing="lg"
+                    >
+                        <PasswordInput
+                            name="new_password"
+                            label={strings.newPassword}
+                            value={formValue.new_password}
+                            onChange={setFieldValue}
+                            error={getErrorString(fieldError?.new_password)}
+                            required
+                            autoFocus
+                        />
+                        <PasswordInput
+                            name="confirmPassword"
+                            label={strings.confirmPassword}
+                            value={formValue.confirmPassword}
+                            onChange={setFieldValue}
+                            error={getErrorString(fieldError?.confirmPassword)}
+                            required
+                        />
+                    </ListView>
+                    <ListView layoutOptions={{ align: 'center' }}>
+                        <Button
+                            name={undefined}
+                            type="submit"
+                        >
+                            {strings.submitButtonLabel}
+                        </Button>
+                    </ListView>
+                </AccountFormContainer>
             </form>
         </Page>
     );

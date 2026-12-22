@@ -4,12 +4,14 @@ import {
     useState,
 } from 'react';
 import {
-    Button,
-    Container,
     ListView,
     TimeSeriesChart,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    FilterBar,
+    Section,
+} from '@ifrc-go/ui/next';
 import {
     getDatesSeparatedByYear,
     getFormattedDateKey,
@@ -55,14 +57,15 @@ const xAxisFormatter = (date: Date) => date.toLocaleString(
 );
 
 interface Props {
-    onYearClick: (year: number) => void;
     regionId?: number;
+    /** The switch to the monthly view, at the end of the filter row */
+    viewSwitch: React.ReactNode;
 }
 
 function YearlyChart(props: Props) {
     const {
-        onYearClick,
         regionId,
+        viewSwitch,
     } = props;
     const strings = useTranslation(i18n);
 
@@ -153,15 +156,13 @@ function YearlyChart(props: Props) {
     );
 
     return (
-        <Container
+        <Section
             className={styles.yearlyChart}
             heading={strings.yearlyAppealChartTitle}
-            withHeaderBorder
+            filterBar={<FilterBar viewSwitch={viewSwitch} />}
             pending={pending}
-            filtered={false}
-            empty={false}
             errored={isDefined(appealResponseError) || isDefined(monthlyDrefError)}
-            errorMessage={strings.yearlyAppealChartNotAvailableMessage}
+            messages={{ errored: strings.yearlyAppealChartNotAvailableMessage }}
         >
             <ListView
                 layout="grid"
@@ -181,17 +182,9 @@ function YearlyChart(props: Props) {
                 <PointDetails
                     heading={activePointData?.date.getFullYear() ?? '--'}
                     data={activePointData}
-                    action={activePointData && (
-                        <Button
-                            name={activePointData.date.getFullYear()}
-                            onClick={onYearClick}
-                        >
-                            {strings.yearlyAppealChartViewMonthlyLabel}
-                        </Button>
-                    )}
                 />
             </ListView>
-        </Container>
+        </Section>
     );
 }
 

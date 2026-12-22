@@ -1,14 +1,16 @@
-import React from 'react';
-import { TextInput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    FieldGroup,
+    TextInput,
+} from '@ifrc-go/ui/next';
 import {
     type Error,
     getErrorObject,
+    getErrorString,
     type SetValueArg,
     useFormObject,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
 import { type ContactType } from '#utils/constants';
 
 import { type PartialFormValue } from '../../common';
@@ -20,20 +22,22 @@ export type ContactValue = NonNullable<PartialFormValue['contacts']>[number];
 interface ContactInputProps {
     name: number | undefined;
     contactType: ContactType;
+    heading: React.ReactNode;
+    description?: React.ReactNode;
     error: Error<ContactValue> | undefined;
     onChange: (value: SetValueArg<ContactValue>, index: number | undefined) => void;
     value: ContactValue | undefined;
-    disabled?: boolean;
 }
 
 function ContactInput(props: ContactInputProps) {
     const {
         name,
         contactType,
+        heading,
+        description,
         error: formError,
         onChange,
         value,
-        disabled,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -46,47 +50,44 @@ function ContactInput(props: ContactInputProps) {
         }),
     );
 
-    const error = React.useMemo(
-        () => getErrorObject(formError),
-        [formError],
-    );
+    const error = getErrorObject(formError);
 
     return (
-        <>
-            <NonFieldError error={getErrorObject(error)} />
+        <FieldGroup
+            heading={heading}
+            description={description}
+            error={getErrorString(formError)}
+            layoutOptions={{ numPreferredColumns: 2 }}
+        >
             <TextInput
                 name="name"
                 value={value?.name}
                 onChange={setFieldValue}
-                error={error?.name}
+                error={getErrorString(error?.name)}
                 label={strings.cmpContactName}
-                disabled={disabled}
             />
             <TextInput
                 name="title"
                 value={value?.title}
                 onChange={setFieldValue}
-                error={error?.title}
+                error={getErrorString(error?.title)}
                 label={strings.cmpContactTitle}
-                disabled={disabled}
             />
             <TextInput
                 name="email"
                 value={value?.email}
                 onChange={setFieldValue}
-                error={error?.email}
+                error={getErrorString(error?.email)}
                 label={strings.cmpContactEmail}
-                disabled={disabled}
             />
             <TextInput
                 name="phone"
                 value={value?.phone}
                 onChange={setFieldValue}
-                error={error?.phone}
+                error={getErrorString(error?.phone)}
                 label={strings.cmpContactPhone}
-                disabled={disabled}
             />
-        </>
+        </FieldGroup>
     );
 }
 

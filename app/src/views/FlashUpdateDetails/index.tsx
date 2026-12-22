@@ -1,39 +1,33 @@
-import {
-    Fragment,
-    useMemo,
-} from 'react';
+import { Fragment } from 'react';
 import { useParams } from 'react-router-dom';
-import {
-    DownloadLineIcon,
-    PencilFillIcon,
-} from '@ifrc-go/icons';
-import {
-    Breadcrumbs,
-    Button,
-    Container,
-    DateOutput,
-    HtmlOutput,
-    Image,
-    Label,
-    ListView,
-    Message,
-    TextOutput,
-} from '@ifrc-go/ui';
+import { PencilFillIcon } from '@ifrc-go/icons';
 import {
     useBooleanState,
     useTranslation,
 } from '@ifrc-go/ui/hooks';
+import {
+    Breadcrumbs,
+    Button,
+    Card,
+    DataDisplay,
+    DateDisplay,
+    HtmlDisplay,
+    Image,
+    ListView,
+    Message,
+    Section,
+    Tag,
+} from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
 import {
     isDefined,
-    isFalsyString,
     isNotDefined,
     isTruthyString,
 } from '@togglecorp/fujs';
 
-import DetailsFailedToLoadMessage from '#components/domain/DetailsFailedToLoadMessage';
-import Link from '#components/Link';
-import Page from '#components/Page';
+import DetailsFailedToLoadMessage from '#components/next/domain/DetailsFailedToLoadMessage';
+import Link from '#components/next/Link';
+import Page from '#components/next/Page';
 import { useRequest } from '#utils/restRequest';
 
 import FlashUpdateExportModal from './FlashUpdateExportModal';
@@ -73,43 +67,20 @@ export function Component() {
         },
     });
 
-    const definedActions = useMemo(
-        () => {
-            if (isNotDefined(flashUpdateResponse)
-                || isNotDefined(flashUpdateResponse.actions_taken)
-            ) {
-                return undefined;
-            }
-
-            return flashUpdateResponse.actions_taken.map(
-                (actionsTaken) => {
-                    const {
-                        actions,
-                        summary,
-                    } = actionsTaken;
-
-                    if (
-                        (isNotDefined(actions) || actions.length === 0)
-                            && isFalsyString(summary)
-                    ) {
-                        return undefined;
-                    }
-
-                    return {
-                        ...actionsTaken,
-                        actions,
-                        summary,
-                    };
-                },
-            ).filter(isDefined);
-        },
-        [flashUpdateResponse],
+    const definedActions = flashUpdateResponse?.actions_taken?.filter(
+        (actionTaken) => (
+            (isDefined(actionTaken.actions) && actionTaken.actions.length > 0)
+            || isTruthyString(actionTaken.summary)
+        ),
     );
 
     const shouldHideDetails = fetchingFlashUpdate
         || isDefined(flashUpdateResponseError);
 
     const countryDistricts = flashUpdateResponse?.country_district;
+    const mapFiles = flashUpdateResponse?.map_files;
+    const graphicsFiles = flashUpdateResponse?.graphics_files;
+    const references = flashUpdateResponse?.references;
 
     const pageTitle = (isDefined(flashUpdateResponse) && isDefined(flashUpdateResponse.title))
         ? resolveToString(
@@ -121,24 +92,15 @@ export function Component() {
         <Page
             title={pageTitle}
             heading={flashUpdateResponse?.title ?? strings.flashUpdateDetailsHeading}
-            breadCrumbs={(
+            breadcrumbs={(
                 <Breadcrumbs>
-                    <Link
-                        to="home"
-                    >
+                    <Link to="home">
                         {strings.home}
                     </Link>
-                    <Link
-                        to="emergencies"
-                    >
+                    <Link to="emergencies">
                         {strings.emergencies}
                     </Link>
-                    <Link
-                        to="flashUpdateFormDetails"
-                        urlParams={{ flashUpdateId }}
-                    >
-                        {flashUpdateResponse?.title}
-                    </Link>
+                    {flashUpdateResponse?.title}
                 </Breadcrumbs>
             )}
             actions={flashUpdateResponse && (
@@ -159,8 +121,7 @@ export function Component() {
                         to="flashUpdateFormEdit"
                         urlParams={{ flashUpdateId }}
                         before={<PencilFillIcon />}
-                        colorVariant="primary"
-                        styleVariant="filled"
+                        variant="primary"
                         disabled={shouldHideDetails}
                     >
                         {strings.flashUpdateEdit}
@@ -172,7 +133,7 @@ export function Component() {
                     <Fragment key={country.country_details.id}>
                         <Link
                             to="countriesLayout"
-                            urlParams={{ countryId: country?.country_details.id }}
+                            urlParams={{ countryId: country.country_details.id }}
                             withLinkIcon
                         >
                             {country.country_details.name}
@@ -193,149 +154,121 @@ export function Component() {
             )}
             {!shouldHideDetails && flashUpdateResponse && (
                 <>
-                    {flashUpdateResponse.situational_overview && (
-                        <Container
-                            heading={strings.flashUpdateSituationalOverviewHeading}
-                            withHeaderBorder
-                        >
-                            <HtmlOutput
-                                value={flashUpdateResponse.situational_overview}
-                            />
-                        </Container>
+                    {isTruthyString(flashUpdateResponse.situational_overview) && (
+                        <Section heading={strings.flashUpdateSituationalOverviewHeading}>
+                            <HtmlDisplay value={flashUpdateResponse.situational_overview} />
+                        </Section>
                     )}
-                    {flashUpdateResponse.map_files && flashUpdateResponse.map_files.length > 0 && (
-                        <Container
+                    {isDefined(mapFiles) && mapFiles.length > 0 && (
+                        <Section
                             heading={strings.flashUpdateMapHeading}
-                            withHeaderBorder
+                            layout="grid"
+                            layoutOptions={{ numPreferredColumns: 4 }}
                         >
-                            <ListView
-                                layout="grid"
-                                numPreferredGridColumns={4}
-                            >
-                                {flashUpdateResponse.map_files.map((item) => (
-                                    <Image
-                                        key={item.id}
-                                        src={item.file ?? undefined}
-                                        size="md"
-                                    />
-                                ))}
-                            </ListView>
-                        </Container>
+                            {mapFiles.map((item) => (
+                                <Image
+                                    key={item.id}
+                                    src={item.file}
+                                    alt={item.caption || strings.flashUpdateMapHeading}
+                                    size="md"
+                                />
+                            ))}
+                        </Section>
                     )}
-                    {flashUpdateResponse.graphics_files
-                        && flashUpdateResponse.graphics_files.length > 0
-                        && (
-                            <Container
-                                heading={strings.flashUpdateImagesHeading}
-                                withHeaderBorder
-                            >
-                                <ListView
-                                    layout="grid"
-                                    numPreferredGridColumns={4}
-                                >
-                                    {flashUpdateResponse?.graphics_files?.map((item) => (
-                                        <Image
-                                            key={item.id}
-                                            src={item.file ?? undefined}
-                                            caption={item.caption}
-                                            size="md"
-                                        />
-                                    ))}
-                                </ListView>
-                            </Container>
-                        )}
+                    {isDefined(graphicsFiles) && graphicsFiles.length > 0 && (
+                        <Section
+                            heading={strings.flashUpdateImagesHeading}
+                            layout="grid"
+                            layoutOptions={{ numPreferredColumns: 4 }}
+                        >
+                            {graphicsFiles.map((item) => (
+                                <Image
+                                    key={item.id}
+                                    src={item.file}
+                                    alt={item.caption || strings.flashUpdateImagesHeading}
+                                    caption={item.caption}
+                                    size="md"
+                                />
+                            ))}
+                        </Section>
+                    )}
                     {isDefined(definedActions) && (
-                        <Container
+                        <Section
                             heading={strings.flashUpdateActionTakenHeading}
-                            withHeaderBorder
+                            layout="grid"
+                            layoutOptions={{ numPreferredColumns: 2, minColumnSize: 'md' }}
                         >
-                            <ListView layout="block">
-                                {definedActions.map((actionTaken) => (
-                                    <Container
-                                        heading={actionTaken.organization_display}
-                                        headingLevel={4}
-                                        key={actionTaken.id}
-                                    >
-                                        <ListView layout="block">
-                                            {isTruthyString(actionTaken.summary) && (
-                                                <TextOutput
-                                                    label={strings.flashUpdateActionDescription}
-                                                    value={actionTaken.summary}
-                                                    strongLabel
-                                                />
-                                            )}
-                                            {actionTaken.action_details.length > 0 && (
-                                                <Container
-                                                    heading={strings.flashUpdateActions}
-                                                    headingLevel={5}
-                                                    spacing="none"
-                                                >
-                                                    <ListView withWrap>
-                                                        {actionTaken.action_details.map(
-                                                            (actionDetail) => (
-                                                                <Label key={actionDetail.id}>
-                                                                    {actionDetail.name}
-                                                                </Label>
-                                                            ),
-                                                        )}
-                                                    </ListView>
-                                                </Container>
-                                            )}
-                                        </ListView>
-                                    </Container>
-                                ))}
-                            </ListView>
-                        </Container>
-                    )}
-                    {flashUpdateResponse?.references
-                        && flashUpdateResponse.references.length > 0
-                        && (
-                            <Container
-                                heading={strings.flashUpdateResourcesHeading}
-                                withHeaderBorder
-                            >
-                                <ListView
-                                    layout="grid"
-                                    numPreferredGridColumns={3}
+                            {definedActions.map((actionTaken) => (
+                                <Card
+                                    key={actionTaken.id}
+                                    heading={actionTaken.organization_display}
                                 >
-                                    {flashUpdateResponse.references.map((reference) => (
-                                        <Container
-                                            key={reference.id}
-                                            heading={reference.source_description}
-                                            headerDescription={(
-                                                <DateOutput value={reference.date} />
-                                            )}
-                                            headingLevel={4}
-                                            withPadding
-                                            withBackground
-                                            withShadow
-                                        >
-                                            {isTruthyString(reference.url) && (
-                                                <Link
-                                                    href={reference.url}
-                                                    external
-                                                    withLinkIcon
+                                    {isTruthyString(actionTaken.summary) && (
+                                        <DataDisplay
+                                            label={strings.flashUpdateActionDescription}
+                                            value={actionTaken.summary}
+                                        />
+                                    )}
+                                    {actionTaken.action_details.length > 0 && (
+                                        <DataDisplay
+                                            label={strings.flashUpdateActions}
+                                            layout="block"
+                                            value={(
+                                                <ListView
+                                                    spacing="xs"
+                                                    layoutOptions={{ wrap: true }}
                                                 >
-                                                    {strings.flashUpdateReference}
-                                                </Link>
-                                            )}
-                                            {reference.document_details?.file && (
-                                                <Link
-                                                    href={reference.document_details.file}
-                                                    external
-                                                    before={(
-                                                        <DownloadLineIcon />
+                                                    {actionTaken.action_details.map(
+                                                        (actionDetail) => (
+                                                            <Tag
+                                                                key={actionDetail.id}
+                                                                label={actionDetail.name}
+                                                            />
+                                                        ),
                                                     )}
-                                                    styleVariant="outline"
-                                                >
-                                                    {strings.flashUpdateDownloadDocument}
-                                                </Link>
+                                                </ListView>
                                             )}
-                                        </Container>
-                                    ))}
-                                </ListView>
-                            </Container>
-                        )}
+                                        />
+                                    )}
+                                </Card>
+                            ))}
+                        </Section>
+                    )}
+                    {isDefined(references) && references.length > 0 && (
+                        <Section
+                            heading={strings.flashUpdateResourcesHeading}
+                            layout="grid"
+                            layoutOptions={{ numPreferredColumns: 3, minColumnSize: 'md' }}
+                        >
+                            {references.map((reference) => (
+                                <Card
+                                    key={reference.id}
+                                    heading={reference.source_description}
+                                    withCompactHeading
+                                    description={<DateDisplay value={reference.date} />}
+                                >
+                                    {isTruthyString(reference.url) && (
+                                        <Link
+                                            href={reference.url}
+                                            external
+                                        >
+                                            {strings.flashUpdateReference}
+                                        </Link>
+                                    )}
+                                    {isTruthyString(reference.document_details?.file) && (
+                                        <Link
+                                            href={reference.document_details.file}
+                                            external
+                                            download
+                                            variant="secondary"
+                                        >
+                                            {strings.flashUpdateDownloadDocument}
+                                        </Link>
+                                    )}
+                                </Card>
+                            ))}
+                        </Section>
+                    )}
                 </>
             )}
             {showShareModal && isDefined(flashUpdateId) && (

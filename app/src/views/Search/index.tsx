@@ -10,13 +10,16 @@ import {
     CloseLineIcon,
     SearchLineIcon,
 } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BlockLoading,
     Button,
+    InlineView,
+    ListView,
     Message,
+    Text,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     resolveToString,
     sumSafe,
@@ -27,8 +30,8 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
-import Page from '#components/Page';
+import Link from '#components/next/Link';
+import Page from '#components/next/Page';
 import useInputState from '#hooks/useInputState';
 import useUrlSearchState from '#hooks/useUrlSearchState';
 import { defaultRanking } from '#utils/common';
@@ -43,7 +46,6 @@ import ResultList from './ResultList';
 import ResultTable from './ResultTable';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type SearchResponse = GoApiResponse<'/api/v1/search/'>;
 
@@ -147,12 +149,9 @@ export function Component() {
         setUrlSearchValueWithSideEffect(undefined);
     }, [setUrlSearchValueWithSideEffect, setSearchStringTemp]);
 
-    const handleSearchInputKeyDown = useCallback(
-        (e: React.KeyboardEvent<HTMLInputElement>) => {
-            if (e.key !== 'Enter') {
-                return;
-            }
-
+    // NOTE: the search runs on submit, so Enter in the input starts it too
+    const handleSearchSubmit = useCallback(
+        (e: React.FormEvent<HTMLFormElement>) => {
             e.preventDefault();
             const searchStringSafe = searchStringTemp?.trim() ?? '';
             if (searchStringSafe.length >= SEARCH_TEXT_LENGTH_MIN) {
@@ -222,12 +221,8 @@ export function Component() {
             return (
                 <Button
                     name={undefined}
-                    styleVariant="action"
-                    before={(
-                        <ChevronLeftLineIcon
-                            className={styles.backIcon}
-                        />
-                    )}
+                    variant="tertiary"
+                    before={<ChevronLeftLineIcon />}
                     onClick={setActiveView}
                 >
                     {strings.searchGoBack}
@@ -261,62 +256,71 @@ export function Component() {
 
     return (
         <Page
-            className={styles.search}
             title={strings.searchPageTitle}
             heading={strings.searchPageSearchForKeyword}
             description={(
-                <>
-                    <div className={styles.searchInputContainer}>
-                        <TextInput
-                            name="search"
-                            className={styles.searchInput}
-                            variant="general"
-                            hint={strings.searchHint}
-                            icons={<SearchLineIcon />}
-                            actions={searchStringTemp && (
+                <ListView
+                    layout="block"
+                    spacing="xl"
+                >
+                    <form onSubmit={handleSearchSubmit}>
+                        <InlineView
+                            after={(
                                 <Button
                                     name={undefined}
-                                    styleVariant="action"
-                                    onClick={handleClearSearchInput}
+                                    type="submit"
+                                    disabled={trimmedSearchString.length < SEARCH_TEXT_LENGTH_MIN}
                                 >
-                                    <CloseLineIcon className={styles.closeIcon} />
+                                    {strings.searchGoButtonLabel}
                                 </Button>
                             )}
-                            value={searchStringTemp}
-                            onChange={setSearchStringTemp}
-                            placeholder={strings.searchEnterAtLeastThreeCharacters}
-                            onKeyDown={handleSearchInputKeyDown}
-                            autoFocus
-                        />
-                        <Button
-                            name={trimmedSearchString}
-                            onClick={setUrlSearchValueWithSideEffect}
-                            disabled={trimmedSearchString.length < SEARCH_TEXT_LENGTH_MIN}
+                            spacing="sm"
+                            alignItems="start"
                         >
-                            {strings.searchGoButtonLabel}
-                        </Button>
-                    </div>
-                    <div className={styles.feedback}>
-                        <div className={styles.text}>
+                            <TextInput
+                                name="search"
+                                ariaLabel={strings.searchPageSearchForKeyword}
+                                variant="general"
+                                hint={strings.searchHint}
+                                before={<SearchLineIcon />}
+                                actions={searchStringTemp && (
+                                    <Button
+                                        name={undefined}
+                                        variant="icon"
+                                        ariaLabel={strings.searchClearButtonLabel}
+                                        onClick={handleClearSearchInput}
+                                    >
+                                        <CloseLineIcon />
+                                    </Button>
+                                )}
+                                value={searchStringTemp}
+                                onChange={setSearchStringTemp}
+                                placeholder={strings.searchEnterAtLeastThreeCharacters}
+                                autoFocus
+                            />
+                        </InlineView>
+                    </form>
+                    <ListView
+                        layout="block"
+                        layoutOptions={{ align: 'center' }}
+                    >
+                        <Text variant="light">
                             {strings.searchPageFeedbackLinkText}
-                        </div>
+                        </Text>
                         <Link
                             href={feedbackLink}
                             external
-                            colorVariant="primary"
                         >
                             {strings.searchPageFeedbackButton}
                         </Link>
-                    </div>
-                </>
+                    </ListView>
+                </ListView>
             )}
         >
             {searchPending && <BlockLoading />}
             {!searchPending && !searchResponse && (
                 <Message
-                    icon={(
-                        <SearchLineIcon className={styles.icon} />
-                    )}
+                    icon={<SearchLineIcon />}
                     description={emptyText}
                 />
             )}
@@ -326,8 +330,6 @@ export function Component() {
                     resultKey={activeView}
                     heading={headingStringMap[activeView]}
                     actions={activeViewAction}
-                    pending={false}
-                    filtered={false}
                 />
             )}
             {!searchPending && searchResponse && activeView && isListTypeResult(activeView) && (
@@ -339,64 +341,55 @@ export function Component() {
                 />
             )}
             {!searchPending && searchResponse && isNotDefined(activeView) && (
-                <div className={styles.content}>
-                    {rankedSearchResponseKeys.map((searchResponseKey) => {
-                        // const RenderComponent = componentMap[searchResponseKey];
-                        const data = searchResponse?.[searchResponseKey];
+                rankedSearchResponseKeys.map((searchResponseKey) => {
+                    const data = searchResponse?.[searchResponseKey];
 
-                        if (isNotDefined(data) || data.length === 0) {
-                            return null;
-                        }
+                    if (isNotDefined(data) || data.length === 0) {
+                        return null;
+                    }
 
-                        const heading = headingStringMap[searchResponseKey];
-                        const action = data.length > MAX_VIEW_PER_SECTION ? (
-                            <Button
-                                name={searchResponseKey}
-                                styleVariant="action"
-                                after={(
-                                    <ChevronRightLineIcon
-                                        className={styles.forwardIcon}
-                                    />
-                                )}
-                                onClick={setActiveView}
-                            >
-                                {resolveToString(
-                                    strings.searchViewAll,
-                                    {
-                                        searchCategory: heading,
-                                        numResults: data.length,
-                                    },
-                                )}
-                            </Button>
-                        ) : undefined;
+                    const heading = headingStringMap[searchResponseKey];
+                    const action = data.length > MAX_VIEW_PER_SECTION ? (
+                        <Button
+                            name={searchResponseKey}
+                            variant="tertiary"
+                            after={<ChevronRightLineIcon />}
+                            onClick={setActiveView}
+                        >
+                            {resolveToString(
+                                strings.searchViewAll,
+                                {
+                                    searchCategory: heading,
+                                    numResults: data.length,
+                                },
+                            )}
+                        </Button>
+                    ) : undefined;
 
-                        if (isListTypeResult(searchResponseKey)) {
-                            return (
-                                <ResultList
-                                    key={searchResponseKey}
-                                    searchResponse={searchResponse}
-                                    resultKey={searchResponseKey}
-                                    maxItems={MAX_VIEW_PER_SECTION}
-                                    heading={heading}
-                                    actions={action}
-                                />
-                            );
-                        }
-
+                    if (isListTypeResult(searchResponseKey)) {
                         return (
-                            <ResultTable
+                            <ResultList
                                 key={searchResponseKey}
                                 searchResponse={searchResponse}
                                 resultKey={searchResponseKey}
                                 maxItems={MAX_VIEW_PER_SECTION}
                                 heading={heading}
                                 actions={action}
-                                pending={false}
-                                filtered={false}
                             />
                         );
-                    })}
-                </div>
+                    }
+
+                    return (
+                        <ResultTable
+                            key={searchResponseKey}
+                            searchResponse={searchResponse}
+                            resultKey={searchResponseKey}
+                            maxItems={MAX_VIEW_PER_SECTION}
+                            heading={heading}
+                            actions={action}
+                        />
+                    );
+                })
             )}
         </Page>
     );

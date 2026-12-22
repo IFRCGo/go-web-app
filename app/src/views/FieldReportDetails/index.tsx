@@ -1,22 +1,21 @@
-import {
-    Fragment,
-    useMemo,
-} from 'react';
+import { Fragment } from 'react';
 import { useParams } from 'react-router-dom';
 import { CheckboxCircleLineIcon } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Breadcrumbs,
-    Container,
-    DateOutput,
+    DataDisplay,
+    DataDisplayList,
+    DateDisplay,
     Description,
-    HtmlOutput,
-    InlineLayout,
-    Label,
+    Heading,
+    HtmlDisplay,
+    InlineView,
     ListView,
     Message,
-    TextOutput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Section,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     joinList,
     resolveToComponent,
@@ -31,9 +30,9 @@ import {
     mapToList,
 } from '@togglecorp/fujs';
 
-import DetailsFailedToLoadMessage from '#components/domain/DetailsFailedToLoadMessage';
-import Link from '#components/Link';
-import Page from '#components/Page';
+import DetailsFailedToLoadMessage from '#components/next/domain/DetailsFailedToLoadMessage';
+import Link from '#components/next/Link';
+import Page from '#components/next/Page';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import {
     type CategoryType,
@@ -154,7 +153,7 @@ export function Component() {
     const rdrt = fieldReportResponse?.rdrt;
     const epiSources = fieldReportResponse?.epi_figures_source_display;
 
-    const reportType: ReportType = useMemo(() => {
+    const getReportType = (): ReportType => {
         if (fieldReportResponse?.status === FIELD_REPORT_STATUS_EARLY_WARNING) {
             return 'EW';
         }
@@ -168,7 +167,9 @@ export function Component() {
         }
 
         return 'EVT';
-    }, [fieldReportResponse]);
+    };
+    const reportType = getReportType();
+    const isEpidemicOrCovid = reportType === 'EPI' || reportType === 'COVID';
 
     const plannedResponses = [
         {
@@ -218,55 +219,55 @@ export function Component() {
     const shouldHideDetails = fetchingFieldReport
         || isDefined(fieldReportResponseError);
 
+    const regionNames = regions
+        ?.map((region) => (
+            isDefined(region.name)
+                ? regionNameMap?.[region.name]
+                : undefined
+        ))
+        .filter(isDefined)
+        .join(', ');
+    const districtNames = districts
+        ?.map((district) => district.name)
+        .join(', ');
+
+    const showDateOfData = isEpidemicOrCovid && isTruthyString(sitFieldsDate);
+    const showEpiSource = isEpidemicOrCovid && isTruthyString(epiSources);
+
     return (
         <Page
             title={strings.fieldReportTitle}
             heading={shouldHideDetails ? strings.fieldReportDefaultHeading : summary}
-            breadCrumbs={(
+            breadcrumbs={(
                 <Breadcrumbs>
-                    <Link
-                        to="home"
-                    >
+                    <Link to="home">
                         {strings.home}
                     </Link>
-                    <Link
-                        to="emergencies"
-                    >
+                    <Link to="emergencies">
                         {strings.emergencies}
                     </Link>
-                    <Link
-                        to="fieldReportDetails"
-                        urlParams={{ fieldReportId }}
-                    >
-                        {fieldReportResponse?.summary}
-                    </Link>
+                    {fieldReportResponse?.summary}
                 </Breadcrumbs>
             )}
             actions={(
                 <Link
                     to="fieldReportFormEdit"
                     urlParams={{ fieldReportId }}
-                    colorVariant="primary"
-                    styleVariant="outline"
+                    variant="secondary"
                     disabled={shouldHideDetails}
                 >
                     {strings.editReportButtonLabel}
                 </Link>
             )}
             description={!shouldHideDetails && (
-                <ListView layout="block">
+                <ListView layout="block" spacing="sm">
                     <ListView
-                        withWrap
-                        withSpacingOpticalCorrection
                         spacing="sm"
+                        layoutOptions={{ wrap: true }}
                     >
-                        <span>
-                            {disasterType}
-                        </span>
-                        <span>
-                            /
-                        </span>
-                        <span>
+                        <Text>{disasterType}</Text>
+                        <Text>/</Text>
+                        <Text>
                             {countries?.map((country, i) => (
                                 <Fragment key={country.id}>
                                     <Link
@@ -278,12 +279,10 @@ export function Component() {
                                     {i !== countries.length - 1 ? ', ' : null}
                                 </Fragment>
                             ))}
-                        </span>
+                        </Text>
                         {eventDetails && (
                             <>
-                                <span>
-                                    /
-                                </span>
+                                <Text>/</Text>
                                 <Link
                                     to="emergenciesLayout"
                                     urlParams={{ emergencyId: eventDetails.id }}
@@ -293,25 +292,12 @@ export function Component() {
                             </>
                         )}
                     </ListView>
-                    <Description withLightText>
+                    <Description variant="light">
                         {resolveToComponent(strings.lastUpdatedByLabel, {
                             user: user || '--',
-                            date: (
-                                <DateOutput
-                                    value={lastTouchedAt}
-                                />
-                            ),
-                            region: regions
-                                ?.map((region) => (
-                                    isDefined(region.name)
-                                        ? regionNameMap?.[region.name]
-                                        : undefined
-                                ))
-                                .filter(isDefined)
-                                .join(', ') || '--',
-                            district: districts
-                                ?.map((district) => district.name)
-                                .join(', ') || '--',
+                            date: <DateDisplay value={lastTouchedAt} />,
+                            region: regionNames || '--',
+                            district: districtNames || '--',
                         })}
                     </Description>
                 </ListView>
@@ -319,9 +305,7 @@ export function Component() {
             contentOriginalLanguage={fieldReportResponse?.translation_module_original_language}
         >
             {fetchingFieldReport && (
-                <Message
-                    pending
-                />
+                <Message pending />
             )}
             {isDefined(fieldReportResponseError) && (
                 <DetailsFailedToLoadMessage
@@ -330,74 +314,60 @@ export function Component() {
             )}
             {!shouldHideDetails && (
                 <>
-                    <ListView
+                    <DataDisplayList
                         layout="grid"
-                        numPreferredGridColumns={3}
+                        layoutOptions={{ numPreferredColumns: 3 }}
+                        variant="strong-value"
                     >
-                        <TextOutput
+                        <DataDisplay
                             label={strings.visibilityLabel}
                             value={visibility}
-                            strongValue
                         />
-                        {reportType === 'EW' ? (
-                            <TextOutput
-                                label={strings.forecastedDateLabel}
-                                value={startDate}
-                                valueType="date"
-                                strongValue
-                            />
-                        ) : (
-                            <TextOutput
-                                label={strings.startDateLabel}
-                                value={startDate}
-                                valueType="date"
-                                strongValue
-                            />
-                        )}
-                        <TextOutput
+                        <DataDisplay
+                            label={reportType === 'EW'
+                                ? strings.forecastedDateLabel
+                                : strings.startDateLabel}
+                            value={startDate}
+                            valueType="date"
+                        />
+                        <DataDisplay
                             label={strings.reportDateLabel}
                             value={reportDate}
                             valueType="date"
-                            strongValue
                         />
                         {reportType === 'COVID' && (
-                            <TextOutput
+                            <DataDisplay
                                 label={strings.covidFieldReportLabel}
                                 value
                                 valueType="boolean"
-                                strongValue
                             />
                         )}
-                    </ListView>
-                    <Container
-                        heading={strings.numericDetailsTitle}
-                        withHeaderBorder
-                        headerDescription={(
-                            <ListView
+                    </DataDisplayList>
+                    <Section heading={strings.numericDetailsTitle}>
+                        {(showDateOfData || showEpiSource) && (
+                            <DataDisplayList
                                 layout="grid"
-                                numPreferredGridColumns={3}
+                                layoutOptions={{ numPreferredColumns: 3 }}
+                                variant="plain"
                             >
-                                {(reportType === 'EPI' || reportType === 'COVID') && isTruthyString(sitFieldsDate) && (
-                                    <TextOutput
+                                {showDateOfData && (
+                                    <DataDisplay
                                         label={strings.dateOfData}
                                         value={sitFieldsDate}
                                         valueType="date"
                                     />
                                 )}
-                                {(reportType === 'EPI' || reportType === 'COVID') && isTruthyString(epiSources) && (
-                                    <TextOutput
+                                {showEpiSource && (
+                                    <DataDisplay
                                         label={strings.epiSource}
                                         value={epiSources}
                                     />
                                 )}
-                                {/* FIXME: We need to add more content here */}
-                                <div />
-                            </ListView>
+                            </DataDisplayList>
                         )}
-                    >
                         <ListView
                             layout="grid"
-                            numPreferredGridColumns={4}
+                            layoutOptions={{ numPreferredColumns: 4 }}
                         >
                             {reportType === 'COVID' && (
                                 <CovidNumericDetails
@@ -420,70 +390,47 @@ export function Component() {
                                 />
                             )}
                         </ListView>
-                    </Container>
+                    </Section>
                     {/* NOTE: there was no condition in old details */}
-                    {(reportType === 'EPI' || reportType === 'COVID') && isTruthyString(epiNotesSinceLastFr) && (
-                        <Container
-                            heading={strings.notesLabel}
-                            withHeaderBorder
-                        >
-                            <HtmlOutput
-                                value={epiNotesSinceLastFr}
-                            />
-                        </Container>
+                    {isEpidemicOrCovid && isTruthyString(epiNotesSinceLastFr) && (
+                        <Section heading={strings.notesLabel}>
+                            <HtmlDisplay value={epiNotesSinceLastFr} />
+                        </Section>
                     )}
                     {isTruthyString(otherSources) && (
-                        <Container
-                            heading={strings.sourcesForDataMarkedLabel}
-                            withHeaderBorder
-                        >
-                            <HtmlOutput
-                                value={otherSources}
-                            />
-                        </Container>
+                        <Section heading={strings.sourcesForDataMarkedLabel}>
+                            <HtmlDisplay value={otherSources} />
+                        </Section>
                     )}
-
                     {isTruthyString(description) && (
-                        <Container
-                            heading={reportType === 'EW' ? strings.riskAnalysisTitle : strings.descriptionTitle}
-                            withHeaderBorder
+                        <Section
+                            heading={reportType === 'EW'
+                                ? strings.riskAnalysisTitle
+                                : strings.descriptionTitle}
                         >
-                            <HtmlOutput
-                                value={description}
-                            />
-                        </Container>
+                            <HtmlDisplay value={description} />
+                        </Section>
                     )}
-
-                    <Container
-                        heading={strings.requestForAssistanceHeading}
-                        withHeaderBorder
-                    >
-                        <ListView
-                            layout="block"
-                            withSpacingOpticalCorrection
-                            spacing="sm"
-                        >
-                            <TextOutput
+                    <Section heading={strings.requestForAssistanceHeading}>
+                        <DataDisplayList variant="strong-value">
+                            <DataDisplay
                                 label={strings.governmentAssistanceLabel}
                                 value={requestAssistance}
                                 valueType="boolean"
-                                strongValue
                             />
-                            <TextOutput
+                            <DataDisplay
                                 label={strings.nsAssistanceLabel}
                                 value={nsRequestAssistance}
                                 valueType="boolean"
-                                strongValue
                             />
-                        </ListView>
-                    </Container>
+                        </DataDisplayList>
+                    </Section>
                     {isDefined(bulletin) && reportType !== 'COVID' && (
-                        <Container
-                            heading={strings.informationBulletinPublishedLabel}
-                            withHeaderBorder
-                        >
-                            {bulletinMap?.[bulletin] ?? '--'}
-                        </Container>
+                        <Section heading={strings.informationBulletinPublishedLabel}>
+                            <Text>
+                                {bulletinMap?.[bulletin] ?? '--'}
+                            </Text>
+                        </Section>
                     )}
                     {actionsTaken?.map((actionTaken) => {
                         if (
@@ -507,84 +454,69 @@ export function Component() {
                         );
 
                         return (
-                            <Container
+                            <Section
                                 key={actionTaken.id}
                                 heading={resolveToComponent(
                                     strings.actionsTakenHeading,
                                     { organization: organizationMap?.[actionTaken.organization] },
                                 )}
-                                withHeaderBorder
                             >
-                                <ListView
-                                    layout="block"
-                                    withSpacingOpticalCorrection
-                                >
-                                    {categoryItems?.map((value) => (
-                                        <Container
-                                            key={value.category}
-                                            heading={value.category}
-                                            headingLevel={5}
-                                        >
-                                            <ListView
-                                                layout="block"
-                                                withSpacingOpticalCorrection
+                                {categoryItems?.map((value) => (
+                                    <ListView
+                                        key={value.category}
+                                        layout="block"
+                                        spacing="sm"
+                                    >
+                                        <Heading variant="group">
+                                            {value.category}
+                                        </Heading>
+                                        {value.actions.map((action) => (
+                                            <InlineView
+                                                key={action.id}
+                                                before={<CheckboxCircleLineIcon />}
                                                 spacing="sm"
                                             >
-                                                {value.actions.map((action) => (
-                                                    <InlineLayout
-                                                        key={action.id}
-                                                        before={<CheckboxCircleLineIcon />}
-                                                        spacing="sm"
-                                                    >
-                                                        {action.name}
-                                                    </InlineLayout>
-                                                ))}
-                                                {reportType === 'COVID' && value.category === 'Health' && (
-                                                    <TextOutput
-                                                        label={strings.fieldReportDetailsNotes}
-                                                        value={notesHealth}
-                                                    />
-                                                )}
-                                                {reportType === 'COVID' && value.category === 'NS Institutional Strengthening' && (
-                                                    <TextOutput
-                                                        label={strings.fieldReportDetailsNotes}
-                                                        value={notesNs}
-                                                    />
-                                                )}
-                                                {reportType === 'COVID' && value.category === 'Socioeconomic Interventions' && (
-                                                    <TextOutput
-                                                        label={strings.fieldReportDetailsNotes}
-                                                        value={notesSocioeco}
-                                                    />
-                                                )}
-                                            </ListView>
-                                        </Container>
-                                    ))}
-                                    <TextOutput
-                                        strongLabel
-                                        label={strings.fieldReportDetailsSummary}
-                                        value={actionTaken.summary}
-                                    />
-                                </ListView>
-                            </Container>
+                                                {action.name}
+                                            </InlineView>
+                                        ))}
+                                        {reportType === 'COVID' && value.category === 'Health' && (
+                                            <DataDisplay
+                                                label={strings.fieldReportDetailsNotes}
+                                                value={notesHealth}
+                                                variant="plain"
+                                            />
+                                        )}
+                                        {reportType === 'COVID' && value.category === 'NS Institutional Strengthening' && (
+                                            <DataDisplay
+                                                label={strings.fieldReportDetailsNotes}
+                                                value={notesNs}
+                                                variant="plain"
+                                            />
+                                        )}
+                                        {reportType === 'COVID' && value.category === 'Socioeconomic Interventions' && (
+                                            <DataDisplay
+                                                label={strings.fieldReportDetailsNotes}
+                                                value={notesSocioeco}
+                                                variant="plain"
+                                            />
+                                        )}
+                                    </ListView>
+                                ))}
+                                <DataDisplay
+                                    label={strings.fieldReportDetailsSummary}
+                                    value={actionTaken.summary}
+                                />
+                            </Section>
                         );
                     })}
                     {isTruthyString(actionsOthers) && (
-                        <Container
-                            heading={strings.actionsTakenByOthersHeading}
-                            withHeaderBorder
-                        >
-                            <HtmlOutput
-                                value={actionsOthers}
-                            />
-                        </Container>
+                        <Section heading={strings.actionsTakenByOthersHeading}>
+                            <HtmlDisplay value={actionsOthers} />
+                        </Section>
                     )}
                     {/* NOTE: There was not condition on old details */}
                     {isDefined(externalPartners) && externalPartners.length > 0 && reportType === 'COVID' && (
-                        <Container
-                            heading={strings.externalPartnersLabel}
-                            withHeaderBorder
-                        >
+                        <Section heading={strings.externalPartnersLabel}>
                             <ul>
                                 {externalPartners.map((partner) => (
                                     <li key={partner.id}>
@@ -592,14 +524,11 @@ export function Component() {
                                     </li>
                                 ))}
                             </ul>
-                        </Container>
+                        </Section>
                     )}
                     {/* NOTE: There was not condition on old details */}
                     {isDefined(supportedActivities) && supportedActivities.length > 0 && reportType === 'COVID' && (
-                        <Container
-                            heading={strings.supportedActivitiesLabel}
-                            withHeaderBorder
-                        >
+                        <Section heading={strings.supportedActivitiesLabel}>
                             <ul>
                                 {supportedActivities.map((supportedActivity) => (
                                     <li key={supportedActivity.id}>
@@ -607,89 +536,74 @@ export function Component() {
                                     </li>
                                 ))}
                             </ul>
-                        </Container>
+                        </Section>
                     )}
                     {plannedResponses.length > 0 && (
-                        <Container
-                            heading={strings.plannedResponsesLabel}
-                            withHeaderBorder
-                        >
-                            {plannedResponses.map((plannedResponse) => (
-                                <TextOutput
-                                    key={plannedResponse.key}
-                                    label={plannedResponse.title}
-                                    value={isDefined(plannedResponse.value)
-                                        ? requestChoicesMap?.[plannedResponse.value]
-                                        : undefined}
-                                />
-                            ))}
-                        </Container>
+                        <Section heading={strings.plannedResponsesLabel}>
+                            <DataDisplayList variant="plain">
+                                {plannedResponses.map((plannedResponse) => (
+                                    <DataDisplay
+                                        key={plannedResponse.key}
+                                        label={plannedResponse.title}
+                                        value={isDefined(plannedResponse.value)
+                                            ? requestChoicesMap?.[plannedResponse.value]
+                                            : undefined}
+                                    />
+                                ))}
+                            </DataDisplayList>
+                        </Section>
                     )}
                     {isDefined(sources) && sources.length > 0 && (
-                        <Container
-                            heading={strings.sourcesTitle}
-                            withHeaderBorder
-                        >
-                            {sources.map((source) => (
-                                <TextOutput
-                                    key={source.id}
-                                    label={source.stype}
-                                    value={source.spec}
-                                />
-                            ))}
-                        </Container>
+                        <Section heading={strings.sourcesTitle}>
+                            <DataDisplayList variant="plain">
+                                {sources.map((source) => (
+                                    <DataDisplay
+                                        key={source.id}
+                                        label={source.stype}
+                                        value={source.spec}
+                                    />
+                                ))}
+                            </DataDisplayList>
+                        </Section>
                     )}
                     {isDefined(contacts) && contacts.length > 0 && (
-                        <Container
-                            heading={strings.contactTitle}
-                            withHeaderBorder
-                        >
-                            <ListView
-                                layout="block"
-                                withSpacingOpticalCorrection
-                            >
-                                {contacts?.map((contact) => (
-                                    <ListView
-                                        layout="block"
+                        <Section heading={strings.contactTitle}>
+                            <DataDisplayList spacing="md">
+                                {contacts.map((contact) => (
+                                    <DataDisplay
                                         key={contact.id}
-                                        withSpacingOpticalCorrection
-                                        spacing="sm"
-                                    >
-                                        <Label strong>
-                                            {contact.ctype}
-                                        </Label>
-                                        <div>
-                                            {joinList([
-                                                isTruthyString(contact.name)
-                                                    ? contact.name
-                                                    : undefined,
-                                                isTruthyString(contact.title)
-                                                    ? contact.title
-                                                    : undefined,
-                                                isTruthyString(contact.email) ? (
-                                                    <Link
-                                                        key={contact.email}
-                                                        href={`mailto:${contact.email}`}
-                                                        external
-                                                    >
-                                                        {contact.email}
-                                                    </Link>
-                                                ) : undefined,
-                                                isTruthyString(contact.phone) ? (
-                                                    <Link
-                                                        key={contact.phone}
-                                                        href={`tel:${contact.phone}`}
-                                                        external
-                                                    >
-                                                        {contact.phone}
-                                                    </Link>
-                                                ) : undefined,
-                                            ].filter(isDefined), ', ')}
-                                        </div>
-                                    </ListView>
+                                        layout="block"
+                                        label={contact.ctype}
+                                        value={joinList([
+                                            isTruthyString(contact.name)
+                                                ? contact.name
+                                                : undefined,
+                                            isTruthyString(contact.title)
+                                                ? contact.title
+                                                : undefined,
+                                            isTruthyString(contact.email) ? (
+                                                <Link
+                                                    key={contact.email}
+                                                    href={`mailto:${contact.email}`}
+                                                    variant="underline"
+                                                >
+                                                    {contact.email}
+                                                </Link>
+                                            ) : undefined,
+                                            isTruthyString(contact.phone) ? (
+                                                <Link
+                                                    key={contact.phone}
+                                                    href={`tel:${contact.phone}`}
+                                                    variant="underline"
+                                                >
+                                                    {contact.phone}
+                                                </Link>
+                                            ) : undefined,
+                                        ].filter(isDefined), ', ')}
+                                    />
                                 ))}
-                            </ListView>
-                        </Container>
+                            </DataDisplayList>
+                        </Section>
                     )}
                 </>
             )}

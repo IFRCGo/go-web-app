@@ -1,22 +1,21 @@
 import {
-    useCallback,
     useMemo,
     useState,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
     Description,
-    ListView,
-    Modal,
+    Dialog,
+    PasswordInput,
     RadioInput,
-    TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { isTruthyString } from '@togglecorp/fujs';
 import {
     addCondition,
     createSubmitHandler,
     getErrorObject,
+    getErrorString,
     type ObjectSchema,
     type PartialForm,
     requiredStringCondition,
@@ -24,9 +23,9 @@ import {
     useForm,
 } from '@togglecorp/toggle-form';
 
-import RecoverAccountForm from '#components/domain/RecoverAccountForm';
-import useRecoverAccountForm from '#components/domain/RecoverAccountForm/useRecoverAccountForm';
-import NonFieldError from '#components/NonFieldError';
+import RecoverAccountForm from '#components/next/domain/RecoverAccountForm';
+import useRecoverAccountForm from '#components/next/domain/RecoverAccountForm/useRecoverAccountForm';
+import FormErrorAlert from '#components/next/FormErrorAlert';
 import useAlert from '#hooks/useAlert';
 import {
     type GoApiBody,
@@ -58,63 +57,48 @@ const changeMethodKeySelector = (option: ChangeMethodOption) => option.key;
 const changeMethodLabelSelector = (option: ChangeMethodOption) => option.label;
 
 interface Props {
-    handleModalCloseButton: () => void;
+    onClose: () => void;
 }
 
 function ChangePasswordModal(props: Props) {
-    const {
-        handleModalCloseButton,
-    } = props;
+    const { onClose } = props;
 
     const strings = useTranslation(i18n);
     const alert = useAlert();
     const [changeMethod, setChangeMethod] = useState<ChangeMethod>(CHANGE_METHOD_OLD_PASSWORD);
 
-    const changeMethodOptions: ChangeMethodOption[] = useMemo(
-        () => ([
-            {
-                key: CHANGE_METHOD_OLD_PASSWORD,
-                label: strings.changeMethodOldPasswordLabel,
-            },
-            {
-                key: CHANGE_METHOD_EMAIL_LINK,
-                label: strings.changeMethodEmailLinkLabel,
-            },
-        ]),
-        [strings.changeMethodOldPasswordLabel, strings.changeMethodEmailLinkLabel],
-    );
+    const changeMethodOptions: ChangeMethodOption[] = [
+        {
+            key: CHANGE_METHOD_OLD_PASSWORD,
+            label: strings.changeMethodOldPasswordLabel,
+        },
+        {
+            key: CHANGE_METHOD_EMAIL_LINK,
+            label: strings.changeMethodEmailLinkLabel,
+        },
+    ];
 
     // NOTE: the recovery email is the way forward from here, so the password
     // change is abandoned along with the modal
-    const handleRecoverAccountSuccess = useCallback(
-        () => {
-            handleModalCloseButton();
-        },
-        [handleModalCloseButton],
-    );
-
     const {
         value: recoverAccountValue,
         error: recoverAccountError,
         setFieldValue: setRecoverAccountFieldValue,
         pending: recoverAccountPending,
         handleFormSubmit: handleRecoverAccountSubmit,
-    } = useRecoverAccountForm({ onSuccess: handleRecoverAccountSuccess });
+    } = useRecoverAccountForm({ onSuccess: onClose });
 
-    const getPasswordMatchCondition = useCallback((referenceVal: string | undefined) => {
-        function passwordMatchCondition(val: string | undefined) {
-            if (isTruthyString(val) && isTruthyString(referenceVal) && val !== referenceVal) {
-                return strings.changePasswordDoNotMatch;
-            }
-            return undefined;
+    const formSchema: FormSchema = useMemo(() => {
+        function getPasswordMatchCondition(referenceVal: string | undefined) {
+            return (val: string | undefined) => {
+                if (isTruthyString(val) && isTruthyString(referenceVal) && val !== referenceVal) {
+                    return strings.changePasswordDoNotMatch;
+                }
+                return undefined;
+            };
         }
-        return passwordMatchCondition;
-    }, [
-        strings.changePasswordDoNotMatch,
-    ]);
 
-    const formSchema: FormSchema = useMemo(() => (
-        {
+        return {
             fields: (value): FormSchemaFields => {
                 let fields: FormSchemaFields = {
                     old_password: {
@@ -148,8 +132,8 @@ function ChangePasswordModal(props: Props) {
                 );
                 return fields;
             },
-        }
-    ), [getPasswordMatchCondition]);
+        };
+    }, [strings.changePasswordDoNotMatch]);
 
     const {
         value: formValue,
@@ -171,7 +155,7 @@ function ChangePasswordModal(props: Props) {
                 strings.changePasswordSuccessMessage,
                 { variant: 'success' },
             );
-            handleModalCloseButton();
+            onClose();
         },
         onFailure: (error) => {
             const {
@@ -189,17 +173,12 @@ function ChangePasswordModal(props: Props) {
         },
     });
 
-    const handleConfirmPasswordChange = useCallback((formValues: PartialFormValue) => {
-        const passwordFormValues = {
-            ...formValues,
-        };
-        updatePassword(passwordFormValues as PasswordChangeRequestBody);
-    }, [updatePassword]);
-
     const handleSubmitPassword = createSubmitHandler(
         validate,
         setError,
-        handleConfirmPasswordChange,
+        (formValues: PartialFormValue) => {
+            updatePassword(formValues as PasswordChangeRequestBody);
+        },
     );
 
     const fieldError = getErrorObject(formError);
@@ -207,15 +186,14 @@ function ChangePasswordModal(props: Props) {
     const usingEmailLink = changeMethod === CHANGE_METHOD_EMAIL_LINK;
 
     return (
-        <Modal
+        <Dialog
             heading={strings.changePasswordModalHeading}
-            onClose={handleModalCloseButton}
-            withoutCloseButton
+            onClose={onClose}
             footerActions={(
-                <ListView spacing="sm">
+                <>
                     <Button
                         name={undefined}
-                        onClick={handleModalCloseButton}
+                        onClick={onClose}
                     >
                         {strings.changePasswordCancelButtonLabel}
                     </Button>
@@ -223,83 +201,70 @@ function ChangePasswordModal(props: Props) {
                         name={undefined}
                         onClick={usingEmailLink ? handleRecoverAccountSubmit : handleSubmitPassword}
                         disabled={usingEmailLink ? recoverAccountPending : updatePasswordPending}
-                        styleVariant="filled"
+                        variant="primary"
                     >
                         {strings.changePasswordConfirmButtonLabel}
                     </Button>
-                </ListView>
+                </>
             )}
-            withHeaderBorder
-            withFooterBorder
         >
-            <ListView
-                layout="block"
-            >
-                <RadioInput
-                    name={undefined}
-                    label={strings.changeMethodLabel}
-                    options={changeMethodOptions}
-                    keySelector={changeMethodKeySelector}
-                    labelSelector={changeMethodLabelSelector}
-                    value={changeMethod}
-                    onChange={setChangeMethod}
-                    radioListLayout="inline"
-                />
-                {usingEmailLink ? (
-                    <>
-                        <RecoverAccountForm
-                            value={recoverAccountValue}
-                            error={recoverAccountError}
-                            setFieldValue={setRecoverAccountFieldValue}
-                            disabled={recoverAccountPending}
-                        />
-                        <Description withLightText>
-                            {strings.changeMethodEmailLinkDescription}
-                        </Description>
-                    </>
-                ) : (
-                    <ListView
-                        layout="block"
-                    >
-                        <NonFieldError
-                            error={formError}
-                            withFallbackError
-                        />
-                        <TextInput
-                            name="old_password"
-                            type="password"
-                            label={strings.oldPasswordInputLabel}
-                            value={formValue.old_password}
-                            onChange={setFieldValue}
-                            error={fieldError?.old_password}
-                            disabled={updatePasswordPending}
-                            withAsterisk
-                            autoFocus
-                        />
-                        <TextInput
-                            name="new_password"
-                            type="password"
-                            label={strings.newPasswordInputLabel}
-                            value={formValue.new_password}
-                            onChange={setFieldValue}
-                            error={fieldError?.new_password}
-                            disabled={updatePasswordPending}
-                            withAsterisk
-                        />
-                        <TextInput
-                            name="confirmNewPassword"
-                            type="password"
-                            label={strings.confirmNewPasswordInputLabel}
-                            value={formValue.confirmNewPassword}
-                            onChange={setFieldValue}
-                            error={fieldError?.confirmNewPassword}
-                            disabled={updatePasswordPending}
-                            withAsterisk
-                        />
-                    </ListView>
-                )}
-            </ListView>
-        </Modal>
+            <RadioInput
+                name={undefined}
+                label={strings.changeMethodLabel}
+                options={changeMethodOptions}
+                keySelector={changeMethodKeySelector}
+                labelSelector={changeMethodLabelSelector}
+                value={changeMethod}
+                onChange={setChangeMethod}
+            />
+            {usingEmailLink ? (
+                <>
+                    <RecoverAccountForm
+                        value={recoverAccountValue}
+                        error={recoverAccountError}
+                        setFieldValue={setRecoverAccountFieldValue}
+                        disabled={recoverAccountPending}
+                    />
+                    <Description variant="light">
+                        {strings.changeMethodEmailLinkDescription}
+                    </Description>
+                </>
+            ) : (
+                <>
+                    <FormErrorAlert error={formError} />
+                    <PasswordInput
+                        name="old_password"
+                        label={strings.oldPasswordInputLabel}
+                        value={formValue.old_password}
+                        onChange={setFieldValue}
+                        error={getErrorString(fieldError?.old_password)}
+                        disabled={updatePasswordPending}
+                        required
+                        autoFocus
+                    />
+                    <PasswordInput
+                        name="new_password"
+                        label={strings.newPasswordInputLabel}
+                        value={formValue.new_password}
+                        onChange={setFieldValue}
+                        error={getErrorString(fieldError?.new_password)}
+                        disabled={updatePasswordPending}
+                        autoComplete="new-password"
+                        required
+                    />
+                    <PasswordInput
+                        name="confirmNewPassword"
+                        label={strings.confirmNewPasswordInputLabel}
+                        value={formValue.confirmNewPassword}
+                        onChange={setFieldValue}
+                        error={getErrorString(fieldError?.confirmNewPassword)}
+                        disabled={updatePasswordPending}
+                        autoComplete="new-password"
+                        required
+                    />
+                </>
+            )}
+        </Dialog>
     );
 }
 

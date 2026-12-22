@@ -1,38 +1,37 @@
-import {
-    useCallback,
-    useMemo,
-} from 'react';
-import {
-    Container,
-    DateInput,
-    NumberOutput,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
-    createStringColumn,
+    DateInput,
+    FilterBar,
+    NumberDisplay,
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
+    numericIdSelector,
     resolveToComponent,
 } from '@ifrc-go/ui/utils';
 import { saveAs } from 'file-saver';
 import Papa from 'papaparse';
 
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
-import ExportButton from '#components/domain/ExportButton';
-import RegionSelectInput from '#components/domain/RegionSelectInput';
-import Page from '#components/Page';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
+import ExportButton from '#components/next/domain/ExportButton';
+import RegionSelectInput from '#components/next/domain/RegionSelectInput';
+import Page from '#components/next/Page';
 import { type components } from '#generated/types';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useAlert from '#hooks/useAlert';
 import useFilterState, { type UrlParams } from '#hooks/useFilterState';
 import useRecursiveCsvExport from '#hooks/useRecursiveCsvRequest';
 import { regionKeyList } from '#utils/constants';
 import {
     createCountryListColumn,
-    createLinkColumn,
-} from '#utils/domain/tableHelpers';
+    createDisasterTypeColumn,
+    createEventColumn,
+    createTitleLinkColumn,
+} from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     useRequest,
@@ -40,14 +39,11 @@ import {
 import urlParam from '#utils/urlParam';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type FieldReportResponse = GoApiResponse<'/api/v2/field-report/'>;
 type FieldReportListItem = NonNullable<FieldReportResponse['results']>[number];
 
 type RegionOption = components<'read'>['schemas']['ApiRegionNameEnum'];
-
-const fieldReportKeySelector = (item: FieldReportListItem) => item.id;
 
 interface FieldReportFilter {
     createdDateAfter?: string;
@@ -66,23 +62,22 @@ const fieldReportUrlParams: UrlParams<FieldReportFilter> = {
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
     const strings = useTranslation(i18n);
+    const filterState = useFilterState<FieldReportFilter>({
+        filter: {},
+        urlParams: fieldReportUrlParams,
+        pageSize: 15,
+    });
     const {
         sortState,
         ordering,
-        page,
-        setPage,
         limit,
         offset,
         rawFilter,
         filter,
         setFilterField,
-        filtered,
-    } = useFilterState<FieldReportFilter>({
-        filter: {},
-        urlParams: fieldReportUrlParams,
-        pageSize: 15,
-    });
+    } = filterState;
     const alert = useAlert();
+    const getRouteHref = useRouteHref();
 
     const columns = useMemo(
         () => ([
@@ -90,34 +85,26 @@ export function Component() {
                 'created_at',
                 strings.allFieldReportsCreatedAt,
                 (item) => item.start_date,
-                {
-                    sortable: true,
-                    columnClassName: styles.createdAt,
-                },
+                { sortable: true },
             ),
-            createLinkColumn<FieldReportListItem, number>(
+            createTitleLinkColumn<FieldReportListItem, number>(
                 'summary',
                 strings.allFieldReportsName,
                 (item) => item.summary,
-                (item) => ({
+                (item) => getRouteHref({
                     to: 'fieldReportDetails',
                     urlParams: { fieldReportId: item.id },
                 }),
-                {
-                    sortable: true,
-                    columnClassName: styles.summary,
-                },
+                { sortable: true },
             ),
-            createLinkColumn<FieldReportListItem, number>(
+            createEventColumn<FieldReportListItem, number>(
                 'event_name',
                 strings.allFieldReportsEmergency,
                 (item) => item.event_details?.name,
-                (item) => ({
-                    to: 'emergenciesLayout',
-                    urlParams: { emergencyId: item.event },
-                }),
+                (item) => item.event,
+                getRouteHref,
             ),
-            createStringColumn<FieldReportListItem, number>(
+            createDisasterTypeColumn<FieldReportListItem, number>(
                 'dtype',
                 strings.allFieldReportsDisasterType,
                 (item) => item.dtype_details?.name,
@@ -130,6 +117,7 @@ export function Component() {
             ),
         ]),
         [
+            getRouteHref,
             strings.allFieldReportsCreatedAt,
             strings.allFieldReportsName,
             strings.allFieldReportsEmergency,
@@ -163,18 +151,9 @@ export function Component() {
         query,
     });
 
-    const heading = useMemo(
-        () => resolveToComponent(
-            strings.allFieldReportsHeading,
-            {
-                numFieldReports: (
-                    <NumberOutput
-                        value={fieldReportResponse?.count}
-                    />
-                ),
-            },
-        ),
-        [fieldReportResponse, strings.allFieldReportsHeading],
+    const heading = resolveToComponent(
+        strings.allFieldReportsHeading,
+        { numFieldReports: <NumberDisplay value={fieldReportResponse?.count} /> },
     );
 
     const [
@@ -198,30 +177,34 @@ export function Component() {
         },
     });
 
-    const handleExportClick = useCallback(() => {
+    const handleExportClick = () => {
         if (!fieldReportResponse?.count) {
             return;
         }
         triggerExportStart(
             '/api/v2/field-report/',
-            fieldReportResponse?.count,
+            fieldReportResponse.count,
             query,
         );
-    }, [
-        query,
-        triggerExportStart,
-        fieldReportResponse?.count,
-    ]);
+    };
 
     return (
         <Page
-            className={styles.allFieldReports}
             title={strings.allFieldReportsTitle}
             heading={heading}
         >
-            <Container
-                filters={(
-                    <>
+            <Section
+                filterBar={(
+                    <FilterBar
+                        actions={(
+                            <ExportButton
+                                onClick={handleExportClick}
+                                progress={progress}
+                                pendingExport={pendingExport}
+                                totalCount={fieldReportResponse?.count}
+                            />
+                        )}
+                    >
                         <DateInput
                             name="createdDateAfter"
                             label={strings.allFieldReportsFilterCreatedDateAfter}
@@ -255,36 +238,23 @@ export function Component() {
                             value={rawFilter.region}
                             onChange={setFilterField}
                         />
-                    </>
+                    </FilterBar>
                 )}
-                headerActions={(
-                    <ExportButton
-                        onClick={handleExportClick}
-                        progress={progress}
-                        pendingExport={pendingExport}
-                        totalCount={fieldReportResponse?.count}
-                    />
-                )}
-                footerActions={(
-                    <Pager
-                        activePage={page}
-                        itemsCount={fieldReportResponse?.count ?? 0}
-                        maxItemsPerPage={limit}
-                        onActivePageChange={setPage}
-                    />
-                )}
+                list={{
+                    state: filterState,
+                    response: fieldReportResponse,
+                    pending: fieldReportPending,
+                }}
             >
-                <SortContext.Provider value={sortState}>
-                    <Table
-                        pending={fieldReportPending}
-                        filtered={filtered}
-                        className={styles.table}
-                        columns={columns}
-                        keySelector={fieldReportKeySelector}
-                        data={fieldReportResponse?.results}
-                    />
-                </SortContext.Provider>
-            </Container>
+                <Table
+                    caption={strings.allFieldReportsTitle}
+                    columns={columns}
+                    keySelector={numericIdSelector}
+                    data={fieldReportResponse?.results}
+                    sorting={sortState.sorting}
+                    onSortingChange={sortState.setSorting}
+                />
+            </Section>
         </Page>
     );
 }

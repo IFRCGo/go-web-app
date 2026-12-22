@@ -1,4 +1,4 @@
-import { Container } from '@ifrc-go/ui';
+import { Section } from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -6,7 +6,7 @@ import {
 } from '@togglecorp/fujs';
 
 import SparkEmbed from '#components/domain/SparkEmbed';
-import Page from '#components/Page';
+import Page from '#components/next/Page';
 import { powerBiReportId1 } from '#config';
 import { useRequest } from '#utils/restRequest';
 
@@ -48,15 +48,17 @@ export function Component() {
             // FIXME: use strings
             heading="SPARK"
         >
-            <Container
+            <Section
                 pending={pending}
-                errored={!!error}
-                errorMessage={error?.value.messageForNotification}
+                errored={isDefined(error)}
                 empty={isNotDefined(powerBiReportId1)
                     || !isValidEmbedUrl
                     || isNotDefined(accessToken)}
-                // FIXME: use strings
-                emptyMessage="The dashboard is temporarily unavailable. Please try again later!"
+                messages={{
+                    errored: error?.value.messageForNotification,
+                    // FIXME: use strings
+                    empty: 'The dashboard is temporarily unavailable. Please try again later!',
+                }}
             >
                 {isValidEmbedUrl && isDefined(accessToken) && (
                     <SparkEmbed
@@ -65,7 +67,7 @@ export function Component() {
                         reportId={reportId}
                     />
                 )}
-            </Container>
+            </Section>
         </Page>
     );
 }
