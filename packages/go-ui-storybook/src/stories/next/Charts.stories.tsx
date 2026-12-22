@@ -3,6 +3,7 @@ import {
     Image,
     Legend,
     ListView,
+    MonthRangeChart,
     PieChart,
     TimeSeriesChart,
 } from '@ifrc-go/ui/next';
@@ -31,15 +32,17 @@ const series = [
 ];
 
 const meta = {
-    title: 'Next/Charts/BarChart',
+    title: 'Next/Components/Charts',
     component: BarChart,
     tags: ['autodocs'],
+    parameters: { backgrounds: { default: 'Content' } },
 } satisfies Meta<typeof BarChart>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+    name: 'Bar chart',
     args: {
         ariaLabel: 'People affected by country',
         data: countries,
@@ -51,6 +54,7 @@ export const Default: Story = {
 };
 
 export const DataOrderAndColours: Story = {
+    name: 'Bar chart, data order and colours',
     args: {
         ...Default.args,
         colorSelector: (datum) => ((datum as Country).key === 'np'
@@ -60,7 +64,32 @@ export const DataOrderAndColours: Story = {
     },
 };
 
+const sectors: Country[] = [
+    { key: 'health', label: 'Health (public)', value: 2370 },
+    { key: 'livelihoods', label: 'Livelihoods and basic needs', value: 1651 },
+    { key: 'ns', label: 'National Society strengthening', value: 975 },
+];
+
+// NOTE: a long label keeps to one line, cut short with its full text on hover,
+// so every row has the same height (shown here in a narrow column)
+export const LongLabels: Story = {
+    name: 'Bar chart, long labels',
+    args: Default.args,
+    render: () => (
+        <ListView layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
+            <BarChart
+                ariaLabel="Learning by sector"
+                data={sectors}
+                keySelector={(datum) => datum.key}
+                valueSelector={(datum) => datum.value}
+                labelSelector={(datum) => datum.label}
+            />
+        </ListView>
+    ),
+};
+
 export const Pie: Story = {
+    name: 'Pie chart',
     args: Default.args,
     render: () => (
         <PieChart
@@ -76,6 +105,7 @@ export const Pie: Story = {
 };
 
 export const TimeSeries: Story = {
+    name: 'Time series chart',
     args: Default.args,
     render: () => (
         <ListView layout="block">
@@ -102,5 +132,74 @@ export const ImageStory: Story = {
     args: Default.args,
     render: () => (
         <Image src="https://picsum.photos/640/320" alt="A sample photo" caption="A caption" size="md" expandable />
+    ),
+};
+
+// NOTE: block puts the label above the items; inline puts it before them, on one line
+export const Legends: Story = {
+    name: 'Legend',
+    args: Default.args,
+    render: () => (
+        <ListView layout="block">
+            <Legend
+                label="Type of source"
+                items={series}
+                keySelector={(item) => item.key}
+                labelSelector={(item) => item.label}
+                colorSelector={(item) => item.color}
+            />
+            <Legend
+                layout="inline"
+                label="Type of source"
+                items={series}
+                keySelector={(item) => item.key}
+                labelSelector={(item) => item.label}
+                colorSelector={(item) => item.color}
+            />
+        </ListView>
+    ),
+};
+
+interface Season {
+    key: string;
+    label: string;
+    months: number[];
+    group: string;
+    color?: string;
+}
+
+const seasons: Season[] = [
+    {
+        key: 'maize', label: 'Maize', months: [2, 3, 4, 5], group: 'Planting and growing', color: 'var(--go-ui-color-green)',
+    },
+    {
+        key: 'rice', label: 'Rice', months: [5, 6, 7, 8], group: 'Planting and growing', color: 'var(--go-ui-color-green)',
+    },
+    {
+        key: 'harvest', label: 'Wheat', months: [3, 4, 5], group: 'Harvest',
+    },
+    {
+        key: 'cold', label: 'Cold season', months: [12, 1], group: 'Seasonal hazard', color: 'var(--go-ui-color-blue-20)',
+    },
+    {
+        key: 'monsoon', label: 'Monsoon season', months: [6, 7, 8, 9], group: 'Seasonal hazard', color: 'var(--go-ui-color-blue-20)',
+    },
+];
+
+// NOTE: periods that recur each year, grouped in bands; a period over the turn
+// of the year (cold season) shows as two bars
+export const MonthRange: Story = {
+    name: 'Month range chart',
+    args: Default.args,
+    render: () => (
+        <MonthRangeChart
+            ariaLabel="Seasonal calendar"
+            data={seasons}
+            keySelector={(season) => season.key}
+            labelSelector={(season) => season.label}
+            monthsSelector={(season) => season.months}
+            groupSelector={(season) => season.group}
+            colorSelector={(season) => season.color}
+        />
     ),
 };

@@ -23,9 +23,10 @@ import type {
 import { fn } from '@storybook/test';
 
 const meta = {
-    title: 'Next/Actions/Button',
+    title: 'Next/Components/Actions',
     component: Button,
     tags: ['autodocs'],
+    parameters: { backgrounds: { default: 'Content' } },
     args: {
         name: 'button',
         onClick: fn(),
@@ -36,11 +37,14 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+    name: 'Button',
+};
 
 export const Variants: Story = {
+    name: 'Button variants',
     render: () => (
-        <ListView>
+        <ListView layoutOptions={{ wrap: true }}>
             <Button name="p" variant="primary" before={<AddLineIcon />} onClick={fn()}>Primary</Button>
             <Button name="s" onClick={fn()}>Secondary</Button>
             <Button name="t" variant="tertiary" onClick={fn()}>Tertiary</Button>
@@ -51,8 +55,9 @@ export const Variants: Story = {
 };
 
 export const Links: Story = {
+    name: 'Link',
     render: () => (
-        <ListView>
+        <ListView layoutOptions={{ wrap: true }}>
             <Link href="/emergencies/">Internal</Link>
             <Link href="/emergencies/" variant="underline" withLinkIcon>View All Emergencies</Link>
             <Link href="https://ifrc.org">External</Link>
@@ -63,6 +68,7 @@ export const Links: Story = {
 };
 
 export const LinksInText: Story = {
+    name: 'Links in text',
     render: () => (
         <Text>
             The early action protocol is reviewed by the
@@ -79,8 +85,9 @@ export const LinksInText: Story = {
 };
 
 export const Tags: Story = {
+    name: 'Tag',
     render: () => (
-        <ListView>
+        <ListView layoutOptions={{ wrap: true }}>
             <Tag label="Draft" />
             <Tag label="Approved" status="positive" />
             <Tag label="Late" status="warning" variant="secondary" />
@@ -90,8 +97,9 @@ export const Tags: Story = {
 };
 
 export const MenusAndPopups: Story = {
+    name: 'Menus and popups',
     render: () => (
-        <ListView>
+        <ListView layoutOptions={{ wrap: true }}>
             <Menu label="Actions">
                 <MenuItem href="/reports/">View report</MenuItem>
                 <MenuItem name="export" onClick={fn()}>Export</MenuItem>
@@ -111,6 +119,7 @@ export const MenusAndPopups: Story = {
 };
 
 export const Paging: Story = {
+    name: 'Pagination',
     render: () => (
         <Pagination activePage={4} numItems={200} numItemsPerPage={10} onActivePageChange={fn()} />
     ),

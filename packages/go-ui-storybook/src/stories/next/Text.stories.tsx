@@ -1,3 +1,4 @@
+import { InformationLineIcon } from '@ifrc-go/icons';
 import {
     BooleanDisplay,
     DataDisplay,
@@ -8,9 +9,12 @@ import {
     Heading,
     HtmlDisplay,
     KeyFigure,
+    LastUpdated,
+    Link,
     ListView,
     NumberDisplay,
     ReducedListDisplay,
+    SourceDisplay,
     Text,
 } from '@ifrc-go/ui/next';
 import type {
@@ -19,18 +23,22 @@ import type {
 } from '@storybook/react';
 
 const meta = {
-    title: 'Next/Text and values/Text',
+    title: 'Next/Components/Text and values',
     component: Text,
     tags: ['autodocs'],
+    parameters: { backgrounds: { default: 'Content' } },
     args: { children: 'Funding coverage' },
 } satisfies Meta<typeof Text>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+    name: 'Text',
+};
 
 export const Variants: Story = {
+    name: 'Text variants',
     render: () => (
         <ListView layoutOptions={{ wrap: true }}>
             <Text>Default</Text>
@@ -43,6 +51,7 @@ export const Variants: Story = {
 };
 
 export const Headings: Story = {
+    name: 'Headings',
     render: () => (
         <ListView layout="block">
             <Heading variant="display">Display</Heading>
@@ -55,6 +64,7 @@ export const Headings: Story = {
 };
 
 export const Values: Story = {
+    name: 'Values',
     render: () => (
         <ListView layoutOptions={{ wrap: true }}>
             <NumberDisplay value={1234567} format="compact" />
@@ -75,6 +85,7 @@ export const Values: Story = {
 };
 
 export const Facts: Story = {
+    name: 'Data display',
     render: () => (
         <ListView layout="block">
             <DataDisplayList layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
@@ -85,6 +96,35 @@ export const Facts: Story = {
             <DataDisplay label="Description" valueType="text" value="Floods in the Terai region." layout="block" />
             <DataDisplay label="People targeted" valueType="number" value={12000} withDiffView prevValue={9000} />
             <KeyFigure value={1240000} format="compact" label="People affected" />
+        </ListView>
+    ),
+};
+
+// NOTE: a note leads with a legible icon, a size larger than its text, and its
+// lines wrap beside it; a source line credits the data, muting its links
+export const NotesAndCredits: Story = {
+    name: 'Notes, sources and last updated',
+    render: () => (
+        <ListView layout="block">
+            <Description variant="light" textSize="sm" icon={<InformationLineIcon />}>
+                These summaries were generated with AI from 65 prioritised extracts. An initial
+                assessment of their quality found around 78% relevance and consistency.
+            </Description>
+            <SourceDisplay>
+                <Link href="https://data.worldbank.org/" external variant="underline">
+                    The World Bank
+                </Link>
+            </SourceDisplay>
+            <SourceDisplay withMultipleSources>
+                <Link href="https://data.worldbank.org/" external variant="underline">
+                    The World Bank
+                </Link>
+                {', '}
+                <Link href="https://data.unicef.org/" external variant="underline">
+                    UNICEF
+                </Link>
+            </SourceDisplay>
+            <LastUpdated date="2026-11-28" />
         </ListView>
     ),
 };

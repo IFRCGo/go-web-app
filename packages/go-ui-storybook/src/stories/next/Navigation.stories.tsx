@@ -18,9 +18,10 @@ import type {
 import { fn } from '@storybook/test';
 
 const meta = {
-    title: 'Next/Navigation/Tabs',
+    title: 'Next/Components/Navigation',
     component: Tabs,
     tags: ['autodocs'],
+    parameters: { backgrounds: { default: 'Content' } },
     args: {
         value: 'details',
         onChange: fn(),
@@ -47,7 +48,10 @@ function TabsExample() {
     );
 }
 
-export const Default: Story = { render: () => <TabsExample /> };
+export const Default: Story = {
+    name: 'Tabs',
+    render: () => <TabsExample />,
+};
 
 function StepsExample() {
     const [step, setStep] = useState('two');
@@ -62,9 +66,13 @@ function StepsExample() {
     );
 }
 
-export const Steps: Story = { render: () => <StepsExample /> };
+export const Steps: Story = {
+    name: 'Step tabs',
+    render: () => <StepsExample />,
+};
 
 export const NavigationSteps: Story = {
+    name: 'Navigation steps',
     render: () => (
         <NavigationTabList ariaLabel="Process steps" variant="step">
             <NavigationTab href="/overview/" completed>Overview</NavigationTab>
@@ -75,6 +83,7 @@ export const NavigationSteps: Story = {
 };
 
 export const PageNavigation: Story = {
+    name: 'Breadcrumbs and page navigation',
     render: () => (
         <ListView layout="block">
             <Breadcrumbs>

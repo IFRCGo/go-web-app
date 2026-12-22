@@ -1,5 +1,5 @@
-import { Meta } from '@storybook/addon-docs';
-import pkg from '@togglecorp/fujs/package.json';
+import { Meta } from '@storybook/blocks';
+import LinkTo from '@storybook/addon-links/react';
 
 <Meta title="Introduction" />
 
@@ -18,10 +18,39 @@ The IFRC GO UI library is a React-based component library developed by the Inter
 The design system aims to streamline the design and development process, providing guidance for both design and development tasks.
 </div>
 
-<br />
-<br />
+## Two libraries
 
-##  Links
+- **GO UI next**, imported from `@ifrc-go/ui/next`: the library the GO app is moving to, used by new and migrated views. Its stories come first, under **Next**.
+- **GO UI v2**, imported from `@ifrc-go/ui`: the library the rest of the app uses until it has moved. Its stories follow, from **System** on.
+
+## The next stories
+
+They come in three groups:
+
+- **Patterns**: GO screens built from several components, such as a filtered list or a record's page. Start here to see how the components work together.
+- **Components**: each component on its own, by family, with its variants and options. The docs tab of a family lists the props of its components.
+- **Print**: the components of the PDF exports.
+
+To find something, search the sidebar by component name (`Dialog`, `Legend`) or by what you are building (`filter`, `form`, `map`).
+
+## Patterns
+
+- <LinkTo kind="Next/Patterns/Page with tabs" story="Country Page">Page with tabs</LinkTo>: A page with its header, key figures and tabs; a tab inside a tab; a page inside a tab. Built from `Page`, `NavigationTabList`, `TabPage`, `Section`, `KeyFigureCard`.
+- <LinkTo kind="Next/Patterns/Filtered list" story="Applied As They Change">Filtered list</LinkTo>: Records with filters, search, export and pages; filters applied by hand; nothing matches. Built from `Section` with `filterBar` and `list`, `FilterBar`, `Table`.
+- <LinkTo kind="Next/Patterns/Dashboard" story="Key Figures And Charts">Dashboard</LinkTo>: Key figures, charts with their legends and sources, a selected point in a side panel; a reload. Built from `KeyFigureCard`, `Card`, `BarChart`, `TimeSeriesChart`, `Legend`, `SourceDisplay`.
+- <LinkTo kind="Next/Patterns/Record details" story="Emergency">Record details</LinkTo>: One record's facts, the facts of its parts, its documents, a dialog, a note, answers on demand. Built from `DataDisplayList`, `FactGroup`, `ListItem`, `Dialog`, `ExpandableSection`.
+- <LinkTo kind="Next/Patterns/Map with a panel" story="Events Beside A Map">Map with a panel</LinkTo>: A panel beside a map whose items open into their details. Built from a grid `ListView` with a `sidebar`, `DrillDownList`.
+- <LinkTo kind="Next/Patterns/Form" story="Editing">Form</LinkTo>: Form steps, sections and field groups; errors; read-only. Built from `Page` with `variant="form"`, `FormSection`, `FieldGroup`, inputs.
+- <LinkTo kind="Next/Patterns/Loading, empty and errors" story="Loading">Loading, empty and errors</LinkTo>: First load, reload, empty, no matches, failure. Built from `Section` states, `Table`, `KeyFigureCard`.
+
+## In the code
+
+- The rules every next component and view follows: `packages/ui/src/next/README.md`.
+- How to build each pattern in the app, with a real view to model: `packages/ui/src/next/RECIPES.md`.
+- The next stories: `packages/go-ui-storybook/src/stories/next/`, with the patterns in `patterns/`.
+
+## Links
+
 [Github repository](https://github.com/IFRCGo/go-web-app/tree/develop/packages/ui)
 
 [@ifrc-go/ui npm package](https://www.npmjs.com/package/@ifrc-go/ui)

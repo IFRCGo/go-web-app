@@ -16,9 +16,10 @@ import type {
 import { fn } from '@storybook/test';
 
 const meta = {
-    title: 'Next/Feedback/Alert',
+    title: 'Next/Components/Feedback',
     component: Alert,
     tags: ['autodocs'],
+    parameters: { backgrounds: { default: 'Content' } },
     args: {
         name: 'alert',
         heading: 'Report saved',
@@ -30,9 +31,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Inline: Story = {};
+export const Inline: Story = {
+    name: 'Alert',
+};
 
 export const Toasts: Story = {
+    name: 'Alert toasts',
     render: () => (
         <ListView layout="block">
             <Alert name="a" variant="toast" status="positive" heading="Report saved" onClose={fn()} />
@@ -42,6 +46,7 @@ export const Toasts: Story = {
 };
 
 export const Banners: Story = {
+    name: 'Top banner',
     render: () => (
         <ListView layout="block">
             <TopBanner variant="brand">GO will be read-only on Saturday for maintenance.</TopBanner>
@@ -51,6 +56,7 @@ export const Banners: Story = {
 };
 
 export const Messages: Story = {
+    name: 'Message and block loading',
     render: () => (
         <ListView layout="block">
             <Message heading="No field reports yet" description="Reports appear here once submitted." icon={<AnalysisIcon />} actions={<Button name="c" onClick={fn()}>Create report</Button>} />
@@ -60,6 +66,7 @@ export const Messages: Story = {
 };
 
 export const Progress: Story = {
+    name: 'Progress bars',
     render: () => (
         <ListView layout="block">
             <ProgressBar heading="Funding coverage" value={30} totalValue={45} withPercentage />
