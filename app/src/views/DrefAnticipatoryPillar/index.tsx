@@ -1,24 +1,23 @@
 import { useState } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Container,
+    Card,
     Description,
     ListView,
     Tab,
     TabList,
     TabPanel,
     Tabs,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 
-import DrefDecisionTreeCallout from '#components/domain/DrefDecisionTreeCallout';
-import DrefDocumentLink from '#components/domain/DrefDocumentLink';
-import DrefKeyResources from '#components/domain/DrefKeyResources';
-import Faq from '#components/domain/Faq';
-import FaqHeading from '#components/domain/Faq/FaqHeading';
-import TermText from '#components/domain/Faq/TermText';
-import FaqList from '#components/domain/FaqList';
-import Link from '#components/Link';
-import TabPage from '#components/TabPage';
+import DrefDecisionTreeCallout from '#components/next/domain/DrefDecisionTreeCallout';
+import DrefDocumentLink from '#components/next/domain/DrefDocumentLink';
+import DrefKeyResources from '#components/next/domain/DrefKeyResources';
+import Faq from '#components/next/domain/Faq';
+import FaqHeading from '#components/next/domain/Faq/FaqHeading';
+import TermText from '#components/next/domain/Faq/TermText';
+import FaqList from '#components/next/domain/FaqList';
+import Link from '#components/next/Link';
 import { DREF_TYPE_IMMINENT } from '#utils/constants';
 import {
     DREF_AA_MANUAL_URL,
@@ -43,12 +42,14 @@ export function Component() {
     const [activeSubTab, setActiveSubTab] = useState<SubTab>('imminent');
 
     return (
-        <TabPage>
+        <ListView
+            layout="block"
+            spacing="3xl"
+        >
             <ListView layout="block">
                 <ListView
                     layout="grid"
-                    withSidebar
-                    sidebarSize="sm"
+                    layoutOptions={{ sidebar: { position: 'end', size: 'sm' } }}
                 >
                     <Description>
                         <ListView
@@ -59,66 +60,51 @@ export function Component() {
                             <p>{strings.anticipatoryIntroTwo}</p>
                         </ListView>
                     </Description>
-                    <ListView
-                        withStartAlignment
-                        withWrap
-                    >
+                    <ListView layoutOptions={{ wrap: true, alignItems: 'start' }}>
                         <DrefDocumentLink
-                            name="fullAnticipatoryGuidance"
                             url={DREF_ANTICIPATORY_GUIDANCE_URL}
                             label={strings.fullAnticipatoryGuidanceLink}
-                            styleVariant="action"
-                            colorVariant="text"
+                            variant="text"
                         />
                     </ListView>
                 </ListView>
                 <ListView
                     layout="grid"
-                    minGridColumnSize="16rem"
+                    layoutOptions={{ minColumnSize: 'md' }}
                 >
-                    <Container
+                    <Card
                         heading={strings.imminentCardHeading}
-                        withHeaderBorder
-                        withBackground
-                        withShadow
-                        withPadding
                         footer={(
                             <Link
                                 to="newDrefApplicationForm"
                                 state={imminentDrefRouteState}
-                                styleVariant="outline"
-                                colorVariant="primary"
+                                variant="secondary"
                             >
                                 {strings.imminentCardButton}
                             </Link>
                         )}
                     >
                         {strings.imminentCardText}
-                    </Container>
-                    <Container
+                    </Card>
+                    <Card
                         heading={strings.eapCardHeading}
-                        withHeaderBorder
-                        withBackground
-                        withShadow
-                        withPadding
                         footer={(
                             <Link
                                 to="newEapDevelopmentRegistration"
-                                styleVariant="outline"
-                                colorVariant="primary"
+                                variant="secondary"
                             >
                                 {strings.eapCardButton}
                             </Link>
                         )}
                     >
                         {strings.eapCardText}
-                    </Container>
+                    </Card>
                 </ListView>
             </ListView>
             <Tabs
                 value={activeSubTab}
                 onChange={setActiveSubTab}
-                styleVariant="pill"
+                variant="pill"
             >
                 <TabList>
                     <Tab name="imminent">{strings.subTabImminent}</Tab>
@@ -135,18 +121,13 @@ export function Component() {
                                 name="imminentDref"
                                 question={strings.faqImminentDrefQuestion}
                             >
-                                <ListView
-                                    layout="block"
-                                    withSpacingOpticalCorrection
-                                >
-                                    <p>{strings.faqImminentDrefIntro}</p>
-                                    <p>{strings.faqImminentDrefScope}</p>
-                                    <ul>
-                                        <li>{strings.faqImminentDrefBulletNotYet}</li>
-                                        <li>{strings.faqImminentDrefBulletUnfolding}</li>
-                                    </ul>
-                                    <p>{strings.faqImminentDrefOutro}</p>
-                                </ListView>
+                                <p>{strings.faqImminentDrefIntro}</p>
+                                <p>{strings.faqImminentDrefScope}</p>
+                                <ul>
+                                    <li>{strings.faqImminentDrefBulletNotYet}</li>
+                                    <li>{strings.faqImminentDrefBulletUnfolding}</li>
+                                </ul>
+                                <p>{strings.faqImminentDrefOutro}</p>
                             </Faq>
                             <Faq
                                 name="imminentCharacteristics"
@@ -218,7 +199,6 @@ export function Component() {
                             >
                                 <ListView
                                     layout="block"
-                                    withSpacingOpticalCorrection
                                     spacing="sm"
                                 >
                                     <FaqHeading variant="section">
@@ -234,7 +214,6 @@ export function Component() {
                                 </ListView>
                                 <ListView
                                     layout="block"
-                                    withSpacingOpticalCorrection
                                     spacing="sm"
                                 >
                                     <FaqHeading variant="section">
@@ -250,7 +229,6 @@ export function Component() {
                                 </ListView>
                                 <ListView
                                     layout="block"
-                                    withSpacingOpticalCorrection
                                     spacing="sm"
                                 >
                                     <FaqHeading variant="section">
@@ -293,7 +271,7 @@ export function Component() {
                         <DrefDecisionTreeCallout />
                         <ImminentDrefMap />
                         <ImminentDrefTable />
-                        <DrefKeyResources variant="anticipatory" />
+                        <DrefKeyResources pillar="anticipatory" />
                     </ListView>
                 </TabPanel>
                 <TabPanel name="eap">
@@ -313,21 +291,16 @@ export function Component() {
                                 name="fullEap"
                                 question={strings.faqFullEapQuestion}
                             >
-                                <ListView
-                                    layout="block"
-                                    withSpacingOpticalCorrection
-                                >
-                                    <p>{strings.faqFullEapIntro}</p>
-                                    <p>{strings.faqFullEapIncludes}</p>
-                                    <ul>
-                                        <li>{strings.faqFullEapBulletHazard}</li>
-                                        <li>{strings.faqFullEapBulletTrigger}</li>
-                                        <li>{strings.faqFullEapBulletActivities}</li>
-                                        <li>{strings.faqFullEapBulletRoles}</li>
-                                        <li>{strings.faqFullEapBulletBudget}</li>
-                                    </ul>
-                                    <p>{strings.faqFullEapOutro}</p>
-                                </ListView>
+                                <p>{strings.faqFullEapIntro}</p>
+                                <p>{strings.faqFullEapIncludes}</p>
+                                <ul>
+                                    <li>{strings.faqFullEapBulletHazard}</li>
+                                    <li>{strings.faqFullEapBulletTrigger}</li>
+                                    <li>{strings.faqFullEapBulletActivities}</li>
+                                    <li>{strings.faqFullEapBulletRoles}</li>
+                                    <li>{strings.faqFullEapBulletBudget}</li>
+                                </ul>
+                                <p>{strings.faqFullEapOutro}</p>
                             </Faq>
                             <Faq
                                 name="eapCharacteristics"
@@ -504,7 +477,6 @@ export function Component() {
                             >
                                 <ListView
                                     layout="block"
-                                    withSpacingOpticalCorrection
                                     spacing="sm"
                                 >
                                     <FaqHeading variant="section">
@@ -516,10 +488,8 @@ export function Component() {
                                             {strings.faqEapProcessDevAccessForm}
                                             &nbsp;
                                             <Link
-                                                external
                                                 href={DREF_AA_MANUAL_URL}
-                                                withUnderline
-                                                withLinkIcon
+                                                variant="underline"
                                             >
                                                 {strings.faqEapProcessDevAccessFormLink}
                                             </Link>
@@ -565,19 +535,14 @@ export function Component() {
                                 </ListView>
                                 <ListView
                                     layout="block"
-                                    withSpacingOpticalCorrection
                                     spacing="sm"
                                 >
                                     <FaqHeading variant="section">
                                         {strings.faqEapProcessManagementHeading}
                                     </FaqHeading>
-                                    <ListView
-                                        layout="block"
-                                        withSpacingOpticalCorrection
-                                    >
+                                    <ListView layout="block">
                                         <ListView
                                             layout="block"
-                                            withSpacingOpticalCorrection
                                             spacing="2xs"
                                         >
                                             <FaqHeading variant="subsection">
@@ -588,7 +553,6 @@ export function Component() {
                                         </ListView>
                                         <ListView
                                             layout="block"
-                                            withSpacingOpticalCorrection
                                             spacing="2xs"
                                         >
                                             <FaqHeading variant="subsection">
@@ -601,7 +565,6 @@ export function Component() {
                                         </ListView>
                                         <ListView
                                             layout="block"
-                                            withSpacingOpticalCorrection
                                             spacing="2xs"
                                         >
                                             <FaqHeading variant="subsection">
@@ -628,7 +591,6 @@ export function Component() {
                                 </ListView>
                                 <ListView
                                     layout="block"
-                                    withSpacingOpticalCorrection
                                     spacing="sm"
                                 >
                                     <FaqHeading variant="section">
@@ -653,7 +615,6 @@ export function Component() {
                                 </ListView>
                                 <ListView
                                     layout="block"
-                                    withSpacingOpticalCorrection
                                     spacing="sm"
                                 >
                                     <FaqHeading variant="section">
@@ -669,11 +630,11 @@ export function Component() {
                         <DrefDecisionTreeCallout />
                         <EapMap />
                         <EapTable />
-                        <DrefKeyResources variant="anticipatory" />
+                        <DrefKeyResources pillar="anticipatory" />
                     </ListView>
                 </TabPanel>
             </Tabs>
-        </TabPage>
+        </ListView>
     );
 }
 

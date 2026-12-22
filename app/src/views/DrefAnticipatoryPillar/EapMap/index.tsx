@@ -2,18 +2,19 @@ import {
     useCallback,
     useMemo,
 } from 'react';
-import {
-    Container,
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    ListView,
+    Section,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     listToGroupList,
 } from '@togglecorp/fujs';
 
-import CountryPointsMap, { type CountryPoint } from '#components/domain/CountryPointsMap';
+import CountryPointsMap, { type CountryPoint } from '#components/next/domain/CountryPointsMap';
 import {
     COLOR_BLUE,
     EAP_STATUS_APPROVED,
@@ -59,20 +60,18 @@ function EapMap() {
         (iso3: string) => {
             const eaps = eapsByIso3[iso3] ?? [];
             return (
-                <ListView layout="block" spacing="sm" withSpacingOpticalCorrection>
+                <ListView layout="block" spacing="sm">
                     {eaps.map((eap) => (
-                        <Container
-                            key={eap.id}
-                            heading={eap.country_details?.name}
-                            headingLevel={6}
-                            spacing="xs"
-                        >
-                            <TextOutput
+                        <ListView key={eap.id} layout="block" spacing="2xs">
+                            <Text variant="strong">{eap.country_details?.name}</Text>
+                            <DataDisplay
                                 label={strings.eapMapType}
+                                valueType="text"
                                 value={eap.eap_type_display}
+                                variant="plain"
                                 textSize="sm"
                             />
-                        </Container>
+                        </ListView>
                     ))}
                 </ListView>
             );
@@ -81,12 +80,10 @@ function EapMap() {
     );
 
     return (
-        <Container
+        <Section
             heading={strings.eapMapTitle}
-            withHeaderBorder
-            // NOTE: overlayPending keeps the map mounted across refetches.
+            // NOTE: while pending, the map stays mounted under the spinner
             pending={pending}
-            overlayPending
             errored={isDefined(error)}
         >
             <CountryPointsMap
@@ -94,7 +91,7 @@ function EapMap() {
                 points={points}
                 renderPopup={renderPopup}
             />
-        </Container>
+        </Section>
     );
 }
 

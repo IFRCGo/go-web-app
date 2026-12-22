@@ -1,0 +1,8 @@
+{
+    "namespace": "common",
+    "strings": {
+        "languageMismatchMessageHeading": "Edit not available in {selectedLanguage} language!",
+        "languageMismatchMessageDescription": "This is because form was originally created in {originalLanguage} language and edits cannot be edited in the {selectedLanguage} language.",
+        "languageMismatchMessageHelpText": "To make changes, please switch to the original language of the form."
+    }
+}

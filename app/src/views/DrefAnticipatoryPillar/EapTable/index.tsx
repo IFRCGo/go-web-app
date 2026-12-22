@@ -1,27 +1,27 @@
 import { useMemo } from 'react';
-import {
-    Container,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
+    createLinkColumn,
     createStringColumn,
-    numericIdSelector,
-} from '@ifrc-go/ui/utils';
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import { numericIdSelector } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     listToMap,
 } from '@togglecorp/fujs';
 
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
 import { EAP_TYPE_FULL } from '#utils/constants';
 import {
     createBudgetColumn,
-    createLinkColumn,
-} from '#utils/domain/tableHelpers';
+    createCountryColumn,
+    createDisasterTypeColumn,
+} from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     type GoApiUrlQuery,
@@ -37,25 +37,18 @@ type Key = EapListItem['id'];
 
 const PAGE_SIZE = 10;
 
-interface Props {
-    className?: string;
-}
-
-function EapTable(props: Props) {
-    const { className } = props;
+function EapTable() {
     const strings = useTranslation(i18n);
     const { eap_eap_status: eapStatusOptions } = useGlobalEnums();
 
-    const {
-        page,
-        setPage,
-        limit,
-        offset,
-        filtered,
-    } = useFilterState<{ status?: number }>({
+    const filterState = useFilterState<{ status?: number }>({
         filter: {},
         pageSize: PAGE_SIZE,
     });
+    const {
+        limit,
+        offset,
+    } = filterState;
 
     const query = useMemo<EapQueryParams>(
         () => ({
@@ -74,6 +67,8 @@ function EapTable(props: Props) {
         query,
     });
 
+    const getRouteHref = useRouteHref();
+
     const eapStatusMap = useMemo(
         () => listToMap(
             eapStatusOptions ?? [],
@@ -90,38 +85,34 @@ function EapTable(props: Props) {
                 strings.eapTableDate,
                 (item) => item.approved_at,
             ),
-            // TODO: link to the EAP page once it exists in GO.
+            // NOTE: only a Full EAP has a summary to link to
+            // TODO: open the summary in a new tab, which the link column cannot do yet
             createLinkColumn<EapListItem, Key>(
                 'name',
                 strings.eapTableName,
                 (item) => [item.country_details?.name, item.disaster_type_details?.name]
                     .filter(isDefined)
                     .join(' – '),
-                (item) => {
-                    if (item.eap_type !== EAP_TYPE_FULL) {
-                        return {
-                            to: undefined,
-                            withUnderline: false,
-                        };
-                    }
-                    return {
+                (item) => (item.eap_type === EAP_TYPE_FULL
+                    ? getRouteHref({
                         to: 'eapSummaryExport',
                         urlParams: { eapId: item.id },
-                        withNewTab: true,
-                    };
-                },
+                    })
+                    : undefined),
+                { stretch: true },
             ),
             createStringColumn<EapListItem, Key>(
                 'status',
                 strings.eapTableStatus,
                 (item) => (isDefined(item.status) ? eapStatusMap?.[item.status] : undefined),
             ),
-            createStringColumn<EapListItem, Key>(
+            createCountryColumn<EapListItem, Key>(
                 'country',
                 strings.eapTableCountry,
-                (item) => item.country_details?.name,
+                (item) => item.country_details,
+                getRouteHref,
             ),
-            createStringColumn<EapListItem, Key>(
+            createDisasterTypeColumn<EapListItem, Key>(
                 'disaster_type',
                 strings.eapTableDisasterType,
                 (item) => item.disaster_type_details?.name,
@@ -134,6 +125,7 @@ function EapTable(props: Props) {
         ]),
         [
             eapStatusMap,
+            getRouteHref,
             strings.eapTableDate,
             strings.eapTableName,
             strings.eapTableStatus,
@@ -144,27 +136,21 @@ function EapTable(props: Props) {
     );
 
     return (
-        <Container
-            className={className}
+        <Section
             heading={strings.eapTableHeading}
-            withHeaderBorder
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={response?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
+            list={{
+                state: filterState,
+                response,
+                pending,
+            }}
         >
             <Table
+                caption={strings.eapTableHeading}
                 columns={columns}
                 keySelector={numericIdSelector}
                 data={response?.results}
-                pending={pending}
-                filtered={filtered}
             />
-        </Container>
+        </Section>
     );
 }
 

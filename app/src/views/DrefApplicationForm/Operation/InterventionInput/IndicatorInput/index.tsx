@@ -1,17 +1,14 @@
-import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
-import {
-    Button,
-    InlineLayout,
-    ListView,
-    NumberInput,
-    TextInput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    type ArrayError,
+    ListView,
+    NumberInput,
+    RemovableItem,
+    TextInput,
+} from '@ifrc-go/ui/next';
+import {
+    type Error,
     getErrorObject,
-    type SetValueArg,
-    useFormObject,
+    getErrorString,
 } from '@togglecorp/toggle-form';
 
 import { type PartialDref } from '../../../schema';
@@ -21,78 +18,56 @@ import i18n from './i18n.json';
 type PlannedInterventionFormFields = NonNullable<PartialDref['planned_interventions']>[number];
 type IndicatorFormFields = NonNullable<PlannedInterventionFormFields['indicators']>[number];
 
-const defaultIndicatorValue: IndicatorFormFields = {
-    client_id: '-1',
-};
-
 interface Props {
     value: IndicatorFormFields;
-    error: ArrayError<IndicatorFormFields> | undefined;
-    onChange: (value: SetValueArg<IndicatorFormFields>, index: number) => void;
-    onRemove: (index: number) => void;
-    index: number;
-    disabled?: boolean;
-    readOnly?: boolean;
+    /** The row's own error (the list error keyed by its client_id) */
+    error: Error<IndicatorFormFields> | undefined;
+    onChange: (clientId: string, value: IndicatorFormFields) => void;
+    onRemove: (clientId: string) => void;
 }
 
 function IndicatorInput(props: Props) {
-    const strings = useTranslation(i18n);
-
     const {
-        error: errorFromProps,
-        readOnly,
-        onChange,
         value,
-        index,
+        error: errorFromProps,
+        onChange,
         onRemove,
-        disabled,
     } = props;
 
-    const onFieldChange = useFormObject(index, onChange, defaultIndicatorValue);
+    const strings = useTranslation(i18n);
+    const error = getErrorObject(errorFromProps);
 
-    const error = (value && value.client_id && errorFromProps)
-        ? getErrorObject(errorFromProps?.[value.client_id])
-        : undefined;
+    const handleTitleChange = (title: string | undefined) => {
+        onChange(value.client_id, { ...value, title });
+    };
+    const handleTargetChange = (target: number | undefined) => {
+        onChange(value.client_id, { ...value, target });
+    };
 
     return (
-        <InlineLayout
-            after={(
-                <Button
-                    name={index}
-                    onClick={onRemove}
-                    styleVariant="action"
-                    title={strings.drefIndicatorRemoveButtonLabel}
-                    disabled={disabled || readOnly}
-                >
-                    <DeleteBinTwoLineIcon />
-                </Button>
-            )}
-            spacing="sm"
+        <RemovableItem
+            name={value.client_id}
+            onRemove={onRemove}
+            removeLabel={strings.drefIndicatorRemoveButtonLabel}
+            error={getErrorString(errorFromProps)}
         >
-            <ListView
-                layout="grid"
-                spacing="sm"
-            >
+            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
                 <TextInput
-                    label={strings.drefFormIndicatorTitleLabel}
                     name="title"
+                    label={strings.drefFormIndicatorTitleLabel}
                     value={value.title}
-                    onChange={onFieldChange}
-                    error={error?.title}
-                    disabled={disabled}
-                    readOnly={readOnly}
+                    onChange={handleTitleChange}
+                    error={getErrorString(error?.title)}
                 />
                 <NumberInput
-                    label={strings.drefFormIndicatorTargetLabel}
                     name="target"
+                    label={strings.drefFormIndicatorTargetLabel}
                     value={value.target}
-                    onChange={onFieldChange}
-                    error={error?.target}
-                    disabled={disabled}
-                    readOnly={readOnly}
+                    onChange={handleTargetChange}
+                    error={getErrorString(error?.target)}
                 />
             </ListView>
-        </InlineLayout>
+        </RemovableItem>
     );
 }
 

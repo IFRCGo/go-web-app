@@ -1,8 +1,8 @@
-import { Button } from '@ifrc-go/ui';
 import {
     useBooleanState,
     useTranslation,
 } from '@ifrc-go/ui/hooks';
+import { Button } from '@ifrc-go/ui/next';
 
 import { type PartialDref } from '../schema';
 import DrefImportModal from './DrefImportModal';
