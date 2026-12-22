@@ -1,27 +1,19 @@
 import {
-    useCallback,
     useMemo,
     useState,
 } from 'react';
-import {
-    Container,
-    ListView,
-    Pager,
-    type RowOptions,
-    Table,
-    TableBodyContent,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    createActionColumn,
     createDateColumn,
     createElementColumn,
-    createEmptyColumn,
-    createExpandColumn,
-    createExpansionIndicatorColumn,
     createStringColumn,
-    numericIdSelector,
-    resolveToString,
-} from '@ifrc-go/ui/utils';
+    ListView,
+    Section,
+    Table,
+    Text,
+} from '@ifrc-go/ui/next';
+import { resolveToString } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     isNotDefined,
@@ -29,7 +21,7 @@ import {
     listToMap,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
 import useFilterState from '#hooks/useFilterState';
 import {
     EAP_STATUS_APPROVED,
@@ -40,39 +32,113 @@ import {
 } from '#utils/constants';
 import { useRequest } from '#utils/restRequest';
 
-import EapShareActions, { type Props as EapShareActionsProps } from './EapShareActions';
-import EapStatus, { type Props as EapStatusProps } from './EapStatus';
-import EapTableActions, { type Props as EapTableActionProps } from './EapTableActions';
+import EapShareActions from './EapShareActions';
+import EapStatus from './EapStatus';
+import EapTableActions from './EapTableActions';
 import Filters, { type FilterValue } from './Filters';
 import {
     type EapExpandedItem,
     type EapExpandedListItem,
     type EapListItem,
+    type EapRow,
+    getEapRowKey,
+    isStageRow,
 } from './utils';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
-type Key = EapListItem['id'];
+type Key = ReturnType<typeof getEapRowKey>;
 const ITEM_PER_PAGE = 6;
+
+function getEapName(eap: EapListItem) {
+    const baseYear = new Date(eap.created_at).getFullYear();
+
+    let addedYear = baseYear;
+    if (eap.eap_type === EAP_TYPE_FULL) {
+        addedYear = baseYear + 5;
+    } else if (eap.eap_type === EAP_TYPE_SIMPLIFIED) {
+        addedYear = baseYear + 2;
+    }
+
+    return `${eap.country_details?.name}: ${eap.disaster_type_details?.name} ${baseYear} - ${addedYear}`;
+}
+
+interface RowCellProps {
+    row: EapRow;
+    onUpdate: () => void;
+}
+
+// NOTE: stages not reached yet are muted
+function NameCell(props: Pick<RowCellProps, 'row'>) {
+    const { row } = props;
+
+    if (isStageRow(row)) {
+        return (
+            <Text variant={row.disabled ? 'light' : undefined}>
+                {row.label}
+            </Text>
+        );
+    }
+
+    return <Text>{getEapName(row)}</Text>;
+}
+
+function StatusCell(props: RowCellProps) {
+    const { row, onUpdate } = props;
+
+    if (isStageRow(row)) {
+        return null;
+    }
+
+    return (
+        <EapStatus
+            eapId={row.id}
+            status={row.status}
+            hasValidatedBudgetFile={isTruthyString(row.validated_budget_file)}
+            onStatusUpdate={onUpdate}
+            details={row}
+        />
+    );
+}
+
+function RowActions(props: RowCellProps) {
+    const { row, onUpdate } = props;
+
+    if (isStageRow(row)) {
+        return (
+            <EapTableActions
+                expandedListItem={row}
+                onUpdate={onUpdate}
+            />
+        );
+    }
+
+    const notStarted = (row.eap_type === EAP_TYPE_FULL && isNotDefined(row.latest_full_eap))
+        || (row.eap_type === EAP_TYPE_SIMPLIFIED && isNotDefined(row.latest_simplified_eap));
+
+    return (
+        <EapShareActions
+            id={row.id}
+            disabled={notStarted}
+        />
+    );
+}
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
     const strings = useTranslation(i18n);
 
+    const filterState = useFilterState<FilterValue>({
+        filter: {},
+        pageSize: ITEM_PER_PAGE,
+    });
     const {
         filter,
         offset,
         limit,
         rawFilter,
-        filtered,
         setFilterField,
-        page,
-        setPage,
-    } = useFilterState<FilterValue>({
-        filter: {},
-        pageSize: ITEM_PER_PAGE,
-    });
+    } = filterState;
 
     const {
         response: eapListResponse,
@@ -88,82 +154,41 @@ export function Component() {
         },
     });
 
-    const [expandedRow, setExpandedRow] = useState<EapListItem | undefined>();
-    const handleExpandClick = useCallback(
-        (row: EapListItem) => {
-            setExpandedRow(
-                (prevValue) => (prevValue?.id === row.id ? undefined : row),
-            );
-        },
-        [],
-    );
+    const [expandedKeys, setExpandedKeys] = useState<Key[]>([]);
 
-    const aggregatedColumns = useMemo(
+    const columns = useMemo(
         () => ([
-            createExpansionIndicatorColumn<EapListItem, number>(false),
-            createDateColumn<EapListItem, number>(
+            createDateColumn<EapRow, Key>(
                 'created_at',
                 strings.eapLastUpdated,
-                (item) => item.modified_at,
+                (row) => (isStageRow(row) ? row.lastUpdated : row.modified_at),
             ),
-            createStringColumn<EapListItem, number>(
+            createElementColumn<EapRow, Key, Pick<RowCellProps, 'row'>>(
                 'name',
                 strings.eapName,
-                (item) => {
-                    const baseYear = new Date(item.created_at).getFullYear();
-
-                    let addedYear = baseYear;
-
-                    if (item.eap_type === EAP_TYPE_FULL) {
-                        addedYear = baseYear + 5;
-                    } else if (item.eap_type === EAP_TYPE_SIMPLIFIED) {
-                        addedYear = baseYear + 2;
-                    }
-
-                    return `${item.country_details?.name}:
-                        ${item.disaster_type_details?.name}
-                        ${baseYear} - ${addedYear}`;
-                },
+                NameCell,
+                (_, row) => ({ row }),
+                { stretch: true },
             ),
-            createStringColumn<EapListItem, number>(
+            createStringColumn<EapRow, Key>(
                 'eap_type_display',
                 strings.eapType,
-                (item) => item.eap_type_display,
+                (row) => (isStageRow(row) ? undefined : row.eap_type_display),
+                { width: 'sm' },
             ),
-            createElementColumn<EapListItem, number, EapStatusProps>(
+            createElementColumn<EapRow, Key, RowCellProps>(
                 'status',
                 strings.eapStatus,
-                EapStatus,
-                (key, row) => ({
-                    eapId: key,
-                    status: row.status,
-                    hasValidatedBudgetFile: isTruthyString(row.validated_budget_file),
-                    onStatusUpdate: reloadEapList,
-                    eapType: row.eap_type,
-                    details: row,
-                }),
-                { columnClassName: styles.status },
+                StatusCell,
+                (_, row) => ({ row, onUpdate: reloadEapList }),
+                { width: 'lg' },
             ),
-            createElementColumn<EapListItem, number, EapShareActionsProps>(
+            createActionColumn<EapRow, Key, RowCellProps>(
                 'actions',
-                '',
-                EapShareActions,
-                (_, item) => ({
-                    id: item.id,
-                    disabled: (item.eap_type === EAP_TYPE_FULL
-                        && isNotDefined(item.latest_full_eap))
-                        || (item.eap_type === EAP_TYPE_SIMPLIFIED
-                            && isNotDefined(item.latest_simplified_eap)),
-                }),
-
-            ),
-            createExpandColumn<EapListItem, Key>(
-                'expandRow',
-                '',
-                (row) => ({
-                    onClick: handleExpandClick,
-                    expanded: row.id === expandedRow?.id,
-                }),
+                {
+                    renderer: RowActions,
+                    rendererParams: (_, row) => ({ row, onUpdate: reloadEapList }),
+                },
             ),
         ]),
         [
@@ -171,8 +196,6 @@ export function Component() {
             strings.eapName,
             strings.eapType,
             strings.eapStatus,
-            expandedRow,
-            handleExpandClick,
             reloadEapList,
         ],
     );
@@ -289,119 +312,55 @@ export function Component() {
         strings.eapProjectAgreementSigned,
     ]);
 
-    const detailColumns = useMemo(
-        () => ([
-            createExpansionIndicatorColumn<EapExpandedListItem, string | number>(
-                true,
-                (row) => !!row.disabled,
-            ),
-            createDateColumn<EapExpandedListItem, string | number>(
-                'created_at',
-                strings.eapLastUpdated,
-                (row) => row.lastUpdated,
-            ),
-            createStringColumn<EapExpandedListItem, string | number>(
-                'title',
-                '',
-                (row) => row.label,
-                { withLightText: (item) => !!item.disabled },
-            ),
-            createEmptyColumn<EapExpandedListItem, string | number>(),
-            createElementColumn<EapExpandedListItem, string | number, EapTableActionProps>(
-                'actions',
-                '',
-                EapTableActions,
-                (_, row) => ({
-                    expandedListItem: row,
-                    onUpdate: reloadEapList,
-                }),
-            ),
-            createEmptyColumn<EapExpandedListItem, string | number>(),
-            createEmptyColumn<EapExpandedListItem, string | number>(),
-        ]),
-        [strings.eapLastUpdated, reloadEapList],
-    );
-
-    const rowModifier = useCallback(
-        ({ row, datum }: RowOptions<EapListItem, number>) => {
-            if (datum.id !== expandedRow?.id) {
-                return row;
-            }
-
-            const subRows = eapExpandedItems?.[expandedRow.id];
-
-            return (
-                <>
-                    {row}
-                    <TableBodyContent
-                        // FIXME: use better key
-                        keySelector={(expandedItem) => expandedItem.label}
-                        data={subRows?.expandedItems}
-                        columns={detailColumns}
-                        expandedContent
-                    />
-                </>
-            );
-        },
-        [
-            expandedRow,
-            detailColumns,
-            eapExpandedItems,
-        ],
+    const getSubRows = (row: EapRow): EapRow[] | undefined => (
+        isStageRow(row) ? undefined : eapExpandedItems?.[row.id]?.expandedItems
     );
 
     return (
-        <>
+        <ListView layout="block">
             <ListView
                 layout="block"
-                withCenteredContents
+                layoutOptions={{ align: 'center' }}
             >
                 <Link
                     href="https://forms.cloud.microsoft/e/kPwYzbCAwn"
-                    styleVariant="action"
-                    external
-                    withLinkIcon
-                    withUnderline
+                    variant="underline"
                 >
                     {strings.eapFeedbackLinkLabel}
                 </Link>
             </ListView>
-            <Container
+            <Section
                 heading={strings.eapApplicationsHeading}
-                withHeaderBorder
+                actions={(
+                    <Link
+                        to="newEapDevelopmentRegistration"
+                        variant="secondary"
+                    >
+                        {strings.eapRegistrationLink}
+                    </Link>
+                )}
                 filters={(
                     <Filters
                         value={rawFilter}
                         onChange={setFilterField}
                     />
                 )}
-                headerActions={(
-                    <Link
-                        to="newEapDevelopmentRegistration"
-                        styleVariant="outline"
-                        colorVariant="primary"
-                    >
-                        {strings.eapRegistrationLink}
-                    </Link>
-                )}
-                footerActions={(
-                    <Pager
-                        activePage={page}
-                        itemsCount={eapListResponse?.count ?? 0}
-                        maxItemsPerPage={limit}
-                        onActivePageChange={setPage}
-                    />
-                )}
+                list={{
+                    state: filterState,
+                    response: eapListResponse,
+                    pending: eapListPending,
+                }}
             >
                 <Table
+                    caption={strings.eapApplicationsHeading}
                     data={eapListResponse?.results}
-                    columns={aggregatedColumns}
-                    rowModifier={rowModifier}
-                    keySelector={numericIdSelector}
-                    pending={eapListPending}
-                    filtered={filtered}
+                    columns={columns}
+                    keySelector={getEapRowKey}
+                    getSubRows={getSubRows}
+                    expandedKeys={expandedKeys}
+                    onExpandedKeysChange={setExpandedKeys}
                 />
-            </Container>
-        </>
+            </Section>
+        </ListView>
     );
 }

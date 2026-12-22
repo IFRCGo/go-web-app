@@ -1,22 +1,15 @@
-import {
-    useCallback,
-    useMemo,
-    useState,
-} from 'react';
+import { useState } from 'react';
 import {
     DocumentPdfLineIcon,
     DownloadTwoLineIcon,
+    RefreshLineIcon,
 } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Button,
-    ConfirmButton,
-    ListView,
-    Modal,
-} from '@ifrc-go/ui';
-import {
-    useBooleanState,
-    useTranslation,
-} from '@ifrc-go/ui/hooks';
+    Dialog,
+    TableActions,
+    useDialogState,
+} from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
 import {
     isDefined,
@@ -24,7 +17,8 @@ import {
 } from '@togglecorp/fujs';
 
 import EapExportModal from '#components/domain/EapExportModal';
-import Link from '#components/Link';
+import Link from '#components/next/Link';
+import MenuItem from '#components/next/MenuItem';
 import { environment } from '#config';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
@@ -43,7 +37,12 @@ import BudgetFileInput from './BudgetFileInput';
 
 import i18n from './i18n.json';
 
-export interface Props {
+interface ExportOptions {
+    diff: boolean;
+    summary: boolean;
+}
+
+interface Props {
     expandedListItem: EapExpandedListItem;
     onUpdate?: () => void;
 }
@@ -60,51 +59,20 @@ function EapTableActions(props: Props) {
         details,
     } = expandedListItem;
 
-    const [exportWithDiffView, setExportWithDiffView] = useState(false);
-    const [summaryExport, setSummaryExport] = useState(false);
-    const [showExportModal, setShowExportModal] = useState(false);
-    const [
-        showAdditionalFileModal,
-        {
-            setTrue: setShowAdditionalFileModalTrue,
-            setFalse: setShowAdditionalFileModalFalse,
-        },
-    ] = useBooleanState(false);
+    const [exportOptions, setExportOptions] = useState<ExportOptions | undefined>();
+    const additionalFilesDialog = useDialogState();
 
     const alert = useAlert();
     const { navigate } = useRouting();
 
     const strings = useTranslation(i18n);
 
-    const setShowSummaryExportTrue = useCallback(() => {
-        setSummaryExport(true);
-        setExportWithDiffView(false);
-        setShowExportModal(true);
-    }, []);
-
-    const setShowExportModalTrue = useCallback((withDiff?: boolean) => {
-        setSummaryExport(false);
-        setExportWithDiffView(!!withDiff);
-        setShowExportModal(true);
-    }, []);
-
-    const setShowExportModalFalse = useCallback(() => {
-        setSummaryExport(false);
-        setExportWithDiffView(false);
-        setShowExportModal(false);
-    }, []);
-
-    const latestId = useMemo(() => {
-        if (eap.eap_type === EAP_TYPE_SIMPLIFIED) {
-            return eap.latest_simplified_eap ?? undefined;
-        }
-
-        if (eap.eap_type === EAP_TYPE_FULL) {
-            return eap.latest_full_eap ?? undefined;
-        }
-
-        return undefined;
-    }, [eap]);
+    let latestId: number | undefined;
+    if (eap.eap_type === EAP_TYPE_SIMPLIFIED) {
+        latestId = eap.latest_simplified_eap ?? undefined;
+    } else if (eap.eap_type === EAP_TYPE_FULL) {
+        latestId = eap.latest_full_eap ?? undefined;
+    }
 
     const {
         trigger: reviseSEAP,
@@ -168,412 +136,316 @@ function EapTableActions(props: Props) {
         },
     });
 
-    const handleReviseClick = useCallback(
-        () => {
-            if (eap.eap_type === EAP_TYPE_SIMPLIFIED) {
-                reviseSEAP(null);
-            }
-
-            if (eap.eap_type === EAP_TYPE_FULL) {
-                reviseFullEAP(null);
-            }
-        },
-        [
-            eap.eap_type,
-            reviseSEAP,
-            reviseFullEAP,
-        ],
-    );
-
-    const latestVersion = useMemo(() => {
+    const handleReviseConfirm = () => {
         if (eap.eap_type === EAP_TYPE_SIMPLIFIED) {
-            return eap.simplified_eap_details.find(({ id }) => latestId === id)?.version;
+            reviseSEAP(null);
         }
 
         if (eap.eap_type === EAP_TYPE_FULL) {
-            return eap.full_eap_details.find(({ id }) => latestId === id)?.version;
+            reviseFullEAP(null);
         }
+    };
 
-        return undefined;
-    }, [eap, latestId]);
+    let latestVersion: number | undefined;
+    if (eap.eap_type === EAP_TYPE_SIMPLIFIED) {
+        latestVersion = eap.simplified_eap_details.find(({ id }) => latestId === id)?.version;
+    } else if (eap.eap_type === EAP_TYPE_FULL) {
+        latestVersion = eap.full_eap_details.find(({ id }) => latestId === id)?.version;
+    }
 
     const isCreated = isDefined(latestId);
     const isLocked = isDefined(details) && !!details.data.is_locked;
 
-    const isLatestVersion = useMemo(() => {
-        if (eap.eap_type === EAP_TYPE_SIMPLIFIED) {
-            return eap.latest_simplified_eap === details?.data.id;
-        }
+    let isLatestVersion = false;
+    if (eap.eap_type === EAP_TYPE_SIMPLIFIED) {
+        isLatestVersion = eap.latest_simplified_eap === details?.data.id;
+    } else if (eap.eap_type === EAP_TYPE_FULL) {
+        isLatestVersion = eap.latest_full_eap === details?.data.id;
+    }
 
-        if (eap.eap_type === EAP_TYPE_FULL) {
-            return eap.latest_full_eap === details?.data.id;
-        }
+    const isInEditableStatus = eap.status === EAP_STATUS_UNDER_DEVELOPMENT
+        || eap.status === EAP_STATUS_NS_ADDRESSING_COMMENTS;
+    const isEditable = (!isCreated || isLatestVersion) && !isLocked && isInEditableStatus;
 
-        return false;
-    }, [eap, details]);
+    const isRevised = isLatestVersion
+        && isLocked
+        && eap.status === EAP_STATUS_NS_ADDRESSING_COMMENTS;
 
-    const isEditable = useMemo(() => {
-        if (isCreated && !isLatestVersion) {
-            return false;
-        }
-
-        if (isLocked) {
-            return false;
-        }
-
-        if (eap.status !== EAP_STATUS_UNDER_DEVELOPMENT
-            && eap.status !== EAP_STATUS_NS_ADDRESSING_COMMENTS) {
-            return false;
-        }
-
-        return true;
-    }, [isCreated, isLatestVersion, isLocked, eap]);
-
-    const isRevised = useMemo(() => {
-        if (!isLatestVersion) {
-            return false;
-        }
-        if (!isLocked) {
-            return false;
-        }
-        if (eap.status !== EAP_STATUS_NS_ADDRESSING_COMMENTS) {
-            return false;
-        }
-        return true;
-    }, [eap, isLocked, isLatestVersion]);
+    const isDevelopmentEnvironment = environment === 'development';
+    const version = details?.data.version;
+    const exportRoute = eap.eap_type === EAP_TYPE_FULL ? 'eapFullExport' : 'eapSimplifiedExport';
+    const showStartLinks = type === 'registration'
+        && isNotDefined(eap.eap_type)
+        && isNotDefined(details);
+    const fullEapFiles = details?.eapType === EAP_TYPE_FULL ? details.data : undefined;
+    const hasAdditionalFiles = isDefined(fullEapFiles?.theory_of_change_table_file_details)
+        || isDefined(fullEapFiles?.forecast_table_file_details);
 
     return (
-        <ListView layout="block">
-            {type === 'registration' && isNotDefined(eap.eap_type) && isNotDefined(details) && (
-                <ListView>
-                    <Link
-                        to="simplifiedEapForm"
-                        urlParams={{ eapId: eap.id }}
-                        styleVariant="outline"
-                        colorVariant="primary"
-                    >
-                        {strings.startSimplifiedEapLinkLabel}
-                    </Link>
-                    <Link
-                        to="fullEapForm"
-                        urlParams={{ eapId: eap.id }}
-                        styleVariant="outline"
-                        colorVariant="primary"
-                    >
-                        {strings.startFullEapLinkLabel}
-                    </Link>
-                </ListView>
-            )}
-            {type === 'development' && (
-                <>
-                    {details?.eapType === EAP_TYPE_FULL
-                        && (isDefined(details?.data.theory_of_change_table_file_details)
-                        || isDefined(details?.data.forecast_table_file_details))
-                        && (
-                            <Button
-                                name={undefined}
-                                onClick={setShowAdditionalFileModalTrue}
-                                colorVariant="text"
-                                styleVariant="transparent"
-                                before={<DownloadTwoLineIcon />}
-                                withoutPadding
-                            >
-                                {strings.additionalFilesButtonLabel}
-                            </Button>
-                        )}
-                    {isDefined(details?.data.version)
-                        && details.data.version > 1
-                        && (
+        <>
+            <TableActions
+                actions={(
+                    <>
+                        {showStartLinks && (
                             <>
-                                <Button
-                                    name
-                                    onClick={setShowExportModalTrue}
-                                    before={<DownloadTwoLineIcon />}
-                                    styleVariant="action"
+                                <Link
+                                    to="simplifiedEapForm"
+                                    urlParams={{ eapId: eap.id }}
+                                    variant="secondary"
                                 >
-                                    {resolveToString(
-                                        strings.exportWithChangesButtonLabel,
-                                        {
-                                            version: details.data.version,
-                                        },
-                                    )}
-                                </Button>
-                                {environment === 'development' && (
-                                    <>
-                                        {(eap.eap_type === EAP_TYPE_SIMPLIFIED && (
-                                            <Link
-                                                to="eapSimplifiedExport"
-                                                urlParams={{ eapId: eap.id }}
-                                                urlSearch={isDefined(details?.data.version)
-                                                    ? `version=${details.data.version}&diff=true`
-                                                    : 'diff=true'}
-                                                title={strings.previewExportLinkLabel}
-                                                before={<DocumentPdfLineIcon fontSize={18} />}
-                                            >
-                                                {resolveToString(
-                                                    strings.previewExportWithChangesButtonLabel,
-                                                    {
-                                                        version: details.data.version,
-                                                    },
-                                                )}
-                                            </Link>
-                                        ))}
-                                        {(eap.eap_type === EAP_TYPE_FULL && (
-                                            <Link
-                                                to="eapFullExport"
-                                                urlParams={{ eapId: eap.id }}
-                                                urlSearch={isDefined(details?.data.version)
-                                                    ? `version=${details.data.version}&diff=true`
-                                                    : 'diff=true'}
-                                                title={strings.previewExportLinkLabel}
-                                                before={<DocumentPdfLineIcon fontSize={18} />}
-                                            >
-                                                {resolveToString(
-                                                    strings.previewExportWithChangesButtonLabel,
-                                                    {
-                                                        version: details.data.version,
-                                                    },
-                                                )}
-                                            </Link>
-                                        ))}
-                                    </>
-                                )}
+                                    {strings.startSimplifiedEapLinkLabel}
+                                </Link>
+                                <Link
+                                    to="fullEapForm"
+                                    urlParams={{ eapId: eap.id }}
+                                    variant="secondary"
+                                >
+                                    {strings.startFullEapLinkLabel}
+                                </Link>
                             </>
                         )}
-                    {isDefined(details?.data?.review_checklist_file) && (
-                        <Link
-                            external
-                            href={details.data.review_checklist_file}
-                            before={<DownloadTwoLineIcon />}
+                        {type === 'development' && eap.eap_type === EAP_TYPE_SIMPLIFIED && (
+                            isEditable ? (
+                                <Link
+                                    to="simplifiedEapForm"
+                                    urlParams={{ eapId: eap.id }}
+                                    variant="secondary"
+                                >
+                                    {strings.editSimplifiedEapLinkLabel}
+                                </Link>
+                            ) : (
+                                <Link
+                                    to="simplifiedEapForm"
+                                    urlParams={{ eapId: eap.id }}
+                                    urlSearch={`version=${version}`}
+                                    state={{ mode: 'view' }}
+                                    variant="secondary"
+                                >
+                                    {strings.viewSimplifiedEapLinkLabel}
+                                </Link>
+                            )
+                        )}
+                        {type === 'development' && eap.eap_type === EAP_TYPE_FULL && (
+                            isEditable ? (
+                                <Link
+                                    to="fullEapForm"
+                                    urlParams={{ eapId: eap.id }}
+                                    variant="secondary"
+                                >
+                                    {strings.editFullEapLinkLabel}
+                                </Link>
+                            ) : (
+                                <Link
+                                    to="fullEapForm"
+                                    urlParams={{ eapId: eap.id }}
+                                    urlSearch={`version=${version}`}
+                                    variant="secondary"
+                                >
+                                    {strings.viewFullEapLinkLabel}
+                                </Link>
+                            )
+                        )}
+                        {type === 'validated' && eap.status === EAP_STATUS_TECHNICALLY_VALIDATED && (
+                            <BudgetFileInput
+                                eapId={eap.id}
+                                hasBudgetFile={isDefined(eap.validated_budget_file)}
+                                onBudgetFileUpload={onUpdate}
+                            />
+                        )}
+                    </>
+                )}
+            >
+                {type === 'development' && hasAdditionalFiles && (
+                    <MenuItem
+                        name={undefined}
+                        onClick={additionalFilesDialog.open}
+                        before={<DownloadTwoLineIcon />}
+                    >
+                        {strings.additionalFilesButtonLabel}
+                    </MenuItem>
+                )}
+                {type === 'development' && isDefined(version) && version > 1 && (
+                    <MenuItem
+                        name={{ diff: true, summary: false }}
+                        onClick={setExportOptions}
+                        before={<DownloadTwoLineIcon />}
+                    >
+                        {resolveToString(
+                            strings.exportWithChangesButtonLabel,
+                            { version },
+                        )}
+                    </MenuItem>
+                )}
+                {type === 'development'
+                    && isDefined(version)
+                    && version > 1
+                    && isDevelopmentEnvironment
+                    && isDefined(eap.eap_type)
+                    && (
+                        <MenuItem
+                            to={exportRoute}
+                            urlParams={{ eapId: eap.id }}
+                            urlSearch={`version=${version}&diff=true`}
+                            before={<DocumentPdfLineIcon />}
                         >
                             {resolveToString(
-                                strings.downloadReviewChecklistLinkLabel,
-                                {
-                                    version: details.data.version,
-                                },
+                                strings.previewExportWithChangesButtonLabel,
+                                { version },
                             )}
-                        </Link>
+                        </MenuItem>
                     )}
-                    {isDefined(details?.data?.updated_checklist_file_details?.file)
-                        && isDefined(details.data.version) && (
-                        <Link
-                            external
+                {type === 'development' && isDefined(details?.data.review_checklist_file) && (
+                    <MenuItem
+                        href={details.data.review_checklist_file}
+                        before={<DownloadTwoLineIcon />}
+                    >
+                        {resolveToString(
+                            strings.downloadReviewChecklistLinkLabel,
+                            { version },
+                        )}
+                    </MenuItem>
+                )}
+                {type === 'development'
+                    && isDefined(details?.data.updated_checklist_file_details?.file)
+                    && isDefined(version)
+                    && (
+                        <MenuItem
                             href={details.data.updated_checklist_file_details.file}
                             before={<DownloadTwoLineIcon />}
                         >
                             {resolveToString(
                                 strings.downloadUpdatedChecklistLinkLabel,
-                                {
-                                    version: details.data.version - 1,
-                                },
+                                { version: version - 1 },
                             )}
-                        </Link>
+                        </MenuItem>
                     )}
-                    {isDefined(details?.data.budget_file_details) && (
-                        <Link
-                            external
-                            href={details?.data.budget_file_details.file}
-                            before={<DownloadTwoLineIcon />}
-                        >
-                            {resolveToString(
-                                strings.downloadBudgetFileLabel,
-                                {
-                                    version: details.data.version,
-                                },
-                            )}
-                        </Link>
-                    )}
-                    {isRevised && (
-                        <ConfirmButton
-                            name={undefined}
-                            confirmMessage={strings.reviseEapMessage}
-                            confirmHeading={strings.reviseEapLabel}
-                            onConfirm={handleReviseClick}
-                            disabled={reviseFullEAPPending || reviseSEAPPending}
-                        >
-                            {strings.reviseEapLabel}
-                        </ConfirmButton>
-                    )}
-                    {eap.eap_type === EAP_TYPE_SIMPLIFIED && isEditable && (
-                        <Link
-                            to="simplifiedEapForm"
-                            urlParams={{ eapId: eap.id }}
-                            styleVariant="outline"
-                            colorVariant="primary"
-                        >
-                            {strings.editSimplifiedEapLinkLabel}
-                        </Link>
-                    )}
-                    {eap.eap_type === EAP_TYPE_SIMPLIFIED && !isEditable && (
-                        <Link
-                            to="simplifiedEapForm"
-                            urlParams={{ eapId: eap.id }}
-                            urlSearch={`version=${details?.data.version}`}
-                            styleVariant="outline"
-                            colorVariant="primary"
-                            state={{ mode: 'view' }}
-                        >
-                            {strings.viewSimplifiedEapLinkLabel}
-                        </Link>
-                    )}
-                    {eap.eap_type === EAP_TYPE_FULL && isEditable && (
-                        <Link
-                            to="fullEapForm"
-                            urlParams={{ eapId: eap.id }}
-                            styleVariant="outline"
-                            colorVariant="primary"
-                        >
-                            {strings.editFullEapLinkLabel}
-                        </Link>
-                    )}
-                    {eap.eap_type === EAP_TYPE_FULL && !isEditable && (
-                        <Link
-                            to="fullEapForm"
-                            urlParams={{ eapId: eap.id }}
-                            urlSearch={`version=${details?.data.version}`}
-                            styleVariant="outline"
-                            colorVariant="primary"
-                        >
-                            {strings.viewFullEapLinkLabel}
-                        </Link>
-                    )}
-                </>
-            )}
-            {type === 'validated' && (
-                <>
-                    {isDefined(eap.validated_budget_file) && (
-                        <Link
-                            external
-                            href={eap.validated_budget_file}
-                            before={<DownloadTwoLineIcon />}
-                        >
-                            {strings.downloadValidatedBudgetLinkLabel}
-                        </Link>
-                    )}
-                    {isDefined(eap.final_review_checklist_file) && (
-                        <Link
-                            external
-                            href={eap.final_review_checklist_file}
-                            before={<DownloadTwoLineIcon />}
-                        >
-                            {strings.downloadFinalReviewChecklistLinkLabel}
-                        </Link>
-                    )}
-                    {eap.status === EAP_STATUS_TECHNICALLY_VALIDATED && (
-                        <BudgetFileInput
-                            eapId={eap.id}
-                            hasBudgetFile={isDefined(eap.validated_budget_file)}
-                            onBudgetFileUpload={onUpdate}
-                        />
-                    )}
-                </>
-            )}
-            {type === 'approved' && eap.status >= EAP_STATUS_APPROVED && (
-                <ListView
-                    layout="block"
-                    spacing="sm"
-                >
-                    <Button
-                        name={false}
-                        onClick={setShowExportModalTrue}
+                {type === 'development' && isDefined(details?.data.budget_file_details) && (
+                    <MenuItem
+                        href={details.data.budget_file_details.file}
                         before={<DownloadTwoLineIcon />}
-                        styleVariant="action"
+                    >
+                        {resolveToString(
+                            strings.downloadBudgetFileLabel,
+                            { version },
+                        )}
+                    </MenuItem>
+                )}
+                {type === 'development' && isRevised && (
+                    <MenuItem
+                        name={undefined}
+                        onConfirm={handleReviseConfirm}
+                        confirmHeading={strings.reviseEapLabel}
+                        confirmMessage={strings.reviseEapMessage}
+                        disabled={reviseFullEAPPending || reviseSEAPPending}
+                        before={<RefreshLineIcon />}
+                    >
+                        {strings.reviseEapLabel}
+                    </MenuItem>
+                )}
+                {type === 'validated' && isDefined(eap.validated_budget_file) && (
+                    <MenuItem
+                        href={eap.validated_budget_file}
+                        before={<DownloadTwoLineIcon />}
+                    >
+                        {strings.downloadValidatedBudgetLinkLabel}
+                    </MenuItem>
+                )}
+                {type === 'validated' && isDefined(eap.final_review_checklist_file) && (
+                    <MenuItem
+                        href={eap.final_review_checklist_file}
+                        before={<DownloadTwoLineIcon />}
+                    >
+                        {strings.downloadFinalReviewChecklistLinkLabel}
+                    </MenuItem>
+                )}
+                {type === 'approved' && eap.status >= EAP_STATUS_APPROVED && (
+                    <MenuItem
+                        name={{ diff: false, summary: false }}
+                        onClick={setExportOptions}
+                        before={<DownloadTwoLineIcon />}
                     >
                         {strings.exportButtonLabel}
-                    </Button>
-                    {environment === 'development' && eap.eap_type === EAP_TYPE_SIMPLIFIED && isCreated && (
-                        <Link
-                            to="eapSimplifiedExport"
+                    </MenuItem>
+                )}
+                {type === 'approved'
+                    && eap.status >= EAP_STATUS_APPROVED
+                    && isDevelopmentEnvironment
+                    && isCreated
+                    && isDefined(eap.eap_type)
+                    && (
+                        <MenuItem
+                            to={exportRoute}
                             urlParams={{ eapId: eap.id }}
-                            urlSearch={isDefined(details?.data.version)
-                                ? `version=${details.data.version}`
-                                : undefined}
-                            title={strings.previewExportLinkLabel}
-                            before={<DocumentPdfLineIcon fontSize={18} />}
+                            urlSearch={isDefined(version) ? `version=${version}` : undefined}
+                            before={<DocumentPdfLineIcon />}
                         >
                             {strings.previewExportLinkLabel}
-                        </Link>
+                        </MenuItem>
                     )}
-                    {eap.eap_type === EAP_TYPE_FULL && (
-                        <>
-                            {environment === 'development' && isCreated && (
-                                <ListView layout="block">
-                                    <Link
-                                        to="eapFullExport"
-                                        urlParams={{ eapId: eap.id }}
-                                        urlSearch={isDefined(details?.data.version)
-                                            ? `version=${details.data.version}`
-                                            : undefined}
-                                        title={strings.previewExportLinkLabel}
-                                        before={<DocumentPdfLineIcon fontSize={18} />}
-                                    >
-                                        {strings.previewExportLinkLabel}
-                                    </Link>
-                                    <Link
-                                        to="eapSummaryExport"
-                                        urlParams={{ eapId: eap.id }}
-                                        urlSearch={isDefined(latestVersion)
-                                            ? `version=${latestVersion}`
-                                            : undefined}
-                                        title={strings.previewExportLinkLabel}
-                                        before={<DocumentPdfLineIcon fontSize={18} />}
-                                    >
-                                        {strings.previewSummaryExportLinkLabel}
-                                    </Link>
-                                </ListView>
-                            )}
-                            <Button
-                                name={false}
-                                onClick={setShowSummaryExportTrue}
-                                before={<DownloadTwoLineIcon />}
-                                styleVariant="action"
-                            >
-                                {strings.exportSummaryButtonLabel}
-                            </Button>
-                        </>
+                {type === 'approved'
+                    && eap.status >= EAP_STATUS_APPROVED
+                    && isDevelopmentEnvironment
+                    && isCreated
+                    && eap.eap_type === EAP_TYPE_FULL
+                    && (
+                        <MenuItem
+                            to="eapSummaryExport"
+                            urlParams={{ eapId: eap.id }}
+                            urlSearch={isDefined(latestVersion) ? `version=${latestVersion}` : undefined}
+                            before={<DocumentPdfLineIcon />}
+                        >
+                            {strings.previewSummaryExportLinkLabel}
+                        </MenuItem>
                     )}
-                </ListView>
-            )}
-            {showExportModal && isDefined(eap.eap_type) && (
+                {type === 'approved'
+                    && eap.status >= EAP_STATUS_APPROVED
+                    && eap.eap_type === EAP_TYPE_FULL
+                    && (
+                        <MenuItem
+                            name={{ diff: false, summary: true }}
+                            onClick={setExportOptions}
+                            before={<DownloadTwoLineIcon />}
+                        >
+                            {strings.exportSummaryButtonLabel}
+                        </MenuItem>
+                    )}
+            </TableActions>
+            {isDefined(exportOptions) && isDefined(eap.eap_type) && (
                 <EapExportModal
                     eapId={eap.id}
                     eapType={eap.eap_type}
-                    onClose={setShowExportModalFalse}
-                    version={type === 'approved'
-                        ? latestVersion
-                        : details?.data.version}
-                    diff={exportWithDiffView}
-                    summary={summaryExport}
+                    onClose={() => setExportOptions(undefined)}
+                    version={type === 'approved' ? latestVersion : version}
+                    diff={exportOptions.diff}
+                    summary={exportOptions.summary}
                 />
             )}
-            {showAdditionalFileModal && details?.eapType === EAP_TYPE_FULL && (
-                <Modal
+            {additionalFilesDialog.isOpen && isDefined(fullEapFiles) && (
+                <Dialog
                     heading={strings.additionalFilesButtonLabel}
-                    onClose={setShowAdditionalFileModalFalse}
+                    onClose={additionalFilesDialog.close}
                 >
-                    <ListView layout="block">
-                        {isDefined(details?.data.theory_of_change_table_file_details) && (
-                            <Link
-                                external
-                                href={details?.data.theory_of_change_table_file_details.file}
-                                before={<DownloadTwoLineIcon />}
-                            >
-                                {strings.theoryOfChangeTableLinkLabel}
-                            </Link>
-                        )}
-                        {isDefined(details?.data.forecast_table_file_details) && (
-                            <Link
-                                external
-                                href={details?.data.forecast_table_file_details.file}
-                                before={<DownloadTwoLineIcon />}
-                            >
-                                {strings.forecastTableLinkLabel}
-                            </Link>
-                        )}
-                    </ListView>
-                </Modal>
+                    {isDefined(fullEapFiles.theory_of_change_table_file_details) && (
+                        <Link
+                            href={fullEapFiles.theory_of_change_table_file_details.file}
+                            external
+                            before={<DownloadTwoLineIcon />}
+                        >
+                            {strings.theoryOfChangeTableLinkLabel}
+                        </Link>
+                    )}
+                    {isDefined(fullEapFiles.forecast_table_file_details) && (
+                        <Link
+                            href={fullEapFiles.forecast_table_file_details.file}
+                            external
+                            before={<DownloadTwoLineIcon />}
+                        >
+                            {strings.forecastTableLinkLabel}
+                        </Link>
+                    )}
+                </Dialog>
             )}
-        </ListView>
+        </>
     );
 }
 

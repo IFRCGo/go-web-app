@@ -1,5 +1,5 @@
-import { SelectInput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { SelectInput } from '@ifrc-go/ui/next';
 import { stringValueSelector } from '@ifrc-go/ui/utils';
 import { type EntriesAsList } from '@togglecorp/toggle-form';
 
@@ -34,6 +34,7 @@ function Filters(props: Props) {
     return (
         <SelectInput
             name="status"
+            ariaLabel={strings.filterStatusLabel}
             placeholder={strings.filterStatusPlaceholder}
             options={eapStatusTypeOptions}
             keySelector={typeOfEapStatusKeySelector}

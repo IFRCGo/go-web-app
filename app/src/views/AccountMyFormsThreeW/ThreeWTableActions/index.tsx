@@ -3,90 +3,46 @@ import {
     PencilFillIcon,
     ShareBoxLineIcon,
 } from '@ifrc-go/icons';
-import { TableActions } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { TableActions } from '@ifrc-go/ui/next';
 
-import DropdownMenuItem from '#components/DropdownMenuItem';
+import MenuItem from '#components/next/MenuItem';
 
 import i18n from './i18n.json';
 
-export type Props = ({
-    type: 'project';
-    projectId: number;
-    activityId?: never;
-} | {
-    type: 'activity';
+export interface Props {
     activityId: number;
-    projectId?: never;
-})
+}
 
 function ThreeWTableActions(props: Props) {
-    const {
-        type,
-        projectId,
-        activityId,
-    } = props;
+    const { activityId } = props;
 
     const strings = useTranslation(i18n);
 
-    if (type === 'activity') {
-        return (
-            <TableActions
-                extraActions={(
-                    <>
-                        <DropdownMenuItem
-                            type="link"
-                            to="threeWActivityDetail"
-                            urlParams={{ activityId }}
-                            before={<ShareBoxLineIcon />}
-                        >
-                            {strings.threeWViewDetails}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                            type="link"
-                            to="threeWActivityEdit"
-                            urlParams={{ activityId }}
-                            before={<PencilFillIcon />}
-                        >
-                            {strings.threeWEdit}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                            type="link"
-                            to="newThreeWActivity"
-                            state={{ activityId }}
-                            before={<CopyLineIcon />}
-                        >
-                            {strings.threeWDuplicate}
-                        </DropdownMenuItem>
-                    </>
-                )}
-            />
-        );
-    }
-
     return (
-        <TableActions
-            extraActions={(
-                <>
-                    <DropdownMenuItem
-                        type="link"
-                        to="threeWProjectDetail"
-                        urlParams={{ projectId }}
-                        before={<ShareBoxLineIcon />}
-                    >
-                        {strings.threeWViewDetails}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        type="link"
-                        to="threeWProjectEdit"
-                        urlParams={{ projectId }}
-                        before={<PencilFillIcon />}
-                    >
-                        {strings.threeWEdit}
-                    </DropdownMenuItem>
-                </>
-            )}
-        />
+        <TableActions>
+            <MenuItem
+                to="threeWActivityDetail"
+                urlParams={{ activityId }}
+                before={<ShareBoxLineIcon />}
+            >
+                {strings.threeWViewDetails}
+            </MenuItem>
+            <MenuItem
+                to="threeWActivityEdit"
+                urlParams={{ activityId }}
+                before={<PencilFillIcon />}
+            >
+                {strings.threeWEdit}
+            </MenuItem>
+            <MenuItem
+                to="newThreeWActivity"
+                state={{ activityId }}
+                before={<CopyLineIcon />}
+            >
+                {strings.threeWDuplicate}
+            </MenuItem>
+        </TableActions>
     );
 }
 
