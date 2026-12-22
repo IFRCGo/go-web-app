@@ -22,8 +22,8 @@ import {
     urlCondition,
 } from '@togglecorp/toggle-form';
 
-import indicatorSchema from '#components/domain/EapIndicatorInput/schema';
-import operationActivitySchema from '#components/domain/EapOperationActivityInput/schema';
+import indicatorSchema from '#components/next/domain/EapIndicatorInput/schema';
+import operationActivitySchema from '#components/next/domain/EapOperationActivityInput/schema';
 import { lengthSmallerOrEqualToCondition } from '#utils/common';
 import { positiveIntegerCondition } from '#utils/form';
 import { type GoApiBody } from '#utils/restRequest';

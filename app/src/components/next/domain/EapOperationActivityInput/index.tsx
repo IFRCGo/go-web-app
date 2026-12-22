@@ -20,7 +20,7 @@ import {
 import {
     type ActivityInputType,
     type OperationActivityFormFields,
-} from '#components/domain/EapOperationActivityInput/schema';
+} from '#components/next/domain/EapOperationActivityInput/schema';
 import { type components } from '#generated/types';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import {

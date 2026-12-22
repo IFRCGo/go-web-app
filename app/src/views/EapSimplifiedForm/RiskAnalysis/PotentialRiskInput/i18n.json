@@ -1,6 +1,7 @@
 {
     "namespace": "eapSimplifiedForm",
     "strings": {
+        "potentialRiskInputLabel": "Prioritised risk",
         "potentialRiskRemoveButtonTitle": "Remove prioritised risk"
     }
 }
