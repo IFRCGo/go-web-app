@@ -2,9 +2,11 @@
     "namespace": "countryProfileOverview",
     "strings": {
         "populationMapTitle": "Population Map",
-        "populationMapSource": "Source",
         "populationMapWorldBank": "The World Bank",
         "populationLegendLabel": "Population",
-        "populationPopupYearLabel": "Year"
+        "populationPopupYearLabel": "Year",
+        "populationRangeLabel": "{min}–{max}",
+        "populationMinimumLabel": "{min}+",
+        "populationMapEmptyMessage": "Population data is not available"
     }
 }

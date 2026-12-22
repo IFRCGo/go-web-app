@@ -1,5 +1,6 @@
+/* FIXME: the next library has no chart primitives; the lines are drawn on the v2 ChartContainer */
 .wildfire-chart {
-    height: 20rem;
+    height: var(--go-ui-height-chart-lg);
 
     .min-max-path {
         fill: var(--go-ui-color-gray-20);

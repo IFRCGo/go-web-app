@@ -1,8 +1,5 @@
-import {
-    ListView,
-    Modal,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Dialog } from '@ifrc-go/ui/next';
 
 import { type PartialLocalUnits } from '../LocalUnitsFormModal/schema';
 import LocalUnitView from '../LocalUnitView';
@@ -29,22 +26,18 @@ function LocalUnitViewModal(props: Props) {
     const strings = useTranslation(i18n);
 
     return (
-        <Modal
+        <Dialog
             heading={strings.confirmChangesModalHeading}
-            headerDescription={strings.confirmChangesContentQuestion}
-            withHeaderBorder
+            description={strings.confirmChangesContentQuestion}
             onClose={onClose}
             footerActions={footerActions}
-            withContentOverflow
         >
-            <ListView layout="block">
-                <LocalUnitView
-                    localUnitId={localUnitId}
-                    locallyChangedValue={locallyChangedValue}
-                />
-                {children}
-            </ListView>
-        </Modal>
+            <LocalUnitView
+                localUnitId={localUnitId}
+                locallyChangedValue={locallyChangedValue}
+            />
+            {children}
+        </Dialog>
     );
 }
 

@@ -7,11 +7,14 @@ import {
     ChartAxes,
     ChartContainer,
     ChartPoint,
-    Container,
-    TextOutput,
-    Tooltip,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    Section,
+    SourceDisplay,
+    Tooltip,
+} from '@ifrc-go/ui/next';
 import {
     getBounds,
     getPathData,
@@ -23,7 +26,7 @@ import {
     listToMap,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
 import useNumericChartData from '#hooks/useNumericChartData';
 import { DEFAULT_Y_AXIS_WIDTH_WITH_LABEL } from '#utils/constants';
 import { type CountryOutletContext } from '#utils/outletContext';
@@ -36,6 +39,8 @@ interface Props {
     selectedYear: number;
     setSelectedYear: React.Dispatch<React.SetStateAction<number>>;
     databankResponse: GoApiResponse<'/api/v2/country/{id}/databank/'> | undefined;
+    pending?: boolean;
+    errored?: boolean;
 }
 
 function NationalSocietyIncomeOverTime(props: Props) {
@@ -43,6 +48,8 @@ function NationalSocietyIncomeOverTime(props: Props) {
         databankResponse,
         selectedYear,
         setSelectedYear,
+        pending,
+        errored,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -104,14 +111,14 @@ function NationalSocietyIncomeOverTime(props: Props) {
     const tooltipSelector = useCallback(
         (year: number | string) => (
             <Tooltip
-                title={year}
+                heading={year}
                 description={(
-                    <TextOutput
+                    <DataDisplay
                         label={strings.nsIncomeOverTimeTooltipTotalLabel}
                         value={incomeByYear?.[Number(year)]?.value}
-                        suffix=" CHF"
+                        formatOptions={{ suffix: ' CHF' }}
                         valueType="number"
-                        strongValue
+                        variant="strong-value"
                     />
                 )}
             />
@@ -129,34 +136,26 @@ function NationalSocietyIncomeOverTime(props: Props) {
     );
 
     return (
-        <Container
-            pending={false}
-            filtered={false}
-            errored={false}
+        <Section
+            pending={pending}
+            errored={errored}
             empty={isNotDefined(annualIncome) || annualIncome.length === 0}
-            className={styles.nationalSocietyIncomeOverTime}
             heading={strings.nsIncomeOverTimeHeading}
-            withHeaderBorder
             footerActions={isDefined(countryResponse?.fdrs)
-                && isDefined(countryResponse.society_name) && (
-                <TextOutput
-                    label={strings.sourceLabel}
-                    value={(
+                && isDefined(countryResponse.society_name) ? (
+                    <SourceDisplay>
                         <Link
-                            styleVariant="action"
                             href={`https://data.ifrc.org/fdrs/national-society/${countryResponse.fdrs}`}
                             external
-                            withUnderline
-                            withLinkIcon
+                            variant="underline"
                         >
                             {resolveToString(
                                 strings.sourceFDRSLabel,
                                 { nationalSociety: countryResponse.society_name },
                             )}
                         </Link>
-                    )}
-                />
-            )}
+                    </SourceDisplay>
+                ) : undefined}
         >
             <ChartContainer
                 className={styles.chartContainer}
@@ -183,7 +182,7 @@ function NationalSocietyIncomeOverTime(props: Props) {
                     onClick={handlePointClick}
                 />
             </ChartContainer>
-        </Container>
+        </Section>
     );
 }
 

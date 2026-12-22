@@ -3,7 +3,9 @@
     "strings": {
         "riskPageTitle": "IFRC GO - Risk Watch",
         "riskPageHeading": "Global Risk Watch",
+        "riskPageDescription": "The global risk overview presents information about the magnitude of risks per country, per month based on historical events and risk analysis.",
         "imminentTabLabel": "Imminent",
-        "seasonalTabLabel": "Seasonal"
+        "seasonalTabLabel": "Seasonal",
+        "riskWatchNavigationLabel": "Risk Watch sections"
     }
 }

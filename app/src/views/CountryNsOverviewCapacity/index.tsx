@@ -1,22 +1,22 @@
 import { useOutletContext } from 'react-router-dom';
-import {
-    Container,
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    formatDate,
-    resolveToString,
-} from '@ifrc-go/ui/utils';
+    Card,
+    DataDisplay,
+    DataDisplayList,
+    LastUpdated,
+    Section,
+    TabPage,
+} from '@ifrc-go/ui/next';
+import { resolveToString } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     isNotDefined,
     isTruthyString,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
-import TabPage from '#components/TabPage';
+import Link from '#components/next/Link';
+import WikiLink from '#components/next/WikiLink';
 import { type CountryOutletContext } from '#utils/outletContext';
 import { useRequest } from '#utils/restRequest';
 
@@ -47,55 +47,48 @@ export function Component() {
         && countryPerProcessStatusResponse.results.length > 0;
 
     return (
-        <TabPage
-            wikiLinkPathName="user_guide/Country_Pages#capacity"
-        >
-            <Container
-                headerActions={(
+        <TabPage actions={<WikiLink pathName="user_guide/Country_Pages#capacity" />}>
+            <Section
+                description={strings.nSOverviewCapacityDescription}
+                withCenteredHeader
+                actions={(
                     <Link
                         href="https://www.ifrc.org/evaluations/"
                         external
-                        withLinkIcon
-                        colorVariant="primary"
-                        styleVariant="outline"
+                        variant="primary"
                     >
                         {strings.nsOverviewCapacityLink}
                     </Link>
                 )}
-                headerDescription={strings.nSOverviewCapacityDescription}
-                withCenteredHeaderDescription
-                spacing="xl"
-            >
-                {null}
-            </Container>
+            />
             {/* Data is currently under review, it will be include in the next version */}
             {/* Hide this section */}
             {/* {countryResponse?.region === REGION_ASIA && (
                 <CountryNsOrganisationalCapacity />
             )} */}
             <CountryNsCapacityStrengthening />
-            <Container
+            <Section
                 heading={strings.nsPreparednessHeading}
-                headerDescription={strings.nsPreparednessDescription}
-                withHeaderBorder
+                description={strings.nsPreparednessDescription}
                 pending={countryPerProcessStatusPending}
-                headerActions={(
+                empty={!hasPer}
+                actions={(
                     <Link
                         to="newPerOverviewForm"
-                        colorVariant="primary"
-                        styleVariant="filled"
+                        variant="text"
+                        withLinkIcon
                     >
                         {strings.perStartPerProcess}
                     </Link>
                 )}
                 footerActions={(
-                    <TextOutput
+                    <DataDisplay
                         label={strings.moreDetails}
+                        variant="plain"
                         value={(
                             <Link
-                                styleVariant="action"
                                 to="preparednessLayout"
-                                withUnderline
+                                variant="underline"
                                 withLinkIcon
                             >
                                 {strings.perGlobalSummary}
@@ -103,86 +96,78 @@ export function Component() {
                         )}
                     />
                 )}
-                empty={!hasPer}
+                layout="grid"
+                layoutOptions={{
+                    numPreferredColumns: 3,
+                    minColumnSize: 'lg',
+                }}
             >
-                <ListView
-                    layout="grid"
-                    numPreferredGridColumns={3}
-                    minGridColumnSize="20rem"
-                >
-                    {countryPerProcessStatusResponse?.results?.map(
-                        (perProcess) => (
-                            <Container
-                                key={perProcess.id}
-                                heading={resolveToString(
-                                    strings.perCycleHeading,
-                                    {
-                                        cycle: perProcess.assessment_number,
-                                        countryName: perProcess.country_details.name,
-                                    },
-                                )}
-                                headingLevel={4}
-                                headerDescription={resolveToString(
-                                    strings.perCycleHeadingDescription,
-                                    { updatedDate: formatDate(perProcess.updated_at) },
-                                )}
-                                withHeaderBorder
-                                headerActions={(
-                                    <Link
-                                        to="countryPreparedness"
-                                        urlParams={{
-                                            countryId,
-                                            perId: perProcess.id,
-                                        }}
-                                        styleVariant="outline"
-                                        colorVariant="primary"
-                                    >
-                                        {strings.perViewLink}
-                                    </Link>
-                                )}
-                                footer={(
-                                    <ListView
-                                        layout="block"
-                                        withSpacingOpticalCorrection
-                                        spacing="sm"
-                                    >
-                                        <TextOutput
-                                            label={strings.perTypeOfAssessmentLabel}
-                                            value={perProcess.type_of_assessment_details?.name}
-                                        />
-                                        <TextOutput
-                                            label={strings.perFocalPointLabel}
-                                            value={[perProcess.ns_focal_point_name, perProcess.ns_focal_point_email].filter(isTruthyString).join(', ')}
-                                        />
-                                    </ListView>
-                                )}
-                                withFooterBorder
-                                withPadding
-                                withBackground
-                                withShadow
-                            >
-                                <ListView
-                                    layout="grid"
-                                    minGridColumnSize="6rem"
+                {countryPerProcessStatusResponse?.results?.map(
+                    (perProcess) => (
+                        <Card
+                            key={perProcess.id}
+                            heading={resolveToString(
+                                strings.perCycleHeading,
+                                {
+                                    cycle: perProcess.assessment_number,
+                                    countryName: perProcess.country_details.name,
+                                },
+                            )}
+                            description={<LastUpdated date={perProcess.updated_at} />}
+                            withCompactHeading
+                            actions={(
+                                <Link
+                                    to="countryPreparedness"
+                                    urlParams={{
+                                        countryId,
+                                        perId: perProcess.id,
+                                    }}
+                                    variant="secondary"
                                 >
-                                    <TextOutput
-                                        value={perProcess.phase_display}
-                                        description={strings.perPhaseLabel}
-                                        withBlockLayout
-                                        strongValue
+                                    {strings.perViewLink}
+                                </Link>
+                            )}
+                            footer={(
+                                <DataDisplayList variant="strong-value">
+                                    <DataDisplay
+                                        label={strings.perTypeOfAssessmentLabel}
+                                        value={perProcess.type_of_assessment_details?.name}
+                                        valueType="text"
+                                        layout="block"
                                     />
-                                    <TextOutput
-                                        value={perProcess.date_of_assessment}
-                                        description={strings.perAssessmentDateLabel}
-                                        withBlockLayout
-                                        strongValue
+                                    <DataDisplay
+                                        label={strings.perFocalPointLabel}
+                                        value={[
+                                            perProcess.ns_focal_point_name,
+                                            perProcess.ns_focal_point_email,
+                                        ].filter(isTruthyString).join(', ')}
+                                        valueType="text"
+                                        layout="block"
                                     />
-                                </ListView>
-                            </Container>
-                        ),
-                    )}
-                </ListView>
-            </Container>
+                                </DataDisplayList>
+                            )}
+                            withSeparatedFooter
+                            layout="grid"
+                            layoutOptions={{ minColumnSize: 'xs' }}
+                        >
+                            <DataDisplay
+                                value={perProcess.phase_display}
+                                valueType="text"
+                                description={strings.perPhaseLabel}
+                                layout="block"
+                                variant="strong-value"
+                            />
+                            <DataDisplay
+                                value={perProcess.date_of_assessment}
+                                valueType="text"
+                                description={strings.perAssessmentDateLabel}
+                                layout="block"
+                                variant="strong-value"
+                            />
+                        </Card>
+                    ),
+                )}
+            </Section>
         </TabPage>
     );
 }

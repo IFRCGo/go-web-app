@@ -1,8 +1,10 @@
-import {
-    Container,
-    KeyFigure,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Card,
+    DateDisplay,
+    ListView,
+    Text,
+} from '@ifrc-go/ui/next';
 
 import { type CountryOutletContext } from '#utils/outletContext';
 
@@ -22,29 +24,31 @@ function OCACListItem(props: Props) {
     const strings = useTranslation(i18n);
 
     return (
-        <Container
-            empty={false}
-            errored={false}
-            filtered={false}
-            pending={false}
+        <Card
             heading={
                 `${capacity.assessment_type_display.toUpperCase()}
                 ${strings.capacityListItemAssessment}`
             }
-            headingLevel={4}
-            withPadding
-            withBackground
-            withShadow
         >
-            <KeyFigure
-                value={capacity.submission_date}
-                valueType="date"
-                valueOptions={{
-                    format: 'MMM yyyy',
-                }}
-                label={strings.capacityListItemDateOfAssessment}
-            />
-        </Container>
+            {/* NOTE: KeyFigure only shows numbers, so the date is laid out like one */}
+            <ListView
+                layout="block"
+                spacing="4xs"
+            >
+                <Text
+                    textSize="3xl"
+                    variant="strong"
+                >
+                    <DateDisplay
+                        value={capacity.submission_date}
+                        format="MMM yyyy"
+                    />
+                </Text>
+                <Text textSize="sm">
+                    {strings.capacityListItemDateOfAssessment}
+                </Text>
+            </ListView>
+        </Card>
     );
 }
 

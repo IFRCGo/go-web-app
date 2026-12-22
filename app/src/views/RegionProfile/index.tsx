@@ -1,13 +1,15 @@
 import { useOutletContext } from 'react-router-dom';
 import { RedCrossNationalSocietyIcon } from '@ifrc-go/icons';
-import {
-    Container,
-    Description,
-    HtmlOutput,
-    KeyFigureView,
-    ListView,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Card,
+    Description,
+    HtmlDisplay,
+    KeyFigureCard,
+    ListView,
+    Section,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     DEFAULT_INVALID_TEXT,
     resolveToString,
@@ -18,8 +20,7 @@ import {
     isValidEmail,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
-import TabPage from '#components/TabPage';
+import Link from '#components/next/Link';
 import { type RegionOutletContext } from '#utils/outletContext';
 
 import i18n from './i18n.json';
@@ -30,123 +31,98 @@ export function Component() {
     const { regionResponse } = useOutletContext<RegionOutletContext>();
 
     return (
-        <TabPage>
+        <ListView
+            layout="block"
+            spacing="3xl"
+        >
             <ListView
                 layout="grid"
-                numPreferredGridColumns={3}
+                layoutOptions={{ numPreferredColumns: 3 }}
             >
-                <KeyFigureView
+                <KeyFigureCard
                     icon={<RedCrossNationalSocietyIcon />}
                     value={Number(regionResponse?.national_society_count)}
-                    valueOptions={{ compact: true }}
-                    valueType="number"
-                    size="lg"
+                    format="compact"
                     label={(
                         <ListView
                             layout="block"
-                            withSpacingOpticalCorrection
-                            spacing="sm"
+                            spacing="2xs"
                         >
-                            <div>
-                                {resolveToString(
-                                    strings.regionalProfileNationalSocietyTitle,
-                                    {
-                                        regionName: regionResponse?.region_name
-                                            ?? DEFAULT_INVALID_TEXT,
-                                    },
-                                )}
-                            </div>
-                            <Description withLightText>
+                            {resolveToString(
+                                strings.regionalProfileNationalSocietyTitle,
+                                {
+                                    regionName: regionResponse?.region_name
+                                        ?? DEFAULT_INVALID_TEXT,
+                                },
+                            )}
+                            <Description variant="light">
                                 {strings.regionalProfileSource}
                             </Description>
                         </ListView>
                     )}
-                    withShadow
                 />
             </ListView>
             {regionResponse?.profile_snippets.filter(
                 ({ snippet }) => isTruthyString(snippet),
             ).map((profileSnippet) => (
-                <Container
+                <Section
                     key={profileSnippet.id}
                     heading={profileSnippet.title}
-                    withHeaderBorder
                 >
-                    <HtmlOutput
-                        value={profileSnippet.snippet}
-                        key={profileSnippet.id}
-                    />
-                </Container>
+                    <HtmlDisplay value={profileSnippet.snippet} />
+                </Section>
             ))}
-            {regionResponse?.links && regionResponse?.links.length > 0 && (
-                <Container
+            {regionResponse?.links && regionResponse.links.length > 0 && (
+                <Section
                     heading={strings.regionalProfileAdditionalLinks}
-                    withHeaderBorder
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 2 }}
                 >
-                    <ListView
-                        layout="grid"
-                        numPreferredGridColumns={2}
-                        withSpacingOpticalCorrection
-                        spacing="sm"
-                    >
-                        {regionResponse?.links.map((link) => (
-                            <Link
-                                key={link.id}
-                                href={link.url}
-                                external
-                                withLinkIcon
-                            >
-                                {link.title}
-                            </Link>
-                        ))}
-                    </ListView>
-                </Container>
+                    {regionResponse.links.map((link) => (
+                        <Link
+                            key={link.id}
+                            href={link.url}
+                            external
+                            withLinkIcon
+                        >
+                            {link.title}
+                        </Link>
+                    ))}
+                </Section>
             )}
-            {regionResponse?.contacts && regionResponse?.contacts.length > 0 && (
-                <Container
+            {regionResponse?.contacts && regionResponse.contacts.length > 0 && (
+                <Section
                     heading={strings.regionProfileContacts}
-                    withHeaderBorder
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 4 }}
                 >
-                    <ListView
-                        layout="grid"
-                        numPreferredGridColumns={4}
-                    >
-                        {regionResponse.contacts.map((contact) => (
-                            <Container
-                                key={contact.id}
-                                heading={contact.name}
-                                headingLevel={5}
-                                headerDescription={contact.title}
-                                withBackground
-                                withShadow
-                                withPadding
-                            >
-                                <ListView
-                                    layout="block"
-                                    spacing="sm"
-                                    withSpacingOpticalCorrection
+                    {regionResponse.contacts.map((contact) => (
+                        <Card
+                            key={contact.id}
+                            heading={contact.name}
+                            withCompactHeading
+                            description={contact.title}
+                        >
+                            {isDefined(contact.ctype) && (
+                                <Text>{contact.ctype}</Text>
+                            )}
+                            {isValidEmail(contact.email) ? (
+                                <Link
+                                    href={`mailto:${contact.email}`}
+                                    external
+                                    withLinkIcon
+                                    withEllipsis
                                 >
-                                    {isDefined(contact.ctype) && (
-                                        <div>{contact.ctype}</div>
-                                    )}
-                                    {isValidEmail(contact.email) ? (
-                                        <Link
-                                            href={`mailto:${contact.email}`}
-                                            external
-                                            withLinkIcon
-                                        >
-                                            {contact.email}
-                                        </Link>
-                                    ) : (
-                                        <div>{contact.email}</div>
-                                    )}
-                                </ListView>
-                            </Container>
-                        ))}
-                    </ListView>
-                </Container>
+                                    {contact.email}
+                                </Link>
+                            ) : (
+                                <Text>{contact.email}</Text>
+                            )}
+                        </Card>
+                    ))}
+                </Section>
             )}
-        </TabPage>
+        </ListView>
     );
 }
 

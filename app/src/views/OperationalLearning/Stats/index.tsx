@@ -3,17 +3,18 @@ import {
     useMemo,
     useState,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BarChart,
+    Card,
     ColorPreview,
-    Container,
-    KeyFigureView,
-    LegendItem,
+    DataDisplay,
+    KeyFigureCard,
+    Legend,
     ListView,
-    TextOutput,
+    Section,
     TimeSeriesChart,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     getDatesSeparatedByYear,
     getFormattedDateKey,
@@ -34,7 +35,6 @@ import {
 import OperationalLearningMap from './OperationalLearningMap';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type OpsLearningQuery = GoApiUrlQuery<'/api/v2/ops-learning/'>;
 type OpsLearningSummaryResponse = GoApiResponse<'/api/v2/ops-learning/stats/'>;
@@ -62,12 +62,15 @@ const dataKeys: SourceType[] = [
     'emergencyAppeal',
     'others',
 ];
-const dataKeyToClassNameMap: Record<SourceType, string | undefined> = {
-    dref: styles.dref,
-    emergencyAppeal: styles.emergencyAppeal,
-    others: styles.others,
+const sourceTypeToColorMap: Record<SourceType, string> = {
+    dref: 'var(--go-ui-color-primary-blue)',
+    emergencyAppeal: 'var(--go-ui-color-primary-red)',
+    others: 'var(--go-ui-color-blue-20)',
 };
-const sourceClassNameSelector = (dataKey: SourceType) => dataKeyToClassNameMap[dataKey] ?? '';
+const sourceColorSelector = (dataKey: SourceType) => sourceTypeToColorMap[dataKey];
+const sourceTypeKeySelector = (option: SourceTypeOption) => option.key;
+const sourceTypeLabelSelector = (option: SourceTypeOption) => option.label;
+const sourceTypeColorSelector = (option: SourceTypeOption) => option.color;
 const xAxisFormatter = (date: Date) => date.toLocaleString(
     navigator.language,
     { year: 'numeric' },
@@ -156,184 +159,143 @@ function Stats(props: Props) {
         [sourcesOverTimeData],
     );
 
-    const sourceTypeOptions: SourceTypeOption[] = useMemo(() => ([
+    const sourceTypeOptions: SourceTypeOption[] = [
         {
             key: 'dref',
             label: strings.sourceDREF,
-            color: 'var(--color-source-dref)',
+            color: sourceTypeToColorMap.dref,
         },
         {
             key: 'emergencyAppeal',
             label: strings.sourceEmergencyAppeal,
-            color: 'var(--color-source-emergency-appeal)',
+            color: sourceTypeToColorMap.emergencyAppeal,
         },
         {
             key: 'others',
             label: strings.sourceOthers,
-            color: 'var(--color-source-others)',
+            color: sourceTypeToColorMap.others,
         },
-    ]), [
-        strings.sourceDREF,
-        strings.sourceEmergencyAppeal,
-        strings.sourceOthers,
-    ]);
+    ];
 
-    const activePointData = isDefined(activePointKey)
-        ? sourcesOverTimeData?.[activePointKey] : undefined;
+    // NOTE: the latest year shows until another one is picked
+    const latestDate = dateList[dateList.length - 1];
+    const selectedPointKey = activePointKey
+        ?? (isDefined(latestDate) ? getFormattedDateKey(latestDate) : undefined);
+    const selectedDate = dateList.find((date) => getFormattedDateKey(date) === selectedPointKey);
+    const selectedPointData = isDefined(selectedPointKey)
+        ? sourcesOverTimeData?.[selectedPointKey] : undefined;
 
     return (
-        <Container pending={learningStatsPending}>
+        <Section pending={learningStatsPending}>
             <ListView
-                layout="block"
-                spacing="lg"
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 4 }}
+            >
+                <KeyFigureCard
+                    value={learningStatsResponse?.operations_included}
+                    label={strings.operationsIncluded}
+                />
+                <KeyFigureCard
+                    value={learningStatsResponse?.sources_used}
+                    label={strings.sourcesUsed}
+                />
+                <KeyFigureCard
+                    value={learningStatsResponse?.learning_extracts}
+                    label={strings.learningExtract}
+                />
+                <KeyFigureCard
+                    value={learningStatsResponse?.sectors_covered}
+                    label={strings.sectorsCovered}
+                />
+            </ListView>
+            <ListView
+                layout="grid"
+                layoutOptions={{ sidebar: { position: 'end', size: 'lg' } }}
+            >
+                <OperationalLearningMap
+                    learningByCountry={learningStatsResponse?.learning_by_country}
+                />
+                <ListView layout="block">
+                    <Card
+                        heading={strings.learningBySector}
+                        pending={learningStatsPending}
+                        empty={isNotDefined(learningStatsResponse?.learning_by_sector)
+                            || learningStatsResponse.learning_by_sector.length === 0}
+                    >
+                        <BarChart
+                            ariaLabel={strings.learningBySector}
+                            data={learningStatsResponse?.learning_by_sector}
+                            keySelector={sectorKeySelector}
+                            valueSelector={sectorValueSelector}
+                            labelSelector={sectorLabelSelector}
+                        />
+                    </Card>
+                    <Card
+                        heading={strings.learningByRegions}
+                        pending={learningStatsPending}
+                        empty={isNotDefined(learningStatsResponse?.learning_by_region)
+                            || learningStatsResponse?.learning_by_region.length === 0}
+                    >
+                        <BarChart
+                            ariaLabel={strings.learningByRegions}
+                            data={learningStatsResponse?.learning_by_region}
+                            keySelector={regionKeySelector}
+                            valueSelector={regionValueSelector}
+                            labelSelector={regionLabelSelector}
+                        />
+                    </Card>
+                </ListView>
+            </ListView>
+            <Card
+                heading={strings.sourcesOverTime}
+                pending={learningStatsPending}
+                empty={dateList.length === 0}
+                footer={(
+                    <Legend
+                        layout="inline"
+                        label={strings.sourcesTypeLegendLabel}
+                        items={sourceTypeOptions}
+                        keySelector={sourceTypeKeySelector}
+                        labelSelector={sourceTypeLabelSelector}
+                        colorSelector={sourceTypeColorSelector}
+                    />
+                )}
             >
                 <ListView
                     layout="grid"
-                    numPreferredGridColumns={4}
+                    layoutOptions={{ sidebar: { position: 'end', size: 'md' } }}
                 >
-                    <KeyFigureView
-                        value={learningStatsResponse?.operations_included}
-                        valueType="number"
-                        label={strings.operationsIncluded}
-                        withShadow
+                    <TimeSeriesChart
+                        ariaLabel={strings.sourcesOverTime}
+                        timePoints={dateList}
+                        dataKeys={dataKeys}
+                        valueSelector={sourcesOverTimeValueSelector}
+                        colorSelector={sourceColorSelector}
+                        activePointKey={selectedPointKey}
+                        onTimePointClick={setActivePointKey}
+                        xAxisFormatter={xAxisFormatter}
                     />
-                    <KeyFigureView
-                        value={learningStatsResponse?.sources_used}
-                        valueType="number"
-                        label={strings.sourcesUsed}
-                        withShadow
-                    />
-                    <KeyFigureView
-                        value={learningStatsResponse?.learning_extracts}
-                        valueType="number"
-                        label={strings.learningExtract}
-                        withShadow
-                    />
-                    <KeyFigureView
-                        value={learningStatsResponse?.sectors_covered}
-                        valueType="number"
-                        label={strings.sectorsCovered}
-                        withShadow
-                    />
-                </ListView>
-                <ListView
-                    layout="grid"
-                    withSidebar
-                >
-                    <OperationalLearningMap
-                        learningByCountry={learningStatsResponse?.learning_by_country}
-                    />
-                    <ListView layout="block">
-                        <Container
-                            heading={strings.learningBySector}
-                            withHeaderBorder
-                            pending={learningStatsPending}
-                            empty={isNotDefined(learningStatsResponse?.learning_by_sector)
-                                || learningStatsResponse.learning_by_sector.length === 0}
-                            withPadding
-                            withShadow
-                            withBackground
+                    {/* NOTE: the selected year's sources, as in the home appeals chart */}
+                    {isDefined(selectedDate) && (
+                        <Section
+                            surface="contrast"
+                            heading={selectedDate.getFullYear()}
                         >
-                            <BarChart
-                                data={learningStatsResponse?.learning_by_sector}
-                                keySelector={sectorKeySelector}
-                                valueSelector={sectorValueSelector}
-                                labelSelector={sectorLabelSelector}
-                            />
-                        </Container>
-                        <Container
-                            heading={strings.learningByRegions}
-                            withHeaderBorder
-                            pending={learningStatsPending}
-                            empty={isNotDefined(learningStatsResponse?.learning_by_region)
-                                || learningStatsResponse?.learning_by_region.length === 0}
-                            withPadding
-                            withShadow
-                            withBackground
-                        >
-                            <BarChart
-                                data={learningStatsResponse?.learning_by_region}
-                                keySelector={regionKeySelector}
-                                valueSelector={regionValueSelector}
-                                labelSelector={regionLabelSelector}
-                            />
-                        </Container>
-                        <Container
-                            heading={strings.sourcesOverTime}
-                            withHeaderBorder
-                            pending={learningStatsPending}
-                            empty={dateList.length === 0}
-                            withPadding
-                            withShadow
-                            withBackground
-                            footer={isDefined(activePointKey) ? (
-                                <ListView
-                                    withWrap
-                                    spacing="sm"
-                                    withSpacingOpticalCorrection
-                                >
-                                    <TextOutput
-                                        value={activePointKey}
-                                        valueType="date"
-                                        format="yyyy"
-                                        strongValue
-                                    />
-                                    <TextOutput
-                                        icon={<ColorPreview value="var(--color-source-dref)" />}
-                                        label={strings.sourceDREF}
-                                        value={activePointData?.dref}
-                                        valueType="number"
-                                    />
-                                    <TextOutput
-                                        icon={<ColorPreview value="var(--color-source-emergency-appeal)" />}
-                                        label={strings.sourceEmergencyAppeal}
-                                        value={activePointData?.emergencyAppeal}
-                                        valueType="number"
-                                    />
-                                    <TextOutput
-                                        icon={<ColorPreview value="var(--color-source-emergency-appeal)" />}
-                                        label={strings.sourceOthers}
-                                        value={activePointData?.others}
-                                        valueType="number"
-                                    />
-                                </ListView>
-                            ) : (
-                                <TextOutput
-                                    label={strings.sourcesTypeLegendLabel}
-                                    value={(
-                                        <ListView
-                                            withWrap
-                                            spacing="sm"
-                                            withSpacingOpticalCorrection
-                                        >
-                                            {sourceTypeOptions.map((source) => (
-                                                <LegendItem
-                                                    key={source.key}
-                                                    label={source.label}
-                                                    color={source.color}
-                                                />
-                                            ))}
-                                        </ListView>
-                                    )}
+                            {sourceTypeOptions.map((source) => (
+                                <DataDisplay
+                                    key={source.key}
+                                    icon={<ColorPreview value={source.color} />}
+                                    label={source.label}
+                                    value={selectedPointData?.[source.key] ?? 0}
+                                    valueType="number"
+                                    variant="strong-value"
                                 />
-                            )}
-                        >
-                            <TimeSeriesChart
-                                className={styles.timeSeriesChart}
-                                xAxisTickClassName={styles.xAxisTick}
-                                timePoints={dateList}
-                                dataKeys={dataKeys}
-                                valueSelector={sourcesOverTimeValueSelector}
-                                classNameSelector={sourceClassNameSelector}
-                                activePointKey={activePointKey}
-                                onTimePointClick={setActivePointKey}
-                                xAxisFormatter={xAxisFormatter}
-                            />
-                        </Container>
-                    </ListView>
+                            ))}
+                        </Section>
+                    )}
                 </ListView>
-            </ListView>
-        </Container>
+            </Card>
+        </Section>
     );
 }
 

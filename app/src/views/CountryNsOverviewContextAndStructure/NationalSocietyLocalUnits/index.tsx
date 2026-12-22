@@ -11,25 +11,22 @@ import {
     UploadLineIcon,
 } from '@ifrc-go/icons';
 import {
-    Button,
-    Container,
-    DropdownMenu,
-    InlineLayout,
-    Tab,
-    TabList,
-    TabPanel,
-    Tabs,
-} from '@ifrc-go/ui';
-import {
     useBooleanState,
     useTranslation,
 } from '@ifrc-go/ui/hooks';
 import {
-    _cs,
-    isDefined,
-} from '@togglecorp/fujs';
+    Button,
+    FilterBar,
+    Menu,
+    Section,
+    Tab,
+    TabList,
+    TabPanel,
+    Tabs,
+} from '@ifrc-go/ui/next';
+import { isDefined } from '@togglecorp/fujs';
 
-import DropdownMenuItem from '#components/DropdownMenuItem';
+import MenuItem from '#components/next/MenuItem';
 import useAuth from '#hooks/domain/useAuth';
 import usePermissions from '#hooks/domain/usePermissions';
 import useFilterState from '#hooks/useFilterState';
@@ -46,17 +43,8 @@ import LocalUnitsMap from './LocalUnitsMap';
 import LocalUnitsTable from './LocalUnitsTable';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
-interface Props {
-    className?: string;
-}
-
-function NationalSocietyLocalUnits(props: Props) {
-    const {
-        className,
-    } = props;
-
+function NationalSocietyLocalUnits() {
     const [activeTab, setActiveTab] = useState<'map' | 'table'>('map');
     const { isAuthenticated } = useAuth();
     const { countryResponse } = useOutletContext<CountryOutletContext>();
@@ -144,17 +132,11 @@ function NationalSocietyLocalUnits(props: Props) {
         <Tabs
             onChange={handleTabChanges}
             value={activeTab}
-            styleVariant="nav"
+            variant="view"
         >
-            <Container
-                pending={false}
-                errored={false}
-                empty={false}
-                filtered={false}
-                className={_cs(styles.nationalSocietyLocalUnits, className)}
+            <Section
                 heading={strings.localUnitsTitle}
-                withHeaderBorder
-                headerActions={isAuthenticated && (
+                actions={isAuthenticated ? (
                     <>
                         <Button
                             name={undefined}
@@ -163,74 +145,69 @@ function NationalSocietyLocalUnits(props: Props) {
                             {strings.addLocalUnitLabel}
                         </Button>
                         {canSeeMoreOptions && (
-                            <DropdownMenu
-                                withoutDropdownIcon
-                                labelStyleVariant="action"
-                                label={<MoreTwoFillIcon className={styles.icon} />}
-                                persistent
+                            <Menu
+                                icon={<MoreTwoFillIcon />}
+                                ariaLabel={strings.localUnitsMoreOptionsLabel}
                             >
                                 {isSuperUser && (
-                                    <DropdownMenuItem
-                                        type="button"
+                                    <MenuItem
                                         name={undefined}
                                         onClick={setShowManageLocalUnitModalTrue}
-                                        before={<SettingsIcon className={styles.icon} />}
+                                        before={<SettingsIcon />}
                                     >
                                         {strings.configureDropdownLabel}
-                                    </DropdownMenuItem>
+                                    </MenuItem>
                                 )}
                                 {isValidator && (
                                     <>
-                                        <DropdownMenuItem
-                                            type="button"
+                                        <MenuItem
                                             name={undefined}
                                             onClick={setShowExportLocalUnitsModalTrue}
-                                            before={<DownloadTwoLineIcon className={styles.icon} />}
+                                            before={<DownloadTwoLineIcon />}
                                         >
                                             {strings.exportButtonLabel}
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem
-                                            type="button"
+                                        </MenuItem>
+                                        <MenuItem
                                             name={undefined}
                                             onClick={setShowBulkUploadModalTrue}
-                                            before={<UploadLineIcon className={styles.icon} />}
+                                            before={<UploadLineIcon />}
                                         >
                                             {strings.importDropdownLabel}
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem
-                                            type="button"
+                                        </MenuItem>
+                                        <MenuItem
                                             name={undefined}
                                             onClick={setShowUploadHistoryModalTrue}
-                                            before={<EpoaIcon className={styles.icon} />}
+                                            before={<EpoaIcon />}
                                         >
                                             {strings.viewPreviousImportsDropdownLabel}
-                                        </DropdownMenuItem>
+                                        </MenuItem>
                                     </>
                                 )}
-                            </DropdownMenu>
+                            </Menu>
                         )}
                     </>
-                )}
-                filters={(
-                    <Filters
-                        value={rawFilter}
-                        setFieldValue={setFilterField}
-                        options={localUnitsOptions}
-                        resetFilter={resetFilter}
-                        filtered={filtered}
-                    />
-                )}
-            >
-                {isAuthenticated && !isGuestUser && (
-                    <InlineLayout
-                        after={(
+                ) : undefined}
+                filterBar={(
+                    <FilterBar
+                        searchText={rawFilter.search}
+                        onSearchTextChange={(value) => setFilterField(value, 'search')}
+                        viewSwitch={isAuthenticated && !isGuestUser && (
                             <TabList>
                                 <Tab name="map">{strings.localUnitsMapView}</Tab>
                                 <Tab name="table">{strings.localUnitsListView}</Tab>
                             </TabList>
                         )}
-                    />
+                    >
+                        <Filters
+                            value={rawFilter}
+                            setFieldValue={setFilterField}
+                            options={localUnitsOptions}
+                        />
+                    </FilterBar>
                 )}
+                filtered={filtered}
+                onFiltersClear={resetFilter}
+            >
                 <TabPanel name="map">
                     <LocalUnitsMap
                         key={localUnitUpdateKey}
@@ -271,7 +248,7 @@ function NationalSocietyLocalUnits(props: Props) {
                 {showExportLocalUnitsModal && (
                     <LocalUnitsExportModal onClose={setShowExportLocalUnitsModalFalse} />
                 )}
-            </Container>
+            </Section>
         </Tabs>
     );
 }

@@ -51,6 +51,8 @@ interface Props {
     onPresentationModeChange?: (newPresentationMode: boolean) => void;
     children?: React.ReactNode;
     withFullHeight?: boolean;
+    /** The map's height; sm for a map that shares its row with charts */
+    size?: 'sm' | 'md' | 'lg';
     // Rendered at the top-left of the map, e.g. a layer toggle panel
     layerSelection?: React.ReactNode;
     // Overrides the default "Sources: …" attribution labels, e.g. to clarify the
@@ -71,6 +73,7 @@ function GoMapContainer(props: Props) {
         onPresentationModeChange,
         children,
         withFullHeight,
+        size = 'md',
         layerSelection,
         infoLabel,
         mapSourcesLabel,
@@ -173,6 +176,8 @@ function GoMapContainer(props: Props) {
                 printMode && styles.printMode,
                 presentationMode && styles.presentationMode,
                 withFullHeight && styles.withFullHeight,
+                size === 'sm' && styles.small,
+                size === 'lg' && styles.large,
                 className,
             )}
             headingLevel={2}

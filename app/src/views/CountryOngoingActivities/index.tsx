@@ -2,11 +2,14 @@ import {
     Outlet,
     useOutletContext,
 } from 'react-router-dom';
-import { NavigationTabList } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    NavigationTabList,
+    TabPage,
+} from '@ifrc-go/ui/next';
 
-import NavigationTab from '#components/NavigationTab';
-import TabPage from '#components/TabPage';
+import NavigationTab from '#components/next/NavigationTab';
+import WikiLink from '#components/next/WikiLink';
 import { type CountryOutletContext } from '#utils/outletContext';
 
 import i18n from './i18n.json';
@@ -19,22 +22,27 @@ export function Component() {
 
     return (
         <TabPage
-            wikiLinkPathName="user_guide/Country_Pages#on-going-activities"
+            actions={<WikiLink pathName="user_guide/Country_Pages#on-going-activities" />}
+            navigation={(
+                <NavigationTabList
+                    ariaLabel={strings.countryOngoingActivitiesNavigationLabel}
+                    variant="pill"
+                >
+                    <NavigationTab
+                        to="countryOngoingActivitiesEmergencies"
+                        urlParams={{ countryId }}
+                    >
+                        {strings.ongoingEmergenciesTabTitle}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="countryOngoingActivitiesThreeWProjects"
+                        urlParams={{ countryId }}
+                    >
+                        {strings.threeWProjectsTabTitle}
+                    </NavigationTab>
+                </NavigationTabList>
+            )}
         >
-            <NavigationTabList styleVariant="pill">
-                <NavigationTab
-                    to="countryOngoingActivitiesEmergencies"
-                    urlParams={{ countryId }}
-                >
-                    {strings.ongoingEmergenciesTabTitle}
-                </NavigationTab>
-                <NavigationTab
-                    to="countryOngoingActivitiesThreeWProjects"
-                    urlParams={{ countryId }}
-                >
-                    {strings.threeWProjectsTabTitle}
-                </NavigationTab>
-            </NavigationTabList>
             <Outlet context={outletContext} />
         </TabPage>
     );

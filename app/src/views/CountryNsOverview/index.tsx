@@ -2,11 +2,13 @@ import {
     Outlet,
     useOutletContext,
 } from 'react-router-dom';
-import { NavigationTabList } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    NavigationTabList,
+    TabPage,
+} from '@ifrc-go/ui/next';
 
-import NavigationTab from '#components/NavigationTab';
-import TabPage from '#components/TabPage';
+import NavigationTab from '#components/next/NavigationTab';
 import { type CountryOutletContext } from '#utils/outletContext';
 
 import i18n from './i18n.json';
@@ -18,41 +20,45 @@ export function Component() {
     const strings = useTranslation(i18n);
 
     return (
-        <TabPage>
-            <NavigationTabList
-                styleVariant="pill"
-            >
-                <NavigationTab
-                    to="countryNsOverviewActivities"
-                    urlParams={{ countryId }}
+        <TabPage
+            navigation={(
+                <NavigationTabList
+                    ariaLabel={strings.countryNsOverviewNavigationLabel}
+                    variant="pill"
                 >
-                    {strings.nsActivitiesTabTitle}
-                </NavigationTab>
-                <NavigationTab
-                    to="countryNsOverviewContextAndStructure"
-                    urlParams={{ countryId }}
-                >
-                    {strings.contextAndStructureTabTitle}
-                </NavigationTab>
-                <NavigationTab
-                    to="countryNsOverviewStrategicPriorities"
-                    urlParams={{ countryId }}
-                >
-                    {strings.strategicPrioritiesTabTitle}
-                </NavigationTab>
-                <NavigationTab
-                    to="countryNsOverviewCapacity"
-                    urlParams={{ countryId }}
-                >
-                    {strings.capacityTabTitle}
-                </NavigationTab>
-                <NavigationTab
-                    to="countryNsOverviewSupportingPartners"
-                    urlParams={{ countryId }}
-                >
-                    {strings.partnersTabTitle}
-                </NavigationTab>
-            </NavigationTabList>
+                    <NavigationTab
+                        to="countryNsOverviewActivities"
+                        urlParams={{ countryId }}
+                    >
+                        {strings.nsActivitiesTabTitle}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="countryNsOverviewContextAndStructure"
+                        urlParams={{ countryId }}
+                    >
+                        {strings.contextAndStructureTabTitle}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="countryNsOverviewStrategicPriorities"
+                        urlParams={{ countryId }}
+                    >
+                        {strings.strategicPrioritiesTabTitle}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="countryNsOverviewCapacity"
+                        urlParams={{ countryId }}
+                    >
+                        {strings.capacityTabTitle}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="countryNsOverviewSupportingPartners"
+                        urlParams={{ countryId }}
+                    >
+                        {strings.partnersTabTitle}
+                    </NavigationTab>
+                </NavigationTabList>
+            )}
+        >
             <Outlet context={outletContext} />
         </TabPage>
     );

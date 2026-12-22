@@ -3,20 +3,16 @@ import {
     Outlet,
     useParams,
 } from 'react-router-dom';
-import {
-    Container,
-    NavigationTabList,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { NavigationTabList } from '@ifrc-go/ui/next';
 import {
-    isDefined,
     isNotDefined,
     isTruthyString,
 } from '@togglecorp/fujs';
 
-import RegionKeyFigures from '#components/domain/RegionKeyFigures';
-import NavigationTab from '#components/NavigationTab';
-import Page from '#components/Page';
+import RegionKeyFigures from '#components/next/domain/RegionKeyFigures';
+import NavigationTab from '#components/next/NavigationTab';
+import Page from '#components/next/Page';
 import useRegion from '#hooks/domain/useRegion';
 import { type RegionOutletContext } from '#utils/outletContext';
 import { useRequest } from '#utils/restRequest';
@@ -31,7 +27,6 @@ export function Component() {
     const region = useRegion({ id: Number(regionId) });
 
     const {
-        pending: regionPending,
         response: regionResponse,
     } = useRequest({
         skip: isNotDefined(regionId),
@@ -42,7 +37,6 @@ export function Component() {
     });
 
     const {
-        pending: regionKeyFigurePending,
         response: regionKeyFigureResponse,
     } = useRequest({
         skip: isNotDefined(regionId),
@@ -58,7 +52,6 @@ export function Component() {
         [regionResponse, regionKeyFigureResponse],
     );
 
-    const pending = regionPending || regionKeyFigurePending;
     const additionalInfoTabName = regionResponse?.additional_tab_name
         || strings.regionAdditionalInfoTab;
     const hasPreparednessSnippet = (
@@ -75,58 +68,58 @@ export function Component() {
         <Page
             title={strings.regionTitle}
             heading={region?.region_name ?? '--'}
-            info={isDefined(regionId) && (
-                <Container pending={pending}>
-                    <RegionKeyFigures
-                        regionResponse={regionResponse}
-                        regionId={regionId}
-                    />
-                </Container>
+            info={(
+                <RegionKeyFigures
+                    regionResponse={regionResponse}
+                    regionId={Number(regionId)}
+                />
+            )}
+            navigation={(
+                <NavigationTabList ariaLabel={strings.regionNavigationLabel}>
+                    <NavigationTab
+                        to="regionOperations"
+                        urlParams={{ regionId }}
+                    >
+                        {strings.regionOperationsTab}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="regionThreeW"
+                        urlParams={{ regionId }}
+                    >
+                        {strings.region3WTab}
+                    </NavigationTab>
+                    <NavigationTab
+                        to="regionRiskWatchLayout"
+                        urlParams={{ regionId }}
+                        parentRoute
+                    >
+                        {strings.regionRiskTab}
+                    </NavigationTab>
+                    {hasPreparednessSnippet && (
+                        <NavigationTab
+                            to="regionPreparedness"
+                            urlParams={{ regionId }}
+                        >
+                            {strings.regionPreparednessTab}
+                        </NavigationTab>
+                    )}
+                    <NavigationTab
+                        to="regionProfile"
+                        urlParams={{ regionId }}
+                    >
+                        {strings.regionProfileTab}
+                    </NavigationTab>
+                    {hasAdditionalInfoSnippet && (
+                        <NavigationTab
+                            to="regionAdditionalInfo"
+                            urlParams={{ regionId }}
+                        >
+                            {additionalInfoTabName}
+                        </NavigationTab>
+                    )}
+                </NavigationTabList>
             )}
         >
-            <NavigationTabList>
-                <NavigationTab
-                    to="regionOperations"
-                    urlParams={{ regionId }}
-                >
-                    {strings.regionOperationsTab}
-                </NavigationTab>
-                <NavigationTab
-                    to="regionThreeW"
-                    urlParams={{ regionId }}
-                >
-                    {strings.region3WTab}
-                </NavigationTab>
-                <NavigationTab
-                    to="regionRiskWatchLayout"
-                    urlParams={{ regionId }}
-                    parentRoute
-                >
-                    {strings.regionRiskTab}
-                </NavigationTab>
-                {hasPreparednessSnippet && (
-                    <NavigationTab
-                        to="regionPreparedness"
-                        urlParams={{ regionId }}
-                    >
-                        {strings.regionPreparednessTab}
-                    </NavigationTab>
-                )}
-                <NavigationTab
-                    to="regionProfile"
-                    urlParams={{ regionId }}
-                >
-                    {strings.regionProfileTab}
-                </NavigationTab>
-                {hasAdditionalInfoSnippet && (
-                    <NavigationTab
-                        to="regionAdditionalInfo"
-                        urlParams={{ regionId }}
-                    >
-                        {additionalInfoTabName}
-                    </NavigationTab>
-                )}
-            </NavigationTabList>
             <Outlet
                 context={outletContext}
             />

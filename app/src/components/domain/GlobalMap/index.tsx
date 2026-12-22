@@ -45,6 +45,11 @@ const overlappedDisputedCountriesIso3 = [
     WESTERN_SAHARA_ISO3,
 ];
 
+// NOTE: the layer stays to take the clicks, but draws nothing
+const hiddenHighlightPaint: FillPaint = {
+    'fill-opacity': 0,
+};
+
 const adminZeroHighlightPaint: FillPaint = {
     'fill-color': COLOR_BLACK,
     'fill-opacity': [
@@ -67,6 +72,8 @@ interface Props extends BaseMapProps {
         clickedFeatureProperties: AdminZeroFeatureProperties,
         lngLat: LngLatLike,
     ) => void;
+    /** Countries stay clickable but do not darken on hover */
+    withoutHoverHighlight?: boolean;
 }
 
 function GlobalMap(props: Props) {
@@ -74,6 +81,7 @@ function GlobalMap(props: Props) {
         onAdminZeroFillHover: onHover,
         onAdminZeroFillClick: onClick,
         adminZeroFillPaint,
+        withoutHoverHighlight,
         baseLayers,
         ...baseMapProps
     } = props;
@@ -133,10 +141,10 @@ function GlobalMap(props: Props) {
                 visibility: 'visible',
                 'fill-sort-key': fillSortKey,
             },
-            paint: adminZeroHighlightPaint,
+            paint: withoutHoverHighlight ? hiddenHighlightPaint : adminZeroHighlightPaint,
             filter: ['!=', ['get', 'iso3'], null],
         }),
-        [fillSortKey],
+        [fillSortKey, withoutHoverHighlight],
     );
 
     const adminZeroBaseLayerOptions = useMemo<Omit<FillLayer, 'id'>>(

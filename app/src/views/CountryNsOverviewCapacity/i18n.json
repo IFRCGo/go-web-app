@@ -4,7 +4,6 @@
         "nsPreparednessHeading": "NS Preparedness and Response Capacity",
         "nsPreparednessDescription": "The National Society Preparedness for an Effective Response (PER) Approach interact with National Societies' processes in a structured way to contribute to their preparedness and response capacities",
         "perCycleHeading": "Cycle {cycle}: {countryName} PER process",
-        "perCycleHeadingDescription": "Last update: {updatedDate}",
         "perPhaseLabel": "PER phase",
         "perTypeOfAssessmentLabel": "Type of assessment",
         "perFocalPointLabel": "PER focal point",

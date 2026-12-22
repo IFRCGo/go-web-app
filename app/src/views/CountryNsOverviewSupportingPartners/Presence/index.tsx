@@ -1,85 +1,85 @@
-import { useCallback } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import {
-    Container,
-    InfoPopup,
-    InlineLayout,
-    ListView,
-    RawList,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Card,
+    DataDisplay,
+    DataDisplayList,
+    ListView,
+    MoreInfo,
+    SourceDisplay,
+    Text,
+} from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     isTruthyString,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
 import {
     type CountryOutletContext,
     type CountryResponse,
 } from '#utils/outletContext';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 const year = new Date().getFullYear();
 
 const legalStatusLink = 'https://ifrcorg.sharepoint.com/sites/OurIFRCLegal/SitePages/Legal-Resources.aspx';
-
-interface DelegationInformationProps {
-    name: string | null | undefined;
-    // contact: string | null | undefined;
-    delegationOfficeType: string;
-    address: string;
-}
 
 type CountryDelegation = NonNullable<CountryResponse>['country_delegation'][number];
 const countryDelegationKeySelector = (countryDelegation: CountryDelegation) => (
     `${countryDelegation.dotype_name}-${countryDelegation.hod_first_name}-${countryDelegation.hod_last_name}`
 );
 
+interface DelegationInformationProps {
+    delegation: CountryDelegation;
+}
+
 function DelegationInformation(props: DelegationInformationProps) {
-    const {
-        name,
-        // contact,
-        delegationOfficeType,
-        address,
-    } = props;
+    const { delegation } = props;
 
     const strings = useTranslation(i18n);
 
+    const name = [
+        delegation.hod_first_name,
+        delegation.hod_last_name,
+    ].filter(isTruthyString).join(' ');
+
+    const address = [
+        delegation.address,
+        delegation.city,
+    ].filter(isTruthyString).join(', ');
+
     return (
-        <div className={styles.delegation}>
-            <TextOutput
+        <DataDisplayList variant="strong-value">
+            <DataDisplay
                 label={resolveToString(
                     strings.countryIFRCPresenceHeadOfDelegation,
-                    { delegationOfficeType },
+                    { delegationOfficeType: delegation.dotype_name },
                 )}
                 value={name}
-                strongValue
+                valueType="text"
             />
             {/* NOTE: Hide it for now, not sure if we can publish or not */}
             {/*
-            <TextOutput
+            <DataDisplay
                 label={strings.countryIFRCContact}
-                value={contact}
-                strongValue
+                value={delegation.hod_mobile_number}
+                valueType="text"
             />
               */}
-            <TextOutput
+            <DataDisplay
                 label={strings.countryIFRCDelegationType}
-                value={delegationOfficeType}
-                strongValue
+                value={delegation.dotype_name}
+                valueType="text"
             />
-            <TextOutput
-                valueClassName={styles.location}
+            <DataDisplay
                 label={strings.countryIFRCLocation}
                 value={address}
-                strongValue
+                valueType="text"
             />
-        </div>
+        </DataDisplayList>
     );
 }
 
@@ -88,82 +88,48 @@ function Presence() {
 
     const { countryResponse } = useOutletContext<CountryOutletContext>();
 
-    const countryDelegationRendererParams = useCallback((_: string, value: CountryDelegation) => {
-        const hodName = [
-            value.hod_first_name,
-            value.hod_last_name,
-        ].filter(isTruthyString).join(' ');
-
-        const address = [
-            value.address,
-            value.city,
-        ].filter(isTruthyString).join(', ');
-
-        return {
-            name: hodName,
-            contact: value.hod_mobile_number,
-            delegationOfficeType: value.dotype_name,
-            address,
-        };
-    }, []);
     return (
         <ListView
             layout="grid"
+            layoutOptions={{ minColumnSize: 'md' }}
         >
-            <Container
-                empty={false}
-                errored={false}
-                filtered={false}
-                pending={false}
-                className={styles.presenceCard}
+            <Card
                 heading={strings.countryIFRCPresenceTitle}
-                withShadow
-                withPadding
-                withBackground
+                withCompactHeading
                 // NOTE: Hide it for now, not sure if we can publish or not
                 // footerActions={(
-                //     <TextOutput
+                //     <DataDisplay
                 //         label={strings.source}
                 //         value={(
                 //             <Link
-                //                 styleVariant="action"
                 //                 href="https://data.ifrc.org/fdrs/ifrc-secretariat/"
                 //                 external
-                //                 withUnderline
+                //                 variant="underline"
                 //             >
                 //                 {strings.fdrs}
                 //             </Link>
                 //         )}
                 //     />
                 // )}
-                withHeaderBorder
                 footer={(
-                    <ListView withWrap>
-                        <InlineLayout
-                            after={(
-                                <InfoPopup
-                                    description={strings.disclaimer}
-                                />
-                            )}
-                            spacing="2xs"
-                        >
+                    <ListView layoutOptions={{ wrap: true }}>
+                        <ListView spacing="2xs">
                             <Link
                                 href={legalStatusLink}
                                 external
-                                styleVariant="action"
-                                withUnderline
-                                withLinkIcon
+                                variant="underline"
                             >
                                 {strings.countryIFRCLegalStatus}
                             </Link>
-                        </InlineLayout>
+                            <MoreInfo>
+                                {strings.disclaimer}
+                            </MoreInfo>
+                        </ListView>
                         {isDefined(countryResponse?.disaster_law_url) && (
                             <Link
                                 href={countryResponse.disaster_law_url}
                                 external
-                                styleVariant="action"
-                                withUnderline
-                                withLinkIcon
+                                variant="underline"
                             >
                                 {strings.countryIFRCDisasterLaw}
                             </Link>
@@ -171,70 +137,52 @@ function Presence() {
                     </ListView>
                 )}
             >
-                <ListView
-                    layout="block"
-                    withSpacingOpticalCorrection
-                >
-                    <RawList
-                        data={countryResponse?.country_delegation}
-                        keySelector={countryDelegationKeySelector}
-                        renderer={DelegationInformation}
-                        rendererParams={countryDelegationRendererParams}
+                {countryResponse?.country_delegation?.map((delegation) => (
+                    <DelegationInformation
+                        key={countryDelegationKeySelector(delegation)}
+                        delegation={delegation}
                     />
-                </ListView>
-            </Container>
+                ))}
+            </Card>
             {countryResponse?.icrc_presence?.icrc_presence && (
-                <Container
-                    empty={false}
-                    errored={false}
-                    filtered={false}
-                    pending={false}
-                    className={styles.presenceCard}
+                <Card
                     heading={strings.countryICRCPresenceTitle}
-                    footerActions={isDefined(countryResponse.icrc_presence.url) && (
-                        <TextOutput
-                            label={strings.source}
-                            value={(
-                                <Link
-                                    styleVariant="action"
-                                    href={countryResponse.icrc_presence.url}
-                                    external
-                                    withUnderline
-                                >
-                                    {strings.icrc}
-                                </Link>
-                            )}
-                        />
-                    )}
-                    withHeaderBorder
-                    withShadow
-                    withPadding
-                    withBackground
-                >
-                    {
-                        resolveToString(
-                            strings.countryICRCConfirmedPartner,
-                            { year },
-                        )
-                    }
-                    {countryResponse.icrc_presence.key_operation && (
-                        <div className={styles.icrcPresenceItem}>
+                    withCompactHeading
+                    footerActions={isDefined(countryResponse.icrc_presence.url) ? (
+                        <SourceDisplay>
                             <Link
-                                key={countryResponse.icrc_presence.id}
                                 href={countryResponse.icrc_presence.url}
                                 external
-                                styleVariant="action"
-                                withUnderline
+                                variant="underline"
+                            >
+                                {strings.icrc}
+                            </Link>
+                        </SourceDisplay>
+                    ) : undefined}
+                >
+                    <Text>
+                        {resolveToString(
+                            strings.countryICRCConfirmedPartner,
+                            { year },
+                        )}
+                    </Text>
+                    {countryResponse.icrc_presence.key_operation && (
+                        <Text>
+                            <Link
+                                href={countryResponse.icrc_presence.url}
+                                external
+                                variant="underline"
                             >
                                 {strings.countryICRCKeyOperations}
                             </Link>
+                            {' '}
                             {resolveToString(
                                 strings.countryICRCWithin,
                                 { name: countryResponse.name ?? '--' },
                             )}
-                        </div>
+                        </Text>
                     )}
-                </Container>
+                </Card>
             )}
         </ListView>
     );

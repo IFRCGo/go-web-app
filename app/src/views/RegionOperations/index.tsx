@@ -2,23 +2,19 @@ import {
     useOutletContext,
     useParams,
 } from 'react-router-dom';
-import {
-    Container,
-    HtmlOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    isDefined,
-    isTruthyString,
-} from '@togglecorp/fujs';
+    HtmlDisplay,
+    ListView,
+    Section,
+} from '@ifrc-go/ui/next';
 import { type LngLatBoundsLike } from 'mapbox-gl';
 
 import ActiveOperationMap from '#components/domain/ActiveOperationMap';
 import AppealsOverYearsChart from '#components/domain/AppealsOverYearsChart';
-import AppealsTable from '#components/domain/AppealsTable';
-import HighlightedOperations from '#components/domain/HighlightedOperations';
-import RegionKeyFigures from '#components/domain/RegionKeyFigures';
-import TabPage from '#components/TabPage';
+import AppealsTable from '#components/next/domain/AppealsTable';
+import HighlightedOperations from '#components/next/domain/HighlightedOperations';
+import RegionKeyFigures from '#components/next/domain/RegionKeyFigures';
 import { getGeoJsonBounds } from '#utils/geo';
 import { type RegionOutletContext } from '#utils/outletContext';
 
@@ -38,7 +34,10 @@ export function Component() {
     const strings = useTranslation(i18n);
 
     return (
-        <TabPage>
+        <ListView
+            layout="block"
+            spacing="3xl"
+        >
             <HighlightedOperations
                 variant="region"
                 regionId={Number(regionId)}
@@ -48,10 +47,10 @@ export function Component() {
                 mapTitle={strings.fullScreenHeading}
                 regionId={Number(regionId)}
                 bbox={bbox}
-                presentationModeAdditionalBeforeContent={isDefined(regionId) && (
+                presentationModeAdditionalBeforeContent={(
                     <RegionKeyFigures
                         regionResponse={regionResponse}
-                        regionId={regionId}
+                        regionId={Number(regionId)}
                     />
                 )}
             />
@@ -63,19 +62,15 @@ export function Component() {
             <RecentEmergenciesTable regionId={Number(regionId)} />
             {regionResponse?.emergency_snippets?.map(
                 (emergencySnippet) => (
-                    <Container
+                    <Section
                         key={emergencySnippet.id}
                         heading={emergencySnippet.title}
-                        withHeaderBorder={isTruthyString(emergencySnippet.title)}
                     >
-                        <HtmlOutput
-                            value={emergencySnippet.snippet}
-                            key={emergencySnippet.id}
-                        />
-                    </Container>
+                        <HtmlDisplay value={emergencySnippet.snippet} />
+                    </Section>
                 ),
             )}
-        </TabPage>
+        </ListView>
     );
 }
 

@@ -1,10 +1,9 @@
 import { useCallback } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Checkbox,
-    MultiSelectInput,
     SelectInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     getMonthList,
     numericKeySelector,
@@ -25,7 +24,6 @@ import {
 } from '#utils/domain/risk';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 function countryKeySelector(country: { iso3: string }) {
     return country.iso3;
@@ -76,61 +74,66 @@ function Filters(props: Props) {
 
     return (
         <>
-            <MultiSelectInput
-                placeholder={strings.riskAllCountries}
+            <SelectInput
                 name="countries"
+                label={strings.riskCountriesLabel}
+                placeholder={strings.riskAllCountries}
                 options={countryList}
                 keySelector={countryKeySelector}
                 labelSelector={stringNameSelector}
                 value={value.countries}
                 onChange={handleChange}
-                withSelectAll
+                multiple
+                withSelectAllButton
             />
             <SelectInput
                 name="riskMetric"
+                label={strings.riskMetricLabel}
                 options={riskMetricOptions}
                 keySelector={riskMetricKeySelector}
                 labelSelector={stringLabelSelector}
                 value={value.riskMetric}
                 onChange={handleChange}
-                nonClearable
+                withoutClearButton
             />
-            <MultiSelectInput
+            <SelectInput
                 name="hazardTypes"
-                options={hazardTypeOptions}
+                label={strings.riskHazardTypesLabel}
                 placeholder={strings.riskSelectHazardTypes}
+                options={hazardTypeOptions}
                 keySelector={hazardTypeKeySelector}
                 labelSelector={hazardTypeLabelSelector}
                 value={value.hazardTypes}
                 onChange={handleChange}
-                withSelectAll
+                multiple
+                withSelectAllButton
             />
-            <MultiSelectInput
+            <SelectInput
                 name="months"
-                options={monthList}
+                label={strings.riskMonthsLabel}
                 placeholder={strings.riskSelectMonths}
+                options={monthList}
                 keySelector={numericKeySelector}
                 labelSelector={stringLabelSelector}
                 value={value.months}
                 onChange={handleChange}
-                withSelectAll
+                multiple
+                withSelectAllButton
             />
-            <div className={styles.additionalOptions}>
+            <Checkbox
+                name="normalizeByPopulation"
+                label={strings.riskNormalize}
+                value={value.normalizeByPopulation}
+                onChange={handleChange}
+            />
+            {value.riskMetric === 'riskScore' && (
                 <Checkbox
-                    name="normalizeByPopulation"
-                    label={strings.riskNormalize}
-                    value={value.normalizeByPopulation}
+                    name="includeCopingCapacity"
+                    label={strings.riskCopingCapacity}
+                    value={value.includeCopingCapacity}
                     onChange={handleChange}
                 />
-                {value.riskMetric === 'riskScore' && (
-                    <Checkbox
-                        name="includeCopingCapacity"
-                        label={strings.riskCopingCapacity}
-                        value={value.includeCopingCapacity}
-                        onChange={handleChange}
-                    />
-                )}
-            </div>
+            )}
         </>
     );
 }

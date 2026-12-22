@@ -1,21 +1,20 @@
-.bulk-upload-history-modal {
-    .expanded-cell {
-        background-color: var(--go-ui-color-background);
-        padding: var(--go-ui-spacing-sm);
-    }
+/* FIXME: the next Table has no full-width detail row under a row, so this table stays on v2 */
+.expanded-cell {
+    background-color: var(--go-ui-color-background);
+    padding: var(--go-ui-spacing-sm);
+}
 
-    .expanded-row {
+.expanded-row {
+    td {
+        border-bottom: unset;
+        background-color: var(--go-ui-color-background);
+    }
+}
+
+.row {
+    &:last-child {
         td {
             border-bottom: unset;
-            background-color: var(--go-ui-color-background);
-        }
-    }
-
-    .row {
-        &:last-child {
-            td {
-                border-bottom: unset;
-            }
         }
     }
 }

@@ -1,0 +1,13 @@
+{
+    "namespace": "common",
+    "strings": {
+        "regionKeyFiguresActiveDrefsLabel": "Active DREF Operations",
+        "regionKeyFiguresActiveDrefsDescription": "These are small to medium scale emergency operations funded through the Disaster Relief Emergency Fund (DREF).The DREF provides immediate financial support to National Red Cross and Red Crescent Societies, enabling them to carry out their unique role as first responders after a disaster.",
+        "regionKeyFiguresActiveAppealsLabel": "Active Emergency Appeals",
+        "regionKeyFiguresActiveAppealsDescription": "These are medium to large scale emergency operations funded through a public appeal for funds.",
+        "regionKeyFiguresBudgetLabel": "Funding Requirements (CHF)",
+        "regionKeyFiguresFundingCoverageLabel": "Funding Coverage",
+        "regionKeyFiguresTargetedPopulationLabel": "Targeted Population",
+        "regionKeyFiguresCountryPlansLabel": "Active Country Plan"
+    }
+}

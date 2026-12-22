@@ -1,29 +1,29 @@
 import { useMemo } from 'react';
-import {
-    Container,
-    NumberOutput,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
     createNumberColumn,
     createStringColumn,
+    NumberDisplay,
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
+    numericIdSelector,
     resolveToComponent,
     sumSafe,
 } from '@ifrc-go/ui/utils';
 import { max } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
 import {
     createBudgetColumn,
     createCountryListColumn,
     createDisasterTypeColumn,
     createEventColumn,
-} from '#utils/domain/tableHelpers';
+} from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     useRequest,
@@ -44,8 +44,6 @@ function getMostRecentAffectedValue(fieldReport: EventListItem['field_reports'])
     return latestReport?.num_affected;
 }
 
-const keySelector = (item: EventListItem) => item.id;
-
 interface Props {
     regionId: number;
 }
@@ -53,18 +51,18 @@ interface Props {
 function EventItemsTable(props: Props) {
     const { regionId } = props;
     const strings = useTranslation(i18n);
-    const {
-        sortState,
-        ordering,
-        page,
-        setPage,
-        limit,
-        offset,
-    } = useFilterState<object>({
+    const getRouteHref = useRouteHref();
+    const filterState = useFilterState<object>({
         filter: {},
         ordering: { name: 'created_at', direction: 'dsc' },
         pageSize: 5,
     });
+    const {
+        sortState,
+        ordering,
+        limit,
+        offset,
+    } = filterState;
 
     const columns = useMemo(
         () => ([
@@ -78,10 +76,8 @@ function EventItemsTable(props: Props) {
                 'name',
                 strings.regionEmergenciesTableName,
                 (item) => item.name,
-                (item) => ({
-                    to: 'emergenciesLayout',
-                    urlParams: { emergencyId: item.id },
-                }),
+                (item) => item.id,
+                getRouteHref,
                 { sortable: true },
             ),
             createDisasterTypeColumn<EventListItem, number>(
@@ -93,7 +89,10 @@ function EventItemsTable(props: Props) {
                 'glide',
                 strings.regionEmergenciesTableGlide,
                 (item) => item.glide,
-                { sortable: true },
+                {
+                    sortable: true,
+                    width: 'code',
+                },
             ),
             createBudgetColumn<EventListItem, number>(
                 'amount_requested',
@@ -106,7 +105,9 @@ function EventItemsTable(props: Props) {
                 'num_affected',
                 strings.regionEmergenciesTableNumberAffected,
                 (item) => item.num_affected ?? getMostRecentAffectedValue(item.field_reports),
-                { sortable: true },
+                {
+                    sortable: true,
+                },
             ),
             createCountryListColumn<EventListItem, number>(
                 'countries',
@@ -115,6 +116,7 @@ function EventItemsTable(props: Props) {
             ),
         ]),
         [
+            getRouteHref,
             strings.regionEmergenciesTableDate,
             strings.regionEmergenciesTableName,
             strings.regionEmergenciesTableDisasterType,
@@ -140,50 +142,39 @@ function EventItemsTable(props: Props) {
         },
     });
 
-    const heading = useMemo(
-        () => (
-            resolveToComponent(
-                strings.regionEmergenciesTableTitle,
-                { numEmergencies: <NumberOutput value={eventResponse?.count} /> },
-            )
-        ),
-        [strings.regionEmergenciesTableTitle, eventResponse],
+    const heading = resolveToComponent(
+        strings.regionEmergenciesTableTitle,
+        { numEmergencies: <NumberDisplay value={eventResponse?.count} /> },
     );
 
     return (
-        <Container
+        <Section
             heading={heading}
-            withHeaderBorder
-            headerActions={(
+            actions={(
                 <Link
                     to="allEmergencies"
                     urlSearch={`region=${regionId}`}
+                    variant="underline"
                     withLinkIcon
-                    withUnderline
                 >
                     {strings.regionEmergenciesTableViewAll}
                 </Link>
             )}
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={eventResponse?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
-            withLargeBreakpointInHeader
+            list={{
+                state: filterState,
+                response: eventResponse,
+                pending: eventPending,
+            }}
         >
-            <SortContext.Provider value={sortState}>
-                <Table
-                    filtered={false}
-                    pending={eventPending}
-                    columns={columns}
-                    keySelector={keySelector}
-                    data={eventResponse?.results}
-                />
-            </SortContext.Provider>
-        </Container>
+            <Table
+                caption={heading}
+                columns={columns}
+                keySelector={numericIdSelector}
+                data={eventResponse?.results}
+                sorting={sortState.sorting}
+                onSortingChange={sortState.setSorting}
+            />
+        </Section>
     );
 }
 

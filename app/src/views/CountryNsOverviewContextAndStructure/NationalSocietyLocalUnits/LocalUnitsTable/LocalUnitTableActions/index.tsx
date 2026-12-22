@@ -2,13 +2,13 @@ import {
     useCallback,
     useState,
 } from 'react';
-import { TableActions } from '@ifrc-go/ui';
 import {
     useBooleanState,
     useTranslation,
 } from '@ifrc-go/ui/hooks';
+import { TableActions } from '@ifrc-go/ui/next';
 
-import DropdownMenuItem from '#components/DropdownMenuItem';
+import MenuItem from '#components/next/MenuItem';
 import useAuth from '#hooks/domain/useAuth';
 import useCountry from '#hooks/domain/useCountry';
 import usePermissions from '#hooks/domain/usePermissions';
@@ -151,45 +151,37 @@ function LocalUnitsTableActions(props: Props) {
     return (
         <>
             <TableActions
-                persistent
-                extraActions={(
-                    <>
-                        <DropdownMenuItem
-                            type="button"
-                            name={localUnitId}
-                            onClick={handleViewLocalUnitClick}
-                            disabled={isGuestUser}
-                        >
-                            {strings.localUnitActionsView}
-                        </DropdownMenuItem>
-                        {(hasValidatePermission
-                            && !isBulkUploadLocalUnit) && (
-                            <DropdownMenuItem
-                                type="button"
-                                name={undefined}
-                                onClick={setShowDeleteLocalUnitModalTrue}
-                            >
-                                {strings.localUnitActionsDelete}
-                            </DropdownMenuItem>
-                        )}
-                        {(hasAddEditLocalUnitPermission) && (
-                            <DropdownMenuItem
-                                type="button"
-                                name={localUnitId}
-                                onClick={handleEditLocalUnitClick}
-                            >
-                                {strings.localUnitActionsEdit}
-                            </DropdownMenuItem>
-                        )}
-                    </>
-                )}
-            >
-                {hasValidatePermission && (
+                actions={hasValidatePermission && (
                     <LocalUnitValidateButton
                         onClick={handleValidateLocalUnitClick}
                         status={status}
                         hasValidatePermission={hasValidatePermission}
                     />
+                )}
+            >
+                <MenuItem
+                    name={localUnitId}
+                    onClick={handleViewLocalUnitClick}
+                    disabled={isGuestUser}
+                >
+                    {strings.localUnitActionsView}
+                </MenuItem>
+                {(hasValidatePermission
+                    && !isBulkUploadLocalUnit) && (
+                    <MenuItem
+                        name={undefined}
+                        onClick={setShowDeleteLocalUnitModalTrue}
+                    >
+                        {strings.localUnitActionsDelete}
+                    </MenuItem>
+                )}
+                {(hasAddEditLocalUnitPermission) && (
+                    <MenuItem
+                        name={localUnitId}
+                        onClick={handleEditLocalUnitClick}
+                    >
+                        {strings.localUnitActionsEdit}
+                    </MenuItem>
                 )}
             </TableActions>
             {showValidateLocalUnitModal && (

@@ -1,9 +1,8 @@
-import { useCallback } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DateInput,
-    MultiSelectInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    SelectInput,
+} from '@ifrc-go/ui/next';
 import {
     numericIdSelector,
     numericKeySelector,
@@ -13,10 +12,12 @@ import {
 } from '@ifrc-go/ui/utils';
 import { type EntriesAsList } from '@togglecorp/toggle-form';
 
-import CountryMultiSelectInput, { type CountryOption } from '#components/domain/CountryMultiSelectInput';
-import RegionSelectInput, { type RegionOption } from '#components/domain/RegionSelectInput';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
+import RegionSelectInput, { type RegionOption } from '#components/next/domain/RegionSelectInput';
 import { type PerComponents } from '#contexts/domain';
 import { type components } from '#generated/types';
+import { type Country } from '#hooks/domain/useCountry';
 import { type DisasterType } from '#hooks/domain/useDisasterType';
 import { type SecondarySector } from '#hooks/domain/useSecondarySector';
 import { getFormattedComponentName } from '#utils/domain/per';
@@ -24,18 +25,16 @@ import { type GoApiResponse } from '#utils/restRequest';
 
 import i18n from './i18n.json';
 
-type PerComponent = NonNullable<PerComponents['results']>[number];
+export type PerComponent = NonNullable<PerComponents['results']>[number];
 
-type OpsLearningOrganizationType = NonNullable<GoApiResponse<'/api/v2/ops-learning/organization-type/'>['results']>[number];
+export type OpsLearningOrganizationType = NonNullable<GoApiResponse<'/api/v2/ops-learning/organization-type/'>['results']>[number];
 export type PerLearningType = components<'read'>['schemas']['PerLearningTypeEnum'];
-
-const disasterTypeLabelSelector = (disasterType: DisasterType) => disasterType.name ?? '?';
 
 const perLearningTypeKeySelector = (perLearningType: PerLearningType) => perLearningType.key;
 
 export type FilterValue = Partial<{
     region: RegionOption['key'],
-    countries: CountryOption['id'][],
+    countries: Country['id'][],
     disasterTypes: DisasterType['id'][],
     secondarySectors: SecondarySector['key'][],
     perComponents: PerComponent['id'][],
@@ -49,41 +48,36 @@ export type FilterValue = Partial<{
 interface Props {
     value: FilterValue;
     onChange: (...value: EntriesAsList<FilterValue>) => void;
-    disasterTypeOptions: DisasterType[] | undefined;
     secondarySectorOptions: SecondarySector[] | undefined;
     perComponentOptions: PerComponent[] | undefined;
     organizationTypeOptions: OpsLearningOrganizationType[] | undefined,
     organizationTypePending: boolean;
     perLearningTypeOptions: PerLearningType[] | undefined;
-    disabled?: boolean;
 }
 
 function Filters(props: Props) {
     const {
         value,
         onChange,
-        disasterTypeOptions,
         secondarySectorOptions,
         perComponentOptions,
         organizationTypeOptions,
         organizationTypePending,
         perLearningTypeOptions,
-        disabled,
     } = props;
 
     const strings = useTranslation(i18n);
 
-    const handleRegionSelect = useCallback((
+    const handleRegionSelect = (
         newValue: RegionOption['key'] | undefined,
         key: 'region',
-        selectedRegion: RegionOption | undefined,
     ) => {
-        onChange(newValue, key, selectedRegion?.value);
+        onChange(newValue, key);
 
         if (value.region !== newValue) {
-            onChange(undefined, 'countries', undefined);
+            onChange(undefined, 'countries');
         }
-    }, [onChange, value.region]);
+    };
 
     return (
         <>
@@ -93,89 +87,88 @@ function Filters(props: Props) {
                 placeholder={strings.filterRegionPlaceholder}
                 value={value.region}
                 onChange={handleRegionSelect}
-                disabled={disabled}
             />
-            <CountryMultiSelectInput
+            <CountrySelectInput
                 name="countries"
                 label={strings.filterCountryLabel}
                 placeholder={strings.filterCountryPlaceholder}
                 value={value.countries}
                 onChange={onChange}
-                filterByRegion={value.region}
-                withSelectAll
+                regionId={value.region}
+                multiple
+                withSelectAllButton
             />
-            <MultiSelectInput
+            <DisasterTypeSelectInput
                 name="disasterTypes"
                 label={strings.filterDisasterTypeLabel}
                 placeholder={strings.filterDisasterTypePlaceholder}
-                options={disasterTypeOptions}
-                keySelector={numericIdSelector}
-                labelSelector={disasterTypeLabelSelector}
                 value={value.disasterTypes}
                 onChange={onChange}
-                withSelectAll
+                multiple
+                withSelectAllButton
             />
-            <MultiSelectInput
+            {/* NOTE: the change handler takes every filter, so the key type is
+            given here; inferred, it would be the narrowest filter's key type */}
+            <SelectInput<'secondarySectors', SecondarySector, SecondarySector['key']>
                 name="secondarySectors"
                 label={strings.filterSectorLabel}
                 placeholder={strings.filterSectorPlaceholder}
                 options={secondarySectorOptions}
                 keySelector={numericKeySelector}
                 labelSelector={stringLabelSelector}
-                disabled={disabled}
                 value={value.secondarySectors}
                 onChange={onChange}
-                withSelectAll
+                multiple
+                withSelectAllButton
             />
-            <MultiSelectInput
+            <SelectInput<'perComponents', PerComponent, PerComponent['id']>
                 name="perComponents"
                 label={strings.filterComponentLabel}
                 placeholder={strings.filterComponentPlaceholder}
                 options={perComponentOptions}
                 keySelector={numericIdSelector}
                 labelSelector={getFormattedComponentName}
-                disabled={disabled}
                 value={value.perComponents}
                 onChange={onChange}
-                withSelectAll
+                multiple
+                withSelectAllButton
             />
-            <MultiSelectInput
+            <SelectInput<'organizationTypes', OpsLearningOrganizationType, OpsLearningOrganizationType['id']>
                 name="organizationTypes"
                 label={strings.organizationTypesLabel}
                 placeholder={strings.organizationTypesLabelPlaceholder}
                 options={organizationTypeOptions}
                 keySelector={numericIdSelector}
                 labelSelector={stringTitleSelector}
-                disabled={disabled || organizationTypePending}
+                disabled={organizationTypePending}
                 value={value.organizationTypes}
                 onChange={onChange}
-                withSelectAll
+                multiple
+                withSelectAllButton
             />
-            <MultiSelectInput
+            <SelectInput
                 name="perLearningTypes"
                 label={strings.perLearningTypesLabel}
                 placeholder={strings.perLearningTypesLabelPlaceholder}
                 options={perLearningTypeOptions}
                 keySelector={perLearningTypeKeySelector}
                 labelSelector={stringValueSelector}
-                disabled={disabled}
                 value={value.perLearningTypes}
                 onChange={onChange}
-                withSelectAll
+                multiple
+                withSelectAllButton
             />
             <DateInput
                 name="appealStartDateAfter"
-                label={strings.appealStartDate}
+                label={strings.appealStartLabel}
                 onChange={onChange}
                 value={value.appealStartDateAfter}
-                disabled={disabled}
             />
             <DateInput
                 name="appealStartDateBefore"
-                label={strings.appealEndDate}
+                label={strings.appealEndLabel}
                 onChange={onChange}
                 value={value.appealStartDateBefore}
-                disabled={disabled}
             />
         </>
     );

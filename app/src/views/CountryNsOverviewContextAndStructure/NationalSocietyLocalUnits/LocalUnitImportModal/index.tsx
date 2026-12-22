@@ -5,21 +5,22 @@ import {
 } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import {
-    AlarmWarningLineIcon,
     DrefTwoIcon,
     ReportingIcon,
 } from '@ifrc-go/icons';
-import {
-    Button,
-    Container,
-    InlineLayout,
-    ListView,
-    Modal,
-    RawFileInput,
-    SelectInput,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Alert,
+    Button,
+    DataDisplay,
+    Dialog,
+    FileInputButton,
+    InlineView,
+    ListView,
+    Section,
+    SelectInput,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     numericIdSelector,
     resolveToComponent,
@@ -31,10 +32,12 @@ import {
     isNotDefined,
     listToMap,
 } from '@togglecorp/fujs';
-import { type Error } from '@togglecorp/toggle-form';
+import {
+    type Error,
+    getErrorString,
+} from '@togglecorp/toggle-form';
 
-import Link from '#components/Link';
-import NonFieldError from '#components/NonFieldError';
+import Link from '#components/next/Link';
 import usePermissions from '#hooks/domain/usePermissions';
 import { MAX_PAGE_LIMIT } from '#utils/constants';
 import { type CountryOutletContext } from '#utils/outletContext';
@@ -52,7 +55,6 @@ import {
 } from '../LocalUnitsFormModal/schema';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type BulkUploadEnumsResponse = NonNullable<
     GoApiResponse<'/api/v2/global-enums/'>['local_units_bulk_upload_status']
@@ -167,6 +169,7 @@ function LocalUnitBulkUploadModal(props: Props) {
         bulkUploadError?.value.formErrors,
         () => undefined,
     );
+    const uploadErrorMessage = getErrorString(error as Error<PartialLocalUnits>);
 
     const handleStartUploadButtonClick = useCallback(() => {
         if (isNotDefined(bulkUploadFile)
@@ -207,13 +210,12 @@ function LocalUnitBulkUploadModal(props: Props) {
         || importSummaryResponse?.status === BULK_UPLOAD_PENDING;
 
     return (
-        <Modal
+        <Dialog
             heading={resolveToString(strings.modalHeading, {
                 countryName: countryResponse?.name ?? '--',
             })}
-            withHeaderBorder
             onClose={onClose}
-            headerDescription={
+            description={
                 !pending
                     ? strings.modalDescription
                     : strings.modalImportPendingDescription
@@ -228,57 +230,68 @@ function LocalUnitBulkUploadModal(props: Props) {
                 </Button>
             )}
         >
-            <ListView layout="block">
-                <SelectInput
-                    required
-                    nonClearable
-                    label={strings.localUnitTypeInputLabel}
-                    value={selectedLocalUnitType}
-                    onChange={setSelectedLocalUnitType}
-                    name="local_unit_type"
-                    disabled={pending || isDefined(importSummaryResponse)}
-                    options={localUnitsOptions?.type}
-                    keySelector={numericIdSelector}
-                    labelSelector={stringNameSelector}
+            <SelectInput
+                required
+                withoutClearButton
+                label={strings.localUnitTypeInputLabel}
+                value={selectedLocalUnitType}
+                onChange={setSelectedLocalUnitType}
+                name="local_unit_type"
+                disabled={pending || isDefined(importSummaryResponse)}
+                options={localUnitsOptions?.type}
+                keySelector={numericIdSelector}
+                labelSelector={stringNameSelector}
+            />
+            {isDefined(selectedLocalUnitType) && isDefined(permissionError) && (
+                <Alert
+                    name="permission-error"
+                    status="negative"
+                    heading={permissionError}
+                    withoutCloseButton
                 />
-                {isDefined(selectedLocalUnitType) && isDefined(permissionError) && (
-                    <NonFieldError error={permissionError} />
-                )}
-                <NonFieldError error={importSummaryResponse?.error_message} />
-                {isNotDefined(importSummaryResponse) && (
-                    <Container
-                        headingLevel={5}
-                        heading={strings.uploadFileSectionTitle}
-                        headerDescription={strings.uploadFileSectionDescription}
-                    >
-                        <ListView layout="block">
-                            {error && <NonFieldError error={error as Error<PartialLocalUnits>} />}
-                            {isNotDefined(bulkUploadFile) && (
-                                <RawFileInput
-                                    name="file"
-                                    accept=".xlsx, .xlsm"
-                                    onChange={setBulkUploadFile}
-                                    styleVariant="outline"
-                                    colorVariant="primary"
-                                    disabled={!hasBulkUploadPermission
-                                        || !isCurrentlySelectedTypeExternallyManaged || pending}
-                                    before={<DrefTwoIcon className={styles.icon} />}
-                                >
-                                    {strings.selectFileButtonLabel}
-                                </RawFileInput>
-                            )}
-                            {isDefined(bulkUploadFile) && (
-                                <ListView
-                                    withPadding
-                                    withDarkBackground
-                                    withSpaceBetweenContents
-                                >
-                                    <InlineLayout
-                                        before={<ReportingIcon className={styles.fileIcon} />}
-                                        spacing="xs"
-                                    >
-                                        {bulkUploadFile.name}
-                                    </InlineLayout>
+            )}
+            {isDefined(importSummaryResponse?.error_message) && (
+                <Alert
+                    name="import-error"
+                    status="negative"
+                    heading={importSummaryResponse?.error_message}
+                    withoutCloseButton
+                />
+            )}
+            {isNotDefined(importSummaryResponse) && (
+                <Section
+                    heading={strings.uploadFileSectionTitle}
+                    description={strings.uploadFileSectionDescription}
+                >
+                    {isDefined(uploadErrorMessage) && (
+                        <Alert
+                            name="upload-error"
+                            status="negative"
+                            heading={uploadErrorMessage}
+                            withoutCloseButton
+                        />
+                    )}
+                    {isNotDefined(bulkUploadFile) && (
+                        <ListView>
+                            <FileInputButton
+                                name="file"
+                                accept=".xlsx, .xlsm"
+                                onChange={setBulkUploadFile}
+                                variant="secondary"
+                                disabled={!hasBulkUploadPermission
+                                    || !isCurrentlySelectedTypeExternallyManaged || pending}
+                                before={<DrefTwoIcon />}
+                            >
+                                {strings.selectFileButtonLabel}
+                            </FileInputButton>
+                        </ListView>
+                    )}
+                    {isDefined(bulkUploadFile) && (
+                        <Section surface="contrast">
+                            <InlineView
+                                before={<ReportingIcon />}
+                                spacing="xs"
+                                after={(
                                     <ListView spacing="sm">
                                         <Button
                                             name={undefined}
@@ -289,66 +302,62 @@ function LocalUnitBulkUploadModal(props: Props) {
                                         <Button
                                             name={undefined}
                                             onClick={handleStartUploadButtonClick}
-                                            styleVariant="filled"
+                                            variant="primary"
                                         >
                                             {strings.startUploadButtonLabel}
                                         </Button>
                                     </ListView>
-                                </ListView>
-                            )}
-                            <ListView
-                                spacing="2xs"
-                                layout="block"
-                                withSpacingOpticalCorrection
+                                )}
                             >
-                                <span>
-                                    {resolveToComponent(strings.contentStructureDescription, {
-                                        templateLink: (
-                                            <Link
-                                                external
-                                                href={
-                                                    selectedLocalUnitType === TYPE_HEALTH_CARE
-                                                        ? bulkUploadHealthTemplate?.template_url
-                                                        : bulkUploadDefaultTemplate?.template_url
-                                                }
-                                                styleVariant="action"
-                                                withUnderline
-                                            >
-                                                {strings.templateLinkLabel}
-                                            </Link>
-                                        ),
-                                    })}
-                                </span>
-                                <TextOutput
-                                    strongLabel
-                                    valueType="text"
-                                    label={strings.contentStructureNoteLabel}
-                                    value={strings.contentStructureNote}
-                                    withBlockLayout
-                                    spacing="sm"
-                                />
-                            </ListView>
-                        </ListView>
-                    </Container>
-                )}
-                {isDefined(importSummaryResponse) && (
-                    <LocalUnitImportSummary
-                        value={importSummaryResponse}
-                        withBackground
-                        withPadding
-                    />
-                )}
-                {!pending && (
-                    <InlineLayout
-                        className={styles.warning}
-                        before={<AlarmWarningLineIcon className={styles.alarmIcon} />}
-                        withPadding
+                                {bulkUploadFile.name}
+                            </InlineView>
+                        </Section>
+                    )}
+                    <ListView
+                        spacing="2xs"
+                        layout="block"
                     >
-                        {strings.importWarning}
-                    </InlineLayout>
-                )}
-            </ListView>
-        </Modal>
+                        <Text>
+                            {resolveToComponent(strings.contentStructureDescription, {
+                                templateLink: (
+                                    <Link
+                                        external
+                                        href={
+                                            selectedLocalUnitType === TYPE_HEALTH_CARE
+                                                ? bulkUploadHealthTemplate?.template_url
+                                                : bulkUploadDefaultTemplate?.template_url
+                                        }
+                                        variant="underline"
+                                    >
+                                        {strings.templateLinkLabel}
+                                    </Link>
+                                ),
+                            })}
+                        </Text>
+                        <DataDisplay
+                            valueType="text"
+                            label={strings.contentStructureNoteLabel}
+                            value={strings.contentStructureNote}
+                            layout="block"
+                        />
+                    </ListView>
+                </Section>
+            )}
+            {isDefined(importSummaryResponse) && (
+                <LocalUnitImportSummary
+                    value={importSummaryResponse}
+                    withBackground
+                />
+            )}
+            {!pending && (
+                <Alert
+                    name="import-warning"
+                    status="warning"
+                    description={strings.importWarning}
+                    withoutCloseButton
+                />
+            )}
+        </Dialog>
     );
 }
 

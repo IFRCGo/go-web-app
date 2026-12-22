@@ -2,12 +2,18 @@ import {
     ChartAxes,
     ChartContainer,
     ChartPoint,
-    DateOutput,
-    TextOutput,
-    Tooltip,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { isNotDefined } from '@togglecorp/fujs';
+import {
+    DataDisplay,
+    DateDisplay,
+    Section,
+    Tooltip,
+} from '@ifrc-go/ui/next';
+import {
+    isDefined,
+    isNotDefined,
+} from '@togglecorp/fujs';
 
 import useTemporalChartData from '#hooks/useTemporalChartData';
 import { useRequest } from '#utils/restRequest';
@@ -16,6 +22,7 @@ import i18n from './i18n.json';
 import styles from './styles.module.css';
 
 interface Props {
+    heading: React.ReactNode;
     startDate: string | undefined;
     endDate: string | undefined;
     countryId: string | undefined;
@@ -23,6 +30,7 @@ interface Props {
 
 function EmergenciesOverMonth(props: Props) {
     const {
+        heading,
         startDate,
         endDate,
         countryId,
@@ -31,8 +39,9 @@ function EmergenciesOverMonth(props: Props) {
     const strings = useTranslation(i18n);
 
     const {
-        // pending: disasterMonthlyCountPending,
+        pending: disasterMonthlyCountPending,
         response: disasterMonthlyCountResponse,
+        error: disasterMonthlyCountError,
     } = useRequest({
         skip: isNotDefined(countryId)
             || isNotDefined(startDate)
@@ -57,37 +66,44 @@ function EmergenciesOverMonth(props: Props) {
     );
 
     return (
-        <ChartContainer
-            className={styles.emergenciesOverMonth}
-            chartData={chartData}
+        <Section
+            heading={heading}
+            pending={disasterMonthlyCountPending}
+            errored={isDefined(disasterMonthlyCountError)}
         >
-            {chartData.chartPoints.map(
-                (dataPoint) => (
-                    <ChartPoint
-                        className={styles.dataPoint}
-                        x={dataPoint.x}
-                        y={dataPoint.y}
-                        key={dataPoint.key}
-                        hoverable
-                    >
-                        <Tooltip
-                            title={dataPoint.originalData.disaster_name}
-                            description={(
-                                <>
-                                    <DateOutput value={dataPoint.originalData.date} />
-                                    <TextOutput
-                                        label={strings.emergenciesOverMonthTargetedPopulation}
-                                        value={dataPoint.originalData.targeted_population}
-                                        valueType="number"
-                                    />
-                                </>
-                            )}
-                        />
-                    </ChartPoint>
-                ),
-            )}
-            <ChartAxes chartData={chartData} />
-        </ChartContainer>
+            <ChartContainer
+                className={styles.emergenciesOverMonth}
+                chartData={chartData}
+            >
+                {chartData.chartPoints.map(
+                    (dataPoint) => (
+                        <ChartPoint
+                            className={styles.dataPoint}
+                            x={dataPoint.x}
+                            y={dataPoint.y}
+                            key={dataPoint.key}
+                            hoverable
+                        >
+                            <Tooltip
+                                heading={dataPoint.originalData.disaster_name}
+                                description={(
+                                    <>
+                                        <DateDisplay value={dataPoint.originalData.date} />
+                                        <DataDisplay
+                                            label={strings.emergenciesOverMonthTargetedPopulation}
+                                            value={dataPoint.originalData.targeted_population}
+                                            valueType="number"
+                                            variant="plain"
+                                        />
+                                    </>
+                                )}
+                            />
+                        </ChartPoint>
+                    ),
+                )}
+                <ChartAxes chartData={chartData} />
+            </ChartContainer>
+        </Section>
     );
 }
 

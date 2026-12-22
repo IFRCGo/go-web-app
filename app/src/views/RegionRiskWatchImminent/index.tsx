@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { useOutletContext } from 'react-router-dom';
 
 import RiskImminentEvents from '#components/domain/RiskImminentEvents';
-import TabPage from '#components/TabPage';
 import { getGeoJsonBounds } from '#utils/geo';
 import { type RegionOutletContext } from '#utils/outletContext';
 
@@ -18,17 +17,17 @@ export function Component() {
         [regionResponse],
     );
 
+    if (!regionResponse) {
+        return null;
+    }
+
     return (
-        <TabPage>
-            {regionResponse && (
-                <RiskImminentEvents
-                    variant="region"
-                    regionId={regionResponse.id}
-                    title={regionResponse.region_name}
-                    bbox={bbox}
-                />
-            )}
-        </TabPage>
+        <RiskImminentEvents
+            variant="region"
+            regionId={regionResponse.id}
+            title={regionResponse.region_name}
+            bbox={bbox}
+        />
     );
 }
 

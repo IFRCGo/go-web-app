@@ -7,10 +7,12 @@ import {
     ChartAxes,
     ChartContainer,
     ChartPoint,
-    TextOutput,
-    Tooltip,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    Tooltip,
+} from '@ifrc-go/ui/next';
 import {
     avgSafe,
     formatNumber,
@@ -146,10 +148,10 @@ function WildfireChart(props: Props) {
 
             return (
                 <Tooltip
-                    title={date.toLocaleString(navigator.language, { month: 'long' })}
+                    heading={date.toLocaleString(navigator.language, { month: 'long' })}
                     description={(
                         <>
-                            <TextOutput
+                            <DataDisplay
                                 value={resolveToString(
                                     strings.minMaxValue,
                                     {
@@ -157,20 +159,21 @@ function WildfireChart(props: Props) {
                                         max: formatNumber(monthData.max),
                                     },
                                 )}
-                                strongValue
+                                valueType="text"
+                                variant="strong-value"
                                 label={resolveToString(strings.minMax, { currentYear })}
                             />
-                            <TextOutput
+                            <DataDisplay
                                 value={monthData.average}
                                 label={resolveToString(strings.average, { currentYear })}
                                 valueType="number"
-                                strongValue
+                                variant="strong-value"
                             />
-                            <TextOutput
+                            <DataDisplay
                                 value={monthData.current}
                                 label={resolveToString(strings.year, { currentYear })}
                                 valueType="number"
-                                strongValue
+                                variant="strong-value"
                             />
                         </>
                     )}

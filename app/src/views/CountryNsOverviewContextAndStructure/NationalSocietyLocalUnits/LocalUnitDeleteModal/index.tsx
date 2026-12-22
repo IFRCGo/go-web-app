@@ -2,14 +2,13 @@ import {
     useCallback,
     useMemo,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    ListView,
-    Modal,
+    Dialog,
     RadioInput,
     TextArea,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
 import {
     createSubmitHandler,
@@ -143,12 +142,11 @@ function LocalUnitDeleteModal(props: Props) {
     );
 
     return (
-        <Modal
+        <Dialog
             heading={resolveToString(
                 strings.deleteLocalUnitHeading,
                 { localUnitName },
             )}
-            withHeaderBorder
             onClose={onClose}
             footerActions={(
                 <Button
@@ -160,32 +158,27 @@ function LocalUnitDeleteModal(props: Props) {
                 </Button>
             )}
         >
-            <ListView
+            <RadioInput
+                required
+                name="deprecated_reason"
                 layout="block"
-                withSpacingOpticalCorrection
-            >
-                <RadioInput
-                    required
-                    name="deprecated_reason"
-                    radioListLayout="block"
-                    value={value.deprecated_reason}
-                    label={strings.chooseDeleteReasonMessage}
-                    onChange={setFieldValue}
-                    options={deprecateReasonOptions}
-                    keySelector={deprecateReasonKeySelector}
-                    labelSelector={deprecateReasonLabelSelector}
-                    error={error?.deprecated_reason}
-                />
-                <TextArea
-                    required
-                    name="deprecated_reason_overview"
-                    label={strings.deleteReasonExplanation}
-                    value={value.deprecated_reason_overview}
-                    onChange={setFieldValue}
-                    error={error?.deprecated_reason_overview}
-                />
-            </ListView>
-        </Modal>
+                value={value.deprecated_reason}
+                label={strings.chooseDeleteReasonMessage}
+                onChange={setFieldValue}
+                options={deprecateReasonOptions}
+                keySelector={deprecateReasonKeySelector}
+                labelSelector={deprecateReasonLabelSelector}
+                error={error?.deprecated_reason}
+            />
+            <TextArea
+                required
+                name="deprecated_reason_overview"
+                label={strings.deleteReasonExplanation}
+                value={value.deprecated_reason_overview}
+                onChange={setFieldValue}
+                error={error?.deprecated_reason_overview}
+            />
+        </Dialog>
     );
 }
 

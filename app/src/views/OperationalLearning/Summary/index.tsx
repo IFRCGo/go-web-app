@@ -1,15 +1,18 @@
-import {
-    ButtonLayout,
-    ExpandableContainer,
-} from '@ifrc-go/ui';
+import { useState } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Card,
+    Description,
+    ExpandableSection,
+    Tag,
+} from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
 
-import OpsLearningSources from '#components/domain/OpsLearningSources';
+import OpsLearningSources from '#components/next/domain/OpsLearningSources';
 
 import i18n from './i18n.json';
 
-export interface Props {
+interface Props {
     id: number;
     summaryType: 'sector' | 'component';
     summaryTitle: string;
@@ -27,39 +30,39 @@ function Summary(props: Props) {
     } = props;
 
     const strings = useTranslation(i18n);
+    const [sourcesExpanded, setSourcesExpanded] = useState(false);
 
     return (
-        <ExpandableContainer
+        <Card
             heading={summaryTitle}
-            headingLevel={4}
-            headerActions={(
-                <ButtonLayout
-                    spacing="2xs"
-                    textSize="sm"
-                    readOnly
-                >
-                    {extractsCount > 1
-                        ? resolveToString(
-                            strings.summaryExtractsCount,
-                            { count: extractsCount },
-                        ) : resolveToString(
-                            strings.summaryExtractCount,
-                            { count: extractsCount },
-                        )}
-                </ButtonLayout>
+            withCompactHeading
+            withoutHeaderBorder
+            actions={(
+                <Tag
+                    label={resolveToString(
+                        extractsCount > 1
+                            ? strings.summaryExtractsCount
+                            : strings.summaryExtractCount,
+                        { count: extractsCount },
+                    )}
+                />
             )}
-            headerDescription={summaryContent}
-            withPadding
-            withDarkBackground
-            withToggleButtonOnFooter
-            toggleButtonLabel={[strings.seeSources, strings.closeSources]}
-            spacing="lg"
         >
-            <OpsLearningSources
-                summaryId={id}
-                summaryType={summaryType}
-            />
-        </ExpandableContainer>
+            <Description>{summaryContent}</Description>
+            <ExpandableSection
+                variant="text"
+                heading={sourcesExpanded ? strings.closeSources : strings.seeSources}
+                onExpansionChange={setSourcesExpanded}
+            >
+                {/* NOTE: the sources are fetched only once they are shown */}
+                {sourcesExpanded && (
+                    <OpsLearningSources
+                        summaryId={id}
+                        summaryType={summaryType}
+                    />
+                )}
+            </ExpandableSection>
+        </Card>
     );
 }
 

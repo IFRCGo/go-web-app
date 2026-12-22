@@ -2,13 +2,14 @@ import {
     useCallback,
     useMemo,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Checkbox,
-    Container,
-    LegendItem,
+    FilterBar,
+    Legend,
+    Section,
     SelectInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     resolveToString,
     stringLabelSelector,
@@ -50,12 +51,27 @@ import FoodInsecurityChart from './FoodInsecurityChart';
 import WildfireChart from './WildfireChart';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type CountryRiskResponse = RiskApiResponse<'/api/v1/country-seasonal/'>;
 type RiskData = CountryRiskResponse[number];
 
 const currentYear = new Date().getFullYear();
+
+interface LegendOption {
+    key: string;
+    label: string;
+    color: string;
+}
+
+function legendKeySelector(option: LegendOption) {
+    return option.key;
+}
+function legendLabelSelector(option: LegendOption) {
+    return option.label;
+}
+function legendColorSelector(option: LegendOption) {
+    return option.color;
+}
 
 interface Props {
     pending: boolean;
@@ -267,25 +283,58 @@ function RiskBarChart(props: Props) {
         [selectedHazardType, hazardTypeOptions],
     );
 
+    const legendOptions: LegendOption[] = [
+        ...hazardListForDisplay.map((hazard) => ({
+            key: hazard.hazard_type,
+            label: hazard.hazard_type_display,
+            color: hazardTypeToColorMap[hazard.hazard_type],
+        })),
+        ...(selectedHazardType === 'WF' ? [
+            {
+                key: 'current-year',
+                label: resolveToString(
+                    strings.currentYearTooltipLabel,
+                    { currentYear },
+                ),
+                color: COLOR_PRIMARY_RED,
+            },
+            {
+                key: 'average',
+                label: resolveToString(
+                    strings.averageTooltipLabel,
+                    { currentYear },
+                ),
+                color: COLOR_PRIMARY_BLUE,
+            },
+            {
+                key: 'min-max',
+                label: resolveToString(
+                    strings.minMaxLabel,
+                    { currentYear },
+                ),
+                color: COLOR_LIGHT_GREY,
+            },
+        ] : []),
+    ];
+
     return (
-        <Container
+        <Section
             heading={strings.riskBarChartTitle}
-            className={styles.riskBarChart}
-            withHeaderBorder
-            // footerActions={<CountryRiskSourcesOutput />}
-            filters={(
-                <>
+            filterBar={(
+                <FilterBar>
                     <SelectInput
                         name={undefined}
+                        ariaLabel={strings.riskBarChartRiskMetricLabel}
                         options={riskMetricOptions}
                         keySelector={riskMetricKeySelector}
                         labelSelector={stringLabelSelector}
                         value={selectedRiskMetric}
                         onChange={handleRiskMetricChange}
-                        nonClearable
+                        withoutClearButton
                     />
                     <SelectInput
                         name={undefined}
+                        ariaLabel={strings.riskBarChartHazardTypeLabel}
                         options={hazardTypeOptions}
                         placeholder={strings.riskBarChartFilterHazardPlaceholder}
                         keySelector={hazardTypeKeySelector}
@@ -294,7 +343,7 @@ function RiskBarChart(props: Props) {
                         onChange={setSelectedHazardType}
                     />
                     {selectedHazardType === 'FI' && (
-                        <div className={styles.fiFilters}>
+                        <>
                             <Checkbox
                                 name={undefined}
                                 value={showFiHistoricalData}
@@ -307,9 +356,9 @@ function RiskBarChart(props: Props) {
                                 onChange={setShowFiProjection}
                                 label="Show projections"
                             />
-                        </div>
+                        </>
                     )}
-                </>
+                </FilterBar>
             )}
             pending={pending}
         >
@@ -333,49 +382,14 @@ function RiskBarChart(props: Props) {
                     hazardListForDisplay={hazardListForDisplay}
                 />
             )}
-            <div className={styles.legend}>
-                {hazardListForDisplay.map(
-                    (hazard) => (
-                        <LegendItem
-                            key={hazard.hazard_type}
-                            label={hazard.hazard_type_display}
-                            color={hazardTypeToColorMap[hazard.hazard_type]}
-                        />
-                    ),
-                )}
-                {selectedHazardType === 'WF' && (
-                    <>
-                        <LegendItem
-                            className={styles.legendItem}
-                            colorClassName={styles.color}
-                            label={resolveToString(
-                                strings.currentYearTooltipLabel,
-                                { currentYear },
-                            )}
-                            color={COLOR_PRIMARY_RED}
-                        />
-                        <LegendItem
-                            className={styles.legendItem}
-                            colorClassName={styles.color}
-                            label={resolveToString(
-                                strings.averageTooltipLabel,
-                                { currentYear },
-                            )}
-                            color={COLOR_PRIMARY_BLUE}
-                        />
-                        <LegendItem
-                            className={styles.legendItem}
-                            colorClassName={styles.color}
-                            label={resolveToString(
-                                strings.minMaxLabel,
-                                { currentYear },
-                            )}
-                            color={COLOR_LIGHT_GREY}
-                        />
-                    </>
-                )}
-            </div>
-        </Container>
+            <Legend
+                surface="contrast"
+                items={legendOptions}
+                keySelector={legendKeySelector}
+                labelSelector={legendLabelSelector}
+                colorSelector={legendColorSelector}
+            />
+        </Section>
     );
 }
 

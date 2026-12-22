@@ -6,6 +6,7 @@
         "generateExportButtonLabel": "Generate export",
         "exportSuccessMessage": "Local units exported successfully",
         "exportFailedToSaveMessage": "Failed to save the exported file!",
-        "localUnitTypeInputLabel": "Local unit type"
+        "localUnitTypeInputLabel": "Local unit type",
+        "generatingExportMessage": "Generating export..."
     }
 }

@@ -2,19 +2,18 @@ import {
     useCallback,
     useMemo,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
     Button,
     Checklist,
-    Container,
     ListView,
-    MultiSelectInput,
     NumberInput,
+    Section,
     SelectInput,
     TextArea,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     numericIdSelector,
     stringNameSelector,
@@ -56,7 +55,6 @@ interface Props {
     value: PartialHealthFields | undefined;
     prevValue?: PartialHealthFields | null;
     setFieldValue: (...entries: EntriesAsList<PartialHealthFields>) => void;
-    withPrevValue?: boolean;
     withDiffView?: boolean;
     readOnly?: boolean;
     error: ObjectError<PartialHealthFields> | undefined;
@@ -68,7 +66,6 @@ function HealthFields(props: Props) {
         value,
         prevValue,
         withDiffView,
-        withPrevValue,
         readOnly,
         error,
         setFieldValue,
@@ -122,19 +119,10 @@ function HealthFields(props: Props) {
             layout="block"
             spacing="2xl"
         >
-            <Container
-                heading={strings.specialitiesAndCapacityTitle}
-                headingLevel={5}
-                spacing="sm"
-                withHeaderBorder
-            >
+            <Section heading={strings.specialitiesAndCapacityTitle}>
                 <ListView layout="block">
                     <ListView layout="grid">
-                        <ListView
-                            layout="block"
-                            withDarkBackground
-                            withPadding
-                        >
+                        <Section surface="contrast">
                             <SelectInput
                                 label={strings.healthFacilityType}
                                 required
@@ -146,9 +134,8 @@ function HealthFields(props: Props) {
                                 labelSelector={stringNameSelector}
                                 readOnly={readOnly}
                                 error={error?.health_facility_type}
-                                prevValue={prevValue?.health_facility_type}
-                                withPrevValue={withPrevValue}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.health_facility_type}
                             />
                             {value?.health_facility_type === OTHER_TYPE && (
                                 <TextInput
@@ -159,9 +146,8 @@ function HealthFields(props: Props) {
                                     onChange={setFieldValue}
                                     readOnly={readOnly}
                                     error={error?.other_facility_type}
-                                    prevValue={prevValue?.other_facility_type}
-                                    withPrevValue={withPrevValue}
                                     withDiffView={withDiffView}
+                                    prevValue={prevValue?.other_facility_type}
                                 />
                             )}
                             {value?.health_facility_type === PRIMARY_HEALTH_TYPE && (
@@ -176,9 +162,8 @@ function HealthFields(props: Props) {
                                     labelSelector={stringNameSelector}
                                     readOnly={readOnly}
                                     error={error?.primary_health_care_center}
-                                    prevValue={prevValue?.primary_health_care_center}
-                                    withPrevValue={withPrevValue}
                                     withDiffView={withDiffView}
+                                    prevValue={prevValue?.primary_health_care_center}
                                 />
                             )}
                             {value?.health_facility_type === SPECIALIZED_SERVICES_TYPE && (
@@ -190,9 +175,8 @@ function HealthFields(props: Props) {
                                     onChange={setFieldValue}
                                     readOnly={readOnly}
                                     error={error?.speciality}
-                                    prevValue={prevValue?.speciality}
-                                    withPrevValue={withPrevValue}
                                     withDiffView={withDiffView}
+                                    prevValue={prevValue?.speciality}
                                 />
                             )}
                             {value?.health_facility_type === HOSPITAL_TYPE && (
@@ -206,9 +190,8 @@ function HealthFields(props: Props) {
                                     labelSelector={stringNameSelector}
                                     readOnly={readOnly}
                                     error={error?.hospital_type}
-                                    prevValue={prevValue?.hospital_type}
-                                    withPrevValue={withPrevValue}
                                     withDiffView={withDiffView}
+                                    prevValue={prevValue?.hospital_type}
                                 />
                             )}
                             {value?.health_facility_type === AMBULANCE_TYPE && (
@@ -220,9 +203,8 @@ function HealthFields(props: Props) {
                                         onChange={setFieldValue}
                                         readOnly={readOnly}
                                         error={getErrorString(error?.ambulance_type_a)}
-                                        prevValue={prevValue?.ambulance_type_a}
-                                        withPrevValue={withPrevValue}
                                         withDiffView={withDiffView}
+                                        prevValue={prevValue?.ambulance_type_a}
                                     />
                                     <NumberInput
                                         label={strings.ambulanceTypeB}
@@ -231,9 +213,8 @@ function HealthFields(props: Props) {
                                         onChange={setFieldValue}
                                         readOnly={readOnly}
                                         error={getErrorString(error?.ambulance_type_b)}
-                                        prevValue={prevValue?.ambulance_type_b}
-                                        withPrevValue={withPrevValue}
                                         withDiffView={withDiffView}
+                                        prevValue={prevValue?.ambulance_type_b}
                                     />
                                     <NumberInput
                                         label={strings.ambulanceTypeC}
@@ -242,9 +223,8 @@ function HealthFields(props: Props) {
                                         onChange={setFieldValue}
                                         readOnly={readOnly}
                                         error={getErrorString(error?.ambulance_type_c)}
-                                        prevValue={prevValue?.ambulance_type_c}
-                                        withPrevValue={withPrevValue}
                                         withDiffView={withDiffView}
+                                        prevValue={prevValue?.ambulance_type_c}
                                     />
                                 </>
                             )}
@@ -262,9 +242,8 @@ function HealthFields(props: Props) {
                                         error={getErrorString(
                                             error?.professional_training_facilities,
                                         )}
-                                        prevValue={prevValue?.professional_training_facilities}
-                                        withPrevValue={withPrevValue}
                                         withDiffView={withDiffView}
+                                        prevValue={prevValue?.professional_training_facilities}
                                     />
                                     {hasSomeOtherTrainingFacility && (
                                         <TextInput
@@ -275,9 +254,8 @@ function HealthFields(props: Props) {
                                             onChange={setFieldValue}
                                             readOnly={readOnly}
                                             error={error?.other_training_facilities}
-                                            prevValue={prevValue?.other_training_facilities}
-                                            withPrevValue={withPrevValue}
                                             withDiffView={withDiffView}
+                                            prevValue={prevValue?.other_training_facilities}
                                         />
                                     )}
                                 </>
@@ -291,9 +269,8 @@ function HealthFields(props: Props) {
                                     onChange={setFieldValue}
                                     readOnly={readOnly}
                                     error={error?.is_teaching_hospital}
-                                    prevValue={prevValue?.is_teaching_hospital}
-                                    withPrevValue={withPrevValue}
                                     withDiffView={withDiffView}
+                                    prevValue={prevValue?.is_teaching_hospital}
                                 />
                             )}
                             {(value?.health_facility_type === HOSPITAL_TYPE
@@ -311,9 +288,8 @@ function HealthFields(props: Props) {
                                         onChange={setFieldValue}
                                         readOnly={readOnly}
                                         error={error?.is_in_patient_capacity}
-                                        prevValue={prevValue?.is_in_patient_capacity}
-                                        withPrevValue={withPrevValue}
                                         withDiffView={withDiffView}
+                                        prevValue={prevValue?.is_in_patient_capacity}
                                     />
                                     {value?.is_in_patient_capacity && (
                                         <NumberInput
@@ -324,9 +300,8 @@ function HealthFields(props: Props) {
                                             onChange={setFieldValue}
                                             readOnly={readOnly}
                                             error={getErrorString(error?.maximum_capacity)}
-                                            prevValue={prevValue?.maximum_capacity}
-                                            withPrevValue={withPrevValue}
                                             withDiffView={withDiffView}
+                                            prevValue={prevValue?.maximum_capacity}
                                         />
                                     )}
                                     <BooleanInput
@@ -337,9 +312,8 @@ function HealthFields(props: Props) {
                                         onChange={setFieldValue}
                                         readOnly={readOnly}
                                         error={error?.is_isolation_rooms_wards}
-                                        prevValue={prevValue?.is_isolation_rooms_wards}
-                                        withPrevValue={withPrevValue}
                                         withDiffView={withDiffView}
+                                        prevValue={prevValue?.is_isolation_rooms_wards}
                                     />
                                     {value?.is_isolation_rooms_wards && (
                                         <NumberInput
@@ -352,16 +326,16 @@ function HealthFields(props: Props) {
                                             error={getErrorString(
                                                 error?.number_of_isolation_rooms,
                                             )}
-                                            prevValue={prevValue?.number_of_isolation_rooms}
-                                            withPrevValue={withPrevValue}
                                             withDiffView={withDiffView}
+                                            prevValue={prevValue?.number_of_isolation_rooms}
                                         />
                                     )}
                                 </>
                             )}
-                        </ListView>
+                        </Section>
                         <ListView layout="block">
-                            <MultiSelectInput
+                            <SelectInput
+                                multiple
                                 required
                                 label={strings.generalMedicalServices}
                                 name="general_medical_services"
@@ -372,11 +346,11 @@ function HealthFields(props: Props) {
                                 labelSelector={stringNameSelector}
                                 readOnly={readOnly}
                                 error={getErrorString(error?.general_medical_services)}
-                                prevValue={prevValue?.general_medical_services}
-                                withPrevValue={withPrevValue}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.general_medical_services}
                             />
-                            <MultiSelectInput
+                            <SelectInput
+                                multiple
                                 label={strings.specializedMedicalService}
                                 required
                                 name="specialized_medical_beyond_primary_level"
@@ -389,11 +363,11 @@ function HealthFields(props: Props) {
                                 error={getErrorString(
                                     error?.specialized_medical_beyond_primary_level,
                                 )}
-                                prevValue={prevValue?.specialized_medical_beyond_primary_level}
-                                withPrevValue={withPrevValue}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.specialized_medical_beyond_primary_level}
                             />
-                            <MultiSelectInput
+                            <SelectInput
+                                multiple
                                 label={strings.bloodServices}
                                 required
                                 name="blood_services"
@@ -404,9 +378,8 @@ function HealthFields(props: Props) {
                                 labelSelector={stringNameSelector}
                                 readOnly={readOnly}
                                 error={getErrorString(error?.blood_services)}
-                                prevValue={prevValue?.blood_services}
-                                withPrevValue={withPrevValue}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.blood_services}
                             />
                             <TextInput
                                 label={strings.otherServices}
@@ -415,74 +388,58 @@ function HealthFields(props: Props) {
                                 onChange={setFieldValue}
                                 readOnly={readOnly}
                                 error={error?.other_services}
-                                prevValue={prevValue?.other_services}
-                                withPrevValue={withPrevValue}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.other_services}
                             />
                         </ListView>
                     </ListView>
-                    <Container
+                    <Section
                         heading={strings.qualifiersTitle}
-                        headingLevel={6}
-                        spacing="sm"
-                        withPadding
-                        withDarkBackground
-                    >
-                        <ListView
-                            layout="grid"
-                            numPreferredGridColumns={4}
-                        >
-                            <BooleanInput
-                                clearable
-                                label={strings.warehousing}
-                                name="is_warehousing"
-                                value={value?.is_warehousing}
-                                onChange={setFieldValue}
-                                readOnly={readOnly}
-                                error={getErrorString(error?.is_warehousing)}
-                                prevValue={prevValue?.is_warehousing}
-                                withPrevValue={withPrevValue}
-                                withDiffView={withDiffView}
-                            />
-                            <BooleanInput
-                                clearable
-                                label={strings.coldChain}
-                                name="is_cold_chain"
-                                value={value?.is_cold_chain}
-                                onChange={setFieldValue}
-                                readOnly={readOnly}
-                                error={getErrorString(error?.is_cold_chain)}
-                                prevValue={prevValue?.is_cold_chain}
-                                withPrevValue={withPrevValue}
-                                withDiffView={withDiffView}
-                            />
-                            <BooleanInput
-                                clearable
-                                label={strings.otherMedicalHeal}
-                                name="other_medical_heal"
-                                value={value?.other_medical_heal}
-                                onChange={setFieldValue}
-                                readOnly={readOnly}
-                                error={getErrorString(error?.other_medical_heal)}
-                                prevValue={prevValue?.other_medical_heal}
-                                withPrevValue={withPrevValue}
-                                withDiffView={withDiffView}
-                            />
-                        </ListView>
-                    </Container>
-                </ListView>
-            </Container>
-            <Container
-                heading={strings.humanResourcesTitle}
-                headingLevel={5}
-                spacing="sm"
-                withHeaderBorder
-            >
-                <ListView layout="block">
-                    <ListView
+                        surface="contrast"
                         layout="grid"
-                        withDarkBackground
-                        withPadding
+                        layoutOptions={{ numPreferredColumns: 4 }}
+                    >
+                        <BooleanInput
+                            withDeselect
+                            label={strings.warehousing}
+                            name="is_warehousing"
+                            value={value?.is_warehousing}
+                            onChange={setFieldValue}
+                            readOnly={readOnly}
+                            error={getErrorString(error?.is_warehousing)}
+                            withDiffView={withDiffView}
+                            prevValue={prevValue?.is_warehousing}
+                        />
+                        <BooleanInput
+                            withDeselect
+                            label={strings.coldChain}
+                            name="is_cold_chain"
+                            value={value?.is_cold_chain}
+                            onChange={setFieldValue}
+                            readOnly={readOnly}
+                            error={getErrorString(error?.is_cold_chain)}
+                            withDiffView={withDiffView}
+                            prevValue={prevValue?.is_cold_chain}
+                        />
+                        <BooleanInput
+                            withDeselect
+                            label={strings.otherMedicalHeal}
+                            name="other_medical_heal"
+                            value={value?.other_medical_heal}
+                            onChange={setFieldValue}
+                            readOnly={readOnly}
+                            error={getErrorString(error?.other_medical_heal)}
+                            withDiffView={withDiffView}
+                            prevValue={prevValue?.other_medical_heal}
+                        />
+                    </Section>
+                </ListView>
+            </Section>
+            <Section heading={strings.humanResourcesTitle}>
+                <ListView layout="block">
+                    <Section
+                        surface="contrast"
+                        layout="grid"
                     >
                         <ListView layout="block">
                             <NumberInput
@@ -492,9 +449,8 @@ function HealthFields(props: Props) {
                                 onChange={setFieldValue}
                                 readOnly={readOnly}
                                 error={getErrorString(error?.total_number_of_human_resource)}
-                                prevValue={prevValue?.total_number_of_human_resource}
-                                withPrevValue={withPrevValue}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.total_number_of_human_resource}
                             />
                             <NumberInput
                                 label={strings.generalPractitioner}
@@ -503,9 +459,8 @@ function HealthFields(props: Props) {
                                 onChange={setFieldValue}
                                 readOnly={readOnly}
                                 error={getErrorString(error?.general_practitioner)}
-                                prevValue={prevValue?.general_practitioner}
-                                withPrevValue={withPrevValue}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.general_practitioner}
                             />
                             <NumberInput
                                 label={strings.specialist}
@@ -514,9 +469,8 @@ function HealthFields(props: Props) {
                                 onChange={setFieldValue}
                                 readOnly={readOnly}
                                 error={getErrorString(error?.specialist)}
-                                prevValue={prevValue?.specialist}
-                                withPrevValue={withPrevValue}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.specialist}
                             />
                             <NumberInput
                                 label={strings.residentsDoctor}
@@ -525,9 +479,8 @@ function HealthFields(props: Props) {
                                 onChange={setFieldValue}
                                 readOnly={readOnly}
                                 error={getErrorString(error?.residents_doctor)}
-                                prevValue={prevValue?.residents_doctor}
-                                withPrevValue={withPrevValue}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.residents_doctor}
                             />
                             <NumberInput
                                 label={strings.nurse}
@@ -536,9 +489,8 @@ function HealthFields(props: Props) {
                                 onChange={setFieldValue}
                                 readOnly={readOnly}
                                 error={getErrorString(error?.nurse)}
-                                prevValue={prevValue?.nurse}
-                                withPrevValue={withPrevValue}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.nurse}
                             />
                         </ListView>
                         <ListView layout="block">
@@ -549,9 +501,8 @@ function HealthFields(props: Props) {
                                 onChange={setFieldValue}
                                 readOnly={readOnly}
                                 error={getErrorString(error?.dentist)}
-                                prevValue={prevValue?.dentist}
-                                withPrevValue={withPrevValue}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.dentist}
                             />
                             <NumberInput
                                 label={strings.nursingAid}
@@ -560,9 +511,8 @@ function HealthFields(props: Props) {
                                 onChange={setFieldValue}
                                 readOnly={readOnly}
                                 error={getErrorString(error?.nursing_aid)}
-                                prevValue={prevValue?.nursing_aid}
-                                withPrevValue={withPrevValue}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.nursing_aid}
                             />
                             <NumberInput
                                 label={strings.midwife}
@@ -571,9 +521,8 @@ function HealthFields(props: Props) {
                                 onChange={setFieldValue}
                                 readOnly={readOnly}
                                 error={getErrorString(error?.midwife)}
-                                prevValue={prevValue?.midwife}
-                                withPrevValue={withPrevValue}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.midwife}
                             />
                             <NumberInput
                                 label={strings.pharmacists}
@@ -582,16 +531,12 @@ function HealthFields(props: Props) {
                                 onChange={setFieldValue}
                                 readOnly={readOnly}
                                 error={getErrorString(error?.pharmacists)}
-                                prevValue={prevValue?.pharmacists}
-                                withPrevValue={withPrevValue}
                                 withDiffView={withDiffView}
+                                prevValue={prevValue?.pharmacists}
                             />
                         </ListView>
-                    </ListView>
-                    <Container
-                        heading={strings.otherProfilesHeading}
-                        headingLevel={6}
-                    >
+                    </Section>
+                    <Section heading={strings.otherProfilesHeading}>
                         <ListView
                             layout="block"
                             spacing="sm"
@@ -607,7 +552,6 @@ function HealthFields(props: Props) {
                                     readOnly={readOnly}
                                     withDiffView={withDiffView}
                                     prevValue={prevOtherProfilesMapping?.[profile.client_id]}
-                                    withPrevValue={withPrevValue}
                                 />
                             ))}
                             {!readOnly && (
@@ -620,9 +564,9 @@ function HealthFields(props: Props) {
                                 </Button>
                             )}
                         </ListView>
-                    </Container>
+                    </Section>
                 </ListView>
-            </Container>
+            </Section>
             <TextArea
                 label={strings.commentsNS}
                 name="feedback"
@@ -630,9 +574,8 @@ function HealthFields(props: Props) {
                 onChange={setFieldValue}
                 readOnly={readOnly}
                 error={error?.feedback}
-                prevValue={prevValue?.feedback}
-                withPrevValue={withPrevValue}
                 withDiffView={withDiffView}
+                prevValue={prevValue?.feedback}
             />
         </ListView>
     );
