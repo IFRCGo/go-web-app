@@ -6,12 +6,16 @@ import {
     Button,
     createActionColumn,
     createDateColumn,
+    createElementColumn,
     createLinkColumn,
     createNumberColumn,
     createTagColumn,
     FilterBar,
     MenuItem,
+    ProgressBar,
+    type ProgressBarProps,
     Section,
+    SelectInput,
     type Sorting,
     Table,
     useListState,
@@ -74,9 +78,10 @@ const columns = [
 const OperationTable = Table<Operation, number>;
 
 const meta = {
-    title: 'Next/Data/Table',
+    title: 'Next/Components/Table',
     component: OperationTable,
     tags: ['autodocs'],
+    parameters: { backgrounds: { default: 'Content' } },
 } satisfies Meta<typeof OperationTable>;
 
 export default meta;
@@ -103,6 +108,7 @@ function TableExample() {
 }
 
 export const Default: Story = {
+    name: 'Table',
     args: {
         data: operations,
         keySelector,
@@ -145,6 +151,7 @@ function PagedExample() {
 }
 
 export const PagedList: Story = {
+    name: 'Paged list',
     args: {
         data: operations,
         keySelector,
@@ -195,6 +202,7 @@ function LazySubRowsExample() {
 }
 
 export const LazySubRows: Story = {
+    name: 'Lazy sub-rows',
     args: {
         data: operations,
         keySelector,
@@ -204,10 +212,138 @@ export const LazySubRows: Story = {
 };
 
 export const FilteredEmpty: Story = {
+    name: 'Filtered and empty',
     args: {
         data: [],
         keySelector,
         columns,
         filtered: true,
     },
+};
+
+interface Appeal {
+    id: number;
+    name: string;
+    funded: number;
+}
+
+const appeals: Appeal[] = [
+    { id: 1, name: 'Nepal Floods', funded: 100 },
+    { id: 2, name: 'Cyclone Freddy', funded: 0 },
+    { id: 3, name: 'Kenya Drought', funded: 42.5 },
+];
+
+// NOTE: the percentage after each bar keeps one width, so the bars of a
+// column have one length whatever their numbers
+export const ProgressColumn: Story = {
+    name: 'Progress bar column',
+    args: {
+        data: operations,
+        keySelector,
+        columns,
+    },
+    render: () => (
+        <Table
+            caption="Funding"
+            data={appeals}
+            keySelector={(appeal) => appeal.id}
+            columns={[
+                createLinkColumn<Appeal, number>('name', 'Operation', (row) => row.name, (row) => `/appeals/${row.id}/`, { stretch: true }),
+                createElementColumn<Appeal, number, ProgressBarProps>(
+                    'funded',
+                    'Funding coverage',
+                    ProgressBar,
+                    (_, row) => ({
+                        value: row.funded,
+                        totalValue: 100,
+                        variant: 'primary',
+                        withPercentage: true,
+                    }),
+                    { width: 'sm' },
+                ),
+            ]}
+        />
+    ),
+};
+
+// NOTE: while it reloads, the rows stay in place, dimmed under the loading
+// message, so a page change does not move the page
+export const Reloading: Story = {
+    name: 'Reloading',
+    args: {
+        data: operations,
+        keySelector,
+        columns,
+        pending: true,
+    },
+};
+
+interface StatusOption {
+    key: string;
+    label: string;
+}
+
+const statusOptions: StatusOption[] = [
+    { key: 'Active', label: 'Active' },
+    { key: 'Closed', label: 'Closed' },
+];
+
+// NOTE: with onApply, the inputs wait for Apply Filters; the applied filters
+// show as removable tags, and actions such as an export end the second row
+function AppliedFiltersExample() {
+    const [draftStatus, setDraftStatus] = useState<string | undefined>();
+    const [status, setStatus] = useState<string | undefined>();
+    const rows = operations.filter((operation) => !status || operation.status === status);
+
+    const clearFilters = () => {
+        setDraftStatus(undefined);
+        setStatus(undefined);
+    };
+
+    return (
+        <Section
+            heading="Operations"
+            filtered={!!status}
+            onFiltersClear={clearFilters}
+            filterBar={(
+                <FilterBar
+                    onApply={() => setStatus(draftStatus)}
+                    withUnappliedChanges={draftStatus !== status}
+                    selectedFilters={status ? [{
+                        key: 'status',
+                        label: status,
+                        onRemove: clearFilters,
+                    }] : undefined}
+                    actions={<Button name="export" onClick={fn()}>Export</Button>}
+                >
+                    <SelectInput
+                        name="status"
+                        label="Status"
+                        options={statusOptions}
+                        keySelector={(option) => option.key}
+                        labelSelector={(option) => option.label}
+                        value={draftStatus}
+                        onChange={setDraftStatus}
+                    />
+                </FilterBar>
+            )}
+        >
+            <Table
+                caption="Operations"
+                data={rows}
+                keySelector={keySelector}
+                columns={columns}
+            />
+        </Section>
+    );
+}
+
+export const AppliedFilters: Story = {
+    name: 'Filter bar applied by hand',
+    args: {
+        data: operations,
+        keySelector,
+        columns,
+    },
+    render: () => <AppliedFiltersExample />,
 };

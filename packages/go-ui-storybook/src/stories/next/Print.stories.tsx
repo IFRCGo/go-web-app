@@ -18,7 +18,7 @@ import type {
 } from '@storybook/react';
 
 const meta = {
-    title: 'Next/Print/PrintPage',
+    title: 'Next/Print',
     component: PrintPage,
     tags: ['autodocs'],
     args: {
@@ -136,7 +136,7 @@ export const DenseTables: Story = {
         heading: 'DREF Final Report',
         children: (
             <>
-                <PrintSection heading="Implementation" headingLevel={3}>
+                <PrintSection heading="Activities by sector" headingLevel={3}>
                     <PrintGrid columns={[4, 4, 11, 3]} withGapAbove>
                         <PrintCell />
                         <PrintCell textSize="xs">Sector</PrintCell>

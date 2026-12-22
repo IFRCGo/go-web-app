@@ -12,9 +12,10 @@ import type {
 import { fn } from '@storybook/test';
 
 const meta = {
-    title: 'Next/Layout/ListView',
+    title: 'Next/Components/Layout',
     component: ListView,
     tags: ['autodocs'],
+    parameters: { backgrounds: { default: 'Content' } },
 } satisfies Meta<typeof ListView>;
 
 export default meta;
@@ -23,6 +24,7 @@ type Story = StoryObj<typeof meta>;
 const items = ['Floods', 'Cyclone', 'Drought', 'Epidemic', 'Earthquake', 'Wildfire'];
 
 export const Inline: Story = {
+    name: 'List view, inline',
     args: {
         layoutOptions: { wrap: true },
         children: items.map((item) => <Tag key={item} label={item} />),
@@ -30,6 +32,7 @@ export const Inline: Story = {
 };
 
 export const Block: Story = {
+    name: 'List view, block',
     args: {
         layout: 'block',
         children: items.map((item) => <Text key={item}>{item}</Text>),
@@ -37,6 +40,7 @@ export const Block: Story = {
 };
 
 export const Grid: Story = {
+    name: 'List view, grid',
     args: {
         layout: 'grid',
         layoutOptions: { numPreferredColumns: 3 },
@@ -45,6 +49,7 @@ export const Grid: Story = {
 };
 
 export const RowWithActions: Story = {
+    name: 'Inline view',
     args: {},
     render: () => (
         <InlineView

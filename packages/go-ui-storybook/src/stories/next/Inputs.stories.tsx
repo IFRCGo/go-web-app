@@ -27,9 +27,10 @@ import type {
 import { fn } from '@storybook/test';
 
 const meta = {
-    title: 'Next/Inputs/TextInput',
+    title: 'Next/Components/Inputs',
     component: TextInput,
     tags: ['autodocs'],
+    parameters: { backgrounds: { default: 'Content' } },
     args: {
         name: 'title',
         label: 'Title',
@@ -41,7 +42,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+    name: 'Text input',
+};
 
 interface Option {
     key: string;
@@ -79,7 +82,10 @@ function TextLikeInputs() {
     );
 }
 
-export const TextLike: Story = { render: () => <TextLikeInputs /> };
+export const TextLike: Story = {
+    name: 'Text-like inputs',
+    render: () => <TextLikeInputs />,
+};
 
 function OptionInputs() {
     const [hazard, setHazard] = useState<string>('cyclone');
@@ -111,7 +117,10 @@ function OptionInputs() {
     );
 }
 
-export const Options: Story = { render: () => <OptionInputs /> };
+export const Options: Story = {
+    name: 'Option inputs',
+    render: () => <OptionInputs />,
+};
 
 function Selects() {
     const [one, setOne] = useState<string | undefined>('flood');
@@ -140,7 +149,10 @@ function Selects() {
     );
 }
 
-export const Select: Story = { render: () => <Selects /> };
+export const Select: Story = {
+    name: 'Select inputs',
+    render: () => <Selects />,
+};
 
 interface Source {
     client_id: string;
@@ -164,4 +176,7 @@ function Rows() {
     );
 }
 
-export const Repeatable: Story = { render: () => <Rows /> };
+export const Repeatable: Story = {
+    name: 'Repeatable list',
+    render: () => <Rows />,
+};

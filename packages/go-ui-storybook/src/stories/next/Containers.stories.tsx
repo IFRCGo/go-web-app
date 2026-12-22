@@ -7,6 +7,7 @@ import {
     FormSection,
     KeyFigureCard,
     Link,
+    ListView,
     NavigationTab,
     NavigationTabList,
     Page,
@@ -24,9 +25,10 @@ import type {
 import { fn } from '@storybook/test';
 
 const meta = {
-    title: 'Next/Containers/Section',
+    title: 'Next/Components/Containers',
     component: Section,
     tags: ['autodocs'],
+    parameters: { backgrounds: { default: 'Content' } },
     args: {
         heading: 'Operations',
         children: <Text>Section content</Text>,
@@ -36,9 +38,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+    name: 'Section',
+};
 
 export const States: Story = {
+    name: 'Section states',
     args: {
         heading: 'Field reports',
         empty: true,
@@ -47,18 +52,24 @@ export const States: Story = {
 };
 
 export const Surfaces: Story = {
+    name: 'Section surfaces',
     render: () => (
-        <>
+        <ListView layout="block">
             <Section heading="Contrast" surface="contrast"><Text>On the opposite surface</Text></Section>
             <Section heading="Dark" surface="dark">
                 <Text>Text, links and buttons switch to their on-dark colours.</Text>
+                <ListView layoutOptions={{ wrap: true }}>
+                    <Button name="donate" onClick={fn()}>Donate</Button>
+                    <Link href="https://ifrc.org" variant="underline">Learn more</Link>
+                </ListView>
                 <Card heading="A card stays white"><Text variant="light">Light text inside</Text></Card>
             </Section>
-        </>
+        </ListView>
     ),
 };
 
 export const Cards: Story = {
+    name: 'Card and key figure card',
     render: () => (
         <Section heading="Key figures" layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
             <KeyFigureCard value={1240000} format="compact" label="People targeted" progress={{ value: 66, heading: 'Funding coverage' }} />
@@ -66,11 +77,15 @@ export const Cards: Story = {
                 <Text>Card content</Text>
             </Card>
             <Card heading="Reports" empty />
+            {/* NOTE: while loading, a spinner holds the value's place */}
+            <KeyFigureCard pending value={undefined} label="Operations included" />
         </Section>
     ),
 };
 
 export const PageLayout: Story = {
+    name: 'Page',
+    parameters: { layout: 'fullscreen' },
     render: () => (
         <Page overline="Emergency" heading="Nepal Floods 2026" description="Monsoon floods across the Terai region." backLink={{ href: '/emergencies/', label: 'All emergencies' }}>
             <Section heading="Overview"><Text>Content</Text></Section>
@@ -79,8 +94,18 @@ export const PageLayout: Story = {
 };
 
 export const TabPageWithTitle: Story = {
+    name: 'Tab page with a title',
+    parameters: { layout: 'fullscreen' },
     render: () => (
-        <Page heading="Surge" navigation={<Text>Tabs</Text>}>
+        <Page
+            heading="Surge"
+            navigation={(
+                <NavigationTabList ariaLabel="Surge sections">
+                    <NavigationTab href="/overview/">Surge overview</NavigationTab>
+                    <NavigationTab href="/catalogue/" active>Catalogue of surge services</NavigationTab>
+                </NavigationTabList>
+            )}
+        >
             <TabPage heading="ERU Basecamp: Large" description="Accommodation for up to 60 to 100 persons." backLink={{ href: '/surge/catalogue/basecamp/', label: 'Go back' }}>
                 <Section heading="Capacity"><Text>Content</Text></Section>
                 <Section heading="Emergency services"><Text>Content</Text></Section>
@@ -90,6 +115,8 @@ export const TabPageWithTitle: Story = {
 };
 
 export const TabPageWithActions: Story = {
+    name: 'Tab page with actions',
+    parameters: { layout: 'fullscreen' },
     render: () => (
         <Page
             heading="Nepal Floods 2026"
@@ -102,13 +129,15 @@ export const TabPageWithActions: Story = {
             )}
         >
             <TabPage actions={<Link href="/previous-events/">Previous events</Link>}>
-                <Section heading="Situation"><Text>The tab&apos;s own action sits at the end of the tab row, and moves under the tabs when they do not fit beside it.</Text></Section>
+                <Section heading="Situation"><Text>The tab&apos;s own actions sit under the tab row, at its end.</Text></Section>
             </TabPage>
         </Page>
     ),
 };
 
 export const Form: Story = {
+    name: 'Form section and field groups',
+    parameters: { layout: 'fullscreen' },
     render: () => (
         <Page heading="EAP Application" variant="form">
             <FormSection heading="Overview" description="Basic details of the plan.">
@@ -129,6 +158,7 @@ export const Form: Story = {
 };
 
 export const Disclosure: Story = {
+    name: 'Expandable section',
     render: () => (
         <Section heading="FAQ">
             <ExpandableSection heading="What is a DREF?" name="faq" initiallyExpanded>The Disaster Response Emergency Fund.</ExpandableSection>
@@ -138,6 +168,7 @@ export const Disclosure: Story = {
 };
 
 export const DisclosureWithActions: Story = {
+    name: 'Expandable section with actions',
     render: () => (
         <Section heading="Regions">
             <ExpandableSection
