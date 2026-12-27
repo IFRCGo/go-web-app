@@ -22,7 +22,14 @@ import styles from './styles.module.css';
 
 export interface Props extends Pick<
     ButtonLayoutProps,
-    'tone' | 'fill' | 'withBorder' | 'shape' | 'withUnderline' | 'withTextFlow'
+    | 'tone'
+    | 'fill'
+    | 'withBorder'
+    | 'shape'
+    | 'withUnderline'
+    | 'withTextFlow'
+    | 'withFullWidth'
+    | 'withEllipsizedContent'
 > {
     className?: string;
     popupClassName?: string;
@@ -70,6 +77,8 @@ function DropdownLayout(props: Props) {
         shape,
         withUnderline,
         withTextFlow,
+        withFullWidth,
+        withEllipsizedContent,
     } = props;
 
     const popupId = useId();
@@ -119,7 +128,7 @@ function DropdownLayout(props: Props) {
     return (
         <>
             <RawButton
-                className={styles.trigger}
+                className={_cs(styles.trigger, withFullWidth && styles.withFullWidth)}
                 elementRef={triggerRef}
                 name={undefined}
                 onClick={handleToggleClick}
@@ -138,6 +147,8 @@ function DropdownLayout(props: Props) {
                     shape={shape}
                     withUnderline={withUnderline}
                     withTextFlow={withTextFlow}
+                    withFullWidth={withFullWidth}
+                    withEllipsizedContent={withEllipsizedContent}
                     before={before}
                     after={(after || dropdownIcon) && (
                         <>
