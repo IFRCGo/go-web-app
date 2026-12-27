@@ -1,0 +1,25 @@
+.bar {
+    display: flex;
+    /* NOTE: keeps the bar above the phase columns */
+    position: relative;
+    margin: var(--go-ui-spacing-3xs) var(--go-ui-spacing-5xs);
+    outline: var(--go-ui-width-separator-thin) solid var(--go-ui-color-foreground);
+    border-radius: var(--go-ui-border-radius-full);
+    background-color: var(--go-ui-color-blue-10);
+    min-width: 0;
+
+    &.empty {
+        background-color: var(--go-ui-color-foreground);
+
+        .pill {
+            border-style: dashed;
+            border-color: var(--go-ui-color-gray-40);
+            color: var(--go-ui-color-text-light);
+        }
+    }
+
+    &:hover {
+        /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties */
+        background-color: var(--timeline-hover-color);
+    }
+}

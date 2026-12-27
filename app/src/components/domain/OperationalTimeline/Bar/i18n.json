@@ -1,0 +1,6 @@
+{
+    "namespace": "operationalTimeline",
+    "strings": {
+        "barEmptyFolderMessage": "This folder does not have any resources yet."
+    }
+}

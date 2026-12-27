@@ -4,7 +4,8 @@ extend-exclude = [
     "translationMigrations/*",
     "patches/*",
     "CHANGELOG.md",
-    "packages/icons/icons/coordinated-assessement.svg"
+    "packages/icons/icons/coordinated-assessement.svg",
+    "app/src/components/domain/OperationalTimeline/useTimelineSectors.ts"
 ]
 [default.extend-identifiers]
     CoordinatedAssessementIcon = "CoordinatedAssessementIcon"
