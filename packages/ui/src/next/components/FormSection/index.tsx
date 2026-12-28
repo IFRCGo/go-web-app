@@ -7,7 +7,8 @@ import {
 import FormStateContext, { type FormStateContextProps } from '#contexts/form-state';
 import HeadingLevelContext from '#contexts/heading-level';
 import ContainerLayout from '#next/base/ContainerLayout';
-import ListLayout, { type Props as ListLayoutProps } from '#next/base/ListLayout';
+import ListLayout from '#next/base/ListLayout';
+import getLayoutProps from '#next/base/ListLayout/layoutProps';
 import type { ContentLayoutProps } from '#next/utils/container';
 import { useNestedHeadingLevel } from '#next/utils/heading';
 
@@ -75,7 +76,7 @@ function FormSection(props: Props) {
     }), [disabled, readOnly, parentFormState]);
 
     // NOTE: the layout union pairs each layout with its options
-    const contentLayoutProps = { layout, ...layoutOptions } as ListLayoutProps;
+    const contentLayoutProps = getLayoutProps(layout, layoutOptions);
 
     const content = (
         <ListLayout

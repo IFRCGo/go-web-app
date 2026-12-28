@@ -9,7 +9,8 @@ import {
 } from '@togglecorp/fujs';
 
 import HeadingLevelContext from '#contexts/heading-level';
-import ListLayout, { type Props as ListLayoutProps } from '#next/base/ListLayout';
+import ListLayout from '#next/base/ListLayout';
+import getLayoutProps from '#next/base/ListLayout/layoutProps';
 import TextLayout from '#next/base/TextLayout';
 import type { ContentLayoutProps } from '#next/utils/container';
 import { useNestedHeadingLevel } from '#next/utils/heading';
@@ -90,7 +91,7 @@ function ExpandableSection(props: Props) {
     const summaryId = useId();
 
     // NOTE: the layout union pairs each layout with its options
-    const contentLayoutProps = { layout, ...layoutOptions } as ListLayoutProps;
+    const contentLayoutProps = getLayoutProps(layout, layoutOptions);
     const withDescription = !!description;
     const withSummary = !!summary;
     const withActions = !!actions;

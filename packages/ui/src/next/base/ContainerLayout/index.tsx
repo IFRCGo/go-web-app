@@ -39,6 +39,7 @@ import ListLayout, {
     type LayoutOptions,
     type LayoutType,
 } from '../ListLayout';
+import getLayoutProps from '../ListLayout/layoutProps';
 import StateMessage from '../StateMessage';
 import TextLayout from '../TextLayout';
 
@@ -240,13 +241,10 @@ function ContainerLayout(props: Props) {
     });
     const spacingValue = getSpacingValue(spacing, spacingOffset);
 
-    // NOTE: layout and layoutOptions are correlated by the flavours' types;
-    // here they are passed through as one bag
     const arrangedChildren = isDefined(layout) ? (
         <ListLayout
             // eslint-disable-next-line react/jsx-props-no-spreading
-            {...(layoutOptions as object)}
-            layout={layout as 'block'}
+            {...getLayoutProps(layout, layoutOptions)}
             spacing={contentSpacing}
             spacingOffset={spacingOffset}
         >
