@@ -77,8 +77,8 @@ export type Props =
     | NodeValueProps;
 
 function hasTimeTokens(format: string) {
-    // NOTE: MM is the month; lowercase mm, hh and ss are time tokens
-    return /hh|mm|ss/.test(format);
+    // NOTE: MM is the month; hh, mm and ss are time tokens when they stand alone
+    return /(?<![a-z])(?:hh|mm|ss)(?![a-z])/.test(format);
 }
 
 interface ResolvedProps {
