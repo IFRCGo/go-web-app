@@ -43,16 +43,6 @@ export function Component() {
         [strings],
     );
 
-    const deepLink = useMemo<CatalogueLink[]>(
-        () => ([
-            {
-                label: strings.catalogueIMDEEPLink,
-                href: 'https://deephelp.zendesk.com/auth/v2/login/signin?return_to=https%3A%2F%2Fdeephelp.zendesk.com%2Fhc%2Fen-us%2Farticles%2F360041904812-4-DEEP-Using-the-DEEP-Platform-&theme=hc&locale=en-us&brand_id=360000501911&auth_origin=360000501911%2Cfalse%2Ctrue/',
-            },
-        ]),
-        [strings],
-    );
-
     const roleProfiles = useMemo<CatalogueLink[]>(
         () => ([
             {
@@ -216,11 +206,6 @@ export function Component() {
                     heading={strings.catalogueIMIFRCToolbox}
                     links={koboToolboxLink}
                     description={strings.catalogueIMIFRCToolboxDescription}
-                />
-                <CatalogueInfoCard
-                    heading={strings.catalogueIMDEEP}
-                    links={deepLink}
-                    description={strings.catalogueIMDeepDescription}
                 />
             </SurgeCatalogueSection>
         </SurgeCatalogueContainer>

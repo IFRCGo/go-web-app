@@ -31,9 +31,6 @@
         "catalogueIMUserLibraryDescription": "provides guidance and practical advice for users adding data, graphics and dashboards to GO",
         "catalogueIMIFRCToolbox": "IFRC KoboToolbox",
         "catalogueIMIFRCToolboxLink": "KoboToolbox",
-        "catalogueIMIFRCToolboxDescription": "a set of tools to conduct surveys and collect data using mobile devices",
-        "catalogueIMDEEP": "DEEP",
-        "catalogueIMDEEPLink": "DEEP",
-        "catalogueIMDeepDescription": "Inter-agency platform for collaborative humanitarian information analysis"
+        "catalogueIMIFRCToolboxDescription": "a set of tools to conduct surveys and collect data using mobile devices"
     }
 }
