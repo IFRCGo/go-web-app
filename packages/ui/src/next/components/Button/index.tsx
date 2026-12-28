@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useContext,
     useState,
 } from 'react';
@@ -112,6 +113,11 @@ function Button<const NAME>(props: Props<NAME>) {
         onConfirm?.(confirmedName);
     };
 
+    const handleConfirmDialogCancel = useCallback(
+        () => setConfirming(false),
+        [setConfirming],
+    );
+
     return (
         <>
             <RawButton
@@ -146,7 +152,7 @@ function Button<const NAME>(props: Props<NAME>) {
                     message={confirmMessage}
                     confirmLabel={variant === 'icon' ? ariaLabel : children}
                     onConfirm={handleConfirm}
-                    onCancel={() => setConfirming(false)}
+                    onCancel={handleConfirmDialogCancel}
                 />
             )}
         </>

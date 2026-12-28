@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useState,
+} from 'react';
 import { _cs } from '@togglecorp/fujs';
 
 import useTranslation from '#hooks/useTranslation';
@@ -45,6 +48,21 @@ function Image(props: Props) {
     // NOTE: the source that failed, so a new source is tried again
     const [failedSrc, setFailedSrc] = useState<string>();
 
+    const handleLoadError = useCallback(
+        () => setFailedSrc(src ?? undefined),
+        [setFailedSrc, src],
+    );
+
+    const handleExpandClick = useCallback(
+        () => setExpanded(true),
+        [setExpanded],
+    );
+
+    const handleDialogClose = useCallback(
+        () => setExpanded(false),
+        [setExpanded],
+    );
+
     if (!src) {
         return null;
     }
@@ -64,7 +82,7 @@ function Image(props: Props) {
             alt={alt}
             loading="lazy"
             decoding="async"
-            onError={() => setFailedSrc(src)}
+            onError={handleLoadError}
         />
     );
 
@@ -86,7 +104,7 @@ function Image(props: Props) {
                     <RawButton
                         className={styles.expandButton}
                         name={undefined}
-                        onClick={() => setExpanded(true)}
+                        onClick={handleExpandClick}
                         aria-label={strings.imageExpandLabel}
                     >
                         {image}
@@ -99,7 +117,7 @@ function Image(props: Props) {
                 <Dialog
                     size="full"
                     ariaLabel={alt || strings.imageExpandLabel}
-                    onClose={() => setExpanded(false)}
+                    onClose={handleDialogClose}
                 >
                     <img className={styles.expandedImage} src={src} alt={alt} />
                 </Dialog>

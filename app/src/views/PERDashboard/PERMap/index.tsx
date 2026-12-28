@@ -515,6 +515,8 @@ function PERMap({
         updatePositions();
     }, [updatePositions]);
 
+    const handleErrorDismiss = () => setError(null);
+
     return (
         <div
             ref={mapContainer}
@@ -529,7 +531,7 @@ function PERMap({
                         actions={(
                             <Button
                                 name={undefined}
-                                onClick={() => setError(null)}
+                                onClick={handleErrorDismiss}
                                 variant="icon"
                                 ariaLabel={strings.perMapDismissErrorLabel}
                             >

@@ -283,6 +283,10 @@ function SelectInputContainer<
 
     const dropdownShownActual = dropdownShown && !dropdownHidden;
 
+    const handleInputFocus = () => onFocusedChange(true);
+
+    const handleInputBlur = () => onFocusedChange(false);
+
     return (
         <>
             <InputContainer
@@ -372,8 +376,8 @@ function SelectInputContainer<
                         value={(dropdownShown || focused) ? searchText : valueDisplay}
                         onChange={handleSearchInputChange}
                         onClick={handleSearchInputClick}
-                        onFocus={() => onFocusedChange(true)}
-                        onBlur={() => onFocusedChange(false)}
+                        onFocus={handleInputFocus}
+                        onBlur={handleInputBlur}
                         placeholder={isTruthyString(valueDisplay)
                             ? valueDisplay
                             : resolvedPlaceholder}

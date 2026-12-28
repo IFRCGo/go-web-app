@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import {
     ChevronDownLineIcon,
     ChevronUpLineIcon,
@@ -28,11 +29,16 @@ function MoreToggle(props: Props) {
 
     const strings = useTranslation(i18n);
 
+    const handleToggleClick = useCallback(
+        () => onExpandedChange(!expanded),
+        [onExpandedChange, expanded],
+    );
+
     return (
         <RawButton
             className={className}
             name={undefined}
-            onClick={() => onExpandedChange(!expanded)}
+            onClick={handleToggleClick}
             aria-expanded={expanded}
             aria-controls={controls}
         >

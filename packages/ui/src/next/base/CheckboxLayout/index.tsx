@@ -1,4 +1,6 @@
 import {
+    type ChangeEvent,
+    useCallback,
     useEffect,
     useId,
     useRef,
@@ -75,6 +77,11 @@ function CheckboxLayout<const NAME>(props: Props<NAME>) {
         }
     };
 
+    const handleInputChange = useCallback(
+        (event: ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.checked, name),
+        [onChange, name],
+    );
+
     return (
         <label
             htmlFor={inputId}
@@ -96,7 +103,7 @@ function CheckboxLayout<const NAME>(props: Props<NAME>) {
                     role={role}
                     name={typeof name === 'string' ? name : undefined}
                     checked={checked}
-                    onChange={(event) => onChange(event.currentTarget.checked, name)}
+                    onChange={handleInputChange}
                     onClick={handleClick}
                     disabled={disabled}
                     aria-readonly={readOnly || undefined}

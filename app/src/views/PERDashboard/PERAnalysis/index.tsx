@@ -243,6 +243,13 @@ function PERAnalysis({
         );
     };
 
+    // NOTE: recharts passes the bar data first, not the event
+    const handleBarClick = (entry: { payload: PERCycleData }) => (
+        onCycleClick?.(entry.payload.cycleNumber)
+    );
+
+    const handleCycleChange = (cycle: number | undefined) => onCycleClick?.(cycle);
+
     return (
         <ListView
             layout="block"
@@ -363,10 +370,7 @@ function PERAnalysis({
                                 stackId="a"
                                 fill={COLORS.primaryLight}
                                 radius={[0, 0, 0, 0]}
-                                // NOTE: recharts passes the bar data first, not the event
-                                onClick={(entry) => (
-                                    onCycleClick?.(entry.payload.cycleNumber)
-                                )}
+                                onClick={handleBarClick}
                                 cursor="pointer"
                             >
                                 {cycleCells}
@@ -377,10 +381,7 @@ function PERAnalysis({
                                 stackId="a"
                                 fill={COLORS.primary}
                                 radius={[4, 4, 0, 0]}
-                                // NOTE: recharts passes the bar data first, not the event
-                                onClick={(entry) => (
-                                    onCycleClick?.(entry.payload.cycleNumber)
-                                )}
+                                onClick={handleBarClick}
                                 cursor="pointer"
                             >
                                 {cycleCells}
@@ -425,7 +426,7 @@ function PERAnalysis({
                 labelSelector={cycleLabelSelector}
                 descriptionSelector={cycleDescriptionSelector}
                 value={activeCycle}
-                onChange={(cycle) => onCycleClick?.(cycle)}
+                onChange={handleCycleChange}
                 withDeselect
                 variant="card"
                 layout="grid"

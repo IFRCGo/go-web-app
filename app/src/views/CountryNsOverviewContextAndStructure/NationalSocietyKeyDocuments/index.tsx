@@ -69,13 +69,15 @@ function NationalSocietyKeyDocuments() {
         (documents, documentType) => ({ label: documentType, documents }),
     );
 
+    const handleSearchTextChange = (value: string | undefined) => setFilterField(value, 'searchText');
+
     return (
         <Section
             heading={strings.nSSocietyKeyDocumentsTitle}
             filterBar={(
                 <FilterBar
                     searchText={rawFilter.searchText}
-                    onSearchTextChange={(value) => setFilterField(value, 'searchText')}
+                    onSearchTextChange={handleSearchTextChange}
                 >
                     <DateInput
                         name="startDateAfter"

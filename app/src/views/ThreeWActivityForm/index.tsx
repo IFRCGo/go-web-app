@@ -40,6 +40,7 @@ import {
     listToGroupList,
     listToMap,
     mapToList,
+    noOp,
     randomString,
     unique,
 } from '@togglecorp/fujs';
@@ -672,7 +673,7 @@ export function Component() {
                                 value={isDefined(value.status)
                                     ? projectStatusOptionsMap?.[value.status]
                                     : undefined}
-                                onChange={() => {}}
+                                onChange={noOp}
                                 readOnly
                             />
                         </FieldGroup>

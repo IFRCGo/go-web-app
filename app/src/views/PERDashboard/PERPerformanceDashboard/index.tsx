@@ -23,6 +23,7 @@ import {
     getRegionLabel,
     normalizePerformanceData,
     REGION_ORDER,
+    type RegionName,
 } from '../data';
 import PERAnalysis from '../PERAnalysis';
 import PERRatingAnalysis from '../PERRatingAnalysis';
@@ -107,6 +108,12 @@ function PERPerformanceDashboard() {
         updateFilter('cycle', cycle ?? null);
     };
 
+    const handleRegionChange = (region: RegionName | null) => (
+        setActiveFilters((prev) => ({ ...prev, region }))
+    );
+
+    const handleCycleFilterClear = () => updateFilter('cycle', null);
+
     return (
         <TabPage
             pending={dashboardDataPending}
@@ -125,7 +132,7 @@ function PERPerformanceDashboard() {
                 <PERRegionFilter
                     regions={regionToggleData}
                     value={activeFilters.region}
-                    onChange={(region) => setActiveFilters((prev) => ({ ...prev, region }))}
+                    onChange={handleRegionChange}
                 />
             </ListView>
             <ListView
@@ -139,7 +146,7 @@ function PERPerformanceDashboard() {
                     actions={isDefined(activeFilters.cycle) ? (
                         <Button
                             name={undefined}
-                            onClick={() => updateFilter('cycle', null)}
+                            onClick={handleCycleFilterClear}
                             variant="tertiary"
                         >
                             {strings.performanceClearFilter}

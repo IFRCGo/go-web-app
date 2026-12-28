@@ -1,4 +1,6 @@
 import {
+    type ToggleEvent,
+    useCallback,
     useContext,
     useId,
 } from 'react';
@@ -100,6 +102,11 @@ function ExpandableSection(props: Props) {
         withSummary ? summaryId : undefined,
     ].filter(isDefined).join(' ');
 
+    const handleDetailsToggle = useCallback(
+        (event: ToggleEvent<HTMLDetailsElement>) => onExpansionChange?.(event.currentTarget.open),
+        [onExpansionChange],
+    );
+
     return (
         <div
             id={id}
@@ -117,7 +124,7 @@ function ExpandableSection(props: Props) {
                 )}
                 name={name}
                 open={initiallyExpanded}
-                onToggle={(event) => onExpansionChange?.(event.currentTarget.open)}
+                onToggle={handleDetailsToggle}
             >
                 <summary
                     className={_cs(

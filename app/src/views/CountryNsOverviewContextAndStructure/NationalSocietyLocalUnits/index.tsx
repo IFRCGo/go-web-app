@@ -128,6 +128,8 @@ function NationalSocietyLocalUnits() {
 
     const canSeeMoreOptions = isSuperUser || isValidator;
 
+    const handleSearchTextChange = (value: string | undefined) => setFilterField(value, 'search');
+
     return (
         <Tabs
             onChange={handleTabChanges}
@@ -190,7 +192,7 @@ function NationalSocietyLocalUnits() {
                 filterBar={(
                     <FilterBar
                         searchText={rawFilter.search}
-                        onSearchTextChange={(value) => setFilterField(value, 'search')}
+                        onSearchTextChange={handleSearchTextChange}
                         viewSwitch={isAuthenticated && !isGuestUser && (
                             <TabList>
                                 <Tab name="map">{strings.localUnitsMapView}</Tab>

@@ -46,6 +46,32 @@ function PERSummaryFilters(props: Props) {
 
     const strings = useTranslation(i18n);
 
+    const handlePhaseCohortChange = (phaseCohort: PhaseCohort | undefined) => (
+        onFiltersChange((prev) => ({
+            ...prev,
+            phaseCohort: phaseCohort ?? null,
+            minimumCycles: null,
+        }))
+    );
+
+    const handleAssessmentTypeChange = (assessmentType: AssessmentTypeKey | undefined) => (
+        onFiltersChange((prev) => ({
+            ...prev,
+            assessmentType: assessmentType ?? null,
+        }))
+    );
+
+    const handleYearChange = (year: number | undefined) => onFiltersChange((prev) => ({
+        ...prev,
+        year: year ?? null,
+    }));
+
+    const handleTwoCyclesOnlyChange = (twoCyclesOnly: boolean) => onFiltersChange((prev) => ({
+        ...prev,
+        phaseCohort: null,
+        minimumCycles: twoCyclesOnly ? 2 : null,
+    }));
+
     return (
         <>
             <SelectInput
@@ -56,11 +82,7 @@ function PERSummaryFilters(props: Props) {
                 keySelector={phaseKeySelector}
                 labelSelector={stringLabelSelector}
                 value={filters.phaseCohort}
-                onChange={(phaseCohort) => onFiltersChange((prev) => ({
-                    ...prev,
-                    phaseCohort: phaseCohort ?? null,
-                    minimumCycles: null,
-                }))}
+                onChange={handlePhaseCohortChange}
             />
             <SelectInput
                 name={undefined}
@@ -70,10 +92,7 @@ function PERSummaryFilters(props: Props) {
                 keySelector={assessmentTypeKeySelector}
                 labelSelector={stringLabelSelector}
                 value={filters.assessmentType}
-                onChange={(assessmentType) => onFiltersChange((prev) => ({
-                    ...prev,
-                    assessmentType: assessmentType ?? null,
-                }))}
+                onChange={handleAssessmentTypeChange}
             />
             <SelectInput
                 name={undefined}
@@ -83,20 +102,13 @@ function PERSummaryFilters(props: Props) {
                 keySelector={numericKeySelector}
                 labelSelector={stringLabelSelector}
                 value={filters.year}
-                onChange={(year) => onFiltersChange((prev) => ({
-                    ...prev,
-                    year: year ?? null,
-                }))}
+                onChange={handleYearChange}
             />
             <Switch
                 name={undefined}
                 label={strings.filterTwoCyclesOnly}
                 value={filters.minimumCycles === 2}
-                onChange={(twoCyclesOnly) => onFiltersChange((prev) => ({
-                    ...prev,
-                    phaseCohort: null,
-                    minimumCycles: twoCyclesOnly ? 2 : null,
-                }))}
+                onChange={handleTwoCyclesOnlyChange}
                 withLabelFirst
             />
         </>

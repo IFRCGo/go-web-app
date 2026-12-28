@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useContext,
     useMemo,
     useState,
@@ -91,6 +92,19 @@ function Menu(props: Props) {
 
     const [confirmation, setConfirmation] = useState<ConfirmationRequest>();
 
+    const handleConfirmDialogConfirm = useCallback(
+        () => {
+            setConfirmation(undefined);
+            confirmation?.onConfirm();
+        },
+        [setConfirmation, confirmation],
+    );
+
+    const handleConfirmDialogCancel = useCallback(
+        () => setConfirmation(undefined),
+        [setConfirmation],
+    );
+
     return (
         <>
             <DropdownLayout
@@ -115,11 +129,8 @@ function Menu(props: Props) {
                     heading={confirmation.heading}
                     message={confirmation.message}
                     confirmLabel={confirmation.confirmLabel}
-                    onConfirm={() => {
-                        setConfirmation(undefined);
-                        confirmation.onConfirm();
-                    }}
-                    onCancel={() => setConfirmation(undefined)}
+                    onConfirm={handleConfirmDialogConfirm}
+                    onCancel={handleConfirmDialogCancel}
                 />
             )}
         </>

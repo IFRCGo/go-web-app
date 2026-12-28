@@ -1,4 +1,7 @@
-import { useId } from 'react';
+import {
+    useCallback,
+    useId,
+} from 'react';
 import { _cs } from '@togglecorp/fujs';
 
 import styles from './styles.module.css';
@@ -34,6 +37,22 @@ function RawRadio<const KEY>(props: Props<KEY>) {
 
     const inputId = useId();
 
+    const handleInputChange = useCallback(
+        () => onSelect(value),
+        [onSelect, value],
+    );
+
+    // NOTE: a chosen radio fires no change when clicked again; the group
+    // decides whether that clears it
+    const handleInputClick = useCallback(
+        () => {
+            if (checked) {
+                onSelect(value);
+            }
+        },
+        [checked, onSelect, value],
+    );
+
     return (
         <label
             htmlFor={inputId}
@@ -47,14 +66,8 @@ function RawRadio<const KEY>(props: Props<KEY>) {
                 value={String(value)}
                 checked={checked}
                 disabled={disabled}
-                onChange={() => onSelect(value)}
-                // NOTE: a chosen radio fires no change when clicked again; the group
-                // decides whether that clears it
-                onClick={() => {
-                    if (checked) {
-                        onSelect(value);
-                    }
-                }}
+                onChange={handleInputChange}
+                onClick={handleInputClick}
             />
             {children}
         </label>

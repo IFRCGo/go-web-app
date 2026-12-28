@@ -135,6 +135,10 @@ function PERConsiderations({
 
     const globalMaxValue = getGlobalMaxValue(data.data);
 
+    const handleLegendClick = (item: { label: PERAssessmentTypeKey }) => (
+        onClickAssessmentType(item.label)
+    );
+
     return (
         <ListView layout="block">
             <ListView
@@ -204,7 +208,7 @@ function PERConsiderations({
             <PERChartLegend
                 data={assessmentTypeOptions}
                 activeIndex={activeIndex}
-                onClick={(item) => onClickAssessmentType(item.label)}
+                onClick={handleLegendClick}
             />
         </ListView>
     );

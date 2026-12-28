@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useContext,
     useMemo,
 } from 'react';
@@ -129,6 +130,11 @@ function FilterBar(props: Props) {
         </Button>
     );
 
+    const handleButtonClick = useCallback(
+        () => onSearchTextChange?.(undefined),
+        [onSearchTextChange],
+    );
+
     const searchInput = isDefined(onSearchTextChange) && (
         <TextInput
             className={styles.search}
@@ -144,7 +150,7 @@ function FilterBar(props: Props) {
                 <Button
                     name={undefined}
                     variant="icon"
-                    onClick={() => onSearchTextChange(undefined)}
+                    onClick={handleButtonClick}
                     ariaLabel={strings.filterBarClearSearchLabel}
                 >
                     <CloseLineIcon />

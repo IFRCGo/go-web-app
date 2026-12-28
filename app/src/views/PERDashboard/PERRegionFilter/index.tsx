@@ -60,6 +60,8 @@ function PERRegionFilter(props: Props) {
         })),
     ];
 
+    const handleRegionChange = (key: RegionOptionKey) => onChange(key === ALL_REGIONS ? null : key);
+
     return (
         <SegmentInput
             name={undefined}
@@ -68,7 +70,7 @@ function PERRegionFilter(props: Props) {
             keySelector={regionKeySelector}
             labelSelector={regionLabelSelector}
             value={value ?? ALL_REGIONS}
-            onChange={(key) => onChange(key === ALL_REGIONS ? null : key)}
+            onChange={handleRegionChange}
         />
     );
 }

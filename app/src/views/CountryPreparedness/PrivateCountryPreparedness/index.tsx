@@ -81,6 +81,11 @@ function perFormAreaColorSelector(perFormArea: PerFormArea) {
     return getPerAreaColor(perFormArea.area_num);
 }
 
+// FIXME: check why title can be undefined
+function ratingLabelSelector(item: { title?: string | null }) {
+    return item.title ?? '??';
+}
+
 function PrivateCountryPreparedness() {
     const strings = useTranslation(i18n);
     const { perId, countryId } = useParams<{ perId: string, countryId: string }>();
@@ -438,6 +443,14 @@ function PrivateCountryPreparedness() {
         [countryId, perId],
     );
 
+    const perFormAreaLabelSelector = (perFormArea: PerFormArea) => resolveToString(
+        strings.perArea,
+        {
+            areaNumber: perFormArea.area_num,
+            title: perFormArea.title,
+        },
+    );
+
     return (
         <TabPage
             heading={strings.nsPreparednessAndResponseCapacityHeading}
@@ -519,8 +532,7 @@ function PrivateCountryPreparedness() {
                                 ariaLabel={strings.perAssessmentHeading}
                                 data={assessmentStats.ratingCounts}
                                 valueSelector={numericCountSelector}
-                                // FIXME: check why title can be undefined
-                                labelSelector={(item) => item.title ?? '??'}
+                                labelSelector={ratingLabelSelector}
                                 keySelector={numericIdSelector}
                                 colorSelector={perRatingColorSelector}
                             />
@@ -616,13 +628,7 @@ function PrivateCountryPreparedness() {
                             label={strings.perAreas}
                             items={perFormAreasWithNumber}
                             keySelector={perFormAreaKeySelector}
-                            labelSelector={(perFormArea) => resolveToString(
-                                strings.perArea,
-                                {
-                                    areaNumber: perFormArea.area_num,
-                                    title: perFormArea.title,
-                                },
-                            )}
+                            labelSelector={perFormAreaLabelSelector}
                             colorSelector={perFormAreaColorSelector}
                         />
                     )}

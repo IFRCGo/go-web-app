@@ -152,13 +152,15 @@ function ImminentDrefTable() {
         ],
     );
 
+    const handleSearchTextChange = (value: string | undefined) => setFilterField(value, 'search');
+
     return (
         <Section
             heading={strings.imminentTableHeading}
             filterBar={(
                 <FilterBar
                     searchText={rawFilter.search}
-                    onSearchTextChange={(value) => setFilterField(value, 'search')}
+                    onSearchTextChange={handleSearchTextChange}
                 >
                     <SelectInput
                         name="year"

@@ -42,6 +42,65 @@ export interface Props {
     yAxisLabelWidth?: number;
 }
 
+interface BoundRectProps {
+    tickKey: Key;
+    index: number;
+    x: number;
+    width: number;
+    y: number;
+    height: number;
+    onClick?: (key: Key, i: number) => void;
+    onMouseOver?: (key: Key, i: number) => void;
+    onMouseOut: () => void;
+    children?: React.ReactNode;
+}
+
+// NOTE: one per tick, so the handlers get the tick key and index without
+// new functions on every render
+function BoundRect(props: BoundRectProps) {
+    const {
+        tickKey,
+        index,
+        x,
+        width,
+        y,
+        height,
+        onClick,
+        onMouseOver,
+        onMouseOut,
+        children,
+    } = props;
+
+    const handleClick = useCallback(
+        () => {
+            onClick?.(tickKey, index);
+        },
+        [onClick, tickKey, index],
+    );
+
+    const handleMouseOver = useCallback(
+        () => {
+            onMouseOver?.(tickKey, index);
+        },
+        [onMouseOver, tickKey, index],
+    );
+
+    return (
+        <rect
+            x={x}
+            width={width}
+            y={y}
+            height={height}
+            className={styles.boundRect}
+            onClick={onClick ? handleClick : undefined}
+            onMouseOver={onMouseOver ? handleMouseOver : undefined}
+            onMouseOut={onMouseOut}
+        >
+            {children}
+        </rect>
+    );
+}
+
 function ChartAxes(props: Props) {
     const {
         chartData: {
@@ -64,31 +123,12 @@ function ChartAxes(props: Props) {
 
     const yAxisTickHeight = dataAreaSize.height / yAxisTicks.length;
 
-    const getMouseOverHandler = useCallback(
+    const handleMouseOver = useCallback(
         (key: Key, i: number) => {
-            if (!onHover) {
-                return undefined;
-            }
-
-            return () => {
-                window.clearTimeout(hoverOutTimeoutRef.current);
-                onHover(key, i);
-            };
+            window.clearTimeout(hoverOutTimeoutRef.current);
+            onHover?.(key, i);
         },
         [onHover],
-    );
-
-    const getClickHandler = useCallback(
-        (key: Key, i: number) => {
-            if (!onClick) {
-                return undefined;
-            }
-
-            return () => {
-                onClick(key, i);
-            };
-        },
-        [onClick],
     );
 
     const handleMouseOut = useCallback(
@@ -214,18 +254,19 @@ function ChartAxes(props: Props) {
                                 </div>
                             </foreignObject>
                             {(isDefined(tooltipSelector) || isDefined(onHover)) && (
-                                <rect
+                                <BoundRect
+                                    tickKey={tick.key}
+                                    index={i}
                                     x={startX - xTickWidth / 2}
                                     width={xTickWidth}
                                     y={chartAreaY1}
                                     height={xAxisAreaY1}
-                                    className={styles.boundRect}
-                                    onClick={getClickHandler(tick.key, i)}
-                                    onMouseOver={getMouseOverHandler(tick.key, i)}
+                                    onClick={onClick}
+                                    onMouseOver={onHover ? handleMouseOver : undefined}
                                     onMouseOut={handleMouseOut}
                                 >
                                     {tooltipSelector?.(tick.key, i)}
-                                </rect>
+                                </BoundRect>
                             )}
                         </Fragment>
                     );

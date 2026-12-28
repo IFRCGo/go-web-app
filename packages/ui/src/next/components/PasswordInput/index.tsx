@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useState,
+} from 'react';
 import {
     EyeFillIcon,
     EyeOffLineIcon,
@@ -79,6 +82,11 @@ function PasswordInput<const NAME>(props: Props<NAME>) {
         withHiddenLabel,
     } = useLabelAsPlaceholder(label, placeholder);
 
+    const handleVisibilityToggle = useCallback(
+        () => setVisible((prevVisible) => !prevVisible),
+        [setVisible],
+    );
+
     return (
         <InputContainer
             className={className}
@@ -98,7 +106,7 @@ function PasswordInput<const NAME>(props: Props<NAME>) {
             actions={(
                 <Button
                     name={undefined}
-                    onClick={() => setVisible((prevVisible) => !prevVisible)}
+                    onClick={handleVisibilityToggle}
                     variant="icon"
                     ariaLabel={visible ? strings.hidePassword : strings.showPassword}
                     disabled={disabled}

@@ -141,13 +141,15 @@ function DrefOperationsTable() {
         ],
     );
 
+    const handleSearchTextChange = (value: string | undefined) => setFilterField(value, 'search');
+
     return (
         <Section
             heading={strings.drefOpsHeading}
             filterBar={(
                 <FilterBar
                     searchText={rawFilter.search}
-                    onSearchTextChange={(value) => setFilterField(value, 'search')}
+                    onSearchTextChange={handleSearchTextChange}
                 >
                     <SelectInput
                         name="year"

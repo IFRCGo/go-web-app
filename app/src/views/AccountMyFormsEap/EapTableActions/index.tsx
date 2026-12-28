@@ -181,6 +181,10 @@ function EapTableActions(props: Props) {
     const hasAdditionalFiles = isDefined(fullEapFiles?.theory_of_change_table_file_details)
         || isDefined(fullEapFiles?.forecast_table_file_details);
 
+    const handleExportModalClose = () => {
+        setExportOptions(undefined);
+    };
+
     return (
         <>
             <TableActions
@@ -414,7 +418,7 @@ function EapTableActions(props: Props) {
                 <EapExportModal
                     eapId={eap.id}
                     eapType={eap.eap_type}
-                    onClose={() => setExportOptions(undefined)}
+                    onClose={handleExportModalClose}
                     version={type === 'approved' ? latestVersion : version}
                     diff={exportOptions.diff}
                     summary={exportOptions.summary}

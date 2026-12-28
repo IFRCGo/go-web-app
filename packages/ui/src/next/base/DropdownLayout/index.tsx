@@ -109,13 +109,18 @@ function DropdownLayout(props: Props) {
             : <ArrowDownSmallFillIcon className={dropdownIconClassName} />;
     }
 
+    const handleToggleClick = useCallback(
+        () => setOpen((prevOpen) => !prevOpen),
+        [setOpen],
+    );
+
     return (
         <>
             <RawButton
                 className={styles.trigger}
                 elementRef={triggerRef}
                 name={undefined}
-                onClick={() => setOpen((prevOpen) => !prevOpen)}
+                onClick={handleToggleClick}
                 onKeyDown={handleKeyDown}
                 aria-haspopup={ariaHasPopup}
                 aria-expanded={open}

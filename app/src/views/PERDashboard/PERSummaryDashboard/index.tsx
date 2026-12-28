@@ -26,7 +26,10 @@ import {
 import { defaultMapStyle } from '#utils/map';
 import { useRequest } from '#utils/restRequest';
 
-import { PER_ASSESSMENT_TYPE_KEYS } from '../assessmentPalette';
+import {
+    PER_ASSESSMENT_TYPE_KEYS,
+    type PERAssessmentTypeKey,
+} from '../assessmentPalette';
 import {
     ASSESSMENT_TYPE_COLORS,
     type DashboardFilterState,
@@ -344,6 +347,27 @@ function PERSummaryDashboard() {
         );
     };
 
+    const handleRegionChange = (region: RegionName | null) => (
+        setActiveFilters((prev) => ({ ...prev, region }))
+    );
+
+    const handleFiltersClear = () => setActiveFilters({ ...EMPTY_FILTERS });
+
+    const handleMapCountryClick = (record: { countryId: number | null }) => {
+        if (isDefined(record.countryId)) {
+            updateFilter('countryId', record.countryId);
+        }
+    };
+
+    const handleConsiderationAssessmentTypeClick = (assessmentType: PERAssessmentTypeKey) => (
+        updateFilter('assessmentType', assessmentType)
+    );
+
+    const handleConsiderationClick = (key: string) => updateFilter(
+        'consideration',
+        considerationKeyFromChartKey(key),
+    );
+
     return (
         <TabPage
             pending={mapDataPending}
@@ -362,7 +386,7 @@ function PERSummaryDashboard() {
                 <PERRegionFilter
                     regions={regionToggleData}
                     value={activeFilters.region}
-                    onChange={(region) => setActiveFilters((prev) => ({ ...prev, region }))}
+                    onChange={handleRegionChange}
                 />
             </ListView>
             <Section
@@ -386,7 +410,7 @@ function PERSummaryDashboard() {
                     </FilterBar>
                 )}
                 filtered={hasActiveFilters}
-                onFiltersClear={() => setActiveFilters({ ...EMPTY_FILTERS })}
+                onFiltersClear={handleFiltersClear}
                 contentSpacing="xl"
                 // NOTE: the blocks are cards, whose edges need no correction for text spacing
                 layoutOptions={{ withoutSpacingOpticalCorrection: true }}
@@ -413,11 +437,7 @@ function PERSummaryDashboard() {
                 >
                     <PERMap
                         data={filteredMapData}
-                        onClick={(record) => {
-                            if (record.countryId !== null) {
-                                updateFilter('countryId', record.countryId);
-                            }
-                        }}
+                        onClick={handleMapCountryClick}
                         valueField="assessmentNumber"
                         enableClickToFilter
                         accessToken={mbtoken}
@@ -495,14 +515,8 @@ function PERSummaryDashboard() {
                 >
                     <PERConsiderations
                         data={considerationChartData}
-                        onClickAssessmentType={(assessmentType) => updateFilter(
-                            'assessmentType',
-                            assessmentType,
-                        )}
-                        onClickPER={(key) => updateFilter(
-                            'consideration',
-                            considerationKeyFromChartKey(key),
-                        )}
+                        onClickAssessmentType={handleConsiderationAssessmentTypeClick}
+                        onClickPER={handleConsiderationClick}
                         activeIndex={activeFilters.assessmentType}
                         activePERFilter={considerationChartKey(activeFilters.consideration)}
                     />

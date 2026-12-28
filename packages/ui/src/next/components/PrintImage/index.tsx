@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useState,
+} from 'react';
 import { _cs } from '@togglecorp/fujs';
 
 import useTranslation from '#hooks/useTranslation';
@@ -37,6 +40,16 @@ function PrintImage(props: Props) {
     const strings = useTranslation(i18n);
     const [errored, setErrored] = useState(false);
 
+    const handleLoadError = useCallback(
+        () => setErrored(true),
+        [setErrored],
+    );
+
+    const handleLoad = useCallback(
+        () => setErrored(false),
+        [setErrored],
+    );
+
     if (!src) {
         return null;
     }
@@ -60,8 +73,8 @@ function PrintImage(props: Props) {
                 className={styles.imgElement}
                 src={src}
                 alt={alt}
-                onError={() => setErrored(true)}
-                onLoad={() => setErrored(false)}
+                onError={handleLoadError}
+                onLoad={handleLoad}
             />
             {caption && (
                 <figcaption className={styles.caption}>

@@ -160,6 +160,8 @@ function PERKPITabs(props: Props) {
         };
     });
 
+    const handleKpiChange = (key: SummaryKpiKey | undefined) => onKpiClick(key ?? activeKey);
+
     return (
         <RadioInput
             name={undefined}
@@ -170,7 +172,7 @@ function PERKPITabs(props: Props) {
             descriptionSelector={kpiFooterSelector}
             disabledSelector={kpiDisabledSelector}
             value={activeKey}
-            onChange={(key) => onKpiClick(key ?? activeKey)}
+            onChange={handleKpiChange}
             withDeselect
             variant="card"
             layout="grid"
