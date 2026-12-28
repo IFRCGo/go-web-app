@@ -314,8 +314,8 @@ export function Component() {
         strings.eapProjectAgreementSigned,
     ]);
 
-    const getSubRows = (row: EapRow): EapRow[] | null | undefined => (
-        isStageRow(row) ? null : eapExpandedItems?.[row.id]?.expandedItems
+    const getSubRows = (row: EapRow): EapRow[] | undefined => (
+        isStageRow(row) ? undefined : eapExpandedItems?.[row.id]?.expandedItems
     );
 
     return (
