@@ -35,7 +35,7 @@ function valueSelector(row: Row) {
 function forbiddenCombinations() {
     return (
         <>
-            {/* @ts-expect-error a chart needs a name (decision 28) */}
+            {/* @ts-expect-error a chart needs a name */}
             <BarChart data={rows} keySelector={idSelector} valueSelector={valueSelector} labelSelector={idSelector} />
             {/* @ts-expect-error a palette and a colour selector exclude each other */}
             <PieChart ariaLabel="Share" data={rows} keySelector={idSelector} valueSelector={valueSelector} labelSelector={idSelector} colors={['red']} colorSelector={() => 'red'} />

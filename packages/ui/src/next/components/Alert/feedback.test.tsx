@@ -26,7 +26,7 @@ function forbiddenCombinations() {
             <Alert name="a" heading="Read only" withoutCloseButton />
             {/* @ts-expect-error a closable alert needs its close handler */}
             <Alert name="a" heading="Saved" />
-            {/* @ts-expect-error decision 3 replaced the v2 names */}
+            {/* @ts-expect-error the v2 names are gone */}
             <Alert name="a" status="success" heading="Saved" onClose={noop} />
             {/* @ts-expect-error a status colour and a data colour exclude each other */}
             <ProgressBar value={1} totalValue={2} status="positive" color="red" />

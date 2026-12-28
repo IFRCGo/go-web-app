@@ -60,7 +60,7 @@ function forbiddenCombinations() {
             <Checklist {...common} value="a" onChange={noop} />
             {/* @ts-expect-error a single checkbox has no option look */}
             <Checkbox name="c" label="Agree" value onChange={noop} variant="inline" />
-            {/* @ts-expect-error decision 25 folded withAsterisk into required */}
+            {/* @ts-expect-error withAsterisk is now part of required */}
             <BooleanInput name="b" label="Ok?" value onChange={noop} withAsterisk />
         </>
     );

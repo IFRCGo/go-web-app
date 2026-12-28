@@ -17,7 +17,7 @@ function forbiddenCombinations() {
             <Text variant="brand" status="negative" textSize="sm">t</Text>
             {/* @ts-expect-error colours are set by variant or status */}
             <Text textColor="light">t</Text>
-            {/* @ts-expect-error decision 12 replaced withLightText */}
+            {/* @ts-expect-error withLightText is now a variant */}
             <Description withLightText>t</Description>
         </>
     );

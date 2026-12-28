@@ -47,15 +47,15 @@ function forbiddenCombinations() {
             <Section heading="Operations" layout="grid" layoutOptions={{ numPreferredColumns: 3 }} />
             {/* @ts-expect-error column options only apply to the grid layout */}
             <Section heading="Operations" layoutOptions={{ numPreferredColumns: 3 }} />
-            {/* @ts-expect-error the level follows from nesting (decision 11) */}
+            {/* @ts-expect-error the level follows from nesting */}
             <Section heading="Operations" headingLevel={3} />
-            {/* @ts-expect-error decision 9 renamed headerActions to actions */}
+            {/* @ts-expect-error headerActions is now actions */}
             <Card heading="Resource" headerActions={null} />
-            {/* @ts-expect-error a card stays white (decision 41) */}
+            {/* @ts-expect-error a card stays white */}
             <Card heading="Resource" surface="dark" />
-            {/* @ts-expect-error decision 22 renamed title to heading */}
+            {/* @ts-expect-error title is now heading */}
             <FieldGroup title="Contacts" />
-            {/* @ts-expect-error one prop shows the asterisk (decision 25) */}
+            {/* @ts-expect-error one prop shows the asterisk */}
             <FieldGroup heading="Contacts" withAsteriskOnTitle />
             {/* @ts-expect-error an expandable section needs a summary */}
             <ExpandableSection>content</ExpandableSection>

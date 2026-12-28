@@ -66,7 +66,7 @@ function forbiddenCombinations() {
             <TabPage description="d" />
             {/* @ts-expect-error navigation belongs to a tab without its own title */}
             <TabPage heading="Infection Prevention" navigation={<nav>Tabs</nav>} />
-            {/* @ts-expect-error the level follows from nesting (decision 11) */}
+            {/* @ts-expect-error the level follows from nesting */}
             <TabPage heading="Infection Prevention" headingLevel={2} />
         </>
     );

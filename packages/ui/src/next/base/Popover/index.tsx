@@ -16,9 +16,7 @@ import Portal from '../Portal';
 
 import styles from './styles.module.css';
 
-// The native Popover API (showPopover + popover="manual" top layer) shipped in
-// Chromium 114 / Firefox 125 / Safari 17. Where it's unavailable we fall back
-// to a Portal so the surface is still rendered (escaping ancestor overflow).
+// NOTE: without the Popover API, the surface is rendered in a Portal instead
 const SUPPORTS_POPOVER = typeof HTMLElement !== 'undefined'
     && typeof HTMLElement.prototype.showPopover === 'function';
 
@@ -37,9 +35,7 @@ export interface Props {
 }
 
 function showPopoverSafely(element: HTMLElement | null) {
-    // Skip entirely when the Popover API is unavailable (the element is then
-    // Portal-rendered without the popover attribute). The isConnected /
-    // :popover-open guards also cover React StrictMode's double-invoked effects.
+    // NOTE: the guards also cover StrictMode's double-invoked effects
     if (!SUPPORTS_POPOVER || !element || !element.isConnected) {
         return;
     }
@@ -49,15 +45,9 @@ function showPopoverSafely(element: HTMLElement | null) {
 }
 
 /**
- * Bare floating surface (generic layer).
- *
- * Rendered in the browser top layer via the native Popover API
- * (`popover="manual"`) and positioned with native CSS Anchor Positioning
- * relative to `parentRef`. Intended for triggers that are HTML elements
- * (buttons, inputs); SVG-embedded overlays (e.g. chart tooltips) should not
- * use this — see `Tooltip`, which positions a Portal with JS instead. The
- * composing component controls open/close by mounting/unmounting it (manual
- * popovers do not light-dismiss). It carries no own ARIA role.
+ * A floating surface in the top layer, anchored to `parentRef` (building
+ * block). It is for HTML triggers; overlays inside an SVG, such as chart
+ * tooltips, use `Tooltip`. It is open while mounted, and has no ARIA role.
  */
 function Popover(props: Props) {
     const {

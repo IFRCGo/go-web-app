@@ -42,13 +42,14 @@ function AlertContainer(props: Props) {
     const timeouts = useRef<Record<string, number>>({});
     const containerRef = useRef<HTMLDivElement>(null);
 
-    // NOTE: toasts live in the top layer, re-raised on every change and
-    // whenever a modal dialog opens, so they show above dialogs too, even
-    // one opened in the same update as the toast
+    // NOTE: toasts live in the top layer; raising them again on every change
+    // keeps them above a dialog opened in the same update
     useEffect(() => {
         raisePopover(containerRef.current);
     }, [alerts]);
 
+    // NOTE: a modal dialog that opens later enters the top layer above the
+    // toasts, so they are raised again whenever one opens
     useEffect(() => subscribeModalOpen(() => {
         raisePopover(containerRef.current);
     }), []);

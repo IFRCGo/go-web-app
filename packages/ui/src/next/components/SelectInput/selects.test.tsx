@@ -56,7 +56,7 @@ function forbiddenCombinations() {
             <SelectInput {...common} value="np" onChange={noop} withSelectAllButton />
             {/* @ts-expect-error the previous value follows multiple */}
             <SelectInput {...common} multiple value={['np']} onChange={setMany} withDiffView prevValue="np" />
-            {/* @ts-expect-error decision 26 merged MultiSelectInput into multiple */}
+            {/* @ts-expect-error MultiSelectInput is now the multiple prop */}
             <SelectInput {...common} value="np" onChange={noop} nonClearable />
             {/* @ts-expect-error a remote select needs its search handler */}
             <SearchSelectInput {...common} searchOptions={countries} value="np" onChange={noop} />

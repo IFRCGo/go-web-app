@@ -33,7 +33,7 @@ function forbiddenCombinations() {
             <TextInput name="a" label="Title" value="" onChange={noop} withDiffView />
             {/* @ts-expect-error a previous value alone shows nothing */}
             <TextInput name="a" label="Title" value="" onChange={noop} prevValue="old" />
-            {/* @ts-expect-error decision 25 folded withAsterisk into required */}
+            {/* @ts-expect-error withAsterisk is now part of required */}
             <TextInput name="a" label="Title" value="" onChange={noop} withAsterisk />
             {/* @ts-expect-error one limit at a time */}
             <TextArea name="a" label="Notes" value="" onChange={noop} maxLength={10} maxWords={5} />

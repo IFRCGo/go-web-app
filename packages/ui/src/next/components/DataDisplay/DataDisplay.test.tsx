@@ -31,7 +31,7 @@ function forbiddenCombinations() {
             <DataDisplay label="Note" value={<span>node</span>} />
             {/* @ts-expect-error number presets do not apply to text */}
             <DataDisplay label="Name" valueType="text" value="A" format="compact" />
-            {/* @ts-expect-error decision 12 replaced strongLabel with variant */}
+            {/* @ts-expect-error strongLabel is now a variant */}
             <DataDisplay label="Name" value="A" strongLabel />
             {/* @ts-expect-error a DataDisplay has no dark surface */}
             <DataDisplay label="Name" value="A" surface="dark" />

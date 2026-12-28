@@ -25,7 +25,7 @@ function forbiddenCombinations() {
             <Tabs value="a" onChange={noop} variant="nav"><span /></Tabs>
             {/* @ts-expect-error a navigation landmark needs a name */}
             <NavigationTabList><span /></NavigationTabList>
-            {/* @ts-expect-error decision 28 replaced the v2 style axis */}
+            {/* @ts-expect-error the v2 style props are gone */}
             <Tabs value="a" onChange={noop} styleVariant="pill"><span /></Tabs>
         </>
     );

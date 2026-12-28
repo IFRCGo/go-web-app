@@ -170,7 +170,7 @@ const jsonConfig: Linter.Config = {
     },
 };
 
-// NOTE: guards for @ifrc-go/ui/next (decisions 5, 16, 28 and 75 in the GO UI plan)
+// NOTE: guards for @ifrc-go/ui/next
 const nextImportRestrictions = [
     {
         name: '@ifrc-go/ui/next/base',

@@ -1,4 +1,4 @@
-// NOTE: @ifrc-go/ui/next/print is the print family for exports (decision 75):
+// NOTE: @ifrc-go/ui/next/print is the print family for exports:
 // the A4 export look, page breaks and the ready marker the PDF service waits
 // for. Only export views use it.
 export type { Props as PrintCellProps } from './components/PrintCell';
