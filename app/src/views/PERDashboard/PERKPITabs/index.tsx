@@ -1,3 +1,7 @@
+import {
+    useCallback,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     LegendItem,
@@ -72,95 +76,104 @@ function PERKPITabs(props: Props) {
 
     const strings = useTranslation(i18n);
 
-    const kpiLabels: Record<SummaryKpiKey, string> = {
-        'total-engaged': strings.kpiTotalEngagedLabel,
-        orientation: strings.kpiOrientationLabel,
-        assessment: strings.kpiAssessmentLabel,
-        action: strings.kpiActionLabel,
-        completed: strings.kpiCompletedLabel,
-    };
+    const kpiLabels = useMemo<Record<SummaryKpiKey, string>>(
+        () => ({
+            'total-engaged': strings.kpiTotalEngagedLabel,
+            orientation: strings.kpiOrientationLabel,
+            assessment: strings.kpiAssessmentLabel,
+            action: strings.kpiActionLabel,
+            completed: strings.kpiCompletedLabel,
+        }),
+        [strings],
+    );
 
     const total = kpis.find((kpi) => kpi.key === 'total-engaged')?.value ?? 0;
 
-    const cards = kpis.map((kpi): KpiCard => {
-        const phase = kpiPhase[kpi.key];
-        let title: React.ReactNode;
-        if (isDefined(phase)) {
-            title = (
-                <LegendItem
-                    color={kpi.color ?? ''}
-                    label={resolveToString(strings.kpiPhaseTitle, { number: phase })}
-                />
-            );
-        } else {
-            title = (
-                <Text textSize="sm">
-                    {kpi.key === 'total-engaged'
-                        ? strings.kpiOverallTitle
-                        : strings.kpiRepeatCyclesTitle}
-                </Text>
-            );
-        }
-
-        let footer: React.ReactNode;
-        if (kpi.key === 'total-engaged') {
-            footer = (
-                <Text
-                    variant="light"
-                    textSize="sm"
-                >
-                    {scopeLabel ?? strings.kpiAcrossRegions}
-                </Text>
-            );
-        } else if (kpi.value === 0) {
-            footer = (
-                <Text
-                    variant="light"
-                    textSize="sm"
-                >
-                    {strings.kpiNoneInPhase}
-                </Text>
-            );
-        } else {
-            footer = (
-                <ProgressBar
-                    heading={<Text textSize="sm">{strings.kpiShareOfEngaged}</Text>}
-                    value={kpi.value}
-                    totalValue={total}
-                    color={kpi.color}
-                    withPercentage
-                />
-            );
-        }
-
-        return {
-            key: kpi.key,
-            value: kpi.value,
-            content: (
-                <ListView
-                    layout="block"
-                    spacing="2xs"
-                >
-                    {title}
-                    <Text
-                        variant="strong"
-                        textSize="2xl"
-                    >
-                        {kpi.value}
+    const cards = useMemo(
+        () => kpis.map((kpi): KpiCard => {
+            const phase = kpiPhase[kpi.key];
+            let title: React.ReactNode;
+            if (isDefined(phase)) {
+                title = (
+                    <LegendItem
+                        color={kpi.color ?? ''}
+                        label={resolveToString(strings.kpiPhaseTitle, { number: phase })}
+                    />
+                );
+            } else {
+                title = (
+                    <Text textSize="sm">
+                        {kpi.key === 'total-engaged'
+                            ? strings.kpiOverallTitle
+                            : strings.kpiRepeatCyclesTitle}
                     </Text>
+                );
+            }
+
+            let footer: React.ReactNode;
+            if (kpi.key === 'total-engaged') {
+                footer = (
                     <Text
                         variant="light"
                         textSize="sm"
                     >
-                        {kpiLabels[kpi.key]}
+                        {scopeLabel ?? strings.kpiAcrossRegions}
                     </Text>
-                </ListView>
-            ),
-            footer,
-        };
-    });
+                );
+            } else if (kpi.value === 0) {
+                footer = (
+                    <Text
+                        variant="light"
+                        textSize="sm"
+                    >
+                        {strings.kpiNoneInPhase}
+                    </Text>
+                );
+            } else {
+                footer = (
+                    <ProgressBar
+                        heading={<Text textSize="sm">{strings.kpiShareOfEngaged}</Text>}
+                        value={kpi.value}
+                        totalValue={total}
+                        color={kpi.color}
+                        withPercentage
+                    />
+                );
+            }
 
-    const handleKpiChange = (key: SummaryKpiKey | undefined) => onKpiClick(key ?? activeKey);
+            return {
+                key: kpi.key,
+                value: kpi.value,
+                content: (
+                    <ListView
+                        layout="block"
+                        spacing="2xs"
+                    >
+                        {title}
+                        <Text
+                            variant="strong"
+                            textSize="2xl"
+                        >
+                            {kpi.value}
+                        </Text>
+                        <Text
+                            variant="light"
+                            textSize="sm"
+                        >
+                            {kpiLabels[kpi.key]}
+                        </Text>
+                    </ListView>
+                ),
+                footer,
+            };
+        }),
+        [kpis, strings, scopeLabel, total, kpiLabels],
+    );
+
+    const handleKpiChange = useCallback(
+        (key: SummaryKpiKey | undefined) => onKpiClick(key ?? activeKey),
+        [onKpiClick, activeKey],
+    );
 
     return (
         <RadioInput

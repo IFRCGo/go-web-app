@@ -1,4 +1,8 @@
-import { useContext } from 'react';
+import {
+    useCallback,
+    useContext,
+    useMemo,
+} from 'react';
 import { FormStateContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
@@ -96,28 +100,40 @@ function Admin1MultiSelectWithDescriptionInput<const NAME>(props: Props<NAME>) {
         ({ name: regionName }) => regionName,
     );
 
-    const selectedRegions = value?.filter(isSelectedRegion) ?? [];
-    const selectedRegionIds = selectedRegions.map(({ district }) => district);
+    const selectedRegions = useMemo(
+        () => value?.filter(isSelectedRegion) ?? [],
+        [value],
+    );
+    const selectedRegionIds = useMemo(
+        () => selectedRegions.map(({ district }) => district),
+        [selectedRegions],
+    );
 
-    const handleSelectionChange = (regionIds: number[]) => {
-        const selectedRegionById = listToMap(selectedRegions, ({ district }) => district);
-        onChange(
-            regionIds.map((regionId) => selectedRegionById[regionId] ?? {
-                client_id: randomString(),
-                district: regionId,
-            }),
-            name,
-        );
-    };
+    const handleSelectionChange = useCallback(
+        (regionIds: number[]) => {
+            const selectedRegionById = listToMap(selectedRegions, ({ district }) => district);
+            onChange(
+                regionIds.map((regionId) => selectedRegionById[regionId] ?? {
+                    client_id: randomString(),
+                    district: regionId,
+                }),
+                name,
+            );
+        },
+        [selectedRegions, onChange, name],
+    );
 
-    const handleDescriptionChange = (description: string | undefined, clientId: string) => {
-        onChange(
-            value?.map((item) => (
-                item.client_id === clientId ? { ...item, description } : item
-            )),
-            name,
-        );
-    };
+    const handleDescriptionChange = useCallback(
+        (description: string | undefined, clientId: string) => {
+            onChange(
+                value?.map((item) => (
+                    item.client_id === clientId ? { ...item, description } : item
+                )),
+                name,
+            );
+        },
+        [onChange, value, name],
+    );
 
     const listError = getErrorString(errorFromProps);
 

@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DateInput,
@@ -54,33 +55,39 @@ function Submission(props: Props) {
 
     const isLoan = value.type_of_dref === TYPE_LOAN;
 
-    const handleTotalOperationTimeframeChange = (
-        val: number | undefined,
-        name: 'total_operation_timeframe',
-    ) => {
-        setFieldValue(val, name);
-        const endDate = addNumMonthsToDate(
-            value.new_operational_start_date,
-            val,
-        );
-        if (isDefined(endDate)) {
-            setFieldValue(encodeDate(endDate), 'new_operational_end_date');
-        }
-    };
+    const handleTotalOperationTimeframeChange = useCallback(
+        (
+            val: number | undefined,
+            name: 'total_operation_timeframe',
+        ) => {
+            setFieldValue(val, name);
+            const endDate = addNumMonthsToDate(
+                value.new_operational_start_date,
+                val,
+            );
+            if (isDefined(endDate)) {
+                setFieldValue(encodeDate(endDate), 'new_operational_end_date');
+            }
+        },
+        [setFieldValue, value],
+    );
 
-    const handleNewOperationalStartDate = (
-        val: string | undefined,
-        name: 'new_operational_start_date',
-    ) => {
-        setFieldValue(val, name);
-        const endDate = addNumMonthsToDate(
-            val,
-            value.total_operation_timeframe,
-        );
-        if (isDefined(endDate)) {
-            setFieldValue(encodeDate(endDate), 'new_operational_end_date');
-        }
-    };
+    const handleNewOperationalStartDate = useCallback(
+        (
+            val: string | undefined,
+            name: 'new_operational_start_date',
+        ) => {
+            setFieldValue(val, name);
+            const endDate = addNumMonthsToDate(
+                val,
+                value.total_operation_timeframe,
+            );
+            if (isDefined(endDate)) {
+                setFieldValue(encodeDate(endDate), 'new_operational_end_date');
+            }
+        },
+        [setFieldValue, value],
+    );
 
     return (
         <TabPage

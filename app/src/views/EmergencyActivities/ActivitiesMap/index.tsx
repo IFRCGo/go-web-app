@@ -154,12 +154,15 @@ function ActivitiesMap(props: Props) {
         [emergencyProjectCountByDistrictList],
     );
 
-    const legendOptions: LegendOption[] = [
-        { key: 'low', label: strings.severityLow, color: COLOR_SEVERITY_LOW },
-        { key: 'medium', label: strings.severityMedium, color: COLOR_SEVERITY_MEDIUM },
-        { key: 'high', label: strings.severityHigh, color: COLOR_SEVERITY_HIGH },
-        { key: 'severe', label: strings.severitySevere, color: COLOR_SEVERITY_SEVERE },
-    ];
+    const legendOptions = useMemo<LegendOption[]>(
+        () => ([
+            { key: 'low', label: strings.severityLow, color: COLOR_SEVERITY_LOW },
+            { key: 'medium', label: strings.severityMedium, color: COLOR_SEVERITY_MEDIUM },
+            { key: 'high', label: strings.severityHigh, color: COLOR_SEVERITY_HIGH },
+            { key: 'severe', label: strings.severitySevere, color: COLOR_SEVERITY_SEVERE },
+        ]),
+        [strings],
+    );
 
     return (
         <MapLayout

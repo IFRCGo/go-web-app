@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useMemo,
+    useState,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
@@ -76,12 +80,15 @@ function ProposedActionsInput(props: Props) {
         setSelectedSector,
     ] = useState<ActivityOptions['key'] | undefined>();
 
-    const handleFieldChange = <K extends keyof ProposedActionsFormFields>(
-        fieldValue: ProposedActionsFormFields[K],
-        fieldName: K,
-    ) => {
-        onChange(value.client_id, { ...value, [fieldName]: fieldValue });
-    };
+    const handleFieldChange = useCallback(
+        <K extends keyof ProposedActionsFormFields>(
+            fieldValue: ProposedActionsFormFields[K],
+            fieldName: K,
+        ) => {
+            onChange(value.client_id, { ...value, [fieldName]: fieldValue });
+        },
+        [onChange, value],
+    );
 
     const activities = useRepeatableList(
         'activities' as const,
@@ -90,13 +97,19 @@ function ProposedActionsInput(props: Props) {
     );
     const activitiesError = getErrorObject(error?.activities);
 
-    const handleActivityAddButtonClick = () => {
-        activities.add({ sector: selectedSector });
-        setSelectedSector(undefined);
-    };
+    const handleActivityAddButtonClick = useCallback(
+        () => {
+            activities.add({ sector: selectedSector });
+            setSelectedSector(undefined);
+        },
+        [activities, selectedSector, setSelectedSector],
+    );
 
-    const activityFilteredOptions = activityOptionResponse?.filter(
-        (option) => !value.activities?.some((activity) => activity.sector === option.key),
+    const activityFilteredOptions = useMemo(
+        () => activityOptionResponse?.filter(
+            (option) => !value.activities?.some((activity) => activity.sector === option.key),
+        ),
+        [activityOptionResponse, value],
     );
 
     const isRequired = value.proposed_type === EARLY_ACTION;

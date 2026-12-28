@@ -1,3 +1,7 @@
+import {
+    useCallback,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Card,
@@ -170,23 +174,26 @@ function PERAnalysis({
 }: Props) {
     const strings = useTranslation(i18n);
 
-    const legendData: LegendData[] = [
-        {
-            key: 'completed',
-            label: strings.analysisLegendCompletedLabel,
-            color: COLORS.primary,
-        },
-        {
-            key: 'inProgress',
-            label: strings.analysisLegendProgressLabel,
-            color: COLORS.primaryLight,
-        },
-        {
-            key: 'rating',
-            label: strings.analysisLegendAverageLabel,
-            color: COLORS.accent,
-        },
-    ];
+    const legendData = useMemo<LegendData[]>(
+        () => ([
+            {
+                key: 'completed',
+                label: strings.analysisLegendCompletedLabel,
+                color: COLORS.primary,
+            },
+            {
+                key: 'inProgress',
+                label: strings.analysisLegendProgressLabel,
+                color: COLORS.primaryLight,
+            },
+            {
+                key: 'rating',
+                label: strings.analysisLegendAverageLabel,
+                color: COLORS.accent,
+            },
+        ]),
+        [strings],
+    );
 
     const cycleCells = chartData.cycles.map((cycleData) => (
         <Cell
@@ -197,58 +204,70 @@ function PERAnalysis({
         />
     ));
 
-    const cycleLabelSelector = (cycleData: PERCycleData) => {
-        const nsCount = (cycleData.completed ?? 0) + (cycleData.inProgress ?? 0);
+    const cycleLabelSelector = useCallback(
+        (cycleData: PERCycleData) => {
+            const nsCount = (cycleData.completed ?? 0) + (cycleData.inProgress ?? 0);
 
-        return (
-            <ListView
-                layout="block"
-                spacing="2xs"
-            >
-                <Text textSize="sm">{cycleData.cycle}</Text>
-                <span>
-                    <Text
-                        variant="strong"
-                        textSize="xl"
-                    >
-                        {nsCount}
-                    </Text>
-                    {' '}
-                    <Text
-                        variant="light"
-                        textSize="sm"
-                    >
-                        {strings.analysisNsUnitLabel}
-                    </Text>
-                </span>
-            </ListView>
-        );
-    };
-    const cycleDescriptionSelector = (cycleData: PERCycleData) => {
-        const isFirstCycle = chartData.cycles.indexOf(cycleData) === 0;
-        const showRatingChange = !isFirstCycle && (cycleData.ratingChange ?? 0) !== 0;
-
-        return (
-            <Text textSize="sm">
-                {strings.analysisPerRatingLabel}
-                {' '}
-                <Text variant="strong">{formatRating(cycleData.rating)}</Text>
-                {showRatingChange && (
-                    <>
+            return (
+                <ListView
+                    layout="block"
+                    spacing="2xs"
+                >
+                    <Text textSize="sm">{cycleData.cycle}</Text>
+                    <span>
+                        <Text
+                            variant="strong"
+                            textSize="xl"
+                        >
+                            {nsCount}
+                        </Text>
                         {' '}
-                        <RatingChangeText value={cycleData.ratingChange} />
-                    </>
-                )}
-            </Text>
-        );
-    };
+                        <Text
+                            variant="light"
+                            textSize="sm"
+                        >
+                            {strings.analysisNsUnitLabel}
+                        </Text>
+                    </span>
+                </ListView>
+            );
+        },
+        [strings],
+    );
+    const cycleDescriptionSelector = useCallback(
+        (cycleData: PERCycleData) => {
+            const isFirstCycle = chartData.cycles.indexOf(cycleData) === 0;
+            const showRatingChange = !isFirstCycle && (cycleData.ratingChange ?? 0) !== 0;
 
-    // NOTE: recharts passes the bar data first, not the event
-    const handleBarClick = (entry: { payload: PERCycleData }) => (
-        onCycleClick?.(entry.payload.cycleNumber)
+            return (
+                <Text textSize="sm">
+                    {strings.analysisPerRatingLabel}
+                    {' '}
+                    <Text variant="strong">{formatRating(cycleData.rating)}</Text>
+                    {showRatingChange && (
+                        <>
+                            {' '}
+                            <RatingChangeText value={cycleData.ratingChange} />
+                        </>
+                    )}
+                </Text>
+            );
+        },
+        [chartData, strings],
     );
 
-    const handleCycleChange = (cycle: number | undefined) => onCycleClick?.(cycle);
+    // NOTE: recharts passes the bar data first, not the event
+    const handleBarClick = useCallback(
+        (entry: { payload: PERCycleData }) => (
+            onCycleClick?.(entry.payload.cycleNumber)
+        ),
+        [onCycleClick],
+    );
+
+    const handleCycleChange = useCallback(
+        (cycle: number | undefined) => onCycleClick?.(cycle),
+        [onCycleClick],
+    );
 
     return (
         <ListView

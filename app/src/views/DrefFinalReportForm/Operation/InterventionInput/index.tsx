@@ -1,4 +1,7 @@
-import { useContext } from 'react';
+import {
+    useCallback,
+    useContext,
+} from 'react';
 import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
 import { FormStateContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
@@ -61,12 +64,15 @@ function InterventionInput(props: Props) {
         || sourcePlannedInterventionIds.includes(value.id)
     );
 
-    const handleFieldChange = <K extends keyof PlannedInterventionFormFields>(
-        fieldValue: PlannedInterventionFormFields[K],
-        fieldName: K,
-    ) => {
-        onChange(value.client_id, { ...value, [fieldName]: fieldValue });
-    };
+    const handleFieldChange = useCallback(
+        <K extends keyof PlannedInterventionFormFields>(
+            fieldValue: PlannedInterventionFormFields[K],
+            fieldName: K,
+        ) => {
+            onChange(value.client_id, { ...value, [fieldName]: fieldValue });
+        },
+        [onChange, value],
+    );
 
     // NOTE: the indicators come from the DREF; rows are only updated, never added or removed
     const indicators = useRepeatableList(

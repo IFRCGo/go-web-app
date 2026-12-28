@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useContext,
     useEffect,
     useState,
@@ -166,44 +167,50 @@ function SubscriptionPreferences() {
         [user],
     );
 
-    const handleChange = (...args: EntriesAsList<Value>) => {
-        const [val, key] = args;
-        setValue((prevValue): Value => ({
-            ...prevValue,
-            [key]: val,
-        }));
-    };
+    const handleChange = useCallback(
+        (...args: EntriesAsList<Value>) => {
+            const [val, key] = args;
+            setValue((prevValue): Value => ({
+                ...prevValue,
+                [key]: val,
+            }));
+        },
+        [setValue],
+    );
 
-    const handleUpdateButtonClick = (fieldValues: Value) => {
-        const fieldKeys = Object.keys(fieldValues) as (keyof Value)[];
-        // NOTE: using flatMap gives an error
-        const updates = fieldKeys.map(
-            (fieldKey) => {
-                const fieldValue = fieldValues[fieldKey];
+    const handleUpdateButtonClick = useCallback(
+        (fieldValues: Value) => {
+            const fieldKeys = Object.keys(fieldValues) as (keyof Value)[];
+            // NOTE: using flatMap gives an error
+            const updates = fieldKeys.map(
+                (fieldKey) => {
+                    const fieldValue = fieldValues[fieldKey];
 
-                if (typeof fieldValue === 'boolean' && fieldValue === true) {
-                    return [{
-                        type: fieldKey,
-                        value: fieldValue,
-                    }];
-                }
-
-                if (Array.isArray(fieldValue) && fieldValue.length > 0) {
-                    return fieldValue.map(
-                        (subValue) => ({
+                    if (typeof fieldValue === 'boolean' && fieldValue === true) {
+                        return [{
                             type: fieldKey,
-                            value: subValue,
-                        }),
-                    );
-                }
+                            value: fieldValue,
+                        }];
+                    }
 
-                return [];
-            },
-        ).flat();
+                    if (Array.isArray(fieldValue) && fieldValue.length > 0) {
+                        return fieldValue.map(
+                            (subValue) => ({
+                                type: fieldKey,
+                                value: subValue,
+                            }),
+                        );
+                    }
 
-        // FIXME: fix typing in server (low priority)
-        updateUserSubscription(updates as never);
-    };
+                    return [];
+                },
+            ).flat();
+
+            // FIXME: fix typing in server (low priority)
+            updateUserSubscription(updates as never);
+        },
+        [updateUserSubscription],
+    );
 
     return (
         <Section

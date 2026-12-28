@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     RemovableItem,
@@ -35,9 +36,12 @@ function PotentialRiskInput(props: Props) {
     const strings = useTranslation(i18n);
     const error = getErrorObject(errorFromProps);
 
-    const handleRiskChange = (risk: string | undefined) => {
-        onChange(value.client_id, { ...value, risk });
-    };
+    const handleRiskChange = useCallback(
+        (risk: string | undefined) => {
+            onChange(value.client_id, { ...value, risk });
+        },
+        [onChange, value],
+    );
 
     return (
         <RemovableItem

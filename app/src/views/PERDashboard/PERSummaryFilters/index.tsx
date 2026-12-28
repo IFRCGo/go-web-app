@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     SelectInput,
@@ -46,31 +47,39 @@ function PERSummaryFilters(props: Props) {
 
     const strings = useTranslation(i18n);
 
-    const handlePhaseCohortChange = (phaseCohort: PhaseCohort | undefined) => (
-        onFiltersChange((prev) => ({
+    const handlePhaseCohortChange = useCallback(
+        (phaseCohort: PhaseCohort | undefined) => onFiltersChange((prev) => ({
             ...prev,
             phaseCohort: phaseCohort ?? null,
             minimumCycles: null,
-        }))
+        })),
+        [onFiltersChange],
     );
 
-    const handleAssessmentTypeChange = (assessmentType: AssessmentTypeKey | undefined) => (
-        onFiltersChange((prev) => ({
+    const handleAssessmentTypeChange = useCallback(
+        (assessmentType: AssessmentTypeKey | undefined) => onFiltersChange((prev) => ({
             ...prev,
             assessmentType: assessmentType ?? null,
-        }))
+        })),
+        [onFiltersChange],
     );
 
-    const handleYearChange = (year: number | undefined) => onFiltersChange((prev) => ({
-        ...prev,
-        year: year ?? null,
-    }));
+    const handleYearChange = useCallback(
+        (year: number | undefined) => onFiltersChange((prev) => ({
+            ...prev,
+            year: year ?? null,
+        })),
+        [onFiltersChange],
+    );
 
-    const handleTwoCyclesOnlyChange = (twoCyclesOnly: boolean) => onFiltersChange((prev) => ({
-        ...prev,
-        phaseCohort: null,
-        minimumCycles: twoCyclesOnly ? 2 : null,
-    }));
+    const handleTwoCyclesOnlyChange = useCallback(
+        (twoCyclesOnly: boolean) => onFiltersChange((prev) => ({
+            ...prev,
+            phaseCohort: null,
+            minimumCycles: twoCyclesOnly ? 2 : null,
+        })),
+        [onFiltersChange],
+    );
 
     return (
         <>

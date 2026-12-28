@@ -280,18 +280,21 @@ function OngoingEruDeployments() {
         ],
     );
 
-    const legendOptions: LegendOption[] = [
-        {
-            key: 'emergency',
-            label: strings.eruEmergencyTimeline,
-            color: COLOR_LIGHT_GREY,
-        },
-        {
-            key: 'deployment',
-            label: strings.eruDeploymentTimeline,
-            color: COLOR_PRIMARY_RED,
-        },
-    ];
+    const legendOptions = useMemo<LegendOption[]>(
+        () => ([
+            {
+                key: 'emergency',
+                label: strings.eruEmergencyTimeline,
+                color: COLOR_LIGHT_GREY,
+            },
+            {
+                key: 'deployment',
+                label: strings.eruDeploymentTimeline,
+                color: COLOR_PRIMARY_RED,
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <Section

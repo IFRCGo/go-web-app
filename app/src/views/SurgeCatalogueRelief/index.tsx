@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
 import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
@@ -10,19 +11,25 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const reliefTechnical: CatalogueLink[] = [
-        {
-            label: strings.catalogueReliefTitle,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EfyJmGf6d9NEniDFNg3KqAMBK9J0_iE2Ff-hAdR4HGJKgw',
-        },
-    ];
+    const reliefTechnical = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueReliefTitle,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EfyJmGf6d9NEniDFNg3KqAMBK9J0_iE2Ff-hAdR4HGJKgw',
+            },
+        ]),
+        [strings],
+    );
 
-    const reliefEmergency: CatalogueLink[] = [
-        {
-            label: strings.eruReliefTitle,
-            to: 'surgeCatalogueReliefEru',
-        },
-    ];
+    const reliefEmergency = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.eruReliefTitle,
+                to: 'surgeCatalogueReliefEru',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

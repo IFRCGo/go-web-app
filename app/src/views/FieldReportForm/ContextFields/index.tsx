@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
@@ -96,15 +97,18 @@ function ContextFields(props: Props) {
         item.key === FIELD_REPORT_STATUS_EARLY_WARNING || item.key === FIELD_REPORT_STATUS_EVENT
     )) ?? [];
 
-    const statusDescriptionSelector = ({ key }: StatusOption) => {
-        if (key === FIELD_REPORT_STATUS_EARLY_WARNING) {
-            return strings.statusEarlyWarningDescription;
-        }
-        if (key === FIELD_REPORT_STATUS_EVENT) {
-            return strings.statusEventDescription;
-        }
-        return '';
-    };
+    const statusDescriptionSelector = useCallback(
+        ({ key }: StatusOption) => {
+            if (key === FIELD_REPORT_STATUS_EARLY_WARNING) {
+                return strings.statusEarlyWarningDescription;
+            }
+            if (key === FIELD_REPORT_STATUS_EVENT) {
+                return strings.statusEventDescription;
+            }
+            return '';
+        },
+        [strings],
+    );
 
     const startDateDescriptionMap: MapByReportType = {
         EW: strings.startDateDescriptionEW,
@@ -141,21 +145,27 @@ function ContextFields(props: Props) {
 
     const error = getErrorObject(formError);
 
-    const handleCountryChange = (val: number | undefined, name: 'country') => {
-        onValueChange(val, name);
-        onValueChange(undefined, 'districts');
-        onValueChange(undefined, 'visibility');
-    };
+    const handleCountryChange = useCallback(
+        (val: number | undefined, name: 'country') => {
+            onValueChange(val, name);
+            onValueChange(undefined, 'districts');
+            onValueChange(undefined, 'visibility');
+        },
+        [onValueChange],
+    );
 
-    const handleStatusChange = (val: FieldReportStatusEnum, name: 'status') => {
-        onValueChange(val, name);
-        if (val === FIELD_REPORT_STATUS_EARLY_WARNING) {
-            onValueChange(false, 'is_covid_report');
-            if (value.dtype === DISASTER_TYPE_EPIDEMIC) {
-                onValueChange(undefined, 'dtype');
+    const handleStatusChange = useCallback(
+        (val: FieldReportStatusEnum, name: 'status') => {
+            onValueChange(val, name);
+            if (val === FIELD_REPORT_STATUS_EARLY_WARNING) {
+                onValueChange(false, 'is_covid_report');
+                if (value.dtype === DISASTER_TYPE_EPIDEMIC) {
+                    onValueChange(undefined, 'dtype');
+                }
             }
-        }
-    };
+        },
+        [onValueChange, value],
+    );
 
     const summaryVisible = !value.is_covid_report;
 

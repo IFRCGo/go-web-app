@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Checklist,
@@ -87,9 +88,18 @@ function ActionInput(props: ActionInputProps) {
     const error = getErrorObject(formError);
     const actionsError = getErrorString(error?.actions);
 
-    const actionOptionsForHealth = actionOptions?.filter((item) => item.category === 'Health');
-    const actionOptionsForNs = actionOptions?.filter((item) => item.category === 'NS Institutional Strengthening');
-    const actionOptionsForSocioeco = actionOptions?.filter((item) => item.category === 'Socioeconomic Interventions');
+    const actionOptionsForHealth = useMemo(
+        () => actionOptions?.filter((item) => item.category === 'Health'),
+        [actionOptions],
+    );
+    const actionOptionsForNs = useMemo(
+        () => actionOptions?.filter((item) => item.category === 'NS Institutional Strengthening'),
+        [actionOptions],
+    );
+    const actionOptionsForSocioeco = useMemo(
+        () => actionOptions?.filter((item) => item.category === 'Socioeconomic Interventions'),
+        [actionOptions],
+    );
 
     return (
         <FieldGroup

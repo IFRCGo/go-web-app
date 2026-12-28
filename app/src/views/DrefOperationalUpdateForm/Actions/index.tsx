@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useMemo,
+    useState,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
@@ -79,13 +83,19 @@ function Actions(props: Props) {
     const needs = useRepeatableList('needs_identified', value.needs_identified, setFieldValue);
     const needsError = getErrorObject(error?.needs_identified);
 
-    const handleNeedAddButtonClick = (title: NeedOption['key'] | undefined) => {
-        needs.add({ title });
-        setSelectedNeed(undefined);
-    };
+    const handleNeedAddButtonClick = useCallback(
+        (title: NeedOption['key'] | undefined) => {
+            needs.add({ title });
+            setSelectedNeed(undefined);
+        },
+        [needs, setSelectedNeed],
+    );
 
-    const filteredNeedOptions = needOptions?.filter(
-        (need) => !value.needs_identified?.some(({ title }) => title === need.key),
+    const filteredNeedOptions = useMemo(
+        () => needOptions?.filter(
+            (need) => !value.needs_identified?.some(({ title }) => title === need.key),
+        ),
+        [needOptions, value],
     );
 
     const needsIdentifiedTitleDisplayMap = listToMap(

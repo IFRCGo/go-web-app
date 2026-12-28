@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
 import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
@@ -10,30 +11,39 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const rapidResponsePersonnel: CatalogueLink[] = [
-        {
-            label: strings.cataloguePMERCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EagyYJ2dxJtJodnkN7u-KGABUEDjjQR8iGbFP3_BNl3Fgw',
-        },
-        {
-            label: strings.cataloguePMEROfficer,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ESQt4ETNFoJKlgdxpZsN-0ABhzfPBsBZzWHGnn1Cl923JA',
-        },
-    ];
+    const rapidResponsePersonnel = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.cataloguePMERCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EagyYJ2dxJtJodnkN7u-KGABUEDjjQR8iGbFP3_BNl3Fgw',
+            },
+            {
+                label: strings.cataloguePMEROfficer,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ESQt4ETNFoJKlgdxpZsN-0ABhzfPBsBZzWHGnn1Cl923JA',
+            },
+        ]),
+        [strings],
+    );
 
-    const services: CatalogueLink[] = [
-        {
-            label: strings.cataloguePMEREPoA,
-            to: 'surgeCataloguePmerEmergencyPlanAction',
-        },
-    ];
+    const services = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.cataloguePMEREPoA,
+                to: 'surgeCataloguePmerEmergencyPlanAction',
+            },
+        ]),
+        [strings],
+    );
 
-    const evaluation: CatalogueLink[] = [
-        {
-            label: strings.cataloguePMERRTE,
-            to: 'surgeCataloguePmerRealTimeEvaluation',
-        },
-    ];
+    const evaluation = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.cataloguePMERRTE,
+                to: 'surgeCataloguePmerRealTimeEvaluation',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

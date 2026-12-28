@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { DataDisplay } from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
@@ -13,24 +14,27 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = [
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_01.jpg',
-            caption: strings.shelterImageOneCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_02.jpg',
-            caption: strings.shelterImageTwoCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_03.jpg',
-            caption: strings.shelterImageThreeCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_04.jpg',
-            caption: strings.shelterImageFourCaption,
-        },
-    ];
+    const imageList = useMemo(
+        () => ([
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_01.jpg',
+                caption: strings.shelterImageOneCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_02.jpg',
+                caption: strings.shelterImageTwoCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_03.jpg',
+                caption: strings.shelterImageThreeCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/shelter-sct_04.jpg',
+                caption: strings.shelterImageFourCaption,
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

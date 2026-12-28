@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DataDisplay,
@@ -14,24 +15,27 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = [
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/FSM/72a3cbe0b29742118ddec07e50dcd372/containers.gif',
-            caption: strings.SludgeImageOneCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/FSM/b72fbb3ffd184cdbb72cc5b3fb22c8d4/envelopes.gif',
-            caption: strings.SludgeImageTwoCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/FSM/7ff1db3ec9324578bcf1f463ef68f611/5columns.gif',
-            caption: strings.SludgeImageThreeCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/FSM/da7d101649664a37becb4c8ed11c7561/roles_respons.jpg',
-            caption: strings.SludgeImageFourCaption,
-        },
-    ];
+    const imageList = useMemo(
+        () => ([
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/FSM/72a3cbe0b29742118ddec07e50dcd372/containers.gif',
+                caption: strings.SludgeImageOneCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/FSM/b72fbb3ffd184cdbb72cc5b3fb22c8d4/envelopes.gif',
+                caption: strings.SludgeImageTwoCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/FSM/7ff1db3ec9324578bcf1f463ef68f611/5columns.gif',
+                caption: strings.SludgeImageThreeCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/FSM/da7d101649664a37becb4c8ed11c7561/roles_respons.jpg',
+                caption: strings.SludgeImageFourCaption,
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

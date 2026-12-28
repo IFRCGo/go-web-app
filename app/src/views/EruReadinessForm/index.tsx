@@ -303,12 +303,15 @@ export function Component() {
         ],
     );
 
-    const permittedEruOwners = eruOwnerResponse?.results?.filter((owner) => (
-        isSuperUser
-        || isIfrcAdmin
-        || isCountryAdmin(owner.national_society_country_details.id)
-        || isRegionAdmin(owner.national_society_country_details.region ?? undefined)
-    ));
+    const permittedEruOwners = useMemo(
+        () => eruOwnerResponse?.results?.filter((owner) => (
+            isSuperUser
+            || isIfrcAdmin
+            || isCountryAdmin(owner.national_society_country_details.id)
+            || isRegionAdmin(owner.national_society_country_details.region ?? undefined)
+        )),
+        [eruOwnerResponse, isSuperUser, isIfrcAdmin, isCountryAdmin, isRegionAdmin],
+    );
 
     const eruTypes = useMemo(() => (
         value.eru_types?.map((eruType) => eruType.type).filter(isDefined)

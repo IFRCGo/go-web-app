@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
 import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
@@ -10,44 +11,59 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const roleProfiles: CatalogueLink[] = [
-        {
-            label: strings.cataloguePGICoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EU4km4Q5WBFIltLi-YiN4oQBPyI_sGUoOKNL_thTbCc-BQ',
-        },
-        {
-            label: strings.cataloguePGIOfficer,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EXAvSIocmO9HuTVxaSKchzQBajb88vIfI9_2K_Od2HN-kg',
-        },
-    ];
+    const roleProfiles = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.cataloguePGICoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EU4km4Q5WBFIltLi-YiN4oQBPyI_sGUoOKNL_thTbCc-BQ',
+            },
+            {
+                label: strings.cataloguePGIOfficer,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EXAvSIocmO9HuTVxaSKchzQBajb88vIfI9_2K_Od2HN-kg',
+            },
+        ]),
+        [strings],
+    );
 
-    const technicalProfiles: CatalogueLink[] = [
-        {
-            label: strings.cataloguePGI,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EbXcICqULRhBss7nNlI-YUwB0JMTv-_fqTQlUpT2H0Cr7g',
-        },
-    ];
+    const technicalProfiles = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.cataloguePGI,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EbXcICqULRhBss7nNlI-YUwB0JMTv-_fqTQlUpT2H0Cr7g',
+            },
+        ]),
+        [strings],
+    );
 
-    const rapidResponseData: CatalogueLink[] = [
-        {
-            label: strings.catalogueProtectionGender,
-            to: 'surgeCataloguePgiServices',
-        },
-    ];
+    const rapidResponseData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueProtectionGender,
+                to: 'surgeCataloguePgiServices',
+            },
+        ]),
+        [strings],
+    );
 
-    const standardData: CatalogueLink[] = [
-        {
-            label: strings.catalogueProtectionLearnMore,
-            href: 'https://www.ifrc.org/document/minimum-standards-pgi-emergencies',
-        },
-    ];
+    const standardData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueProtectionLearnMore,
+                href: 'https://www.ifrc.org/document/minimum-standards-pgi-emergencies',
+            },
+        ]),
+        [strings],
+    );
 
-    const roofData: CatalogueLink[] = [
-        {
-            label: strings.catalogueProtectionLearnMore,
-            href: 'https://www.ifrc.org/media/48958',
-        },
-    ];
+    const roofData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueProtectionLearnMore,
+                href: 'https://www.ifrc.org/media/48958',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

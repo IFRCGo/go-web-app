@@ -1,6 +1,7 @@
 import {
     type Dispatch,
     type SetStateAction,
+    useCallback,
     useContext,
 } from 'react';
 import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
@@ -140,40 +141,49 @@ function GoMultiFileInput<const NAME>(props: Props<NAME>) {
         },
     });
 
-    const handleFilesChange = (files: File[] | undefined) => {
-        if (isNotDefined(files) || files.length === 0) {
-            return;
-        }
-        const acceptedFiles = files.filter((file) => isFileAccepted(file, accept));
-        const rejectedFiles = files.filter((file) => !isFileAccepted(file, accept));
+    const handleFilesChange = useCallback(
+        (files: File[] | undefined) => {
+            if (isNotDefined(files) || files.length === 0) {
+                return;
+            }
+            const acceptedFiles = files.filter((file) => isFileAccepted(file, accept));
+            const rejectedFiles = files.filter((file) => !isFileAccepted(file, accept));
 
-        if (rejectedFiles.length > 0) {
-            alert.show(
-                strings.goMultiFileInputUnsupportedFormatMessage,
-                {
-                    variant: 'danger',
-                    description: resolveToString(
-                        strings.goMultiFileInputUnsupportedFormatDescription,
-                        {
-                            fileNames: rejectedFiles.map((file) => file.name).join(', '),
-                            fileFormats: accept ?? '',
-                        },
-                    ),
-                },
-            );
-        }
-        if (acceptedFiles.length > 0) {
-            triggerFileUpload({ files: acceptedFiles });
-        }
-    };
+            if (rejectedFiles.length > 0) {
+                alert.show(
+                    strings.goMultiFileInputUnsupportedFormatMessage,
+                    {
+                        variant: 'danger',
+                        description: resolveToString(
+                            strings.goMultiFileInputUnsupportedFormatDescription,
+                            {
+                                fileNames: rejectedFiles.map((file) => file.name).join(', '),
+                                fileFormats: accept ?? '',
+                            },
+                        ),
+                    },
+                );
+            }
+            if (acceptedFiles.length > 0) {
+                triggerFileUpload({ files: acceptedFiles });
+            }
+        },
+        [accept, alert, strings, triggerFileUpload],
+    );
 
-    const handleClear = () => {
-        onChange(undefined, name);
-    };
+    const handleClear = useCallback(
+        () => {
+            onChange(undefined, name);
+        },
+        [onChange, name],
+    );
 
-    const handleFileRemove = (fileId: number) => {
-        onChange(value?.filter((id) => id !== fileId), name);
-    };
+    const handleFileRemove = useCallback(
+        (fileId: number) => {
+            onChange(value?.filter((id) => id !== fileId), name);
+        },
+        [onChange, value, name],
+    );
 
     // NOTE: an undefined state falls back to the surrounding form section
     const inputDisabled = pending ? true : disabled;

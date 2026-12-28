@@ -1,7 +1,4 @@
-import {
-    useContext,
-    useMemo,
-} from 'react';
+import { useContext } from 'react';
 import { _cs } from '@togglecorp/fujs';
 
 import LayoutDefaultsContext from '#contexts/layout-defaults';
@@ -75,13 +72,7 @@ function InlineLayout(props: Props) {
     const spacing = spacingFromProps ?? defaults.spacing;
     const spacingOffset = spacingOffsetFromProps + defaults.spacingOffset;
 
-    const spacingModes = useMemo<SpacingMode[]>(() => {
-        if (!withPadding) {
-            return gapSpacings;
-        }
-
-        return fullSpacings;
-    }, [withPadding]);
+    const spacingModes: SpacingMode[] = withPadding ? fullSpacings : gapSpacings;
 
     const spacingClassName = getSpacingClassName({
         spacing,

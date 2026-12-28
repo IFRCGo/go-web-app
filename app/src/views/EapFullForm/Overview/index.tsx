@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
@@ -75,7 +76,10 @@ function Overview(props: Props) {
     );
 
     // NOTE: We dont want some fields to have onChange functionality
-    const noop = () => { };
+    const noop = useCallback(
+        () => { },
+        [],
+    );
 
     const isEpidemicDisasterType = eapRegistrationDetail
         ?.disaster_type === DISASTER_TYPE_EPIDEMIC;

@@ -1,3 +1,7 @@
+import {
+    useCallback,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Description,
@@ -67,8 +71,11 @@ function EarlyAction(props: Props) {
         eap_timeframe,
     } = useGlobalEnums();
 
-    const eapTimeframeOption = eap_timeframe?.filter(
-        (item) => item.key !== TIMEFRAME_YEAR,
+    const eapTimeframeOption = useMemo(
+        () => eap_timeframe?.filter(
+            (item) => item.key !== TIMEFRAME_YEAR,
+        ),
+        [eap_timeframe],
     );
 
     const countryId = eapRegistrationDetail?.country;
@@ -78,49 +85,52 @@ function EarlyAction(props: Props) {
 
     // NOTE: the early action activities are timed in the lead time unit, so
     // a new unit clears the activity times set in another one
-    const handleLeadTimeframeUnitChange = (newValue: TimeframeOption['key'] | undefined) => {
-        setFieldValue(newValue, 'seap_lead_timeframe_unit');
+    const handleLeadTimeframeUnitChange = useCallback(
+        (newValue: TimeframeOption['key'] | undefined) => {
+            setFieldValue(newValue, 'seap_lead_timeframe_unit');
 
-        setFieldValue(
-            (oldValue: PartialSimplifiedEapType['planned_operations']) => (
-                oldValue?.map((operation) => ({
-                    ...operation,
-                    early_action_activities: operation.early_action_activities?.map(
-                        (activity) => (
-                            activity.timeframe === newValue
-                                ? activity
-                                : {
-                                    ...activity,
-                                    timeframe: newValue,
-                                    time_value: undefined,
-                                }
+            setFieldValue(
+                (oldValue: PartialSimplifiedEapType['planned_operations']) => (
+                    oldValue?.map((operation) => ({
+                        ...operation,
+                        early_action_activities: operation.early_action_activities?.map(
+                            (activity) => (
+                                activity.timeframe === newValue
+                                    ? activity
+                                    : {
+                                        ...activity,
+                                        timeframe: newValue,
+                                        time_value: undefined,
+                                    }
+                            ),
                         ),
-                    ),
-                }))
-            ),
-            'planned_operations',
-        );
+                    }))
+                ),
+                'planned_operations',
+            );
 
-        setFieldValue(
-            (oldValue: PartialSimplifiedEapType['enabling_approaches']) => (
-                oldValue?.map((approach) => ({
-                    ...approach,
-                    early_action_activities: approach.early_action_activities?.map(
-                        (activity) => (
-                            activity.timeframe === newValue
-                                ? activity
-                                : {
-                                    ...activity,
-                                    timeframe: newValue,
-                                    time_value: undefined,
-                                }
+            setFieldValue(
+                (oldValue: PartialSimplifiedEapType['enabling_approaches']) => (
+                    oldValue?.map((approach) => ({
+                        ...approach,
+                        early_action_activities: approach.early_action_activities?.map(
+                            (activity) => (
+                                activity.timeframe === newValue
+                                    ? activity
+                                    : {
+                                        ...activity,
+                                        timeframe: newValue,
+                                        time_value: undefined,
+                                    }
+                            ),
                         ),
-                    ),
-                }))
-            ),
-            'enabling_approaches',
-        );
-    };
+                    }))
+                ),
+                'enabling_approaches',
+            );
+        },
+        [setFieldValue],
+    );
 
     return (
         <TabPage

@@ -283,39 +283,42 @@ function RiskBarChart(props: Props) {
         [selectedHazardType, hazardTypeOptions],
     );
 
-    const legendOptions: LegendOption[] = [
-        ...hazardListForDisplay.map((hazard) => ({
-            key: hazard.hazard_type,
-            label: hazard.hazard_type_display,
-            color: hazardTypeToColorMap[hazard.hazard_type],
-        })),
-        ...(selectedHazardType === 'WF' ? [
-            {
-                key: 'current-year',
-                label: resolveToString(
-                    strings.currentYearTooltipLabel,
-                    { currentYear },
-                ),
-                color: COLOR_PRIMARY_RED,
-            },
-            {
-                key: 'average',
-                label: resolveToString(
-                    strings.averageTooltipLabel,
-                    { currentYear },
-                ),
-                color: COLOR_PRIMARY_BLUE,
-            },
-            {
-                key: 'min-max',
-                label: resolveToString(
-                    strings.minMaxLabel,
-                    { currentYear },
-                ),
-                color: COLOR_LIGHT_GREY,
-            },
-        ] : []),
-    ];
+    const legendOptions = useMemo<LegendOption[]>(
+        () => ([
+            ...hazardListForDisplay.map((hazard) => ({
+                key: hazard.hazard_type,
+                label: hazard.hazard_type_display,
+                color: hazardTypeToColorMap[hazard.hazard_type],
+            })),
+            ...(selectedHazardType === 'WF' ? [
+                {
+                    key: 'current-year',
+                    label: resolveToString(
+                        strings.currentYearTooltipLabel,
+                        { currentYear },
+                    ),
+                    color: COLOR_PRIMARY_RED,
+                },
+                {
+                    key: 'average',
+                    label: resolveToString(
+                        strings.averageTooltipLabel,
+                        { currentYear },
+                    ),
+                    color: COLOR_PRIMARY_BLUE,
+                },
+                {
+                    key: 'min-max',
+                    label: resolveToString(
+                        strings.minMaxLabel,
+                        { currentYear },
+                    ),
+                    color: COLOR_LIGHT_GREY,
+                },
+            ] : []),
+        ]),
+        [hazardListForDisplay, selectedHazardType, strings],
+    );
 
     return (
         <Section

@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useMemo,
     useState,
 } from 'react';
@@ -113,31 +114,40 @@ function OperationalLearningMap(props: Props) {
         };
     }, [learningByCountry]);
 
-    const learningCountGroupLabelSelector = (group: LearningCountGroup) => (
-        isDefined(group.max)
-            ? resolveToString(
-                strings.learningCountRangeLabel,
-                { min: group.min, max: group.max },
-            )
-            : resolveToString(strings.learningCountMinimumLabel, { min: group.min })
+    const learningCountGroupLabelSelector = useCallback(
+        (group: LearningCountGroup) => (
+            isDefined(group.max)
+                ? resolveToString(
+                    strings.learningCountRangeLabel,
+                    { min: group.min, max: group.max },
+                )
+                : resolveToString(strings.learningCountMinimumLabel, { min: group.min })
+        ),
+        [strings],
     );
 
-    const handleCountryClick = (
-        properties: AdminZeroFeatureProperties,
-        lngLat: LngLatLike,
-    ) => {
-        const learningCount = learningCountByCountryId?.[properties.country_id];
-        setClickedCountry(isDefined(learningCount) ? {
-            countryId: properties.country_id,
-            name: properties.name,
-            learningCount,
-            lngLat,
-        } : undefined);
-    };
+    const handleCountryClick = useCallback(
+        (
+            properties: AdminZeroFeatureProperties,
+            lngLat: LngLatLike,
+        ) => {
+            const learningCount = learningCountByCountryId?.[properties.country_id];
+            setClickedCountry(isDefined(learningCount) ? {
+                countryId: properties.country_id,
+                name: properties.name,
+                learningCount,
+                lngLat,
+            } : undefined);
+        },
+        [learningCountByCountryId, setClickedCountry],
+    );
 
-    const handlePopupClose = () => {
-        setClickedCountry(undefined);
-    };
+    const handlePopupClose = useCallback(
+        () => {
+            setClickedCountry(undefined);
+        },
+        [setClickedCountry],
+    );
 
     const bounds = useMemo(
         () => {

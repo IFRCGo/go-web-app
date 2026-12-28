@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
 import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
@@ -10,28 +11,31 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = [
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_01.jpg',
-            caption: strings.basecampEruMediumImageOne,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_02.jpg',
-            caption: strings.basecampEruMediumImageTwo,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_03.jpg',
-            caption: strings.basecampEruMediumImageThree,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_04.jpg',
-            caption: strings.basecampEruMediumImageFour,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_05.jpg',
-            caption: strings.basecampEruMediumImageFive,
-        },
-    ];
+    const imageList = useMemo(
+        () => ([
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_01.jpg',
+                caption: strings.basecampEruMediumImageOne,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_02.jpg',
+                caption: strings.basecampEruMediumImageTwo,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_03.jpg',
+                caption: strings.basecampEruMediumImageThree,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_04.jpg',
+                caption: strings.basecampEruMediumImageFour,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/basecamp-basecamp_05.jpg',
+                caption: strings.basecampEruMediumImageFive,
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

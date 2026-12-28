@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
@@ -12,28 +13,31 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = [
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_01.jpg',
-            caption: strings.livelihoodImageOneCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_02.jpg',
-            caption: strings.livelihoodImageTwoCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_03.jpg',
-            caption: strings.livelihoodImageThreeCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_04.jpg',
-            caption: strings.livelihoodImageFourCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_05.jpg',
-            caption: strings.livelihoodImageFiveCaption,
-        },
-    ];
+    const imageList = useMemo(
+        () => ([
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_01.jpg',
+                caption: strings.livelihoodImageOneCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_02.jpg',
+                caption: strings.livelihoodImageTwoCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_03.jpg',
+                caption: strings.livelihoodImageThreeCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_04.jpg',
+                caption: strings.livelihoodImageFourCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/livelihoods-basic-needs_05.jpg',
+                caption: strings.livelihoodImageFiveCaption,
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

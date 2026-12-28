@@ -186,23 +186,32 @@ export function Component() {
     });
 
     // NOTE: the country stands out from the rest of the map, as on the emergency map
-    const countryIso3List = isDefined(countryResponse?.iso3) ? [countryResponse.iso3] : [];
-    const adminZeroFillPaint: FillPaint = {
-        'fill-color': getCountryMatchColor(
-            'iso3',
-            countryIso3List,
-            COLOR_AFFECTED_COUNTRY,
-            COLOR_MAP_LAND,
-        ),
-        'fill-outline-color': COLOR_MAP_LAND,
-    };
-    const countryLabelLayerOptions: Omit<SymbolLayer, 'id'> = {
-        type: 'symbol',
-        layout: { visibility: 'visible' },
-        paint: {
-            'text-color': getCountryMatchColor('iso3', countryIso3List, COLOR_TEXT, COLOR_DARK_GREY),
-        },
-    };
+    const countryIso3List = useMemo(
+        () => (isDefined(countryResponse?.iso3) ? [countryResponse.iso3] : []),
+        [countryResponse],
+    );
+    const adminZeroFillPaint = useMemo<FillPaint>(
+        () => ({
+            'fill-color': getCountryMatchColor(
+                'iso3',
+                countryIso3List,
+                COLOR_AFFECTED_COUNTRY,
+                COLOR_MAP_LAND,
+            ),
+            'fill-outline-color': COLOR_MAP_LAND,
+        }),
+        [countryIso3List],
+    );
+    const countryLabelLayerOptions = useMemo<Omit<SymbolLayer, 'id'>>(
+        () => ({
+            type: 'symbol',
+            layout: { visibility: 'visible' },
+            paint: {
+                'text-color': getCountryMatchColor('iso3', countryIso3List, COLOR_TEXT, COLOR_DARK_GREY),
+            },
+        }),
+        [countryIso3List],
+    );
 
     const countryBounds = useMemo<LngLatBoundsLike | undefined>(() => (
         (countryResponse && countryResponse.bbox)

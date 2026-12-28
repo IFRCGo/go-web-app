@@ -1,6 +1,7 @@
 import {
     type Dispatch,
     type SetStateAction,
+    useCallback,
 } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
@@ -80,13 +81,16 @@ function ImageWithCaptionInput<const NAME extends string | number>(props: Props<
 
     const fileUrl = isDefined(value?.id) ? fileIdToUrlMap[value.id] : undefined;
 
-    const handleFileChange = (newFileId: number | undefined) => {
-        if (isDefined(newFileId)) {
-            setFieldValue(newFileId, 'id');
-        } else {
-            onChange(undefined, name);
-        }
-    };
+    const handleFileChange = useCallback(
+        (newFileId: number | undefined) => {
+            if (isDefined(newFileId)) {
+                setFieldValue(newFileId, 'id');
+            } else {
+                onChange(undefined, name);
+            }
+        },
+        [setFieldValue, onChange, name],
+    );
 
     return (
         <ListView layout="block" spacing="xs">

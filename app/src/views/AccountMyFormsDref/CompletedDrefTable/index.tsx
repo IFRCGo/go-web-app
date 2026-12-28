@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useMemo,
     useState,
 } from 'react';
@@ -140,26 +141,29 @@ function CompletedDrefTable(props: Props) {
         ],
     );
 
-    const getSubRows = (row: DrefResultItem): DrefResultItem[] => {
-        const opsUpdateList = row.dref.operational_update_details ?? [];
+    const getSubRows = useCallback(
+        (row: DrefResultItem): DrefResultItem[] => {
+            const opsUpdateList = row.dref.operational_update_details ?? [];
 
-        return [
-            ...opsUpdateList.map((opsUpdate) => ({
-                ...opsUpdate,
-                dref: row.dref,
-                glide_codes: row.glide_codes,
-                date_of_publication: row.date_of_publication,
-                starting_language: row.starting_language,
-            })),
-            {
-                ...row.dref,
-                dref: row.dref,
-                drefType: row.dref.type_of_dref,
-                glide_codes: row.glide_codes,
-                date_of_publication: row.date_of_publication,
-            },
-        ];
-    };
+            return [
+                ...opsUpdateList.map((opsUpdate) => ({
+                    ...opsUpdate,
+                    dref: row.dref,
+                    glide_codes: row.glide_codes,
+                    date_of_publication: row.date_of_publication,
+                    starting_language: row.starting_language,
+                })),
+                {
+                    ...row.dref,
+                    dref: row.dref,
+                    drefType: row.dref.type_of_dref,
+                    glide_codes: row.glide_codes,
+                    date_of_publication: row.date_of_publication,
+                },
+            ];
+        },
+        [],
+    );
 
     return (
         <Section

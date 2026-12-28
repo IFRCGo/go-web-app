@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useMemo,
+    useState,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
@@ -94,23 +98,35 @@ function Actions(props: Props) {
     );
     const nsActionsError = getErrorObject(error?.national_society_actions);
 
-    const handleNeedAddButtonClick = (title: NeedOption['key'] | undefined) => {
-        needs.add({ title });
-        setSelectedNeed(undefined);
-    };
-
-    const handleNsActionAddButtonClick = (title: NsActionOption['key'] | undefined) => {
-        nsActions.add({ title });
-        setSelectedNsAction(undefined);
-    };
-
-    const filteredNeedOptions = needOptions?.filter(
-        (need) => !value.needs_identified?.some(({ title }) => title === need.key),
+    const handleNeedAddButtonClick = useCallback(
+        (title: NeedOption['key'] | undefined) => {
+            needs.add({ title });
+            setSelectedNeed(undefined);
+        },
+        [needs, setSelectedNeed],
     );
-    const filteredNsActionOptions = nsActionOptions?.filter(
-        (nsAction) => !value.national_society_actions?.some(
-            ({ title }) => title === nsAction.key,
+
+    const handleNsActionAddButtonClick = useCallback(
+        (title: NsActionOption['key'] | undefined) => {
+            nsActions.add({ title });
+            setSelectedNsAction(undefined);
+        },
+        [nsActions, setSelectedNsAction],
+    );
+
+    const filteredNeedOptions = useMemo(
+        () => needOptions?.filter(
+            (need) => !value.needs_identified?.some(({ title }) => title === need.key),
         ),
+        [needOptions, value],
+    );
+    const filteredNsActionOptions = useMemo(
+        () => nsActionOptions?.filter(
+            (nsAction) => !value.national_society_actions?.some(
+                ({ title }) => title === nsAction.key,
+            ),
+        ),
+        [nsActionOptions, value],
     );
 
     const needsIdentifiedTitleDisplayMap = listToMap(

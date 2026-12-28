@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     ListView,
@@ -37,15 +38,21 @@ function IndicatorInput(props: Props) {
     const strings = useTranslation(i18n);
     const error = getErrorObject(errorFromProps);
 
-    const handleTitleChange = (title: string | undefined) => {
-        onChange(value.client_id, { ...value, title });
-    };
-    const handleNumberChange = (
-        fieldValue: number | undefined,
-        fieldName: 'target' | 'actual',
-    ) => {
-        onChange(value.client_id, { ...value, [fieldName]: fieldValue });
-    };
+    const handleTitleChange = useCallback(
+        (title: string | undefined) => {
+            onChange(value.client_id, { ...value, title });
+        },
+        [onChange, value],
+    );
+    const handleNumberChange = useCallback(
+        (
+            fieldValue: number | undefined,
+            fieldName: 'target' | 'actual',
+        ) => {
+            onChange(value.client_id, { ...value, [fieldName]: fieldValue });
+        },
+        [onChange, value],
+    );
 
     return (
         <RemovableItem

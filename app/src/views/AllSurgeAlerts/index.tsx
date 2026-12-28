@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useMemo,
     useState,
 } from 'react';
@@ -104,15 +105,18 @@ export function Component() {
         EventItem[] | undefined | null
     >([]);
 
-    const surgeAlertQuery = {
-        event: filter.event,
-        country: filter.country,
-        // NOTE: the URL keeps the text as typed so that the input can show it
-        message__icontains: filter.position?.trim() || undefined,
-        molnix_tag_name: filter.keywords?.trim() || undefined,
-        // FIXME: this should come from useFilterState
-        ordering: 'molnix_status,-opens',
-    };
+    const surgeAlertQuery = useMemo(
+        () => ({
+            event: filter.event,
+            country: filter.country,
+            // NOTE: the URL keeps the text as typed so that the input can show it
+            message__icontains: filter.position?.trim() || undefined,
+            molnix_tag_name: filter.keywords?.trim() || undefined,
+            // FIXME: this should come from useFilterState
+            ordering: 'molnix_status,-opens',
+        }),
+        [filter],
+    );
 
     useRequest({
         skip: isNotDefined(rawFilter.event)
@@ -280,16 +284,19 @@ export function Component() {
         },
     });
 
-    const handleExportClick = () => {
-        if (!surgeResponse?.count) {
-            return;
-        }
-        triggerExportStart(
-            '/api/v2/surge_alert/',
-            surgeResponse.count,
-            surgeAlertQuery,
-        );
-    };
+    const handleExportClick = useCallback(
+        () => {
+            if (!surgeResponse?.count) {
+                return;
+            }
+            triggerExportStart(
+                '/api/v2/surge_alert/',
+                surgeResponse.count,
+                surgeAlertQuery,
+            );
+        },
+        [surgeResponse, triggerExportStart, surgeAlertQuery],
+    );
 
     const heading = resolveToComponent(
         strings.allSurgeAlertsHeading,

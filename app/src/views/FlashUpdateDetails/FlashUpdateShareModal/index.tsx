@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
@@ -80,13 +81,16 @@ function FlashUpdateShareModal(props: Props) {
     const hasDonorOrDonorGroup = (donors && donors.length > 0)
         || (donorGroups && donorGroups.length > 0);
 
-    const handleShareButtonClick = () => {
-        triggerShare({
-            flash_update: id,
-            donors,
-            donor_groups: donorGroups,
-        });
-    };
+    const handleShareButtonClick = useCallback(
+        () => {
+            triggerShare({
+                flash_update: id,
+                donors,
+                donor_groups: donorGroups,
+            });
+        },
+        [triggerShare, id, donors, donorGroups],
+    );
 
     const pending = sharePending || donorResponsePending || donorGroupResponsePending;
 

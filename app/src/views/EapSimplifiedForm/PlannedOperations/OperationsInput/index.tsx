@@ -1,4 +1,7 @@
-import { useContext } from 'react';
+import {
+    useCallback,
+    useContext,
+} from 'react';
 import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
 import { FormStateContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
@@ -59,12 +62,15 @@ function OperationsInput(props: Props) {
 
     const apCodeValue = sectorApCodeOption?.[value.sector]?.join(', ');
 
-    const handleFieldChange = <K extends keyof PlannedOperationFormFields>(
-        fieldValue: PlannedOperationFormFields[K],
-        fieldName: K,
-    ) => {
-        onChange({ ...value, [fieldName]: fieldValue }, index);
-    };
+    const handleFieldChange = useCallback(
+        <K extends keyof PlannedOperationFormFields>(
+            fieldValue: PlannedOperationFormFields[K],
+            fieldName: K,
+        ) => {
+            onChange({ ...value, [fieldName]: fieldValue }, index);
+        },
+        [onChange, value, index],
+    );
 
     return (
         <ExpandableSection

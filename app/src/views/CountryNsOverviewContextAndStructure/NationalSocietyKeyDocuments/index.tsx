@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
@@ -69,7 +70,10 @@ function NationalSocietyKeyDocuments() {
         (documents, documentType) => ({ label: documentType, documents }),
     );
 
-    const handleSearchTextChange = (value: string | undefined) => setFilterField(value, 'searchText');
+    const handleSearchTextChange = useCallback(
+        (value: string | undefined) => setFilterField(value, 'searchText'),
+        [setFilterField],
+    );
 
     return (
         <Section

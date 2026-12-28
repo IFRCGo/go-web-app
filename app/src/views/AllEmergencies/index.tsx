@@ -1,4 +1,7 @@
-import { useMemo } from 'react';
+import {
+    useCallback,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
@@ -214,16 +217,19 @@ export function Component() {
         },
     });
 
-    const handleExportClick = () => {
-        if (!eventResponse?.count) {
-            return;
-        }
-        triggerExportStart(
-            '/api/v2/event/',
-            eventResponse.count,
-            query,
-        );
-    };
+    const handleExportClick = useCallback(
+        () => {
+            if (!eventResponse?.count) {
+                return;
+            }
+            triggerExportStart(
+                '/api/v2/event/',
+                eventResponse.count,
+                query,
+            );
+        },
+        [eventResponse, triggerExportStart, query],
+    );
 
     return (
         <Page

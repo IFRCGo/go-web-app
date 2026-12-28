@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useMemo,
     useState,
 } from 'react';
@@ -314,8 +315,11 @@ export function Component() {
         strings.eapProjectAgreementSigned,
     ]);
 
-    const getSubRows = (row: EapRow): EapRow[] | undefined => (
-        isStageRow(row) ? undefined : eapExpandedItems?.[row.id]?.expandedItems
+    const getSubRows = useCallback(
+        (row: EapRow): EapRow[] | undefined => (
+            isStageRow(row) ? undefined : eapExpandedItems?.[row.id]?.expandedItems
+        ),
+        [eapExpandedItems],
     );
 
     return (

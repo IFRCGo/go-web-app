@@ -1,4 +1,8 @@
-import { useContext } from 'react';
+import {
+    useCallback,
+    useContext,
+    useMemo,
+} from 'react';
 import { LanguageContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
@@ -75,19 +79,31 @@ function EapMonthYearInput<NAME extends string>(props: Props<NAME>) {
 
     const monthOptions = getMonthOptions(currentLanguage);
     const yearOptions = getYearOptions(currentYear, selectedYear);
-    const notSureOptions: NotSureOption[] = [
-        { key: NOT_SURE, label: strings.eapMonthYearInputNotSureLabel },
-    ];
+    const notSureOptions = useMemo<NotSureOption[]>(
+        () => ([
+            { key: NOT_SURE, label: strings.eapMonthYearInputNotSureLabel },
+        ]),
+        [strings],
+    );
 
-    const handleMonthChange = (newMonth: string) => {
-        onChange(getFullDateValue(selectedYear ?? String(currentYear), newMonth), name);
-    };
-    const handleYearChange = (newYear: string) => {
-        onChange(getFullDateValue(newYear, selectedMonth ?? DEFAULT_MONTH), name);
-    };
-    const handleNotSureChange = () => {
-        onChange(undefined, name);
-    };
+    const handleMonthChange = useCallback(
+        (newMonth: string) => {
+            onChange(getFullDateValue(selectedYear ?? String(currentYear), newMonth), name);
+        },
+        [onChange, selectedYear, currentYear, name],
+    );
+    const handleYearChange = useCallback(
+        (newYear: string) => {
+            onChange(getFullDateValue(newYear, selectedMonth ?? DEFAULT_MONTH), name);
+        },
+        [onChange, selectedMonth, name],
+    );
+    const handleNotSureChange = useCallback(
+        () => {
+            onChange(undefined, name);
+        },
+        [onChange, name],
+    );
 
     return (
         <ListView

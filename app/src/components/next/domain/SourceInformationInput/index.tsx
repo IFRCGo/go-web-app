@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     ListView,
@@ -41,12 +42,18 @@ function SourceInformationInput<VALUE extends SourceInformationValue>(props: Pro
     const strings = useTranslation(i18n);
     const error = getErrorObject(errorFromProps);
 
-    const handleNameChange = (sourceName: string | undefined) => {
-        onChange(value.client_id, { ...value, source_name: sourceName });
-    };
-    const handleLinkChange = (sourceLink: string | undefined) => {
-        onChange(value.client_id, { ...value, source_link: formatSourceLink(sourceLink) });
-    };
+    const handleNameChange = useCallback(
+        (sourceName: string | undefined) => {
+            onChange(value.client_id, { ...value, source_name: sourceName });
+        },
+        [onChange, value],
+    );
+    const handleLinkChange = useCallback(
+        (sourceLink: string | undefined) => {
+            onChange(value.client_id, { ...value, source_link: formatSourceLink(sourceLink) });
+        },
+        [onChange, value],
+    );
 
     return (
         <RemovableItem

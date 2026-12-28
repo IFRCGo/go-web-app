@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
@@ -133,29 +134,38 @@ function ActivityInput(props: Props) {
         || !!value?.has_no_data_on_people_reached;
 
     // NOTE: the switch reads "detailed reporting", the inverse of the simplified report
-    const handleDetailedReportingChange = (detailed: boolean) => {
-        setFieldValue(!detailed, 'is_simplified_report');
-    };
+    const handleDetailedReportingChange = useCallback(
+        (detailed: boolean) => {
+            setFieldValue(!detailed, 'is_simplified_report');
+        },
+        [setFieldValue],
+    );
 
-    const handleMaleCountChange = (newCount: number | undefined) => {
-        onChange((oldValue) => (
-            updateTotalCountChange({
-                ...oldValue,
-                client_id: oldValue?.client_id ?? randomString(),
-                male_count: newCount,
-            })
-        ), mainIndex);
-    };
+    const handleMaleCountChange = useCallback(
+        (newCount: number | undefined) => {
+            onChange((oldValue) => (
+                updateTotalCountChange({
+                    ...oldValue,
+                    client_id: oldValue?.client_id ?? randomString(),
+                    male_count: newCount,
+                })
+            ), mainIndex);
+        },
+        [onChange, mainIndex],
+    );
 
-    const handleFemaleCountChange = (newCount: number | undefined) => {
-        onChange((oldValue) => (
-            updateTotalCountChange({
-                ...oldValue,
-                client_id: oldValue?.client_id ?? randomString(),
-                female_count: newCount,
-            })
-        ), mainIndex);
-    };
+    const handleFemaleCountChange = useCallback(
+        (newCount: number | undefined) => {
+            onChange((oldValue) => (
+                updateTotalCountChange({
+                    ...oldValue,
+                    client_id: oldValue?.client_id ?? randomString(),
+                    female_count: newCount,
+                })
+            ), mainIndex);
+        },
+        [onChange, mainIndex],
+    );
 
     const {
         setValue: setPoint,
@@ -165,16 +175,19 @@ function ActivityInput(props: Props) {
         setFieldValue,
     );
 
-    const handleAddPointButtonClick = () => {
-        onChange((oldValues) => ({
-            ...oldValues,
-            client_id: oldValues?.client_id ?? randomString(),
-            points: [
-                ...(oldValues?.points ?? []),
-                { client_id: randomString() },
-            ],
-        }), mainIndex);
-    };
+    const handleAddPointButtonClick = useCallback(
+        () => {
+            onChange((oldValues) => ({
+                ...oldValues,
+                client_id: oldValues?.client_id ?? randomString(),
+                points: [
+                    ...(oldValues?.points ?? []),
+                    { client_id: randomString() },
+                ],
+            }), mainIndex);
+        },
+        [onChange, mainIndex],
+    );
 
     const {
         setValue: setCustomSupply,
@@ -184,16 +197,19 @@ function ActivityInput(props: Props) {
         setFieldValue,
     );
 
-    const handleAddCustomSupplyClick = () => {
-        onChange((oldValues) => ({
-            ...oldValues,
-            client_id: oldValues?.client_id ?? randomString(),
-            custom_supplies: [
-                ...(oldValues?.custom_supplies ?? []),
-                { client_id: randomString() },
-            ],
-        }), mainIndex);
-    };
+    const handleAddCustomSupplyClick = useCallback(
+        () => {
+            onChange((oldValues) => ({
+                ...oldValues,
+                client_id: oldValues?.client_id ?? randomString(),
+                custom_supplies: [
+                    ...(oldValues?.custom_supplies ?? []),
+                    { client_id: randomString() },
+                ],
+            }), mainIndex);
+        },
+        [onChange, mainIndex],
+    );
 
     const {
         setValue: setActionSupply,
@@ -203,16 +219,19 @@ function ActivityInput(props: Props) {
         setFieldValue,
     );
 
-    const handleAddActionSupplyClick = () => {
-        onChange((oldValues) => ({
-            ...oldValues,
-            client_id: oldValues?.client_id ?? randomString(),
-            supplies: [
-                ...(oldValues?.supplies ?? []),
-                { client_id: randomString() },
-            ],
-        }), mainIndex);
-    };
+    const handleAddActionSupplyClick = useCallback(
+        () => {
+            onChange((oldValues) => ({
+                ...oldValues,
+                client_id: oldValues?.client_id ?? randomString(),
+                supplies: [
+                    ...(oldValues?.supplies ?? []),
+                    { client_id: randomString() },
+                ],
+            }), mainIndex);
+        },
+        [onChange, mainIndex],
+    );
 
     const pointsError = getErrorObject(error?.points);
     const suppliesError = getErrorObject(error?.supplies);

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { DataDisplay } from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
@@ -14,28 +15,31 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = [
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_01.jpg',
-            caption: strings.healthEruHospitalImageOne,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_02.jpg',
-            caption: strings.healthEruHospitalImageTwo,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_04.jpg',
-            caption: strings.healthEruHospitalImageFour,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_05.jpg',
-            caption: strings.healthEruHospitalImageFive,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_06.jpg',
-            caption: strings.healthEruHospitalImageSix,
-        },
-    ];
+    const imageList = useMemo(
+        () => ([
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_01.jpg',
+                caption: strings.healthEruHospitalImageOne,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_02.jpg',
+                caption: strings.healthEruHospitalImageTwo,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_04.jpg',
+                caption: strings.healthEruHospitalImageFour,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_05.jpg',
+                caption: strings.healthEruHospitalImageFive,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emt2_06.jpg',
+                caption: strings.healthEruHospitalImageSix,
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

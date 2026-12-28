@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
 import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
@@ -10,28 +11,31 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = [
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cea-cea_01.jpg',
-            caption: strings.communityEngagementImageOne,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cea-cea_02.jpg',
-            caption: strings.communityEngagementImageTwo,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cea-cea_03.jpg',
-            caption: strings.communityEngagementImageThree,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cea-cea_04.jpg',
-            caption: strings.communityEngagementImageFour,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cea-cea_05.jpg',
-            caption: strings.communityEngagementImageFive,
-        },
-    ];
+    const imageList = useMemo(
+        () => ([
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cea-cea_01.jpg',
+                caption: strings.communityEngagementImageOne,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cea-cea_02.jpg',
+                caption: strings.communityEngagementImageTwo,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cea-cea_03.jpg',
+                caption: strings.communityEngagementImageThree,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cea-cea_04.jpg',
+                caption: strings.communityEngagementImageFour,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cea-cea_05.jpg',
+                caption: strings.communityEngagementImageFive,
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

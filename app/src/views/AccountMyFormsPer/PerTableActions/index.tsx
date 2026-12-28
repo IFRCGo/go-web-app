@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { TableActions } from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
@@ -100,9 +101,12 @@ function PerTableActions(props: Props) {
         },
     });
 
-    const handleExportClick = () => {
-        triggerPerExcelExport(null);
-    };
+    const handleExportClick = useCallback(
+        () => {
+            triggerPerExcelExport(null);
+        },
+        [triggerPerExcelExport],
+    );
 
     if (isNotDefined(phase)) {
         return null;

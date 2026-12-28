@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
 import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
@@ -10,24 +11,27 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = [
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/pgi-pgi_01.jpg',
-            caption: strings.protectionImageOneCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/pgi-pgi_02.jpg',
-            caption: strings.protectionImageTwoCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/pgi-pgi_05.jpg',
-            caption: strings.protectionImageThreeCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/pgi-pgi_04.jpg',
-            caption: strings.protectionImageFourCaption,
-        },
-    ];
+    const imageList = useMemo(
+        () => ([
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/pgi-pgi_01.jpg',
+                caption: strings.protectionImageOneCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/pgi-pgi_02.jpg',
+                caption: strings.protectionImageTwoCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/pgi-pgi_05.jpg',
+                caption: strings.protectionImageThreeCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/pgi-pgi_04.jpg',
+                caption: strings.protectionImageFourCaption,
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

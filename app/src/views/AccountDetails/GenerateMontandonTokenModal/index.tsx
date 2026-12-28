@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import {
     useBooleanState,
     useTranslation,
@@ -54,12 +55,15 @@ function GenerateMontandonTokenModal(props: Props) {
         onSuccess: onCreate,
     });
 
-    const handleAcceptAndGenerateClick = (title: string | undefined) => {
-        if (isDefined(title) && title.length >= MIN_TITLE_LENGTH) {
-            setAcceptedTrue();
-            triggerGenerateTokenRequest(title);
-        }
-    };
+    const handleAcceptAndGenerateClick = useCallback(
+        (title: string | undefined) => {
+            if (isDefined(title) && title.length >= MIN_TITLE_LENGTH) {
+                setAcceptedTrue();
+                triggerGenerateTokenRequest(title);
+            }
+        },
+        [setAcceptedTrue, triggerGenerateTokenRequest],
+    );
 
     const titleTooShort = isNotDefined(tokenTitle)
         || tokenTitle.trim().length < MIN_TITLE_LENGTH;

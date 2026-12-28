@@ -1,5 +1,6 @@
 import {
     Fragment,
+    useCallback,
     useMemo,
     useState,
 } from 'react';
@@ -425,8 +426,11 @@ function PrivateCountryPreparedness() {
         setFalse: setShowExportModalFalse,
     }] = useBooleanState(false);
 
-    const perFormAreasWithNumber = perFormAreaResponse?.results?.filter(
-        (perFormArea) => isDefined(perFormArea.area_num),
+    const perFormAreasWithNumber = useMemo(
+        () => perFormAreaResponse?.results?.filter(
+            (perFormArea) => isDefined(perFormArea.area_num),
+        ),
+        [perFormAreaResponse],
     );
 
     const documentUploadRequestBody = useMemo(
@@ -443,12 +447,15 @@ function PrivateCountryPreparedness() {
         [countryId, perId],
     );
 
-    const perFormAreaLabelSelector = (perFormArea: PerFormArea) => resolveToString(
-        strings.perArea,
-        {
-            areaNumber: perFormArea.area_num,
-            title: perFormArea.title,
-        },
+    const perFormAreaLabelSelector = useCallback(
+        (perFormArea: PerFormArea) => resolveToString(
+            strings.perArea,
+            {
+                areaNumber: perFormArea.area_num,
+                title: perFormArea.title,
+            },
+        ),
+        [strings],
     );
 
     return (

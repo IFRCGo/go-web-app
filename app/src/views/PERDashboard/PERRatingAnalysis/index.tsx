@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useMemo,
+    useState,
+} from 'react';
 import {
     ArrowDropDownLineIcon,
     ArrowDropUpLineIcon,
@@ -48,14 +52,17 @@ function PERRatingAnalysis({
     const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
     // NOTE: choosing the active sort again (reported as undefined) flips its direction
-    const handleSortChange = (newSortBy: SortBy | undefined) => {
-        if (newSortBy === undefined || newSortBy === sortBy) {
-            setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-            return;
-        }
-        setSortDirection(newSortBy === 'rating' ? 'desc' : 'asc');
-        setSortBy(newSortBy);
-    };
+    const handleSortChange = useCallback(
+        (newSortBy: SortBy | undefined) => {
+            if (newSortBy === undefined || newSortBy === sortBy) {
+                setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+                return;
+            }
+            setSortDirection(newSortBy === 'rating' ? 'desc' : 'asc');
+            setSortBy(newSortBy);
+        },
+        [sortBy, setSortDirection, sortDirection, setSortBy],
+    );
 
     const sortedComponentData = [...componentData].sort((a, b) => {
         if (sortBy === 'number') {
@@ -67,19 +74,28 @@ function PERRatingAnalysis({
             : Number(b.rating ?? 0) - Number(a.rating ?? 0);
     });
 
-    const sortDirectionIcon = sortDirection === 'asc'
-        ? <ArrowDropUpLineIcon />
-        : <ArrowDropDownLineIcon />;
-    const sortOptions: SortOption[] = [
-        { key: 'number', label: strings.ratingSortComponent },
-        { key: 'rating', label: strings.ratingSortRating },
-    ];
+    const sortDirectionIcon = useMemo(
+        () => (sortDirection === 'asc'
+            ? <ArrowDropUpLineIcon />
+            : <ArrowDropDownLineIcon />),
+        [sortDirection],
+    );
+    const sortOptions = useMemo<SortOption[]>(
+        () => ([
+            { key: 'number', label: strings.ratingSortComponent },
+            { key: 'rating', label: strings.ratingSortRating },
+        ]),
+        [strings],
+    );
     // NOTE: the icons of a sortable table column header
-    const sortLabelSelector = (option: SortOption) => (
-        <ListView spacing="4xs">
-            {option.label}
-            {option.key === sortBy ? sortDirectionIcon : <TableSortingLineIcon />}
-        </ListView>
+    const sortLabelSelector = useCallback(
+        (option: SortOption) => (
+            <ListView spacing="4xs">
+                {option.label}
+                {option.key === sortBy ? sortDirectionIcon : <TableSortingLineIcon />}
+            </ListView>
+        ),
+        [sortBy, sortDirectionIcon],
     );
 
     return (

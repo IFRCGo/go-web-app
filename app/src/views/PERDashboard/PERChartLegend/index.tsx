@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     LegendItem,
@@ -42,15 +43,18 @@ function PERChartLegend<ITEM extends LegendItemData>(props: Props<ITEM>) {
 
     const activeItem = data.find((item) => item.label === activeIndex);
 
-    const handleChange = (label: string | undefined) => {
-        // NOTE: choosing the active item again clears it, as the callers toggle the filter
-        const item = isDefined(label)
-            ? data.find((dataItem) => dataItem.label === label)
-            : activeItem;
-        if (isDefined(item)) {
-            onClick?.(item);
-        }
-    };
+    const handleChange = useCallback(
+        (label: string | undefined) => {
+            // NOTE: choosing the active item again clears it, as the callers toggle the filter
+            const item = isDefined(label)
+                ? data.find((dataItem) => dataItem.label === label)
+                : activeItem;
+            if (isDefined(item)) {
+                onClick?.(item);
+            }
+        },
+        [data, activeItem, onClick],
+    );
 
     return (
         <RadioInput

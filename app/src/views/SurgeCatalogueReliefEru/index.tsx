@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
 import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
@@ -10,48 +11,51 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = [
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_01.jpg',
-            caption: strings.eruReliefImageCaptionOne,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_02.jpg',
-            caption: strings.eruReliefImageCaptionTwo,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_03.jpg',
-            caption: strings.eruReliefImageCaptionThree,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_04.jpg',
-            caption: strings.eruReliefImageCaptionFour,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_05.jpg',
-            caption: strings.eruReliefImageCaptionFive,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_06.jpg',
-            caption: strings.eruReliefImageCaptionSix,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_07.jpg',
-            caption: strings.eruReliefImageCaptionSeven,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_08.jpg',
-            caption: strings.eruReliefImageCaptionEight,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_09.jpg',
-            caption: strings.eruReliefImageCaptionNine,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_10.jpg',
-            caption: strings.eruReliefImageCaptionTen,
-        },
-    ];
+    const imageList = useMemo(
+        () => ([
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_01.jpg',
+                caption: strings.eruReliefImageCaptionOne,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_02.jpg',
+                caption: strings.eruReliefImageCaptionTwo,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_03.jpg',
+                caption: strings.eruReliefImageCaptionThree,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_04.jpg',
+                caption: strings.eruReliefImageCaptionFour,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_05.jpg',
+                caption: strings.eruReliefImageCaptionFive,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_06.jpg',
+                caption: strings.eruReliefImageCaptionSix,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_07.jpg',
+                caption: strings.eruReliefImageCaptionSeven,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_08.jpg',
+                caption: strings.eruReliefImageCaptionEight,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_09.jpg',
+                caption: strings.eruReliefImageCaptionNine,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/relief-eru_10.jpg',
+                caption: strings.eruReliefImageCaptionTen,
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

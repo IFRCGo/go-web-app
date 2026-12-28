@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { DataDisplay } from '@ifrc-go/ui/next';
 
@@ -11,24 +12,27 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = [
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_01.jpg',
-            caption: strings.healthEruClinicImageOne,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_02.jpg',
-            caption: strings.healthEruClinicImageTwo,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_03.jpg',
-            caption: strings.healthEruClinicImageThree,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_05.jpg',
-            caption: strings.healthEruClinicImageFour,
-        },
-    ];
+    const imageList = useMemo(
+        () => ([
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_01.jpg',
+                caption: strings.healthEruClinicImageOne,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_02.jpg',
+                caption: strings.healthEruClinicImageTwo,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_03.jpg',
+                caption: strings.healthEruClinicImageThree,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/health-emergency-clinic_05.jpg',
+                caption: strings.healthEruClinicImageFour,
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

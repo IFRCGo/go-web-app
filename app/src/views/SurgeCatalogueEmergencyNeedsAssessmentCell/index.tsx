@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
 import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
@@ -10,24 +11,27 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = [
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_01.jpg',
-            caption: strings.assessmentCellImageOne,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_02.jpg',
-            caption: strings.assessmentCellImageTwo,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_03.jpg',
-            caption: strings.assessmentCellImageThree,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_04.jpg',
-            caption: strings.assessmentCellImageFour,
-        },
-    ];
+    const imageList = useMemo(
+        () => ([
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_01.jpg',
+                caption: strings.assessmentCellImageOne,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_02.jpg',
+                caption: strings.assessmentCellImageTwo,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_03.jpg',
+                caption: strings.assessmentCellImageThree,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/assessment-cell_04.jpg',
+                caption: strings.assessmentCellImageFour,
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

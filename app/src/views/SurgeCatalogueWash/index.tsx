@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
 import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
@@ -10,94 +11,127 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const roleProfiles: CatalogueLink[] = [
-        {
-            label: strings.washCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ea1oxcI_tcdGqisMk7IDnawBRBn5eDX9kKbW8ciNO6AgHw',
-        },
-        {
-            label: strings.washOfficer,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EftnI72a0LtPqfT6ukpqEv8Bqi8DN83FTw9oFXhYIkC1EA',
-        },
-        {
-            label: strings.washOfficerPromotion,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EaOPwYRaFehOmcfw5Tnaq5MBppJ1wZ7VwkxeRjN-G0-DKA',
-        },
-        {
-            label: strings.washOfficerSanitation,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EWM7iFH2papCtEWNJZtHZaQB44rAuE8d6l3M8G4_BmCGiw',
-        },
-    ];
+    const roleProfiles = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.washCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ea1oxcI_tcdGqisMk7IDnawBRBn5eDX9kKbW8ciNO6AgHw',
+            },
+            {
+                label: strings.washOfficer,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EftnI72a0LtPqfT6ukpqEv8Bqi8DN83FTw9oFXhYIkC1EA',
+            },
+            {
+                label: strings.washOfficerPromotion,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EaOPwYRaFehOmcfw5Tnaq5MBppJ1wZ7VwkxeRjN-G0-DKA',
+            },
+            {
+                label: strings.washOfficerSanitation,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EWM7iFH2papCtEWNJZtHZaQB44rAuE8d6l3M8G4_BmCGiw',
+            },
+        ]),
+        [strings],
+    );
 
-    const frameworkData: CatalogueLink[] = [
-        {
-            label: strings.technicalWash,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Efan8Jv59RBLsNVfYvdCQTUBiG3ddAPkJkwxQq1PYyrlXw',
-        },
-    ];
+    const frameworkData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.technicalWash,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Efan8Jv59RBLsNVfYvdCQTUBiG3ddAPkJkwxQq1PYyrlXw',
+            },
+        ]),
+        [strings],
+    );
 
-    const equipmentKit1Data: CatalogueLink[] = [
-        {
-            label: strings.technicalEquipmentOneLink,
-            to: 'surgeCatalogueWashKit2',
-        },
-    ];
+    const equipmentKit1Data = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.technicalEquipmentOneLink,
+                to: 'surgeCatalogueWashKit2',
+            },
+        ]),
+        [strings],
+    );
 
-    const equipmentKit5Data: CatalogueLink[] = [
-        {
-            label: strings.technicalEquipmentFive,
-            to: 'surgeCatalogueWashKit5',
-        },
-    ];
+    const equipmentKit5Data = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.technicalEquipmentFive,
+                to: 'surgeCatalogueWashKit5',
+            },
+        ]),
+        [strings],
+    );
 
-    const equipmentM15Data: CatalogueLink[] = [
-        {
-            label: strings.technicalEquipmentM15Link,
-            to: 'surgeCatalogueWashKitM15Eru',
-        },
-    ];
+    const equipmentM15Data = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.technicalEquipmentM15Link,
+                to: 'surgeCatalogueWashKitM15Eru',
+            },
+        ]),
+        [strings],
+    );
 
-    const equipmentM20Data: CatalogueLink[] = [
-        {
-            label: strings.technicalEquipmentM20Link,
-            to: 'surgeCatalogueWashKitMsm20Eru',
-        },
-    ];
+    const equipmentM20Data = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.technicalEquipmentM20Link,
+                to: 'surgeCatalogueWashKitMsm20Eru',
+            },
+        ]),
+        [strings],
+    );
 
-    const equipmentM40Data: CatalogueLink[] = [
-        {
-            label: strings.technicalEquipmentM40Link,
-            to: 'surgeCatalogueWashKitM40Eru',
-        },
-    ];
+    const equipmentM40Data = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.technicalEquipmentM40Link,
+                to: 'surgeCatalogueWashKitM40Eru',
+            },
+        ]),
+        [strings],
+    );
 
-    const equipmentSupplyData: CatalogueLink[] = [
-        {
-            label: strings.technicalEquipmentWaterSupplyLink,
-            to: 'surgeCatalogueWashWaterSupplyRehabilitation',
-        },
-    ];
+    const equipmentSupplyData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.technicalEquipmentWaterSupplyLink,
+                to: 'surgeCatalogueWashWaterSupplyRehabilitation',
+            },
+        ]),
+        [strings],
+    );
 
-    const equipmentTreatmentData: CatalogueLink[] = [
-        {
-            label: strings.technicalEquipmentWaterTreatmentLink,
-            to: 'surgeCatalogueWashHwts',
-        },
-    ];
+    const equipmentTreatmentData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.technicalEquipmentWaterTreatmentLink,
+                to: 'surgeCatalogueWashHwts',
+            },
+        ]),
+        [strings],
+    );
 
-    const equipmentSludgeData: CatalogueLink[] = [
-        {
-            label: strings.technicalEquipmentWaterSludgeLink,
-            to: 'surgeCatalogueWashSludge',
-        },
-    ];
+    const equipmentSludgeData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.technicalEquipmentWaterSludgeLink,
+                to: 'surgeCatalogueWashSludge',
+            },
+        ]),
+        [strings],
+    );
 
-    const additionalData: CatalogueLink[] = [
-        {
-            label: strings.learnMore,
-            href: 'https://wash.ifrc.org/',
-        },
-    ];
+    const additionalData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.learnMore,
+                href: 'https://wash.ifrc.org/',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

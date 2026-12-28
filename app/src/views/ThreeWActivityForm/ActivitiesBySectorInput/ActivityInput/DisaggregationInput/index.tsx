@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createElementColumn,
@@ -94,12 +95,15 @@ function DisaggregationInput(props: Props) {
 
     const strings = useTranslation(i18n);
 
-    const genderLabels: Record<GenderRow['key'], string> = {
-        male: strings.maleHeader,
-        female: strings.femaleHeader,
-        other: strings.otherHeader,
-        total: strings.totalHeader,
-    };
+    const genderLabels = useMemo<Record<GenderRow['key'], string>>(
+        () => ({
+            male: strings.maleHeader,
+            female: strings.femaleHeader,
+            other: strings.otherHeader,
+            total: strings.totalHeader,
+        }),
+        [strings],
+    );
     const ageGroupLabels: Record<AgeGroup, string> = {
         '0_1': strings.zeroOneHeader,
         '2_5': strings.twoFiveHeader,
@@ -110,10 +114,13 @@ function DisaggregationInput(props: Props) {
         unknown_age: strings.unknownHeader,
     };
 
-    const rows: GenderRow[] = [...genders, 'total' as const].map((key) => ({
-        key,
-        label: genderLabels[key],
-    }));
+    const rows = useMemo<GenderRow[]>(
+        () => [...genders, 'total' as const].map((key) => ({
+            key,
+            label: genderLabels[key],
+        })),
+        [genderLabels],
+    );
 
     // NOTE: every count field holds a number, and toggle-form cannot type a
     // setter for a union of field names

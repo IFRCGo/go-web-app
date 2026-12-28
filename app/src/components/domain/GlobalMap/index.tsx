@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useMemo,
     useState,
 } from 'react';
@@ -88,25 +89,31 @@ function GlobalMap(props: Props) {
 
     const [hoveredCountryIso3, setHoveredCountryIso3] = useState<string | undefined>();
 
-    const handleFeatureMouseEnter = (feature: MapboxGeoJSONFeature) => {
-        const hoveredFeatureProperties = feature.properties as (
-            AdminZeroFeatureProperties | undefined
-        );
+    const handleFeatureMouseEnter = useCallback(
+        (feature: MapboxGeoJSONFeature) => {
+            const hoveredFeatureProperties = feature.properties as (
+                AdminZeroFeatureProperties | undefined
+            );
 
-        setHoveredCountryIso3(hoveredFeatureProperties?.iso3);
+            setHoveredCountryIso3(hoveredFeatureProperties?.iso3);
 
-        if (onHover) {
-            onHover(hoveredFeatureProperties);
-        }
-    };
+            if (onHover) {
+                onHover(hoveredFeatureProperties);
+            }
+        },
+        [setHoveredCountryIso3, onHover],
+    );
 
-    const handleFeatureMouseLeave = () => {
-        setHoveredCountryIso3(undefined);
+    const handleFeatureMouseLeave = useCallback(
+        () => {
+            setHoveredCountryIso3(undefined);
 
-        if (onHover) {
-            onHover(undefined);
-        }
-    };
+            if (onHover) {
+                onHover(undefined);
+            }
+        },
+        [setHoveredCountryIso3, onHover],
+    );
 
     const handleClick = (feature: MapboxGeoJSONFeature, lngLat: LngLatLike) => {
         if (onClick) {

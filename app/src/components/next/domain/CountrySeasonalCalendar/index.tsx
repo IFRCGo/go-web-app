@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DataDisplay,
@@ -126,33 +127,36 @@ function CountrySeasonalCalendar(props: Props) {
     const strings = useTranslation(i18n);
     const seasonalEvents = getSeasonalEvents(acapsEvents);
 
-    const tooltipSelector = (seasonalEvent: SeasonalEvent) => {
-        const { acapsEvent } = seasonalEvent;
-        return (
-            <DataDisplayList variant="strong-label">
-                <DataDisplay
-                    label={strings.countrySeasonalCalendarEventTypeLabel}
-                    value={acapsEvent.event_type?.join(', ')}
-                    valueType="text"
-                />
-                <DataDisplay
-                    label={strings.countrySeasonalCalendarEventLabel}
-                    value={acapsEvent.event?.join(', ')}
-                    valueType="text"
-                />
-                <DataDisplay
-                    label={strings.countrySeasonalCalendarMonthsLabel}
-                    value={acapsEvent.month?.join(', ')}
-                    valueType="text"
-                />
-                <DataDisplay
-                    label={strings.countrySeasonalCalendarSourceLabel}
-                    value={acapsEvent.source}
-                    valueType="text"
-                />
-            </DataDisplayList>
-        );
-    };
+    const tooltipSelector = useCallback(
+        (seasonalEvent: SeasonalEvent) => {
+            const { acapsEvent } = seasonalEvent;
+            return (
+                <DataDisplayList variant="strong-label">
+                    <DataDisplay
+                        label={strings.countrySeasonalCalendarEventTypeLabel}
+                        value={acapsEvent.event_type?.join(', ')}
+                        valueType="text"
+                    />
+                    <DataDisplay
+                        label={strings.countrySeasonalCalendarEventLabel}
+                        value={acapsEvent.event?.join(', ')}
+                        valueType="text"
+                    />
+                    <DataDisplay
+                        label={strings.countrySeasonalCalendarMonthsLabel}
+                        value={acapsEvent.month?.join(', ')}
+                        valueType="text"
+                    />
+                    <DataDisplay
+                        label={strings.countrySeasonalCalendarSourceLabel}
+                        value={acapsEvent.source}
+                        valueType="text"
+                    />
+                </DataDisplayList>
+            );
+        },
+        [strings],
+    );
 
     return (
         <Section

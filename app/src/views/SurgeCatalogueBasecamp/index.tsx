@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
@@ -12,47 +13,65 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const eruSmall: CatalogueLink[] = [
-        {
-            label: strings.basecampEruSmallTitle,
-            to: 'surgeCatalogueBasecampEruSmall',
-        },
-    ];
+    const eruSmall = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.basecampEruSmallTitle,
+                to: 'surgeCatalogueBasecampEruSmall',
+            },
+        ]),
+        [strings],
+    );
 
-    const eruMedium: CatalogueLink[] = [
-        {
-            label: strings.basecampEruMediumTitle,
-            to: 'surgeCatalogueBasecampEruMedium',
-        },
-    ];
+    const eruMedium = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.basecampEruMediumTitle,
+                to: 'surgeCatalogueBasecampEruMedium',
+            },
+        ]),
+        [strings],
+    );
 
-    const eruLarge: CatalogueLink[] = [
-        {
-            label: strings.basecampEruLargeTitle,
-            to: 'surgeCatalogueBasecampEruLarge',
-        },
-    ];
+    const eruLarge = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.basecampEruLargeTitle,
+                to: 'surgeCatalogueBasecampEruLarge',
+            },
+        ]),
+        [strings],
+    );
 
-    const facilityManagement: CatalogueLink[] = [
-        {
-            label: strings.basecampFacilityManagementTitle,
-            to: 'surgeCatalogueBasecampFacilityManagement',
-        },
-    ];
+    const facilityManagement = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.basecampFacilityManagementTitle,
+                to: 'surgeCatalogueBasecampFacilityManagement',
+            },
+        ]),
+        [strings],
+    );
 
-    const office: CatalogueLink[] = [
-        {
-            label: strings.basecampOfficeTitle,
-            to: 'surgeCatalogueBasecampOffice',
-        },
-    ];
+    const office = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.basecampOfficeTitle,
+                to: 'surgeCatalogueBasecampOffice',
+            },
+        ]),
+        [strings],
+    );
 
-    const welcome: CatalogueLink[] = [
-        {
-            label: strings.basecampWelcomeTitle,
-            to: 'surgeCatalogueBasecampWelcome',
-        },
-    ];
+    const welcome = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.basecampWelcomeTitle,
+                to: 'surgeCatalogueBasecampWelcome',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

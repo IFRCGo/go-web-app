@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useMemo,
+    useState,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
@@ -119,63 +123,75 @@ function Operation(props: Props) {
     const proposedActionsError = getErrorObject(error?.proposed_action);
 
     // NOTE: the proposed actions also set the costs derived from their budgets
-    const handleProposedActionChange = (
-        clientId: string,
-        proposedAction: ProposedActionsFormFields,
-    ) => {
-        setValue((oldValue) => {
-            const newValue = {
-                ...oldValue,
-                proposed_action: oldValue.proposed_action?.map(
-                    (action) => (action.client_id === clientId ? proposedAction : action),
-                ),
-            };
-            return {
-                ...newValue,
-                ...calculateProposedActionsCost(newValue),
-            };
-        }, true);
-    };
-
-    const handleSurgeDeployedChange = (
-        val: PartialDref['is_surge_personnel_deployed'] | undefined,
-    ) => {
-        setValue((oldValue) => {
-            const newValue = {
-                ...oldValue,
-                is_surge_personnel_deployed: val,
-            };
-            return {
-                ...newValue,
-                ...calculateProposedActionsCost(newValue),
-            };
-        }, true);
-    };
-
-    const handleInterventionAddButtonClick = (
-        title: PlannedInterventionOption['key'] | undefined,
-    ) => {
-        interventions.add({ title });
-        setSelectedIntervention(undefined);
-    };
-
-    const onPopulationChange = (
-        val: number | undefined,
-        name: 'men' | 'women' | 'girls' | 'boys',
-    ) => {
-        setValue(
-            (oldValue: PartialDref | undefined) => {
+    const handleProposedActionChange = useCallback(
+        (
+            clientId: string,
+            proposedAction: ProposedActionsFormFields,
+        ) => {
+            setValue((oldValue) => {
                 const newValue = {
                     ...oldValue,
-                    [name]: val,
+                    proposed_action: oldValue.proposed_action?.map(
+                        (action) => (action.client_id === clientId ? proposedAction : action),
+                    ),
                 };
                 return {
                     ...newValue,
-                    total_targeted_population: calculateTotalTargetedPopulation(newValue),
+                    ...calculateProposedActionsCost(newValue),
                 };
-            },
-        );
-    };
+            }, true);
+        },
+        [setValue],
+    );
+
+    const handleSurgeDeployedChange = useCallback(
+        (
+            val: PartialDref['is_surge_personnel_deployed'] | undefined,
+        ) => {
+            setValue((oldValue) => {
+                const newValue = {
+                    ...oldValue,
+                    is_surge_personnel_deployed: val,
+                };
+                return {
+                    ...newValue,
+                    ...calculateProposedActionsCost(newValue),
+                };
+            }, true);
+        },
+        [setValue],
+    );
+
+    const handleInterventionAddButtonClick = useCallback(
+        (
+            title: PlannedInterventionOption['key'] | undefined,
+        ) => {
+            interventions.add({ title });
+            setSelectedIntervention(undefined);
+        },
+        [interventions, setSelectedIntervention],
+    );
+
+    const onPopulationChange = useCallback(
+        (
+            val: number | undefined,
+            name: 'men' | 'women' | 'girls' | 'boys',
+        ) => {
+            setValue(
+                (oldValue: PartialDref | undefined) => {
+                    const newValue = {
+                        ...oldValue,
+                        [name]: val,
+                    };
+                    return {
+                        ...newValue,
+                        total_targeted_population: calculateTotalTargetedPopulation(newValue),
+                    };
+                },
+            );
+        },
+        [setValue],
+    );
 
     const isImminent = value?.type_of_dref === TYPE_IMMINENT;
     const isAssessment = value?.type_of_dref === TYPE_ASSESSMENT;
@@ -188,10 +204,13 @@ function Operation(props: Props) {
             value?.boys,
         ]) !== value?.total_targeted_population;
 
-    const filteredInterventionOptions = plannedInterventionOptions?.filter(
-        (option) => !value.planned_interventions?.some(
-            (intervention) => intervention.title === option.key,
+    const filteredInterventionOptions = useMemo(
+        () => plannedInterventionOptions?.filter(
+            (option) => !value.planned_interventions?.some(
+                (intervention) => intervention.title === option.key,
+            ),
         ),
+        [plannedInterventionOptions, value],
     );
 
     const totalBudgetFromInterventions = sumSafe(

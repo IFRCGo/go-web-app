@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useRef,
     useState,
 } from 'react';
@@ -410,10 +411,13 @@ export function Component() {
         },
     });
 
-    const handleProjectCountryChange = (val: number | undefined, name: 'country') => {
-        setFieldValue(val, name);
-        setFieldValue(undefined, 'districts');
-    };
+    const handleProjectCountryChange = useCallback(
+        (val: number | undefined, name: 'country') => {
+            setFieldValue(val, name);
+            setFieldValue(undefined, 'districts');
+        },
+        [setFieldValue],
+    );
 
     const activitiesBySector = listToGroupList(
         (value?.activities ?? []).filter((activity) => isDefined(activity.sector)),
@@ -442,98 +446,122 @@ export function Component() {
         (action) => action,
     );
 
-    const handleStartDateChange = (newDate: string | undefined) => {
-        setValue((oldVal) => {
-            const status = calculateStatus(newDate, oldVal?.end_date);
+    const handleStartDateChange = useCallback(
+        (newDate: string | undefined) => {
+            setValue((oldVal) => {
+                const status = calculateStatus(newDate, oldVal?.end_date);
 
-            return {
-                ...oldVal,
-                start_date: newDate,
-                status,
-            };
-        }, true);
-    };
+                return {
+                    ...oldVal,
+                    start_date: newDate,
+                    status,
+                };
+            }, true);
+        },
+        [setValue],
+    );
 
-    const handleEndDateChange = (newDate: string | undefined) => {
-        setValue((oldVal) => {
-            const status = calculateStatus(oldVal?.start_date, newDate);
+    const handleEndDateChange = useCallback(
+        (newDate: string | undefined) => {
+            setValue((oldVal) => {
+                const status = calculateStatus(oldVal?.start_date, newDate);
 
-            return {
-                ...oldVal,
-                end_date: newDate,
-                status,
-            };
-        }, true);
-    };
+                return {
+                    ...oldVal,
+                    end_date: newDate,
+                    status,
+                };
+            }, true);
+        },
+        [setValue],
+    );
 
-    const handleSectorsChange = (newSectors: number[] | undefined) => {
-        setValue((oldVal) => {
-            const sectorValuesMap = listToMap(
-                oldVal?.sectors,
-                (item) => item,
-                () => true,
+    const handleSectorsChange = useCallback(
+        (newSectors: number[] | undefined) => {
+            setValue((oldVal) => {
+                const sectorValuesMap = listToMap(
+                    oldVal?.sectors,
+                    (item) => item,
+                    () => true,
+                );
+
+                return {
+                    ...oldVal,
+                    sectors: newSectors,
+                    // NOTE: removing all the activities of a sector when sector is removed
+                    activities: oldVal
+                        ?.activities
+                        ?.filter(
+                            (activity) => activity.sector && sectorValuesMap?.[activity.sector],
+                        ),
+                };
+            }, true);
+        },
+        [setValue],
+    );
+
+    const handleSubmitClick = useCallback(
+        () => {
+            // NOTE: Before submit is used to show/hide has_no_data_on_people_reached
+            // conditionally depending on whether or not user has input data on people
+            // at the first submission. We are doing this to enable user to not set this
+            // boolean
+            beforeSubmitRef.current = false;
+
+            const submit = createSubmitHandler(
+                validate,
+                onErrorSet,
+                (valFromArgs) => {
+                    formContentRef.current?.scrollIntoView();
+                    const val = valFromArgs as FormFields;
+                    const finalValue = {
+                        ...val,
+                        activities: val?.activities?.map((activity) => ({
+                            ...activity,
+                            custom_supplies: listToMap(
+                                activity?.custom_supplies,
+                                (item) => item.supply_label,
+                                (item) => item.supply_value,
+                            ),
+                            supplies: listToMap(
+                                activity?.supplies,
+                                (item) => item.supply_action,
+                                (item) => item.supply_value,
+                            ),
+                        })),
+                    };
+                    setFinalValues(finalValue);
+                    showSubmitConfirmation();
+                },
+                () => {
+                    formContentRef.current?.scrollIntoView();
+                },
             );
-
-            return {
-                ...oldVal,
-                sectors: newSectors,
-                // NOTE: removing all the activities of a sector when sector is removed
-                activities: oldVal
-                    ?.activities
-                    ?.filter((activity) => activity.sector && sectorValuesMap?.[activity.sector]),
-            };
-        }, true);
-    };
-
-    const handleSubmitClick = () => {
-        // NOTE: Before submit is used to show/hide has_no_data_on_people_reached
-        // conditionally depending on whether or not user has input data on people
-        // at the first submission. We are doing this to enable user to not set this
-        // boolean
-        beforeSubmitRef.current = false;
-
-        const submit = createSubmitHandler(
+            submit();
+        },
+        [
+            beforeSubmitRef,
             validate,
             onErrorSet,
-            (valFromArgs) => {
-                formContentRef.current?.scrollIntoView();
-                const val = valFromArgs as FormFields;
-                const finalValue = {
-                    ...val,
-                    activities: val?.activities?.map((activity) => ({
-                        ...activity,
-                        custom_supplies: listToMap(
-                            activity?.custom_supplies,
-                            (item) => item.supply_label,
-                            (item) => item.supply_value,
-                        ),
-                        supplies: listToMap(
-                            activity?.supplies,
-                            (item) => item.supply_action,
-                            (item) => item.supply_value,
-                        ),
-                    })),
-                };
-                setFinalValues(finalValue);
-                showSubmitConfirmation();
-            },
-            () => {
-                formContentRef.current?.scrollIntoView();
-            },
-        );
-        submit();
-    };
+            formContentRef,
+            setFinalValues,
+            showSubmitConfirmation,
+        ],
+    );
 
-    const handleFinalSubmitClick = () => {
-        if (isNotDefined(finalValues)) {
-            return;
-        }
-        if (isNotDefined(activityId)) {
-            createActivity(finalValues as ActivityRequestPostBody);
-        } else {
-            updateActivity(finalValues as ActivityRequestBody);
-        }
-    };
+    const handleFinalSubmitClick = useCallback(
+        () => {
+            if (isNotDefined(finalValues)) {
+                return;
+            }
+            if (isNotDefined(activityId)) {
+                createActivity(finalValues as ActivityRequestPostBody);
+            } else {
+                updateActivity(finalValues as ActivityRequestBody);
+            }
+        },
+        [finalValues, activityId, createActivity, updateActivity],
+    );
 
     const countries = useCountry();
     const nationalSocieties = useNationalSociety();

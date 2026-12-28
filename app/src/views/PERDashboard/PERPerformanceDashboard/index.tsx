@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useMemo,
     useState,
 } from 'react';
@@ -79,40 +80,56 @@ function PERPerformanceDashboard() {
         [activeFilters, dashboardData],
     );
 
-    const cycleChartData = {
-        ...cycleData,
-        cycles: cycleData.cycles.map((cycle) => ({
-            ...cycle,
-            cycle: resolveToString(
-                strings.performanceCycleLabel,
-                { cycleNumber: cycle.cycleNumber },
-            ),
+    const cycleChartData = useMemo(
+        () => ({
+            ...cycleData,
+            cycles: cycleData.cycles.map((cycle) => ({
+                ...cycle,
+                cycle: resolveToString(
+                    strings.performanceCycleLabel,
+                    { cycleNumber: cycle.cycleNumber },
+                ),
+            })),
+        }),
+        [cycleData, strings],
+    );
+    const regionToggleData = useMemo(
+        () => REGION_ORDER.map((name) => ({
+            name,
+            displayName: getRegionLabel(name, regionOptions, currentLanguage),
         })),
-    };
-    const regionToggleData = REGION_ORDER.map((name) => ({
-        name,
-        displayName: getRegionLabel(name, regionOptions, currentLanguage),
-    }));
-
-    const updateFilter = <KEY extends keyof PerformanceFilterState>(
-        filterType: KEY,
-        value: PerformanceFilterState[KEY],
-    ): void => {
-        setActiveFilters((prev) => ({
-            ...prev,
-            [filterType]: prev[filterType] === value ? null : value,
-        }));
-    };
-
-    const handleCycleClick = (cycle: number | undefined): void => {
-        updateFilter('cycle', cycle ?? null);
-    };
-
-    const handleRegionChange = (region: RegionName | null) => (
-        setActiveFilters((prev) => ({ ...prev, region }))
+        [regionOptions, currentLanguage],
     );
 
-    const handleCycleFilterClear = () => updateFilter('cycle', null);
+    const updateFilter = useCallback(
+        <KEY extends keyof PerformanceFilterState>(
+            filterType: KEY,
+            value: PerformanceFilterState[KEY],
+        ): void => {
+            setActiveFilters((prev) => ({
+                ...prev,
+                [filterType]: prev[filterType] === value ? null : value,
+            }));
+        },
+        [setActiveFilters],
+    );
+
+    const handleCycleClick = useCallback(
+        (cycle: number | undefined): void => {
+            updateFilter('cycle', cycle ?? null);
+        },
+        [updateFilter],
+    );
+
+    const handleRegionChange = useCallback(
+        (region: RegionName | null) => setActiveFilters((prev) => ({ ...prev, region })),
+        [setActiveFilters],
+    );
+
+    const handleCycleFilterClear = useCallback(
+        () => updateFilter('cycle', null),
+        [updateFilter],
+    );
 
     return (
         <TabPage

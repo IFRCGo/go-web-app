@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     FieldGroup,
@@ -79,10 +80,13 @@ function ContactFieldGroup<
     const getFieldError = (field: ContactField) => getErrorString(
         error?.[`${namePrefix}_${field}`] as string | undefined,
     );
-    const handleFieldChange = (newValue: string | undefined, field: ContactField) => {
-        const fieldName = `${namePrefix}_${field}` as const;
-        setFieldValue(newValue as FORM_VALUE[typeof fieldName], fieldName);
-    };
+    const handleFieldChange = useCallback(
+        (newValue: string | undefined, field: ContactField) => {
+            const fieldName = `${namePrefix}_${field}` as const;
+            setFieldValue(newValue as FORM_VALUE[typeof fieldName], fieldName);
+        },
+        [namePrefix, setFieldValue],
+    );
 
     return (
         <FieldGroup

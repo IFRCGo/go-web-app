@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DateInput,
@@ -68,16 +69,19 @@ function Filters(props: Props) {
 
     const strings = useTranslation(i18n);
 
-    const handleRegionSelect = (
-        newValue: RegionOption['key'] | undefined,
-        key: 'region',
-    ) => {
-        onChange(newValue, key);
+    const handleRegionSelect = useCallback(
+        (
+            newValue: RegionOption['key'] | undefined,
+            key: 'region',
+        ) => {
+            onChange(newValue, key);
 
-        if (value.region !== newValue) {
-            onChange(undefined, 'countries');
-        }
-    };
+            if (value.region !== newValue) {
+                onChange(undefined, 'countries');
+            }
+        },
+        [onChange, value],
+    );
 
     return (
         <>

@@ -2,7 +2,6 @@ import {
     HTMLProps,
     RefObject,
     useContext,
-    useMemo,
 } from 'react';
 import {
     _cs,
@@ -74,13 +73,7 @@ function BlockLayout(props: Props) {
     const spacing = spacingFromProps ?? defaults.spacing;
     const spacingOffset = spacingOffsetFromProps + defaults.spacingOffset;
 
-    const spacingModes = useMemo<SpacingMode[]>(() => {
-        if (!withPadding) {
-            return gapSpacings;
-        }
-
-        return fullSpacings;
-    }, [withPadding]);
+    const spacingModes: SpacingMode[] = withPadding ? fullSpacings : gapSpacings;
 
     const spacingClassName = getSpacingClassName({
         spacing,

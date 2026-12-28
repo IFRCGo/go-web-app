@@ -1,6 +1,7 @@
 import {
     type Dispatch,
     type SetStateAction,
+    useCallback,
 } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
@@ -85,32 +86,38 @@ function ContextTab(props: Props) {
         onValueChange,
     );
 
-    const handleAddReference = () => {
-        onValueChange(
-            (oldValue: PartialReferenceType[] | undefined) => (
-                [
-                    ...(oldValue ?? []),
-                    { client_id: randomString() },
-                ]
-            ),
-            'references',
-        );
-    };
+    const handleAddReference = useCallback(
+        () => {
+            onValueChange(
+                (oldValue: PartialReferenceType[] | undefined) => (
+                    [
+                        ...(oldValue ?? []),
+                        { client_id: randomString() },
+                    ]
+                ),
+                'references',
+            );
+        },
+        [onValueChange],
+    );
 
-    const handleAddCountryDistrict = () => {
-        onValueChange(
-            (oldValue: PartialCountryDistrict[] | undefined = []) => {
-                if (oldValue.length >= MAX_COUNTRIES) {
-                    return oldValue;
-                }
-                return [
-                    ...oldValue,
-                    { client_id: randomString() },
-                ];
-            },
-            'country_district',
-        );
-    };
+    const handleAddCountryDistrict = useCallback(
+        () => {
+            onValueChange(
+                (oldValue: PartialCountryDistrict[] | undefined = []) => {
+                    if (oldValue.length >= MAX_COUNTRIES) {
+                        return oldValue;
+                    }
+                    return [
+                        ...oldValue,
+                        { client_id: randomString() },
+                    ];
+                },
+                'country_district',
+            );
+        },
+        [onValueChange],
+    );
 
     const countryOptions = useCountry();
     const countryTitleMapById = listToMap(
@@ -120,17 +127,22 @@ function ContextTab(props: Props) {
     );
     const disasterOptions = useDisasterType();
 
-    const handleTitleGenerateButtonClick = () => {
-        const countriesTitles = value.country_district
-            ?.map((country) => (country.country ? countryTitleMapById[country.country] : undefined))
-            .filter(isDefined)
-            .join(' - ');
+    const handleTitleGenerateButtonClick = useCallback(
+        () => {
+            const countriesTitles = value.country_district
+                ?.map((country) => (
+                    country.country ? countryTitleMapById[country.country] : undefined
+                ))
+                .filter(isDefined)
+                .join(' - ');
 
-        const date = getCurrentMonthYear();
-        const selectedHazard = disasterOptions?.find((item) => item.id === value?.hazard_type);
+            const date = getCurrentMonthYear();
+            const selectedHazard = disasterOptions?.find((item) => item.id === value?.hazard_type);
 
-        onValueChange(`${countriesTitles ?? 'Countries'} - ${selectedHazard?.name ?? 'Hazard'}  ${date}`, 'title');
-    };
+            onValueChange(`${countriesTitles ?? 'Countries'} - ${selectedHazard?.name ?? 'Hazard'}  ${date}`, 'title');
+        },
+        [value, countryTitleMapById, disasterOptions, onValueChange],
+    );
 
     const countryLimitReached = (value.country_district?.length ?? 0) >= MAX_COUNTRIES;
 

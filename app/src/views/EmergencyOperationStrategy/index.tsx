@@ -155,26 +155,29 @@ function Intervention(props: InterventionProps) {
     const indicators = intervention.indicators ?? [];
     const hasIndicators = indicators.length > 0;
 
-    const indicatorColumns = [
-        createStringColumn<Indicator, number>(
-            'title',
-            strings.plannedOperationIndicatorsLabel,
-            (indicator) => indicator.title,
-            { stretch: true },
-        ),
-        createNumberColumn<Indicator, number>(
-            'target',
-            strings.plannedOperationTargetedLabel,
-            (indicator) => indicator.target,
-        ),
-        ...(isApplication ? [] : [
-            createNumberColumn<Indicator, number>(
-                'actual',
-                strings.plannedOperationActualsLabel,
-                (indicator) => indicator.actual,
+    const indicatorColumns = useMemo(
+        () => ([
+            createStringColumn<Indicator, number>(
+                'title',
+                strings.plannedOperationIndicatorsLabel,
+                (indicator) => indicator.title,
+                { stretch: true },
             ),
+            createNumberColumn<Indicator, number>(
+                'target',
+                strings.plannedOperationTargetedLabel,
+                (indicator) => indicator.target,
+            ),
+            ...(isApplication ? [] : [
+                createNumberColumn<Indicator, number>(
+                    'actual',
+                    strings.plannedOperationActualsLabel,
+                    (indicator) => indicator.actual,
+                ),
+            ]),
         ]),
-    ];
+        [strings, isApplication],
+    );
 
     return (
         <ExpandableSection

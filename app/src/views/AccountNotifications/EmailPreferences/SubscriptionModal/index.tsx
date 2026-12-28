@@ -1,4 +1,7 @@
-import { useMemo } from 'react';
+import {
+    useCallback,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Alert,
@@ -87,25 +90,31 @@ function SubscriptionModal(props: Props) {
     const alert = useAlert();
 
     // NOTE: Email alerts only supports 3 disasters at the moment
-    const disasterTypeOptions = [
-        {
-            id: 2,
-            name: strings.earthquakeLabel,
-        },
-        {
-            id: 4,
-            name: strings.cycloneLabel,
-        },
-        {
-            id: 12,
-            name: strings.floodLabel,
-        },
-    ];
+    const disasterTypeOptions = useMemo(
+        () => ([
+            {
+                id: 2,
+                name: strings.earthquakeLabel,
+            },
+            {
+                id: 4,
+                name: strings.cycloneLabel,
+            },
+            {
+                id: 12,
+                name: strings.floodLabel,
+            },
+        ]),
+        [strings],
+    );
 
-    const alertPerDayOptions: AlertPerDayOption[] = [
-        ...(alertPerDayEnums ?? []),
-        { key: ALERT_PER_DAY_UNLIMITED, value: strings.unlimitedOptionValue },
-    ];
+    const alertPerDayOptions = useMemo<AlertPerDayOption[]>(
+        () => ([
+            ...(alertPerDayEnums ?? []),
+            { key: ALERT_PER_DAY_UNLIMITED, value: strings.unlimitedOptionValue },
+        ]),
+        [alertPerDayEnums, strings],
+    );
 
     const defaultFormValue: PartialFormFields = useMemo(() => ({
         user: userId,
@@ -213,11 +222,14 @@ function SubscriptionModal(props: Props) {
         },
     });
 
-    const handleAlertPerDayChange = (key: AlertPerDayOption['key']) => {
-        // NOTE: Setting undefined as forms don't handle null values
-        // Null value is required to set alert frequency to unlimited
-        setFieldValue(key === ALERT_PER_DAY_UNLIMITED ? undefined : key, 'alert_per_day');
-    };
+    const handleAlertPerDayChange = useCallback(
+        (key: AlertPerDayOption['key']) => {
+            // NOTE: Setting undefined as forms don't handle null values
+            // Null value is required to set alert frequency to unlimited
+            setFieldValue(key === ALERT_PER_DAY_UNLIMITED ? undefined : key, 'alert_per_day');
+        },
+        [setFieldValue],
+    );
 
     const handleFinalSubmit = (formValues: PartialFormFields) => {
         // NOTE: an unset limit is sent as null, which means no limit
@@ -289,62 +301,68 @@ function SubscriptionModal(props: Props) {
         )
     ), [value.regions]);
 
-    const updateRegionSelection = (isSelected: boolean, region: number) => {
-        setFieldValue(
-            (selectedRegions: number[] | undefined = []) => {
-                const regionIndex = selectedRegions.findIndex(
-                    (selectedRegion) => selectedRegion === region,
-                );
+    const updateRegionSelection = useCallback(
+        (isSelected: boolean, region: number) => {
+            setFieldValue(
+                (selectedRegions: number[] | undefined = []) => {
+                    const regionIndex = selectedRegions.findIndex(
+                        (selectedRegion) => selectedRegion === region,
+                    );
 
-                if (regionIndex === -1 && isSelected) {
-                    return [
-                        ...selectedRegions,
-                        region,
-                    ];
+                    if (regionIndex === -1 && isSelected) {
+                        return [
+                            ...selectedRegions,
+                            region,
+                        ];
+                    }
+                    if (regionIndex === -1) {
+                        return selectedRegions;
+                    }
+                    if (isSelected) {
+                        return selectedRegions;
+                    }
+
+                    return selectedRegions.toSpliced(regionIndex, 1);
+                },
+                'regions' as const,
+            );
+        },
+        [setFieldValue],
+    );
+
+    const updateCountrySelection = useCallback(
+        (isSelected: boolean, country: number) => {
+            setFieldValue(
+                (selectedCountries: number[] | undefined = []) => {
+                    const countryIndex = selectedCountries.findIndex(
+                        (selectedCountry) => selectedCountry === country,
+                    );
+
+                    if (countryIndex === -1 && isSelected) {
+                        return [
+                            ...selectedCountries,
+                            country,
+                        ];
+                    }
+
+                    if (isSelected) {
+                        return selectedCountries;
+                    }
+
+                    return selectedCountries.toSpliced(countryIndex, 1);
+                },
+                'countries' as const,
+            );
+
+            if (isSelected) {
+                const countryDetails = countryDetailsById[country];
+                if (isDefined(countryDetails?.region)) {
+                    updateRegionSelection(false, countryDetails.region);
                 }
-                if (regionIndex === -1) {
-                    return selectedRegions;
-                }
-                if (isSelected) {
-                    return selectedRegions;
-                }
-
-                return selectedRegions.toSpliced(regionIndex, 1);
-            },
-            'regions' as const,
-        );
-    };
-
-    const updateCountrySelection = (isSelected: boolean, country: number) => {
-        setFieldValue(
-            (selectedCountries: number[] | undefined = []) => {
-                const countryIndex = selectedCountries.findIndex(
-                    (selectedCountry) => selectedCountry === country,
-                );
-
-                if (countryIndex === -1 && isSelected) {
-                    return [
-                        ...selectedCountries,
-                        country,
-                    ];
-                }
-
-                if (isSelected) {
-                    return selectedCountries;
-                }
-
-                return selectedCountries.toSpliced(countryIndex, 1);
-            },
-            'countries' as const,
-        );
-
-        if (isSelected) {
-            const countryDetails = countryDetailsById[country];
-            if (isDefined(countryDetails?.region)) {
-                updateRegionSelection(false, countryDetails.region);
             }
-        }
-    };
+        },
+        [setFieldValue, countryDetailsById, updateRegionSelection],
+    );
 
     const formErrorMessage = getErrorString(formError);
     const regionSelectionError = [

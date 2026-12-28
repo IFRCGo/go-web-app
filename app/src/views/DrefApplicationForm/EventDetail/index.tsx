@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
@@ -77,31 +78,43 @@ function EventDetail(props: Props) {
         && value.did_it_affect_same_population
         && value.did_it_affect_same_area;
 
-    const handleDidItAffectSafeAreaChange = (newValue: boolean | undefined) => {
-        setFieldValue(newValue, 'did_it_affect_same_area');
-        setFieldValue(undefined, 'did_it_affect_same_population');
-        setFieldValue(undefined, 'did_ns_respond');
-        setFieldValue(undefined, 'did_ns_request_fund');
-        setFieldValue(undefined, 'ns_request_text');
-    };
+    const handleDidItAffectSafeAreaChange = useCallback(
+        (newValue: boolean | undefined) => {
+            setFieldValue(newValue, 'did_it_affect_same_area');
+            setFieldValue(undefined, 'did_it_affect_same_population');
+            setFieldValue(undefined, 'did_ns_respond');
+            setFieldValue(undefined, 'did_ns_request_fund');
+            setFieldValue(undefined, 'ns_request_text');
+        },
+        [setFieldValue],
+    );
 
-    const handleDidItAffectSamePopulationChange = (newValue: boolean | undefined) => {
-        setFieldValue(newValue, 'did_it_affect_same_population');
-        setFieldValue(undefined, 'did_ns_respond');
-        setFieldValue(undefined, 'did_ns_request_fund');
-        setFieldValue(undefined, 'ns_request_text');
-    };
+    const handleDidItAffectSamePopulationChange = useCallback(
+        (newValue: boolean | undefined) => {
+            setFieldValue(newValue, 'did_it_affect_same_population');
+            setFieldValue(undefined, 'did_ns_respond');
+            setFieldValue(undefined, 'did_ns_request_fund');
+            setFieldValue(undefined, 'ns_request_text');
+        },
+        [setFieldValue],
+    );
 
-    const handleDidNsRespondChange = (newValue: boolean | undefined) => {
-        setFieldValue(newValue, 'did_ns_respond');
-        setFieldValue(undefined, 'did_ns_request_fund');
-        setFieldValue(undefined, 'ns_request_text');
-    };
+    const handleDidNsRespondChange = useCallback(
+        (newValue: boolean | undefined) => {
+            setFieldValue(newValue, 'did_ns_respond');
+            setFieldValue(undefined, 'did_ns_request_fund');
+            setFieldValue(undefined, 'ns_request_text');
+        },
+        [setFieldValue],
+    );
 
-    const handleDidNsRequestFundChange = (newValue: boolean | undefined) => {
-        setFieldValue(newValue, 'did_ns_request_fund');
-        setFieldValue(undefined, 'ns_request_text');
-    };
+    const handleDidNsRequestFundChange = useCallback(
+        (newValue: boolean | undefined) => {
+            setFieldValue(newValue, 'did_ns_request_fund');
+            setFieldValue(undefined, 'ns_request_text');
+        },
+        [setFieldValue],
+    );
 
     const sourceInformationInput = (
         <FieldGroup

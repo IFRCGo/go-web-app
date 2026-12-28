@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
 import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
@@ -10,16 +11,19 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const roleProfiles: CatalogueLink[] = [
-        {
-            label: strings.linkOne,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EbNoFYfsY0lIk8nJpabCzgkBCaEmXftIVcLjcQu2rvm7EA',
-        },
-        {
-            label: strings.linkTwo,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EaYOwWRnsulCntS67s2NMAAB2YOyhxyD_0Z9nDeDiYakqw',
-        },
-    ];
+    const roleProfiles = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.linkOne,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EbNoFYfsY0lIk8nJpabCzgkBCaEmXftIVcLjcQu2rvm7EA',
+            },
+            {
+                label: strings.linkTwo,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EaYOwWRnsulCntS67s2NMAAB2YOyhxyD_0Z9nDeDiYakqw',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

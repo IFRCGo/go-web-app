@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DataDisplay,
@@ -69,26 +70,29 @@ function DeliveryAndBudget(props: Props) {
         },
     });
 
-    const setBudgetValue = (budgetValue: number | undefined, name: BudgetFieldName) => {
-        setValue((prevValue) => {
-            const newBudgetValue = {
-                readiness_budget: prevValue.readiness_budget,
-                pre_positioning_budget: prevValue.pre_positioning_budget,
-                early_action_budget: prevValue.early_action_budget,
-                [name]: budgetValue,
-            };
+    const setBudgetValue = useCallback(
+        (budgetValue: number | undefined, name: BudgetFieldName) => {
+            setValue((prevValue) => {
+                const newBudgetValue = {
+                    readiness_budget: prevValue.readiness_budget,
+                    pre_positioning_budget: prevValue.pre_positioning_budget,
+                    early_action_budget: prevValue.early_action_budget,
+                    [name]: budgetValue,
+                };
 
-            return {
-                ...prevValue,
-                [name]: budgetValue,
-                total_budget: sumSafe([
-                    newBudgetValue.readiness_budget,
-                    newBudgetValue.pre_positioning_budget,
-                    newBudgetValue.early_action_budget,
-                ]),
-            };
-        });
-    };
+                return {
+                    ...prevValue,
+                    [name]: budgetValue,
+                    total_budget: sumSafe([
+                        newBudgetValue.readiness_budget,
+                        newBudgetValue.pre_positioning_budget,
+                        newBudgetValue.early_action_budget,
+                    ]),
+                };
+            });
+        },
+        [setValue],
+    );
 
     return (
         <TabPage

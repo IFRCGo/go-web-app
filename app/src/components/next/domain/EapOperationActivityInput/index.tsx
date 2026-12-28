@@ -1,3 +1,7 @@
+import {
+    useCallback,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Checklist,
@@ -148,37 +152,55 @@ function EapOperationActivityInput(props: Props) {
         },
     );
 
-    const activationOptions: ActivationOption[] = [
-        {
-            key: 'activation_one',
-            label: strings.eapOperationActivityInputActivationOneLabel,
-        },
-        {
-            key: 'activation_two',
-            label: strings.eapOperationActivityInputActivationTwoLabel,
-        },
-    ];
-    const selectedActivations = activationOptions
-        .map(activationKeySelector)
-        .filter((field) => value[field]);
+    const activationOptions = useMemo<ActivationOption[]>(
+        () => ([
+            {
+                key: 'activation_one',
+                label: strings.eapOperationActivityInputActivationOneLabel,
+            },
+            {
+                key: 'activation_two',
+                label: strings.eapOperationActivityInputActivationTwoLabel,
+            },
+        ]),
+        [strings],
+    );
+    const selectedActivations = useMemo(
+        () => activationOptions
+            .map(activationKeySelector)
+            .filter((field) => value[field]),
+        [activationOptions, value],
+    );
 
-    const handleActivityChange = (activity: string | undefined) => {
-        onChange(value.client_id, { ...value, activity });
-    };
-    const handleActivationsChange = (activations: ActivationField[]) => {
-        onChange(value.client_id, {
-            ...value,
-            activation_one: activations.includes('activation_one'),
-            activation_two: activations.includes('activation_two'),
-        });
-    };
-    const handleTimeframeChange = (timeframe: TimeFrameEnumKey | undefined) => {
-        // NOTE: the time span is counted in the timeframe's unit
-        onChange(value.client_id, { ...value, timeframe, time_value: undefined });
-    };
-    const handleTimeValueChange = (timeValue: number[]) => {
-        onChange(value.client_id, { ...value, time_value: timeValue });
-    };
+    const handleActivityChange = useCallback(
+        (activity: string | undefined) => {
+            onChange(value.client_id, { ...value, activity });
+        },
+        [onChange, value],
+    );
+    const handleActivationsChange = useCallback(
+        (activations: ActivationField[]) => {
+            onChange(value.client_id, {
+                ...value,
+                activation_one: activations.includes('activation_one'),
+                activation_two: activations.includes('activation_two'),
+            });
+        },
+        [onChange, value],
+    );
+    const handleTimeframeChange = useCallback(
+        (timeframe: TimeFrameEnumKey | undefined) => {
+            // NOTE: the time span is counted in the timeframe's unit
+            onChange(value.client_id, { ...value, timeframe, time_value: undefined });
+        },
+        [onChange, value],
+    );
+    const handleTimeValueChange = useCallback(
+        (timeValue: number[]) => {
+            onChange(value.client_id, { ...value, time_value: timeValue });
+        },
+        [onChange, value],
+    );
 
     return (
         <RemovableItem

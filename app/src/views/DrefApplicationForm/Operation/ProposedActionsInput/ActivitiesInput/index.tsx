@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     ListView,
@@ -50,12 +51,18 @@ function ActivitiesInput(props: Props) {
     const strings = useTranslation(i18n);
     const error = getErrorObject(errorFromProps);
 
-    const handleSectorChange = (sector: ActivitiesFormFields['sector'] | undefined) => {
-        onChange(value.client_id, { ...value, sector });
-    };
-    const handleActivityChange = (activity: string | undefined) => {
-        onChange(value.client_id, { ...value, activity });
-    };
+    const handleSectorChange = useCallback(
+        (sector: ActivitiesFormFields['sector'] | undefined) => {
+            onChange(value.client_id, { ...value, sector });
+        },
+        [onChange, value],
+    );
+    const handleActivityChange = useCallback(
+        (activity: string | undefined) => {
+            onChange(value.client_id, { ...value, activity });
+        },
+        [onChange, value],
+    );
 
     return (
         <RemovableItem

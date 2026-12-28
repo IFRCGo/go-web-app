@@ -1,4 +1,7 @@
-import { useMemo } from 'react';
+import {
+    useCallback,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
@@ -152,7 +155,10 @@ function ImminentDrefTable() {
         ],
     );
 
-    const handleSearchTextChange = (value: string | undefined) => setFilterField(value, 'search');
+    const handleSearchTextChange = useCallback(
+        (value: string | undefined) => setFilterField(value, 'search'),
+        [setFilterField],
+    );
 
     return (
         <Section

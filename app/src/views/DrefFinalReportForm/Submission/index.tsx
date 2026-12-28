@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DateInput,
@@ -52,43 +53,49 @@ function Submission(props: Props) {
 
     const error = getErrorObject(formError);
 
-    const handleTotalOperationTimeframeChange = (
-        val: number | undefined,
-        name: 'total_operation_timeframe',
-    ) => {
-        setFieldValue(val, name);
-        const endDate = addNumMonthsToDate(
-            value.operation_start_date,
-            val,
-        );
-        if (isDefined(endDate)) {
-            setFieldValue(encodeDate(endDate), 'operation_end_date');
-        }
-    };
-
-    const handleOperationStartDateChange = (
-        val: string | undefined,
-        name: 'operation_start_date',
-    ) => {
-        setFieldValue(val, name);
-        let endDate;
-        if (value.type_of_dref === TYPE_IMMINENT) {
-            endDate = ceilToEndOfMonth(
-                addNumDaysToDate(
-                    val,
-                    value.total_operation_timeframe_imminent,
-                ),
-            );
-        } else {
-            endDate = addNumMonthsToDate(
+    const handleTotalOperationTimeframeChange = useCallback(
+        (
+            val: number | undefined,
+            name: 'total_operation_timeframe',
+        ) => {
+            setFieldValue(val, name);
+            const endDate = addNumMonthsToDate(
+                value.operation_start_date,
                 val,
-                value.total_operation_timeframe,
             );
-        }
-        if (isDefined(endDate)) {
-            setFieldValue(encodeDate(endDate), 'operation_end_date');
-        }
-    };
+            if (isDefined(endDate)) {
+                setFieldValue(encodeDate(endDate), 'operation_end_date');
+            }
+        },
+        [setFieldValue, value],
+    );
+
+    const handleOperationStartDateChange = useCallback(
+        (
+            val: string | undefined,
+            name: 'operation_start_date',
+        ) => {
+            setFieldValue(val, name);
+            let endDate;
+            if (value.type_of_dref === TYPE_IMMINENT) {
+                endDate = ceilToEndOfMonth(
+                    addNumDaysToDate(
+                        val,
+                        value.total_operation_timeframe_imminent,
+                    ),
+                );
+            } else {
+                endDate = addNumMonthsToDate(
+                    val,
+                    value.total_operation_timeframe,
+                );
+            }
+            if (isDefined(endDate)) {
+                setFieldValue(encodeDate(endDate), 'operation_end_date');
+            }
+        },
+        [setFieldValue, value],
+    );
 
     return (
         <TabPage

@@ -154,28 +154,31 @@ function PopulationMap(props: Props) {
 
     const hasPopulationData = populationGroups.length > 0;
 
-    const populationGroupLabelSelector = (group: PopulationGroup) => {
-        const min = (
-            <NumberDisplay
-                value={group.min}
-                format="compact"
-                formatOptions={{ maximumFractionDigits: 1 }}
-            />
-        );
-        if (isNotDefined(group.max)) {
-            return resolveToComponent(strings.populationMinimumLabel, { min });
-        }
-        return resolveToComponent(strings.populationRangeLabel, {
-            min,
-            max: (
+    const populationGroupLabelSelector = useCallback(
+        (group: PopulationGroup) => {
+            const min = (
                 <NumberDisplay
-                    value={group.max}
+                    value={group.min}
                     format="compact"
                     formatOptions={{ maximumFractionDigits: 1 }}
                 />
-            ),
-        });
-    };
+            );
+            if (isNotDefined(group.max)) {
+                return resolveToComponent(strings.populationMinimumLabel, { min });
+            }
+            return resolveToComponent(strings.populationRangeLabel, {
+                min,
+                max: (
+                    <NumberDisplay
+                        value={group.max}
+                        format="compact"
+                        formatOptions={{ maximumFractionDigits: 1 }}
+                    />
+                ),
+            });
+        },
+        [strings],
+    );
 
     const districtsMap = useMemo(() => (
         listToMap(

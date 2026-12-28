@@ -1,6 +1,7 @@
 import {
     type Dispatch,
     type SetStateAction,
+    useCallback,
 } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
@@ -65,9 +66,12 @@ function CopyEventSection(props: Props) {
         ? listToMap(eventOptions ?? [], (item) => item.id)[eventValue]?.latest_field_report_id
         : undefined;
 
-    const onEventChange = (val: number | undefined) => {
-        setFieldValue(val, 'event');
-    };
+    const onEventChange = useCallback(
+        (val: number | undefined) => {
+            setFieldValue(val, 'event');
+        },
+        [setFieldValue],
+    );
 
     useRequest({
         skip: isNotDefined(eventValue),
@@ -236,12 +240,15 @@ function CopyEventSection(props: Props) {
         },
     });
 
-    const handleCopyButtonClick = (fieldReportId: number | undefined | null) => {
-        if (isNotDefined(fieldReportId)) {
-            return;
-        }
-        triggerDetailRequest(null);
-    };
+    const handleCopyButtonClick = useCallback(
+        (fieldReportId: number | undefined | null) => {
+            if (isNotDefined(fieldReportId)) {
+                return;
+            }
+            triggerDetailRequest(null);
+        },
+        [triggerDetailRequest],
+    );
 
     return (
         <FieldGroup

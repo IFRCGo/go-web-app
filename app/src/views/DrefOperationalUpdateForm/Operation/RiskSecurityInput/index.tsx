@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     ListView,
@@ -35,12 +36,15 @@ function RiskSecurityInput(props: Props) {
     const strings = useTranslation(i18n);
     const error = getErrorObject(errorFromProps);
 
-    const handleFieldChange = (
-        fieldValue: string | undefined,
-        fieldName: 'risk' | 'mitigation',
-    ) => {
-        onChange(value.client_id, { ...value, [fieldName]: fieldValue });
-    };
+    const handleFieldChange = useCallback(
+        (
+            fieldValue: string | undefined,
+            fieldName: 'risk' | 'mitigation',
+        ) => {
+            onChange(value.client_id, { ...value, [fieldName]: fieldValue });
+        },
+        [onChange, value],
+    );
 
     return (
         <RemovableItem

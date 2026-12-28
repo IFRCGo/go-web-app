@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useRef,
     useState,
 } from 'react';
@@ -331,10 +332,13 @@ export function Component() {
         handleFormError,
     );
 
-    const handleTabChange = (newTab: TabKeys) => {
-        formContentRef.current?.scrollIntoView();
-        setActiveTab(newTab);
-    };
+    const handleTabChange = useCallback(
+        (newTab: TabKeys) => {
+            formContentRef.current?.scrollIntoView();
+            setActiveTab(newTab);
+        },
+        [formContentRef, setActiveTab],
+    );
 
     const submitPending = createSubmitPending || updateSubmitPending;
     const pending = submitPending || fetchingFlashUpdate;

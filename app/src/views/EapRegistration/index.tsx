@@ -1,4 +1,6 @@
 import {
+    useCallback,
+    useMemo,
     useRef,
     useState,
 } from 'react';
@@ -119,52 +121,76 @@ export function Component() {
         },
     });
 
-    const eapTypeOptions: EapTypeRadioOption[] = [
-        ...(eapFormOptions ?? []),
-        { key: EAP_TYPE_NOT_SURE, value: strings.notSure },
-    ];
+    const eapTypeOptions = useMemo<EapTypeRadioOption[]>(
+        () => ([
+            ...(eapFormOptions ?? []),
+            { key: EAP_TYPE_NOT_SURE, value: strings.notSure },
+        ]),
+        [eapFormOptions, strings],
+    );
 
-    const handleEapTypeChange = (newValue: EapTypeRadioOption['key']) => {
-        setFieldValue(newValue === EAP_TYPE_NOT_SURE ? undefined : newValue, 'eap_type');
-    };
+    const handleEapTypeChange = useCallback(
+        (newValue: EapTypeRadioOption['key']) => {
+            setFieldValue(newValue === EAP_TYPE_NOT_SURE ? undefined : newValue, 'eap_type');
+        },
+        [setFieldValue],
+    );
 
-    const handleRegisterFormValidation = (formValues: EapRegisterFormFields) => {
-        triggerEapRegistration(formValues as EapRegisterRequestBody);
-    };
+    const handleRegisterFormValidation = useCallback(
+        (formValues: EapRegisterFormFields) => {
+            triggerEapRegistration(formValues as EapRegisterRequestBody);
+        },
+        [triggerEapRegistration],
+    );
 
     const pageRef = useRef<HTMLDivElement>(null);
 
     // NOTE: the required fields, and so the first errors, are at the top of the form
-    const handleFormError = () => {
-        pageRef.current?.scrollIntoView();
-    };
+    const handleFormError = useCallback(
+        () => {
+            pageRef.current?.scrollIntoView();
+        },
+        [pageRef],
+    );
 
     // NOTE: built on click, since the error handler reads the page ref
-    const handleSubmitButtonClick = () => {
-        const submit = createSubmitHandler(
-            validate,
-            setError,
-            handleRegisterFormValidation,
-            handleFormError,
-        );
-        submit();
-    };
+    const handleSubmitButtonClick = useCallback(
+        () => {
+            const submit = createSubmitHandler(
+                validate,
+                setError,
+                handleRegisterFormValidation,
+                handleFormError,
+            );
+            submit();
+        },
+        [validate, setError, handleRegisterFormValidation, handleFormError],
+    );
 
-    const handleDisasterTypeChange = (newValue: number | undefined) => {
-        setFieldValue(newValue, 'disaster_type');
-        // NOTE: The sub type is specific to the selected disaster type
-        setFieldValue(undefined, 'disaster_sub_type');
-    };
+    const handleDisasterTypeChange = useCallback(
+        (newValue: number | undefined) => {
+            setFieldValue(newValue, 'disaster_type');
+            // NOTE: The sub type is specific to the selected disaster type
+            setFieldValue(undefined, 'disaster_sub_type');
+        },
+        [setFieldValue],
+    );
 
-    const handleNationalSocietyInputChange = (newValue: number | undefined) => {
-        setFieldValue(newValue, 'national_society');
-        setFieldValue(newValue, 'country');
-    };
+    const handleNationalSocietyInputChange = useCallback(
+        (newValue: number | undefined) => {
+            setFieldValue(newValue, 'national_society');
+            setFieldValue(newValue, 'country');
+        },
+        [setFieldValue],
+    );
 
-    const handleRegistrationSuccessDialogClose = () => {
-        setShowEapRegistrationSuccessDialog(false);
-        navigate('accountMyFormsEap');
-    };
+    const handleRegistrationSuccessDialogClose = useCallback(
+        () => {
+            setShowEapRegistrationSuccessDialog(false);
+            navigate('accountMyFormsEap');
+        },
+        [setShowEapRegistrationSuccessDialog, navigate],
+    );
 
     const disabled = eapRegistrationPending;
 

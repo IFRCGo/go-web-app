@@ -318,9 +318,12 @@ export function Component() {
         } : undefined,
     });
 
-    const sourcePlannedInterventionIds = (
-        isDefined(sourceOpsUpdateId) ? sourceOpsUpdateResponse : drefResponse
-    )?.planned_interventions?.map((intervention) => intervention.id).filter(isDefined);
+    const sourcePlannedInterventionIds = useMemo(
+        () => (
+            isDefined(sourceOpsUpdateId) ? sourceOpsUpdateResponse : drefResponse
+        )?.planned_interventions?.map((intervention) => intervention.id).filter(isDefined),
+        [sourceOpsUpdateId, sourceOpsUpdateResponse, drefResponse],
+    );
 
     const {
         pending: updateFinalReportPending,

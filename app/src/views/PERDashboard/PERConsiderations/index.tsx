@@ -1,3 +1,7 @@
+import {
+    useCallback,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     ListView,
@@ -106,11 +110,14 @@ function PERConsiderations({
 
     const assessmentTypeLabels = usePERAssessmentTypeLabels();
     // NOTE: `label` is the stable key that is used for filtering, `displayLabel` is translated
-    const assessmentTypeOptions = PER_ASSESSMENT_TYPE_KEYS.map((assessmentType) => ({
-        label: assessmentType,
-        displayLabel: assessmentTypeLabels[assessmentType],
-        color: PER_ASSESSMENT_TYPE_COLORS[assessmentType],
-    }));
+    const assessmentTypeOptions = useMemo(
+        () => PER_ASSESSMENT_TYPE_KEYS.map((assessmentType) => ({
+            label: assessmentType,
+            displayLabel: assessmentTypeLabels[assessmentType],
+            color: PER_ASSESSMENT_TYPE_COLORS[assessmentType],
+        })),
+        [assessmentTypeLabels],
+    );
 
     const percentages = [
         data.percentages.epiPercentage,
@@ -135,8 +142,9 @@ function PERConsiderations({
 
     const globalMaxValue = getGlobalMaxValue(data.data);
 
-    const handleLegendClick = (item: { label: PERAssessmentTypeKey }) => (
-        onClickAssessmentType(item.label)
+    const handleLegendClick = useCallback(
+        (item: { label: PERAssessmentTypeKey }) => onClickAssessmentType(item.label),
+        [onClickAssessmentType],
     );
 
     return (

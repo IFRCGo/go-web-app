@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Checkbox,
@@ -58,7 +59,10 @@ function Overview(props: Props) {
     const error = getErrorObject(formError);
 
     // NOTE: the registration details are shown here but edited elsewhere
-    const noOp = () => {};
+    const noOp = useCallback(
+        () => {},
+        [],
+    );
 
     const isEpidemicDisasterType = eapRegistrationDetail
         ?.disaster_type === DISASTER_TYPE_EPIDEMIC;

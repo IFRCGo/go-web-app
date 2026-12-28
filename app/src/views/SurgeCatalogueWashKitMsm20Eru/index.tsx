@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
 import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
@@ -10,40 +11,43 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = [
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_01.jpg',
-            caption: strings.washImageOneCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_02.jpg',
-            caption: strings.washImageTwoCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_03.jpg',
-            caption: strings.washImageThreeCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_04.jpg',
-            caption: strings.washImageFourCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_05.jpg',
-            caption: strings.washImageFiveCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_06.jpg',
-            caption: strings.washImageSixCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_07.jpg',
-            caption: strings.washImageSevenCaption,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_08.jpg',
-            caption: strings.washImageEightCaption,
-        },
-    ];
+    const imageList = useMemo(
+        () => ([
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_01.jpg',
+                caption: strings.washImageOneCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_02.jpg',
+                caption: strings.washImageTwoCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_03.jpg',
+                caption: strings.washImageThreeCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_04.jpg',
+                caption: strings.washImageFourCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_05.jpg',
+                caption: strings.washImageFiveCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_06.jpg',
+                caption: strings.washImageSixCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_07.jpg',
+                caption: strings.washImageSevenCaption,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/wash-msm20_08.jpg',
+                caption: strings.washImageEightCaption,
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

@@ -378,18 +378,21 @@ function ActiveDrefTable(props: Props) {
 
     // NOTE: the latest stage is the row itself; final_report_details is null
     // until a final report exists
-    const getSubRows = (row: LatestDref): LatestDref[] | undefined => {
-        const originalDref = latestDrefToOriginalMap[getStageKey(row)];
-        if (isNotDefined(originalDref)) {
-            return undefined;
-        }
+    const getSubRows = useCallback(
+        (row: LatestDref): LatestDref[] | undefined => {
+            const originalDref = latestDrefToOriginalMap[getStageKey(row)];
+            if (isNotDefined(originalDref)) {
+                return undefined;
+            }
 
-        return [
-            originalDref.final_report_details,
-            ...(originalDref.operational_update_details ?? []),
-            originalDref,
-        ].filter(isDefined).slice(1);
-    };
+            return [
+                originalDref.final_report_details,
+                ...(originalDref.operational_update_details ?? []),
+                originalDref,
+            ].filter(isDefined).slice(1);
+        },
+        [latestDrefToOriginalMap],
+    );
 
     return (
         <Section

@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { AddLineIcon } from '@ifrc-go/icons';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
@@ -63,67 +64,76 @@ function ActivitiesBySectorInput(props: Props) {
         () => true,
     );
 
-    const handleActionCheckboxChange = (_: boolean, actionId: number) => {
-        setValue((oldValues) => {
-            const activityIndex = oldValues?.activities?.findIndex(
-                (activity) => activity.action === actionId,
-            );
-            let newActivities = [...(oldValues?.activities ?? [])];
-            if (isNotDefined(activityIndex) || activityIndex === -1) {
-                newActivities = [
-                    ...newActivities,
+    const handleActionCheckboxChange = useCallback(
+        (_: boolean, actionId: number) => {
+            setValue((oldValues) => {
+                const activityIndex = oldValues?.activities?.findIndex(
+                    (activity) => activity.action === actionId,
+                );
+                let newActivities = [...(oldValues?.activities ?? [])];
+                if (isNotDefined(activityIndex) || activityIndex === -1) {
+                    newActivities = [
+                        ...newActivities,
+                        {
+                            client_id: randomString(),
+                            is_simplified_report: true,
+                            people_households: 'people',
+                            sector: sectorKey,
+                            action: actionId,
+                        },
+                    ];
+                } else {
+                    newActivities.splice(activityIndex, 1);
+                }
+                return ({
+                    ...oldValues,
+                    activities: newActivities,
+                });
+            }, true);
+        },
+        [setValue, sectorKey],
+    );
+
+    const handleCustomActivityAdd = useCallback(
+        () => {
+            setValue((oldValues) => {
+                const newActivities = [
+                    ...(oldValues?.activities ?? []),
                     {
                         client_id: randomString(),
                         is_simplified_report: true,
                         people_households: 'people',
                         sector: sectorKey,
-                        action: actionId,
                     },
                 ];
-            } else {
-                newActivities.splice(activityIndex, 1);
-            }
-            return ({
-                ...oldValues,
-                activities: newActivities,
-            });
-        }, true);
-    };
+                return ({
+                    ...oldValues,
+                    activities: newActivities,
+                });
+            }, true);
+        },
+        [setValue, sectorKey],
+    );
 
-    const handleCustomActivityAdd = () => {
-        setValue((oldValues) => {
-            const newActivities = [
-                ...(oldValues?.activities ?? []),
-                {
-                    client_id: randomString(),
-                    is_simplified_report: true,
-                    people_households: 'people',
-                    sector: sectorKey,
-                },
-            ];
-            return ({
-                ...oldValues,
-                activities: newActivities,
-            });
-        }, true);
-    };
+    const handleItemRemove = useCallback(
+        (clientId: string) => {
+            setValue((oldValues) => {
+                const activityIndex = oldValues?.activities?.findIndex(
+                    (activity) => activity.client_id === clientId,
+                );
+                const newActivities = [...(oldValues?.activities ?? [])];
 
-    const handleItemRemove = (clientId: string) => {
-        setValue((oldValues) => {
-            const activityIndex = oldValues?.activities?.findIndex(
-                (activity) => activity.client_id === clientId,
-            );
-            const newActivities = [...(oldValues?.activities ?? [])];
-
-            if (isDefined(activityIndex) && activityIndex !== -1) {
-                newActivities.splice(activityIndex, 1);
-            }
-            return ({
-                ...oldValues,
-                activities: newActivities,
-            });
-        }, true);
-    };
+                if (isDefined(activityIndex) && activityIndex !== -1) {
+                    newActivities.splice(activityIndex, 1);
+                }
+                return ({
+                    ...oldValues,
+                    activities: newActivities,
+                });
+            }, true);
+        },
+        [setValue],
+    );
 
     const actionsMap = listToMap(
         actions,

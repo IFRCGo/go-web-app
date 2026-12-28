@@ -1,4 +1,8 @@
-import { useContext } from 'react';
+import {
+    useCallback,
+    useContext,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Alert,
@@ -107,21 +111,24 @@ function EditAccountInfo(props: Props) {
         onClose,
     } = props;
 
-    const defaultFormValue: PartialFormFields = {
-        first_name: userDetails?.first_name,
-        last_name: userDetails?.last_name,
-        profile: {
-            country: userDetails?.profile?.country,
-            city: userDetails?.profile?.city,
-            // FIXME: The server sends empty string as org_type
-            org_type: clearEmptyString(userDetails?.profile?.org_type),
-            // FIXME: The server sends empty string as org
-            org: clearEmptyString(userDetails?.profile?.org),
-            department: userDetails?.profile?.department,
-            phone_number: userDetails?.profile?.phone_number,
-            position: userDetails?.profile.position,
-        },
-    };
+    const defaultFormValue = useMemo<PartialFormFields>(
+        () => ({
+            first_name: userDetails?.first_name,
+            last_name: userDetails?.last_name,
+            profile: {
+                country: userDetails?.profile?.country,
+                city: userDetails?.profile?.city,
+                // FIXME: The server sends empty string as org_type
+                org_type: clearEmptyString(userDetails?.profile?.org_type),
+                // FIXME: The server sends empty string as org
+                org: clearEmptyString(userDetails?.profile?.org),
+                department: userDetails?.profile?.department,
+                phone_number: userDetails?.profile?.phone_number,
+                position: userDetails?.profile.position,
+            },
+        }),
+        [userDetails],
+    );
 
     const strings = useTranslation(i18n);
     const alert = useAlert();
@@ -179,12 +186,15 @@ function EditAccountInfo(props: Props) {
 
     const nationalSocietyOptions = useNationalSociety();
 
-    const handleOrganizationTypeChange = (val: OrganizationTypeOption['key'] | undefined) => {
-        setProfileFieldValue(val, 'org_type');
-        if (val === 'NTLS') {
-            setProfileFieldValue(undefined, 'org');
-        }
-    };
+    const handleOrganizationTypeChange = useCallback(
+        (val: OrganizationTypeOption['key'] | undefined) => {
+            setProfileFieldValue(val, 'org_type');
+            if (val === 'NTLS') {
+                setProfileFieldValue(undefined, 'org');
+            }
+        },
+        [setProfileFieldValue],
+    );
 
     const handleFormSubmit = createSubmitHandler(
         validate,

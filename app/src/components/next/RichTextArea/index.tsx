@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useContext,
     useId,
 } from 'react';
@@ -97,12 +98,15 @@ function RichTextArea<const NAME>(props: Props<NAME>) {
     // target, so the iframe carries the accessible name instead
     const accessibleName = ariaLabel ?? (typeof label === 'string' ? label : undefined);
 
-    const handleChange = (newValue: string) => {
-        if (readOnly || disabled) {
-            return;
-        }
-        onChange(newValue === '' ? undefined : newValue, name);
-    };
+    const handleChange = useCallback(
+        (newValue: string) => {
+            if (readOnly || disabled) {
+                return;
+            }
+            onChange(newValue === '' ? undefined : newValue, name);
+        },
+        [readOnly, disabled, onChange, name],
+    );
 
     return (
         <InputContainer

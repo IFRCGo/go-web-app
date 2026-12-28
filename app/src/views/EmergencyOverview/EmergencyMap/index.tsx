@@ -106,7 +106,10 @@ function EmergencyMap(props: Props) {
         () => getCountryListBoundingBox(countryList),
         [countryList],
     );
-    const countryIso3List = countryList.map((country) => country.iso3).filter(isDefined);
+    const countryIso3List = useMemo(
+        () => countryList.map((country) => country.iso3).filter(isDefined),
+        [countryList],
+    );
     const districtIdList = useMemo(
         () => {
             // event.districts are copied from the dref once at approval and
@@ -156,27 +159,33 @@ function EmergencyMap(props: Props) {
         [districtIdList],
     );
 
-    const adminZeroLayerOptions: Omit<FillLayer, 'id'> = {
-        type: 'fill',
-        layout: { visibility: 'visible' },
-        paint: {
-            'fill-color': getCountryMatchColor(
-                'iso3',
-                countryIso3List,
-                COLOR_AFFECTED_COUNTRY,
-                COLOR_MAP_LAND,
-            ),
-            'fill-outline-color': COLOR_MAP_LAND,
-        },
-    };
+    const adminZeroLayerOptions = useMemo<Omit<FillLayer, 'id'>>(
+        () => ({
+            type: 'fill',
+            layout: { visibility: 'visible' },
+            paint: {
+                'fill-color': getCountryMatchColor(
+                    'iso3',
+                    countryIso3List,
+                    COLOR_AFFECTED_COUNTRY,
+                    COLOR_MAP_LAND,
+                ),
+                'fill-outline-color': COLOR_MAP_LAND,
+            },
+        }),
+        [countryIso3List],
+    );
 
-    const countryLabelLayerOptions: Omit<SymbolLayer, 'id'> = {
-        type: 'symbol',
-        layout: { visibility: 'visible' },
-        paint: {
-            'text-color': getCountryMatchColor('iso3', countryIso3List, COLOR_TEXT, COLOR_DARK_GREY),
-        },
-    };
+    const countryLabelLayerOptions = useMemo<Omit<SymbolLayer, 'id'>>(
+        () => ({
+            type: 'symbol',
+            layout: { visibility: 'visible' },
+            paint: {
+                'text-color': getCountryMatchColor('iso3', countryIso3List, COLOR_TEXT, COLOR_DARK_GREY),
+            },
+        }),
+        [countryIso3List],
+    );
 
     const legendOptions = useMemo<LegendOption[]>(
         () => ([

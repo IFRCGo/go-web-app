@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     RemovableItem,
@@ -35,9 +36,12 @@ function PrioritisedImpactInput(props: Props) {
     const strings = useTranslation(i18n);
     const error = getErrorObject(errorFromProps);
 
-    const handleImpactChange = (impact: string | undefined) => {
-        onChange(value.client_id, { ...value, impact });
-    };
+    const handleImpactChange = useCallback(
+        (impact: string | undefined) => {
+            onChange(value.client_id, { ...value, impact });
+        },
+        [onChange, value],
+    );
 
     return (
         <RemovableItem

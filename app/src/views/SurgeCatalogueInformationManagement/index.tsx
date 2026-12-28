@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { Image } from '@ifrc-go/ui/next';
 
@@ -12,98 +13,131 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const simsLink: CatalogueLink[] = [
-        {
-            label: strings.catalogueIMServicesSimsLink,
-            href: 'https://rcrcsims.org/',
-        },
-    ];
+    const simsLink = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueIMServicesSimsLink,
+                href: 'https://rcrcsims.org/',
+            },
+        ]),
+        [strings],
+    );
 
-    const userLibraryLink: CatalogueLink[] = [
-        {
-            label: strings.catalogueIMUserLibraryLink,
-            href: 'https://go-user-library.ifrc.org/',
-        },
-    ];
+    const userLibraryLink = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueIMUserLibraryLink,
+                href: 'https://go-user-library.ifrc.org/',
+            },
+        ]),
+        [strings],
+    );
 
-    const koboToolboxLink: CatalogueLink[] = [
-        {
-            label: strings.catalogueIMIFRCToolboxLink,
-            href: 'https://www.ifrc.org/ifrc-kobo',
-        },
-    ];
+    const koboToolboxLink = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueIMIFRCToolboxLink,
+                href: 'https://www.ifrc.org/ifrc-kobo',
+            },
+        ]),
+        [strings],
+    );
 
-    const deepLink: CatalogueLink[] = [
-        {
-            label: strings.catalogueIMDEEPLink,
-            href: 'https://deephelp.zendesk.com/auth/v2/login/signin?return_to=https%3A%2F%2Fdeephelp.zendesk.com%2Fhc%2Fen-us%2Farticles%2F360041904812-4-DEEP-Using-the-DEEP-Platform-&theme=hc&locale=en-us&brand_id=360000501911&auth_origin=360000501911%2Cfalse%2Ctrue/',
-        },
-    ];
+    const deepLink = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueIMDEEPLink,
+                href: 'https://deephelp.zendesk.com/auth/v2/login/signin?return_to=https%3A%2F%2Fdeephelp.zendesk.com%2Fhc%2Fen-us%2Farticles%2F360041904812-4-DEEP-Using-the-DEEP-Platform-&theme=hc&locale=en-us&brand_id=360000501911&auth_origin=360000501911%2Cfalse%2Ctrue/',
+            },
+        ]),
+        [strings],
+    );
 
-    const roleProfiles: CatalogueLink[] = [
-        {
-            label: strings.catalogueIMCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ea_YRhCI_IJHkhISEh5zH2YBCUtMAdWUqiC8JH7g1Jj8AQ',
-        },
-        {
-            label: strings.catalogueIMHumanitarianInformation,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EYUNi8qR395Oq3Ng3SHbsXMBUbS4XdfVw03tECGEb828Nw',
-        },
-        {
-            label: strings.catalogueIMPrimaryData,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EdB7tgvjH5dApy5PcFNZcx0BzGKQJfS2nP-L3CFKRdr5Ow',
-        },
-        {
-            label: strings.catalogueIMMapping,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ER92aBZKBpxHrH61MJf4hLEBxwEnqzfqjLVR7cscPlxDKA',
-        },
-    ];
+    const roleProfiles = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueIMCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ea_YRhCI_IJHkhISEh5zH2YBCUtMAdWUqiC8JH7g1Jj8AQ',
+            },
+            {
+                label: strings.catalogueIMHumanitarianInformation,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EYUNi8qR395Oq3Ng3SHbsXMBUbS4XdfVw03tECGEb828Nw',
+            },
+            {
+                label: strings.catalogueIMPrimaryData,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EdB7tgvjH5dApy5PcFNZcx0BzGKQJfS2nP-L3CFKRdr5Ow',
+            },
+            {
+                label: strings.catalogueIMMapping,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ER92aBZKBpxHrH61MJf4hLEBxwEnqzfqjLVR7cscPlxDKA',
+            },
+        ]),
+        [strings],
+    );
 
-    const frameworkData: CatalogueLink[] = [
-        {
-            label: strings.catalogueIMIM,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EgH4I6LxIMBFtkWGT8ROqegBc1rVqsgiPkxvVy_a-8qKZw',
-        },
-        {
-            label: strings.catalogueIMAssessment,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EbmgwMFvUHtFkkc26GZhAo0BIuwI2UWSkrFyehAq7ZfT6g',
-        },
-    ];
+    const frameworkData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueIMIM,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EgH4I6LxIMBFtkWGT8ROqegBc1rVqsgiPkxvVy_a-8qKZw',
+            },
+            {
+                label: strings.catalogueIMAssessment,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EbmgwMFvUHtFkkc26GZhAo0BIuwI2UWSkrFyehAq7ZfT6g',
+            },
+        ]),
+        [strings],
+    );
 
-    const satelliteData: CatalogueLink[] = [
-        {
-            label: strings.learnMore,
-            to: 'surgeCatalogueInformationManagementSatelliteImagery',
-        },
-    ];
+    const satelliteData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.learnMore,
+                to: 'surgeCatalogueInformationManagementSatelliteImagery',
+            },
+        ]),
+        [strings],
+    );
 
-    const roleData: CatalogueLink[] = [
-        {
-            label: strings.learnMore,
-            to: 'surgeCatalogueInformationManagementRolesResponsibility',
-        },
-    ];
+    const roleData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.learnMore,
+                to: 'surgeCatalogueInformationManagementRolesResponsibility',
+            },
+        ]),
+        [strings],
+    );
 
-    const ifrcRegionalData: CatalogueLink[] = [
-        {
-            label: strings.learnMore,
-            to: 'surgeCatalogueInformationManagementRegionalOfficeSupport',
-        },
-    ];
+    const ifrcRegionalData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.learnMore,
+                to: 'surgeCatalogueInformationManagementRegionalOfficeSupport',
+            },
+        ]),
+        [strings],
+    );
 
-    const ifrcGenevaData: CatalogueLink[] = [
-        {
-            label: strings.learnMore,
-            to: 'surgeCatalogueInformationManagementGenevaSupport',
-        },
-    ];
+    const ifrcGenevaData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.learnMore,
+                to: 'surgeCatalogueInformationManagementGenevaSupport',
+            },
+        ]),
+        [strings],
+    );
 
-    const compositionData: CatalogueLink[] = [
-        {
-            label: strings.learnMore,
-            to: 'surgeCatalogueInformationManagementComposition',
-        },
-    ];
+    const compositionData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.learnMore,
+                to: 'surgeCatalogueInformationManagementComposition',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

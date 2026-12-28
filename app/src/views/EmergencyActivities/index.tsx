@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useMemo,
     useState,
 } from 'react';
@@ -298,7 +299,10 @@ export function Component() {
     const shownSectorList = isDefined(openSector)
         ? [openSector]
         : sectorGroupedEmergencyProjectList;
-    const handleSectorBack = () => setActiveSector(undefined);
+    const handleSectorBack = useCallback(
+        () => setActiveSector(undefined),
+        [setActiveSector],
+    );
     const maxSectorProjectCount = Math.max(
         0,
         ...sectorGroupedEmergencyProjectList.map(
@@ -330,32 +334,38 @@ export function Component() {
 
     // NOTE: the export takes the filters the server knows, so it holds what the table shows
     // FIXME(frozenhelium): filter the export by province once the API takes `districts`
-    const exportFilters = {
-        reporting_ns: nonEmptyOrUndefined(filters.reporting_ns),
-        deployed_eru: nonEmptyOrUndefined(filters.deployed_eru),
-        sector: nonEmptyOrUndefined(filters.sector),
-        status: nonEmptyOrUndefined(filters.status),
-        country: nonEmptyOrUndefined(filters.country),
-    };
+    const exportFilters = useMemo(
+        () => ({
+            reporting_ns: nonEmptyOrUndefined(filters.reporting_ns),
+            deployed_eru: nonEmptyOrUndefined(filters.deployed_eru),
+            sector: nonEmptyOrUndefined(filters.sector),
+            status: nonEmptyOrUndefined(filters.status),
+            country: nonEmptyOrUndefined(filters.country),
+        }),
+        [filters],
+    );
     const exportCount = filterEmergencyProjects(
         emergencyProjectListResponse?.results ?? [],
         exportFilters,
     ).length;
 
     // FIXME(frozenhelium): useCallback removed for React Compiler compatibility
-    const handleExportClick = () => {
-        if (exportCount === 0 || !emergencyResponse) {
-            return;
-        }
-        triggerExportStart(
-            '/api/v2/emergency-project/',
-            exportCount,
-            {
-                event: [emergencyResponse.id],
-                ...exportFilters,
-            },
-        );
-    };
+    const handleExportClick = useCallback(
+        () => {
+            if (exportCount === 0 || !emergencyResponse) {
+                return;
+            }
+            triggerExportStart(
+                '/api/v2/emergency-project/',
+                exportCount,
+                {
+                    event: [emergencyResponse.id],
+                    ...exportFilters,
+                },
+            );
+        },
+        [exportCount, emergencyResponse, triggerExportStart, exportFilters],
+    );
 
     return (
         <TabPage

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { DataDisplay } from '@ifrc-go/ui/next';
 
@@ -11,28 +12,31 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = [
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_01.jpg',
-            caption: strings.cashAndVoucherAssistanceImageOne,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_02.jpg',
-            caption: strings.cashAndVoucherAssistanceImageTwo,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_03.jpg',
-            caption: strings.cashAndVoucherAssistanceImageThree,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_04.jpg',
-            caption: strings.cashAndVoucherAssistanceImageFour,
-        },
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_05.jpg',
-            caption: strings.cashAndVoucherAssistanceImageFive,
-        },
-    ];
+    const imageList = useMemo(
+        () => ([
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_01.jpg',
+                caption: strings.cashAndVoucherAssistanceImageOne,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_02.jpg',
+                caption: strings.cashAndVoucherAssistanceImageTwo,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_03.jpg',
+                caption: strings.cashAndVoucherAssistanceImageThree,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_04.jpg',
+                caption: strings.cashAndVoucherAssistanceImageFour,
+            },
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/surge/cash-cva_05.jpg',
+                caption: strings.cashAndVoucherAssistanceImageFive,
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

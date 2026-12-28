@@ -1,3 +1,7 @@
+import {
+    useCallback,
+    useMemo,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { SegmentInput } from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
@@ -40,27 +44,36 @@ function PERRegionFilter(props: Props) {
 
     const strings = useTranslation(i18n);
 
-    const withCount = (label: string, count: number | undefined) => (
-        isDefined(count)
-            ? resolveToString(strings.regionFilterOptionWithCount, { label, count })
-            : label
+    const withCount = useCallback(
+        (label: string, count: number | undefined) => (
+            isDefined(count)
+                ? resolveToString(strings.regionFilterOptionWithCount, { label, count })
+                : label
+        ),
+        [strings],
     );
     const counted = regions.every((region) => isDefined(region.count));
     const total = counted
         ? regions.reduce((sum, region) => sum + (region.count ?? 0), 0)
         : undefined;
-    const options: RegionOption[] = [
-        {
-            key: ALL_REGIONS,
-            label: withCount(strings.regionFilterAllRegions, total),
-        },
-        ...regions.map((region) => ({
-            key: region.name,
-            label: withCount(region.displayName, region.count),
-        })),
-    ];
+    const options = useMemo<RegionOption[]>(
+        () => ([
+            {
+                key: ALL_REGIONS,
+                label: withCount(strings.regionFilterAllRegions, total),
+            },
+            ...regions.map((region) => ({
+                key: region.name,
+                label: withCount(region.displayName, region.count),
+            })),
+        ]),
+        [withCount, strings, total, regions],
+    );
 
-    const handleRegionChange = (key: RegionOptionKey) => onChange(key === ALL_REGIONS ? null : key);
+    const handleRegionChange = useCallback(
+        (key: RegionOptionKey) => onChange(key === ALL_REGIONS ? null : key),
+        [onChange],
+    );
 
     return (
         <SegmentInput

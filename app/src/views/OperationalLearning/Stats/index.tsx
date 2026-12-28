@@ -159,23 +159,26 @@ function Stats(props: Props) {
         [sourcesOverTimeData],
     );
 
-    const sourceTypeOptions: SourceTypeOption[] = [
-        {
-            key: 'dref',
-            label: strings.sourceDREF,
-            color: sourceTypeToColorMap.dref,
-        },
-        {
-            key: 'emergencyAppeal',
-            label: strings.sourceEmergencyAppeal,
-            color: sourceTypeToColorMap.emergencyAppeal,
-        },
-        {
-            key: 'others',
-            label: strings.sourceOthers,
-            color: sourceTypeToColorMap.others,
-        },
-    ];
+    const sourceTypeOptions = useMemo<SourceTypeOption[]>(
+        () => ([
+            {
+                key: 'dref',
+                label: strings.sourceDREF,
+                color: sourceTypeToColorMap.dref,
+            },
+            {
+                key: 'emergencyAppeal',
+                label: strings.sourceEmergencyAppeal,
+                color: sourceTypeToColorMap.emergencyAppeal,
+            },
+            {
+                key: 'others',
+                label: strings.sourceOthers,
+                color: sourceTypeToColorMap.others,
+            },
+        ]),
+        [strings],
+    );
 
     // NOTE: the latest year shows until another one is picked
     const latestDate = dateList[dateList.length - 1];

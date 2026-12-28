@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
 import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
@@ -10,45 +11,57 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const roleProfiles: CatalogueLink[] = [
-        {
-            label: strings.catalogueShelterProgrammeCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EYHx8KJbzVxIqAwtECnKMFcBNXyLPfKyn73kN1mTPBCKJQ',
-        },
-        {
-            label: strings.catalogueShelterProgrammeLeader,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EY7PPODOBZtPjywd_TVgFEcBmd3r0IAQj-6FKEz4tO00zA',
-        },
-        {
-            label: strings.catalogueShelterProgrammeTechnical,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EUBrQE-_aatMvfUaBR69XWMBMuR6n3YEFoUgyhbsOayvhQ',
-        },
-        {
-            label: strings.catalogueClusterCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EXP0VQ7Tpn1Er_QH8bOk-IYBdqlK7oVvx470Vi9v-7YNAg',
-        },
-    ];
+    const roleProfiles = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueShelterProgrammeCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EYHx8KJbzVxIqAwtECnKMFcBNXyLPfKyn73kN1mTPBCKJQ',
+            },
+            {
+                label: strings.catalogueShelterProgrammeLeader,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EY7PPODOBZtPjywd_TVgFEcBmd3r0IAQj-6FKEz4tO00zA',
+            },
+            {
+                label: strings.catalogueShelterProgrammeTechnical,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EUBrQE-_aatMvfUaBR69XWMBMuR6n3YEFoUgyhbsOayvhQ',
+            },
+            {
+                label: strings.catalogueClusterCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EXP0VQ7Tpn1Er_QH8bOk-IYBdqlK7oVvx470Vi9v-7YNAg',
+            },
+        ]),
+        [strings],
+    );
 
-    const technicalData: CatalogueLink[] = [
-        {
-            label: strings.catalogueShelterAndSettlement,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/IQASE04__XmuSKuLSbOfLkpxAajYZB4gIwT9fLvbNTUVrfE',
-        },
-    ];
+    const technicalData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueShelterAndSettlement,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/IQASE04__XmuSKuLSbOfLkpxAajYZB4gIwT9fLvbNTUVrfE',
+            },
+        ]),
+        [strings],
+    );
 
-    const catalogueServiceShelter: CatalogueLink[] = [
-        {
-            label: strings.catalogueServiceShelterLink,
-            to: 'surgeCatalogueShelterCoordinatorTeam',
-        },
-    ];
+    const catalogueServiceShelter = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueServiceShelterLink,
+                to: 'surgeCatalogueShelterCoordinatorTeam',
+            },
+        ]),
+        [strings],
+    );
 
-    const catalogueServiceCoordinator: CatalogueLink[] = [
-        {
-            label: strings.catalogueShelterProgrammingLink,
-            to: 'surgeCatalogueShelterTechnicalTeam',
-        },
-    ];
+    const catalogueServiceCoordinator = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueShelterProgrammingLink,
+                to: 'surgeCatalogueShelterTechnicalTeam',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useMemo,
+    useState,
+} from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
@@ -114,55 +118,64 @@ function Operation(props: Props) {
 
     const proposedActionsError = getErrorObject(error?.proposed_action);
 
-    const handleInterventionAddButtonClick = (
-        title: PlannedInterventionOption['key'] | undefined,
-    ) => {
-        interventions.add({ title });
-        setSelectedIntervention(undefined);
-    };
+    const handleInterventionAddButtonClick = useCallback(
+        (
+            title: PlannedInterventionOption['key'] | undefined,
+        ) => {
+            interventions.add({ title });
+            setSelectedIntervention(undefined);
+        },
+        [interventions, setSelectedIntervention],
+    );
 
-    const onPopulationChange = (
-        val: number | undefined,
-        name: 'assisted_num_of_women' | 'assisted_num_of_men' | 'assisted_num_of_girls_under_18' | 'assisted_num_of_boys_under_18',
-    ) => {
-        setValue(
-            (oldValue: PartialFinalReport | undefined) => {
-                const newValue = {
-                    ...oldValue,
-                    [name]: val,
-                };
-                return {
-                    ...newValue,
-                    num_assisted: calculateTotalAssistedPopulation(newValue),
-                };
-            },
-        );
-    };
+    const onPopulationChange = useCallback(
+        (
+            val: number | undefined,
+            name: 'assisted_num_of_women' | 'assisted_num_of_men' | 'assisted_num_of_girls_under_18' | 'assisted_num_of_boys_under_18',
+        ) => {
+            setValue(
+                (oldValue: PartialFinalReport | undefined) => {
+                    const newValue = {
+                        ...oldValue,
+                        [name]: val,
+                    };
+                    return {
+                        ...newValue,
+                        num_assisted: calculateTotalAssistedPopulation(newValue),
+                    };
+                },
+            );
+        },
+        [setValue],
+    );
 
     // NOTE: the budgets of the proposed actions make the sub-total, and with it the total
-    const handleProposedActionChange = (
-        clientId: string,
-        proposedAction: ProposedActionsFormFields,
-    ) => {
-        setValue((oldValue) => {
-            const proposedActions = oldValue.proposed_action?.map(
-                (action) => (action.client_id === clientId ? proposedAction : action),
-            );
-            const subTotal = sumSafe(
-                proposedActions?.map((action) => action.total_budget) ?? [],
-            ) ?? 0;
-            return {
-                ...oldValue,
-                proposed_action: proposedActions,
-                sub_total_cost: subTotal,
-                total_cost: sumSafe([
-                    subTotal,
-                    oldValue.surge_deployment_cost,
-                    oldValue.indirect_cost,
-                ]),
-            };
-        }, true);
-    };
+    const handleProposedActionChange = useCallback(
+        (
+            clientId: string,
+            proposedAction: ProposedActionsFormFields,
+        ) => {
+            setValue((oldValue) => {
+                const proposedActions = oldValue.proposed_action?.map(
+                    (action) => (action.client_id === clientId ? proposedAction : action),
+                );
+                const subTotal = sumSafe(
+                    proposedActions?.map((action) => action.total_budget) ?? [],
+                ) ?? 0;
+                return {
+                    ...oldValue,
+                    proposed_action: proposedActions,
+                    sub_total_cost: subTotal,
+                    total_cost: sumSafe([
+                        subTotal,
+                        oldValue.surge_deployment_cost,
+                        oldValue.indirect_cost,
+                    ]),
+                };
+            }, true);
+        },
+        [setValue],
+    );
 
     const isImminent = value?.type_of_dref === TYPE_IMMINENT;
     const isAssessment = value?.type_of_dref === TYPE_ASSESSMENT;
@@ -178,10 +191,13 @@ function Operation(props: Props) {
     const hasSurgeDeploymentCost = isDefined(value.surge_deployment_cost)
         && value.surge_deployment_cost !== 0;
 
-    const filteredInterventionOptions = plannedInterventionOptions?.filter(
-        (option) => !value.planned_interventions?.some(
-            (intervention) => intervention.title === option.key,
+    const filteredInterventionOptions = useMemo(
+        () => plannedInterventionOptions?.filter(
+            (option) => !value.planned_interventions?.some(
+                (intervention) => intervention.title === option.key,
+            ),
         ),
+        [plannedInterventionOptions, value],
     );
 
     const interventionTitleMap = listToMap(

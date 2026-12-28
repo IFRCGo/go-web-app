@@ -1,6 +1,7 @@
 import {
     type Dispatch,
     type SetStateAction,
+    useCallback,
     useContext,
 } from 'react';
 import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
@@ -130,16 +131,22 @@ function GoSingleFileInput<const NAME>(props: Props<NAME>) {
         },
     });
 
-    const handleFileChange = (file: File | undefined) => {
-        if (isNotDefined(file)) {
-            return;
-        }
-        triggerFileUpload({ file, ...requestBody });
-    };
+    const handleFileChange = useCallback(
+        (file: File | undefined) => {
+            if (isNotDefined(file)) {
+                return;
+            }
+            triggerFileUpload({ file, ...requestBody });
+        },
+        [triggerFileUpload, requestBody],
+    );
 
-    const handleClear = () => {
-        onChange(undefined, name);
-    };
+    const handleClear = useCallback(
+        () => {
+            onChange(undefined, name);
+        },
+        [onChange, name],
+    );
 
     // NOTE: an undefined state falls back to the surrounding form section
     const inputDisabled = pending ? true : disabled;

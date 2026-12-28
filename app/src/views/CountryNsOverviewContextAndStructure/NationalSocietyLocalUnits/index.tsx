@@ -128,7 +128,10 @@ function NationalSocietyLocalUnits() {
 
     const canSeeMoreOptions = isSuperUser || isValidator;
 
-    const handleSearchTextChange = (value: string | undefined) => setFilterField(value, 'search');
+    const handleSearchTextChange = useCallback(
+        (value: string | undefined) => setFilterField(value, 'search'),
+        [setFilterField],
+    );
 
     return (
         <Tabs

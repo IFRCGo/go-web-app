@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
 import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
@@ -10,79 +11,109 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const roleProfiles: CatalogueLink[] = [
-        {
-            label: strings.catalogueLivelihoodCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EfES4Wzw9FhMuuheDrmLAgUB6hOMdb4Q_PxRvZNHI4PS9g',
-        },
-        {
-            label: strings.catalogueLivelihoodOfficer,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ed_cp5Q9QVhBvX4Z2Awb0tYBirpsEI4ApLByl_X3HBX8eA',
-        },
-    ];
+    const roleProfiles = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EfES4Wzw9FhMuuheDrmLAgUB6hOMdb4Q_PxRvZNHI4PS9g',
+            },
+            {
+                label: strings.catalogueLivelihoodOfficer,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ed_cp5Q9QVhBvX4Z2Awb0tYBirpsEI4ApLByl_X3HBX8eA',
+            },
+        ]),
+        [strings],
+    );
 
-    const emergencyResponseData: CatalogueLink[] = [
-        {
-            label: strings.catalogueLivelihoodLearnMore,
-            to: 'surgeCatalogueLivelihoodServices',
-        },
-    ];
+    const emergencyResponseData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                to: 'surgeCatalogueLivelihoodServices',
+            },
+        ]),
+        [strings],
+    );
 
-    const resourceCenterData: CatalogueLink[] = [
-        {
-            label: strings.catalogueLivelihoodLearnMore,
-            href: 'https://www.livelihoodscentre.org/',
-        },
-    ];
+    const resourceCenterData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                href: 'https://www.livelihoodscentre.org/',
+            },
+        ]),
+        [strings],
+    );
 
-    const toolboxData: CatalogueLink[] = [
-        {
-            label: strings.catalogueLivelihoodLearnMore,
-            href: 'https://www.livelihoodscentre.org/toolbox-intro/',
-        },
-    ];
+    const toolboxData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                href: 'https://www.livelihoodscentre.org/toolbox-intro/',
+            },
+        ]),
+        [strings],
+    );
 
-    const indicatorData: CatalogueLink[] = [
-        {
-            label: strings.catalogueLivelihoodLearnMore,
-            href: 'https://www.livelihoodscentre.org/indi/',
-        },
-    ];
+    const indicatorData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                href: 'https://www.livelihoodscentre.org/indi/',
+            },
+        ]),
+        [strings],
+    );
 
-    const householdData: CatalogueLink[] = [
-        {
-            label: strings.catalogueLivelihoodLearnMore,
-            href: 'https://www.livelihoodscentre.org/documents/20720/100145/HES_Guidelines+3.0+(2014)/92cb5220-9278-4cd2-9fa7-1f5af063f3b7/',
-        },
-    ];
+    const householdData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                href: 'https://www.livelihoodscentre.org/documents/20720/100145/HES_Guidelines+3.0+(2014)/92cb5220-9278-4cd2-9fa7-1f5af063f3b7/',
+            },
+        ]),
+        [strings],
+    );
 
-    const guidelinesData: CatalogueLink[] = [
-        {
-            label: strings.catalogueLivelihoodLearnMore,
-            href: 'https://www.livelihoodscentre.org/documents/20720/100145/IFRC+Livelihoods+Guidelines_EN.PDF/9d230644-9b02-4249-8252-0d37e79ad346',
-        },
-    ];
+    const guidelinesData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                href: 'https://www.livelihoodscentre.org/documents/20720/100145/IFRC+Livelihoods+Guidelines_EN.PDF/9d230644-9b02-4249-8252-0d37e79ad346',
+            },
+        ]),
+        [strings],
+    );
 
-    const foodSecurityData: CatalogueLink[] = [
-        {
-            label: strings.catalogueLivelihoodLearnMore,
-            href: 'https://www.ifrc.org/Global/global-fsa-guidelines-en.pdf',
-        },
-    ];
+    const foodSecurityData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                href: 'https://www.ifrc.org/Global/global-fsa-guidelines-en.pdf',
+            },
+        ]),
+        [strings],
+    );
 
-    const centerData: CatalogueLink[] = [
-        {
-            label: strings.catalogueLivelihoodLearnMore,
-            href: 'https://www.livelihoodscentre.org/list-training',
-        },
-    ];
+    const centerData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.catalogueLivelihoodLearnMore,
+                href: 'https://www.livelihoodscentre.org/list-training',
+            },
+        ]),
+        [strings],
+    );
 
-    const frameworkData: CatalogueLink[] = [
-        {
-            label: strings.technicalCompetencyFrameworkItemTitle,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ETttjfpzsjdDrxWaSf7hP3ABQ4zRPhN1zDrNWS5drKTNJw',
-        },
-    ];
+    const frameworkData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.technicalCompetencyFrameworkItemTitle,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ETttjfpzsjdDrxWaSf7hP3ABQ4zRPhN1zDrNWS5drKTNJw',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

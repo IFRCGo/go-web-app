@@ -229,9 +229,12 @@ function AppealsTable(props: Props) {
         },
     });
 
-    const appealTypeOptions = appealTypeOptionsRaw?.filter(
-        (appealTypeOption) => appealTypeOption.key === APPEAL_TYPE_DREF
-            || appealTypeOption.key === APPEAL_TYPE_EMERGENCY,
+    const appealTypeOptions = useMemo(
+        () => appealTypeOptionsRaw?.filter(
+            (appealTypeOption) => appealTypeOption.key === APPEAL_TYPE_DREF
+                || appealTypeOption.key === APPEAL_TYPE_EMERGENCY,
+        ),
+        [appealTypeOptionsRaw],
     );
 
     return (

@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     FieldGroup,
@@ -40,9 +41,12 @@ function NsActionInput(props: Props) {
 
     const nsActionLabel = (isDefined(value.title) && titleDisplayMap?.[value.title]) || '--';
 
-    const handleDescriptionChange = (description: string | undefined) => {
-        onChange(value.client_id, { ...value, description });
-    };
+    const handleDescriptionChange = useCallback(
+        (description: string | undefined) => {
+            onChange(value.client_id, { ...value, description });
+        },
+        [onChange, value],
+    );
 
     return (
         <FieldGroup

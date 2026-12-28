@@ -1,4 +1,7 @@
-import { useContext } from 'react';
+import {
+    useCallback,
+    useContext,
+} from 'react';
 import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
 import { FormStateContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
@@ -52,12 +55,15 @@ function InterventionInput(props: Props) {
 
     const interventionLabel = (isDefined(value.title) && titleMap?.[value.title]) || '--';
 
-    const handleFieldChange = <K extends keyof PlannedInterventionFormFields>(
-        fieldValue: PlannedInterventionFormFields[K],
-        fieldName: K,
-    ) => {
-        onChange(value.client_id, { ...value, [fieldName]: fieldValue });
-    };
+    const handleFieldChange = useCallback(
+        <K extends keyof PlannedInterventionFormFields>(
+            fieldValue: PlannedInterventionFormFields[K],
+            fieldName: K,
+        ) => {
+            onChange(value.client_id, { ...value, [fieldName]: fieldValue });
+        },
+        [onChange, value],
+    );
 
     const indicators = useRepeatableList(
         'indicators' as const,

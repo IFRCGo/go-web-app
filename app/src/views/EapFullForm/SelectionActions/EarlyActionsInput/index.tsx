@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     RemovableItem,
@@ -35,9 +36,12 @@ function EarlyActionsInput(props: Props) {
     const strings = useTranslation(i18n);
     const error = getErrorObject(errorFromProps);
 
-    const handleActionChange = (action: string | undefined) => {
-        onChange(value.client_id, { ...value, action });
-    };
+    const handleActionChange = useCallback(
+        (action: string | undefined) => {
+            onChange(value.client_id, { ...value, action });
+        },
+        [onChange, value],
+    );
 
     return (
         <RemovableItem

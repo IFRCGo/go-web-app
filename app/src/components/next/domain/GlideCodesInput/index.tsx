@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     RemovableItem,
@@ -43,23 +44,32 @@ function GlideCodesInput<const NAME>(props: Props<NAME>) {
     // single entries and keys those errors by index
     const errorObject = getErrorObject(error);
 
-    const handleGlideCodeChange = (newGlideCode: string | undefined, index: number) => {
-        const newValue = [...(value ?? [])];
-        // NOTE: an emptied input reports undefined; the row is kept so
-        // that it can be typed into again and is dropped on submit
-        newValue[index] = newGlideCode ?? '';
-        onChange(newValue, name);
-    };
+    const handleGlideCodeChange = useCallback(
+        (newGlideCode: string | undefined, index: number) => {
+            const newValue = [...(value ?? [])];
+            // NOTE: an emptied input reports undefined; the row is kept so
+            // that it can be typed into again and is dropped on submit
+            newValue[index] = newGlideCode ?? '';
+            onChange(newValue, name);
+        },
+        [value, onChange, name],
+    );
 
-    const handleGlideCodeRemove = (index: number) => {
-        const newValue = [...(value ?? [])];
-        newValue.splice(index, 1);
-        onChange(newValue, name);
-    };
+    const handleGlideCodeRemove = useCallback(
+        (index: number) => {
+            const newValue = [...(value ?? [])];
+            newValue.splice(index, 1);
+            onChange(newValue, name);
+        },
+        [value, onChange, name],
+    );
 
-    const handleGlideCodeAdd = () => {
-        onChange([...(value ?? []), ''], name);
-    };
+    const handleGlideCodeAdd = useCallback(
+        () => {
+            onChange([...(value ?? []), ''], name);
+        },
+        [onChange, value, name],
+    );
 
     return (
         <RepeatableList

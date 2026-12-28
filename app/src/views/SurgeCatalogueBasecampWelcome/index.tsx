@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { DataDisplay } from '@ifrc-go/ui/next';
 
@@ -11,12 +12,15 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const imageList = [
-        {
-            src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/OSH_Admin_and_Welcome/e3bce75432d44638b280e2287d92fe3f/admin_welcome.jpg',
-            caption: strings.basecampEruWelcomeImageOne,
-        },
-    ];
+    const imageList = useMemo(
+        () => ([
+            {
+                src: 'https://prddsgofilestorage.blob.core.windows.net/api/documents/OSH_Admin_and_Welcome/e3bce75432d44638b280e2287d92fe3f/admin_welcome.jpg',
+                caption: strings.basecampEruWelcomeImageOne,
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

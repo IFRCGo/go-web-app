@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Description,
@@ -80,11 +81,14 @@ function EapOperationActivityListInput<const NAME extends ActivityInputType>(
     };
     const { heading, description, info } = headings[name];
 
-    const handleAdd = () => {
-        activities.add({
-            timeframe: getFixedTimeframe(name, leadTimeframeUnit, isSimplifiedEap),
-        });
-    };
+    const handleAdd = useCallback(
+        () => {
+            activities.add({
+                timeframe: getFixedTimeframe(name, leadTimeframeUnit, isSimplifiedEap),
+            });
+        },
+        [activities, name, leadTimeframeUnit, isSimplifiedEap],
+    );
 
     return (
         <FieldGroup

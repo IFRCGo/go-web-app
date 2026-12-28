@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useMemo,
     useState,
 } from 'react';
@@ -158,9 +159,12 @@ export function Component() {
     });
 
     const fieldReportsSliceStart = PAGE_SIZE * (fieldReportsPage - 1);
-    const fieldReports = emergencyResponse?.field_reports.slice(
-        fieldReportsSliceStart,
-        fieldReportsSliceStart + PAGE_SIZE,
+    const fieldReports = useMemo(
+        () => emergencyResponse?.field_reports.slice(
+            fieldReportsSliceStart,
+            fieldReportsSliceStart + PAGE_SIZE,
+        ),
+        [emergencyResponse, fieldReportsSliceStart],
     );
 
     // NOTE: the header already names the country when the emergency and all
@@ -268,11 +272,14 @@ export function Component() {
     const documentsFiltered = isTruthyString(searchText)
         || isTruthyString(documentDateFrom)
         || isTruthyString(documentDateTo);
-    const clearDocumentFilters = () => {
-        setDocumentSearch(undefined);
-        setDocumentDateFrom(undefined);
-        setDocumentDateTo(undefined);
-    };
+    const clearDocumentFilters = useCallback(
+        () => {
+            setDocumentSearch(undefined);
+            setDocumentDateFrom(undefined);
+            setDocumentDateTo(undefined);
+        },
+        [setDocumentSearch, setDocumentDateFrom, setDocumentDateTo],
+    );
 
     // NOTE: the dates are ISO, so the day part compares as text
     const groupedSituationReports = listToGroupList(

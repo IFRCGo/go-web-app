@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     DateInput,
@@ -61,12 +62,15 @@ function AdditionalActionInput(props: Props) {
     const error = getErrorObject(errorFromProps);
     const { per_workplanstatus, per_supported_by_organization_type } = useGlobalEnums();
 
-    const handleFieldChange = <K extends keyof Value>(
-        fieldValue: Value[K],
-        fieldName: K,
-    ) => {
-        onChange(value.client_id, { ...value, [fieldName]: fieldValue });
-    };
+    const handleFieldChange = useCallback(
+        <K extends keyof Value>(
+            fieldValue: Value[K],
+            fieldName: K,
+        ) => {
+            onChange(value.client_id, { ...value, [fieldName]: fieldValue });
+        },
+        [onChange, value],
+    );
 
     return (
         <RemovableItem

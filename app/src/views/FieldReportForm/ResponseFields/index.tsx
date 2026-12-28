@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     FieldGroup,
@@ -105,9 +106,12 @@ function ResponseFields(props: Props) {
         },
     );
 
-    const requestOptions = api_request_choices?.filter((item) => (
-        item.key !== REQUEST_CHOICES_NO
-    ));
+    const requestOptions = useMemo(
+        () => api_request_choices?.filter((item) => (
+            item.key !== REQUEST_CHOICES_NO
+        )),
+        [api_request_choices],
+    );
 
     const visibilityDescriptionMapping = {
         [VISIBILITY_PUBLIC]: strings.fieldReportConstantVisibilityPublicTooltipTitle,

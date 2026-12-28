@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useState,
+} from 'react';
 import {
     DocumentPdfLineIcon,
     DownloadTwoLineIcon,
@@ -136,15 +139,18 @@ function EapTableActions(props: Props) {
         },
     });
 
-    const handleReviseConfirm = () => {
-        if (eap.eap_type === EAP_TYPE_SIMPLIFIED) {
-            reviseSEAP(null);
-        }
+    const handleReviseConfirm = useCallback(
+        () => {
+            if (eap.eap_type === EAP_TYPE_SIMPLIFIED) {
+                reviseSEAP(null);
+            }
 
-        if (eap.eap_type === EAP_TYPE_FULL) {
-            reviseFullEAP(null);
-        }
-    };
+            if (eap.eap_type === EAP_TYPE_FULL) {
+                reviseFullEAP(null);
+            }
+        },
+        [eap, reviseSEAP, reviseFullEAP],
+    );
 
     let latestVersion: number | undefined;
     if (eap.eap_type === EAP_TYPE_SIMPLIFIED) {
@@ -181,9 +187,12 @@ function EapTableActions(props: Props) {
     const hasAdditionalFiles = isDefined(fullEapFiles?.theory_of_change_table_file_details)
         || isDefined(fullEapFiles?.forecast_table_file_details);
 
-    const handleExportModalClose = () => {
-        setExportOptions(undefined);
-    };
+    const handleExportModalClose = useCallback(
+        () => {
+            setExportOptions(undefined);
+        },
+        [setExportOptions],
+    );
 
     return (
         <>

@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useMemo,
     useState,
 } from 'react';
@@ -90,22 +91,31 @@ export function Component() {
     });
 
     // NOTE: one row at a time, since its earlier processes are requested by its country
-    const handleExpandedKeysChange = (keys: number[]) => {
-        setExpandedKey(keys.find((key) => key !== expandedKey));
-    };
+    const handleExpandedKeysChange = useCallback(
+        (keys: number[]) => {
+            setExpandedKey(keys.find((key) => key !== expandedKey));
+        },
+        [setExpandedKey, expandedKey],
+    );
 
-    const hasEarlierProcesses = (row: PerProcessStatusItem) => (row.assessment_number ?? 0) > 1;
+    const hasEarlierProcesses = useCallback(
+        (row: PerProcessStatusItem) => (row.assessment_number ?? 0) > 1,
+        [],
+    );
 
     // NOTE: a country's earlier processes load when its row is expanded; right
     // after a switch, the response is still that of the previous country
-    const getSubRows = (row: PerProcessStatusItem) => {
-        if (row.id !== expandedKey) {
-            return undefined;
-        }
-        return countryStatusResponse?.results?.filter(
-            (subRow) => subRow.country === row.country && subRow.id !== row.id,
-        );
-    };
+    const getSubRows = useCallback(
+        (row: PerProcessStatusItem) => {
+            if (row.id !== expandedKey) {
+                return undefined;
+            }
+            return countryStatusResponse?.results?.filter(
+                (subRow) => subRow.country === row.country && subRow.id !== row.id,
+            );
+        },
+        [expandedKey, countryStatusResponse],
+    );
 
     const getRouteHref = useRouteHref();
 

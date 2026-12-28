@@ -169,7 +169,10 @@ export function Component() {
 
     const currentFullEap = selectedFullEap ?? latestFullEap;
     const currentFullEapId = currentFullEap?.id;
-    const getIsSubmission = () => shouldSubmitRef.current;
+    const getIsSubmission = useCallback(
+        () => shouldSubmitRef.current,
+        [shouldSubmitRef],
+    );
 
     const isLocked = currentFullEap?.is_locked;
     const isRevision = eapDetailResponse?.status === EAP_STATUS_NS_ADDRESSING_COMMENTS

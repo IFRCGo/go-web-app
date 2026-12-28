@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import {
+    useCallback,
+    useState,
+} from 'react';
 import {
     AddLineIcon,
     DeleteBinTwoLineIcon,
@@ -73,25 +76,37 @@ function EmailPreferences() {
     const subscriptionDialog = useDialogState();
     const [activeSubscriptionId, setActiveSubscriptionId] = useState<number | undefined>();
 
-    const handleSubscriptionModalClose = () => {
-        refetchSubscriptionList();
-        setActiveSubscriptionId(undefined);
-        subscriptionDialog.close();
-    };
+    const handleSubscriptionModalClose = useCallback(
+        () => {
+            refetchSubscriptionList();
+            setActiveSubscriptionId(undefined);
+            subscriptionDialog.close();
+        },
+        [refetchSubscriptionList, setActiveSubscriptionId, subscriptionDialog],
+    );
 
-    const handleSubscriptionEditClick = (subId: number) => {
-        subscriptionDialog.open();
-        setActiveSubscriptionId(subId);
-    };
+    const handleSubscriptionEditClick = useCallback(
+        (subId: number) => {
+            subscriptionDialog.open();
+            setActiveSubscriptionId(subId);
+        },
+        [subscriptionDialog, setActiveSubscriptionId],
+    );
 
-    const handleSubscriptionDelete = (subId: number) => {
-        deleteSubscription({ id: subId });
-    };
+    const handleSubscriptionDelete = useCallback(
+        (subId: number) => {
+            deleteSubscription({ id: subId });
+        },
+        [deleteSubscription],
+    );
 
-    const handleSubscriptionAddClick = () => {
-        subscriptionDialog.open();
-        setActiveSubscriptionId(undefined);
-    };
+    const handleSubscriptionAddClick = useCallback(
+        () => {
+            subscriptionDialog.open();
+            setActiveSubscriptionId(undefined);
+        },
+        [subscriptionDialog, setActiveSubscriptionId],
+    );
 
     return (
         <>

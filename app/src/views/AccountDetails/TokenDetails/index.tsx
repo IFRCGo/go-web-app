@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { CopyLineIcon } from '@ifrc-go/icons';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
@@ -24,12 +25,15 @@ function TokenDetails(props: Props) {
     const alert = useAlert();
     const strings = useTranslation(i18n);
 
-    const handleCopyButtonClick = (token: string | null | undefined) => {
-        if (isDefined(token)) {
-            window.navigator.clipboard.writeText(token);
-            alert.show(strings.copySuccessMessage);
-        }
-    };
+    const handleCopyButtonClick = useCallback(
+        (token: string | null | undefined) => {
+            if (isDefined(token)) {
+                window.navigator.clipboard.writeText(token);
+                alert.show(strings.copySuccessMessage);
+            }
+        },
+        [alert, strings],
+    );
 
     return (
         <Card

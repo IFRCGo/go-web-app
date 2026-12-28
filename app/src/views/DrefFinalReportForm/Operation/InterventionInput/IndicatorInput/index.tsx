@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Description,
@@ -38,12 +39,15 @@ function IndicatorInput(props: Props) {
     const error = getErrorObject(errorFromProps);
     const rowError = getErrorString(errorFromProps);
 
-    const handleFieldChange = <K extends keyof IndicatorFormFields>(
-        fieldValue: IndicatorFormFields[K],
-        fieldName: K,
-    ) => {
-        onChange(value.client_id, { ...value, [fieldName]: fieldValue });
-    };
+    const handleFieldChange = useCallback(
+        <K extends keyof IndicatorFormFields>(
+            fieldValue: IndicatorFormFields[K],
+            fieldName: K,
+        ) => {
+            onChange(value.client_id, { ...value, [fieldName]: fieldValue });
+        },
+        [onChange, value],
+    );
 
     return (
         <ListView layout="block" spacing="sm">

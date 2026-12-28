@@ -73,20 +73,23 @@ function PERStackedBarChart({
 }: Props) {
     const strings = useTranslation(i18n);
 
-    const chartData = {
-        labels: data.map((item) => item.label),
-        datasets: categories.map((category) => ({
-            label: category.displayLabel ?? category.label,
-            data: data.map((item) => item.values[category.label] ?? 0),
-            backgroundColor: data.map((item) => (
-                isDefined(activeYear) && item.year?.toString() !== activeYear
-                    ? `${category.fillColor}${UNSELECTED_YEAR_ALPHA}`
-                    : category.fillColor
-            )),
-            hoverBackgroundColor: category.hoverFillColor ?? category.fillColor,
-            stack: 'stack1',
-        })),
-    };
+    const chartData = useMemo(
+        () => ({
+            labels: data.map((item) => item.label),
+            datasets: categories.map((category) => ({
+                label: category.displayLabel ?? category.label,
+                data: data.map((item) => item.values[category.label] ?? 0),
+                backgroundColor: data.map((item) => (
+                    isDefined(activeYear) && item.year?.toString() !== activeYear
+                        ? `${category.fillColor}${UNSELECTED_YEAR_ALPHA}`
+                        : category.fillColor
+                )),
+                hoverBackgroundColor: category.hoverFillColor ?? category.fillColor,
+                stack: 'stack1',
+            })),
+        }),
+        [data, categories, activeYear],
+    );
 
     const options: ChartOptions<'bar'> = useMemo(() => ({
         responsive: true,

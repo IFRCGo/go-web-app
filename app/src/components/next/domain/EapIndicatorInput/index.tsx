@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     ListView,
@@ -35,12 +36,18 @@ function EapIndicatorInput(props: Props) {
     const strings = useTranslation(i18n);
     const error = getErrorObject(errorFromProps);
 
-    const handleTitleChange = (title: string | undefined) => {
-        onChange(value.client_id, { ...value, title });
-    };
-    const handleTargetChange = (target: number | undefined) => {
-        onChange(value.client_id, { ...value, target });
-    };
+    const handleTitleChange = useCallback(
+        (title: string | undefined) => {
+            onChange(value.client_id, { ...value, title });
+        },
+        [onChange, value],
+    );
+    const handleTargetChange = useCallback(
+        (target: number | undefined) => {
+            onChange(value.client_id, { ...value, target });
+        },
+        [onChange, value],
+    );
 
     return (
         <RemovableItem

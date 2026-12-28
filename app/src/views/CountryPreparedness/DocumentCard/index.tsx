@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import {
     DeleteBinLineIcon,
     DownloadFillIcon,
@@ -66,9 +67,12 @@ function DocumentCard(props: Props) {
 
     });
 
-    const handleFileDelete = (id: number) => {
-        perDocumentDelete({ id });
-    };
+    const handleFileDelete = useCallback(
+        (id: number) => {
+            perDocumentDelete({ id });
+        },
+        [perDocumentDelete],
+    );
 
     return (
         <ListView layoutOptions={{ wrap: true }}>

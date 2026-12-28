@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
 import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
@@ -10,48 +11,63 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const cvaServicesData: CatalogueLink[] = [
-        {
-            label: strings.cvaServicesLinkTitle,
-            to: 'surgeCatalogueCashRapidResponse',
-        },
-    ];
+    const cvaServicesData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.cvaServicesLinkTitle,
+                to: 'surgeCatalogueCashRapidResponse',
+            },
+        ]),
+        [strings],
+    );
 
-    const cashInEmergencyToolkitData: CatalogueLink[] = [
-        {
-            label: strings.cashInEmergencyToolkitTitle,
-            href: 'https://www.cash-hub.org/guidance-and-tools/cash-in-emergencies-toolkit',
-        },
-    ];
+    const cashInEmergencyToolkitData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.cashInEmergencyToolkitTitle,
+                href: 'https://www.cash-hub.org/guidance-and-tools/cash-in-emergencies-toolkit',
+            },
+        ]),
+        [strings],
+    );
 
-    const cashHubData: CatalogueLink[] = [
-        {
-            label: strings.cashHubTitle,
-            href: 'https://cash-hub.org/',
-        },
-    ];
+    const cashHubData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.cashHubTitle,
+                href: 'https://cash-hub.org/',
+            },
+        ]),
+        [strings],
+    );
 
-    const roleProfiles: CatalogueLink[] = [
-        {
-            label: strings.cashAndVoucherAssistanceCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EYpOCQjtEupNv_LJjCdl7EQBzCbjtwcqTyi9A8oVRirI9g',
-        },
-        {
-            label: strings.cashAndVoucherAssistanceOfficer,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ER8RknHrQGRMtPTGAgHnoksBWfanPFy6ZM2uzmApKFCtvw',
-        },
-        {
-            label: strings.cashAndVoucherAssistanceImOfficer,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ec5qjRdtWQRDkIgNhvtPbHIByntzDCXX1dyPLVQhojvMsQ',
-        },
-    ];
+    const roleProfiles = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.cashAndVoucherAssistanceCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EYpOCQjtEupNv_LJjCdl7EQBzCbjtwcqTyi9A8oVRirI9g',
+            },
+            {
+                label: strings.cashAndVoucherAssistanceOfficer,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ER8RknHrQGRMtPTGAgHnoksBWfanPFy6ZM2uzmApKFCtvw',
+            },
+            {
+                label: strings.cashAndVoucherAssistanceImOfficer,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ec5qjRdtWQRDkIgNhvtPbHIByntzDCXX1dyPLVQhojvMsQ',
+            },
+        ]),
+        [strings],
+    );
 
-    const frameworkData: CatalogueLink[] = [
-        {
-            label: strings.technicalFrameworkCVA,
-            href: 'https://cash-hub.org/resource/technical-cva-competency-framework/',
-        },
-    ];
+    const frameworkData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.technicalFrameworkCVA,
+                href: 'https://cash-hub.org/resource/technical-cva-competency-framework/',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer

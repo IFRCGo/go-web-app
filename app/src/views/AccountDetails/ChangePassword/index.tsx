@@ -67,16 +67,19 @@ function ChangePasswordModal(props: Props) {
     const alert = useAlert();
     const [changeMethod, setChangeMethod] = useState<ChangeMethod>(CHANGE_METHOD_OLD_PASSWORD);
 
-    const changeMethodOptions: ChangeMethodOption[] = [
-        {
-            key: CHANGE_METHOD_OLD_PASSWORD,
-            label: strings.changeMethodOldPasswordLabel,
-        },
-        {
-            key: CHANGE_METHOD_EMAIL_LINK,
-            label: strings.changeMethodEmailLinkLabel,
-        },
-    ];
+    const changeMethodOptions = useMemo<ChangeMethodOption[]>(
+        () => ([
+            {
+                key: CHANGE_METHOD_OLD_PASSWORD,
+                label: strings.changeMethodOldPasswordLabel,
+            },
+            {
+                key: CHANGE_METHOD_EMAIL_LINK,
+                label: strings.changeMethodEmailLinkLabel,
+            },
+        ]),
+        [strings],
+    );
 
     // NOTE: the recovery email is the way forward from here, so the password
     // change is abandoned along with the modal

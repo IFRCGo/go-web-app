@@ -1,6 +1,7 @@
 import {
     type Dispatch,
     type SetStateAction,
+    useCallback,
 } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
@@ -46,22 +47,28 @@ function CountryProvinceInput(props: Props) {
     const strings = useTranslation(i18n);
     const error = getErrorObject(errorFromProps);
 
-    const handleCountryChange = (newValue: number | undefined) => {
-        onChange({
-            ...value,
-            client_id: value?.client_id ?? randomString(),
-            country: newValue,
-            district: [],
-        }, index);
-    };
+    const handleCountryChange = useCallback(
+        (newValue: number | undefined) => {
+            onChange({
+                ...value,
+                client_id: value?.client_id ?? randomString(),
+                country: newValue,
+                district: [],
+            }, index);
+        },
+        [onChange, value, index],
+    );
 
-    const handleDistrictChange = (newValue: number[] | undefined) => {
-        onChange({
-            ...value,
-            client_id: value?.client_id ?? randomString(),
-            district: newValue,
-        }, index);
-    };
+    const handleDistrictChange = useCallback(
+        (newValue: number[] | undefined) => {
+            onChange({
+                ...value,
+                client_id: value?.client_id ?? randomString(),
+                district: newValue,
+            }, index);
+        },
+        [onChange, value, index],
+    );
 
     return (
         <RemovableItem

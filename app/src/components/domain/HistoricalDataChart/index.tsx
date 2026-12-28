@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
     CycloneIcon,
     DroughtIcon,
@@ -156,29 +157,32 @@ function HistoricalDataChart(props: Props) {
         (option) => option.id,
     );
 
-    const filteredEvents = historicalDataResponse?.results?.map(
-        (event) => {
-            if (!isValidDisaster(event.dtype)) {
-                return undefined;
-            }
+    const filteredEvents = useMemo(
+        () => historicalDataResponse?.results?.map(
+            (event) => {
+                if (!isValidDisaster(event.dtype)) {
+                    return undefined;
+                }
 
-            if (isDefined(disasterFilter) && disasterFilter !== event.dtype.id) {
-                return undefined;
-            }
+                if (isDefined(disasterFilter) && disasterFilter !== event.dtype.id) {
+                    return undefined;
+                }
 
-            const numAffected = getNumAffected(event);
+                const numAffected = getNumAffected(event);
 
-            if (isNotDefined(numAffected)) {
-                return undefined;
-            }
+                if (isNotDefined(numAffected)) {
+                    return undefined;
+                }
 
-            return {
-                ...event,
-                dtype: event.dtype,
-                num_affected: numAffected,
-            };
-        },
-    ).filter(isDefined);
+                return {
+                    ...event,
+                    dtype: event.dtype,
+                    num_affected: numAffected,
+                };
+            },
+        ).filter(isDefined),
+        [historicalDataResponse, disasterFilter],
+    );
 
     const chartData = useTemporalChartData(
         filteredEvents,
