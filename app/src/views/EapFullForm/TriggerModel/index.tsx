@@ -140,7 +140,10 @@ function TriggerModel(props: Props) {
                             <Text variant="strong">
                                 {strings.triggerSectionCriteriaIntroduction1}
                             </Text>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.triggerSectionCriteriaComment11}
                                 </Description>
@@ -160,7 +163,10 @@ function TriggerModel(props: Props) {
                             <Text variant="strong">
                                 {strings.triggerSectionCriteriaIntroduction2}
                             </Text>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.triggerSectionCriteriaComment21}
                                 </Description>
@@ -171,7 +177,10 @@ function TriggerModel(props: Props) {
                             <Text variant="strong">
                                 {strings.triggerSectionCriteriaIntroduction3}
                             </Text>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.triggerSectionCriteriaComment31}
                                 </Description>
@@ -185,7 +194,10 @@ function TriggerModel(props: Props) {
                             <Text variant="strong">
                                 {strings.triggerSectionCriteriaIntroduction4}
                             </Text>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.triggerSectionCriteriaComment41}
                                 </Description>
@@ -202,7 +214,10 @@ function TriggerModel(props: Props) {
                             <Description>
                                 {strings.triggerSectionCriteriaComment5}
                             </Description>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.triggerSectionCriteriaIntroduction6}
                                 </Text>
@@ -214,7 +229,10 @@ function TriggerModel(props: Props) {
                                     </ol>
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.triggerSectionCriteriaComment61}
                                 </Description>
@@ -248,7 +266,10 @@ function TriggerModel(props: Props) {
                     heading={strings.triggerStatementTitle}
                     description={strings.triggerStatementDescription}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Text variant="strong">{strings.triggerExplanatoryNoteLabel}</Text>
                             <Description>{strings.triggerStatementExplanatoryNote}</Description>
                         </ListView>
@@ -314,11 +335,17 @@ function TriggerModel(props: Props) {
                     description={strings.forecastSelectionDescription}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.triggerExplanatoryNoteLabel}</Text>
                                 <Description>{strings.forecastExplanatoryNote}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.triggerRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -393,13 +420,19 @@ function TriggerModel(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.triggerExplanatoryNoteLabel}</Text>
                                 <Description>
                                     {strings.definitionJustificationExplanatoryNote}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.triggerRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -449,13 +482,19 @@ function TriggerModel(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.triggerExplanatoryNoteLabel}</Text>
                                 <Description>
                                     {strings.identificationInterventionExplanatoryNote}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.triggerRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>

@@ -142,7 +142,10 @@ function Button<const NAME>(props: Props<NAME>) {
                 {/* NOTE: a stretched target covers its whole item, so no tooltip
                 follows the pointer around it */}
                 {variant === 'icon' && !withStretchedTarget && (
-                    <TooltipLayout description={ariaLabel} withoutTriggerDescription />
+                    <TooltipLayout
+                        description={ariaLabel}
+                        withoutTriggerDescription
+                    />
                 )}
             </RawButton>
             {confirming && (

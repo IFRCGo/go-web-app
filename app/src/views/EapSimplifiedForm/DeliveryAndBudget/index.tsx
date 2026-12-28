@@ -102,7 +102,10 @@ function DeliveryAndBudget(props: Props) {
                     content={(
                         <ListView layout="block">
                             <Heading>{strings.nationalSocietySectionHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.deliverSectionCriteriaIntroduction1}
                                 </Text>
@@ -110,7 +113,10 @@ function DeliveryAndBudget(props: Props) {
                                 <Description>{strings.deliverSectionCriteriaComment12}</Description>
                             </ListView>
                             <Heading>{strings.budgetHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.deliverSectionCriteriaIntroduction2}
                                 </Text>
@@ -118,14 +124,20 @@ function DeliveryAndBudget(props: Props) {
                                 <Description>{strings.deliverSectionCriteriaComment22}</Description>
                                 <Description>{strings.deliverSectionCriteriaComment23}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.deliverSectionCriteriaIntroduction3}
                                 </Text>
                                 <Description>{strings.deliverSectionCriteriaComment3}</Description>
                             </ListView>
                             <Heading>{strings.coordinationSectionCriteriaHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.deliverSectionCriteriaIntroduction4}
                                 </Text>
@@ -164,7 +176,10 @@ function DeliveryAndBudget(props: Props) {
                             <Description>
                                 {strings.deliverInvolvedTooltipDescriptionOne}
                             </Description>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.deliverInvolvedTooltipDescriptionTwo}
                                 </Text>
@@ -209,7 +224,10 @@ function DeliveryAndBudget(props: Props) {
             <FormSection
                 heading={strings.budgetHeading}
                 info={(
-                    <ListView layout="block" spacing="xs">
+                    <ListView
+                        layout="block"
+                        spacing="xs"
+                    >
                         <Description>
                             {resolveToComponent(
                                 strings.deliverTotalBudgetTooltipDescription,
@@ -252,7 +270,10 @@ function DeliveryAndBudget(props: Props) {
                         formatOptions={{ suffix: ' CHF' }}
                         surface="contrast"
                     />
-                    <ListView layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
+                    <ListView
+                        layout="grid"
+                        layoutOptions={{ numPreferredColumns: 3 }}
+                    >
                         <NumberInput
                             name="readiness_budget"
                             label={strings.deliverReadinessLabel}

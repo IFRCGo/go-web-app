@@ -21,12 +21,24 @@ function noop() {}
 function forbiddenCombinations() {
     return (
         <>
-            {/* @ts-expect-error the nav look belongs to NavigationTabList */}
-            <Tabs value="a" onChange={noop} variant="nav"><span /></Tabs>
+            <Tabs
+                value="a"
+                onChange={noop}
+                // @ts-expect-error the nav look belongs to NavigationTabList
+                variant="nav"
+            >
+                <span />
+            </Tabs>
             {/* @ts-expect-error a navigation landmark needs a name */}
             <NavigationTabList><span /></NavigationTabList>
-            {/* @ts-expect-error the v2 style props are gone */}
-            <Tabs value="a" onChange={noop} styleVariant="pill"><span /></Tabs>
+            <Tabs
+                value="a"
+                onChange={noop}
+                // @ts-expect-error the v2 style props are gone
+                styleVariant="pill"
+            >
+                <span />
+            </Tabs>
         </>
     );
 }
@@ -37,7 +49,10 @@ test('the forbidden combinations are compile errors', () => {
 
 test('the active tab controls its labelled panel; others are skipped by Tab', () => {
     const html = renderToStaticMarkup(
-        <Tabs value="b" onChange={noop}>
+        <Tabs
+            value="b"
+            onChange={noop}
+        >
             <TabList>
                 <Tab name="a">Overview</Tab>
                 <Tab name="b">Details</Tab>
@@ -59,7 +74,12 @@ test('the active tab controls its labelled panel; others are skipped by Tab', ()
 test('navigation tabs are links; the current page is marked', () => {
     const html = renderToStaticMarkup(
         <NavigationTabList ariaLabel="Emergency sections">
-            <NavigationTab href="/e/1/details/" active>Details</NavigationTab>
+            <NavigationTab
+                href="/e/1/details/"
+                active
+            >
+                Details
+            </NavigationTab>
             <NavigationTab href="/e/1/reports/">Reports</NavigationTab>
         </NavigationTabList>,
     );
@@ -70,9 +90,22 @@ test('navigation tabs are links; the current page is marked', () => {
 
 test('a completed navigation step is marked as done, only in a step list', () => {
     const html = renderToStaticMarkup(
-        <NavigationTabList ariaLabel="Steps" variant="step">
-            <NavigationTab href="/1/" completed>Overview</NavigationTab>
-            <NavigationTab href="/2/" active>Assessment</NavigationTab>
+        <NavigationTabList
+            ariaLabel="Steps"
+            variant="step"
+        >
+            <NavigationTab
+                href="/1/"
+                completed
+            >
+                Overview
+            </NavigationTab>
+            <NavigationTab
+                href="/2/"
+                active
+            >
+                Assessment
+            </NavigationTab>
         </NavigationTabList>,
     );
     expect(html.match(new RegExp(tabStyles.completed, 'g'))).toHaveLength(2);
@@ -81,7 +114,12 @@ test('a completed navigation step is marked as done, only in a step list', () =>
 
     expect(renderToStaticMarkup(
         <NavigationTabList ariaLabel="Sections">
-            <NavigationTab href="/1/" completed>Overview</NavigationTab>
+            <NavigationTab
+                href="/1/"
+                completed
+            >
+                Overview
+            </NavigationTab>
         </NavigationTabList>,
     )).not.toContain(tabStyles.completed);
 });
@@ -101,7 +139,11 @@ test('breadcrumbs are a labelled list ending at the current page', () => {
 
 test('a view switch is still a tab list, with the quiet view look', () => {
     const html = renderToStaticMarkup(
-        <Tabs value="map" onChange={noop} variant="view">
+        <Tabs
+            value="map"
+            onChange={noop}
+            variant="view"
+        >
             <TabList>
                 <Tab name="map">Map view</Tab>
                 <Tab name="table">List view</Tab>

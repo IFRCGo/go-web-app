@@ -27,7 +27,12 @@ export const Inline: Story = {
     name: 'List view, inline',
     args: {
         layoutOptions: { wrap: true },
-        children: items.map((item) => <Tag key={item} label={item} />),
+        children: items.map((item) => (
+            <Tag
+                key={item}
+                label={item}
+            />
+        )),
     },
 };
 
@@ -54,7 +59,14 @@ export const RowWithActions: Story = {
     render: () => (
         <InlineView
             before={<Tag label="Draft" />}
-            after={<Button name="edit" onClick={fn()}>Edit</Button>}
+            after={(
+                <Button
+                    name="edit"
+                    onClick={fn()}
+                >
+                    Edit
+                </Button>
+            )}
         >
             <Text variant="strong">Nepal Floods 2026</Text>
         </InlineView>

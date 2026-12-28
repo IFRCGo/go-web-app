@@ -73,7 +73,10 @@ function StackedProgressBar<DATUM>(props: Props<DATUM>) {
                     })}
                 </div>
             )}
-            <div className={styles.track} aria-hidden>
+            <div
+                className={styles.track}
+                aria-hidden
+            >
                 {total > 0 && parts.map((part, index) => (
                     <div
                         // eslint-disable-next-line react/no-array-index-key
@@ -86,7 +89,10 @@ function StackedProgressBar<DATUM>(props: Props<DATUM>) {
                     />
                 ))}
             </div>
-            <ListLayout wrap spacing="sm">
+            <ListLayout
+                wrap
+                spacing="sm"
+            >
                 {parts.map((part, index) => (
                     <LegendItem
                         // eslint-disable-next-line react/no-array-index-key

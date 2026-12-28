@@ -145,7 +145,12 @@ function TooltipLayout(props: Props) {
 
     return (
         <>
-            {!hasParent && <span ref={anchorRef} className={styles.anchor} />}
+            {!hasParent && (
+                <span
+                    ref={anchorRef}
+                    className={styles.anchor}
+                />
+            )}
             {visible && (
                 <Portal>
                     <div
@@ -155,7 +160,10 @@ function TooltipLayout(props: Props) {
                         className={_cs(styles.tooltip, className)}
                     >
                         {heading && (
-                            <TextLayout as="div" fontWeight="semibold">
+                            <TextLayout
+                                as="div"
+                                fontWeight="semibold"
+                            >
                                 {heading}
                             </TextLayout>
                         )}

@@ -92,9 +92,22 @@ function MapWithPanelExample() {
                             heading={event.name}
                             headingSuffix={event.hazard}
                             description={(
-                                <ListView spacing="sm" layoutOptions={{ wrap: true }}>
-                                    <DataDisplay label="People exposed" valueType="number" format="compact" value={event.people} textSize="sm" />
-                                    <DataDisplay label="Countries" value={event.countries} textSize="sm" />
+                                <ListView
+                                    spacing="sm"
+                                    layoutOptions={{ wrap: true }}
+                                >
+                                    <DataDisplay
+                                        label="People exposed"
+                                        valueType="number"
+                                        format="compact"
+                                        value={event.people}
+                                        textSize="sm"
+                                    />
+                                    <DataDisplay
+                                        label="Countries"
+                                        value={event.countries}
+                                        textSize="sm"
+                                    />
                                 </ListView>
                             )}
                             open={event.id === openEventId}
@@ -102,8 +115,15 @@ function MapWithPanelExample() {
                             onBack={() => setOpenEventId(undefined)}
                         >
                             <DataDisplayList>
-                                <DataDisplay label="Source" value="GDACS" />
-                                <DataDisplay label="Forecast date" valueType="date" value="2026-08-02" />
+                                <DataDisplay
+                                    label="Source"
+                                    value="GDACS"
+                                />
+                                <DataDisplay
+                                    label="Forecast date"
+                                    valueType="date"
+                                    value="2026-08-02"
+                                />
                             </DataDisplayList>
                         </DrillDownItem>
                     ))}

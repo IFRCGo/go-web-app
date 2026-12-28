@@ -76,7 +76,10 @@ export const LongLabels: Story = {
     name: 'Bar chart, long labels',
     args: Default.args,
     render: () => (
-        <ListView layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
+        <ListView
+            layout="grid"
+            layoutOptions={{ numPreferredColumns: 3 }}
+        >
             <BarChart
                 ariaLabel="Learning by sector"
                 data={sectors}
@@ -131,7 +134,13 @@ export const ImageStory: Story = {
     name: 'Image',
     args: Default.args,
     render: () => (
-        <Image src="https://picsum.photos/640/320" alt="A sample photo" caption="A caption" size="md" expandable />
+        <Image
+            src="https://picsum.photos/640/320"
+            alt="A sample photo"
+            caption="A caption"
+            size="md"
+            expandable
+        />
     ),
 };
 
@@ -170,19 +179,38 @@ interface Season {
 
 const seasons: Season[] = [
     {
-        key: 'maize', label: 'Maize', months: [2, 3, 4, 5], group: 'Planting and growing', color: 'var(--go-ui-color-green)',
+        key: 'maize',
+        label: 'Maize',
+        months: [2, 3, 4, 5],
+        group: 'Planting and growing',
+        color: 'var(--go-ui-color-green)',
     },
     {
-        key: 'rice', label: 'Rice', months: [5, 6, 7, 8], group: 'Planting and growing', color: 'var(--go-ui-color-green)',
+        key: 'rice',
+        label: 'Rice',
+        months: [5, 6, 7, 8],
+        group: 'Planting and growing',
+        color: 'var(--go-ui-color-green)',
     },
     {
-        key: 'harvest', label: 'Wheat', months: [3, 4, 5], group: 'Harvest',
+        key: 'harvest',
+        label: 'Wheat',
+        months: [3, 4, 5],
+        group: 'Harvest',
     },
     {
-        key: 'cold', label: 'Cold season', months: [12, 1], group: 'Seasonal hazard', color: 'var(--go-ui-color-blue-20)',
+        key: 'cold',
+        label: 'Cold season',
+        months: [12, 1],
+        group: 'Seasonal hazard',
+        color: 'var(--go-ui-color-blue-20)',
     },
     {
-        key: 'monsoon', label: 'Monsoon season', months: [6, 7, 8, 9], group: 'Seasonal hazard', color: 'var(--go-ui-color-blue-20)',
+        key: 'monsoon',
+        label: 'Monsoon season',
+        months: [6, 7, 8, 9],
+        group: 'Seasonal hazard',
+        color: 'var(--go-ui-color-blue-20)',
     },
 ];
 

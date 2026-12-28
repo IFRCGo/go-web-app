@@ -65,7 +65,10 @@ function EapActivationProcess(props: Props) {
                     heading={strings.activationSectionHeading}
                     content={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.activationSectionCriteriaIntroduction1}
                                 </Text>
@@ -79,7 +82,10 @@ function EapActivationProcess(props: Props) {
                                     {strings.activationSectionCriteriaComment13}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.activationSectionCriteriaIntroduction2}
                                 </Text>
@@ -90,7 +96,10 @@ function EapActivationProcess(props: Props) {
                                     {strings.activationSectionCriteriaComment3}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.activationSectionCriteriaIntroduction3}
                                 </Text>
@@ -126,13 +135,19 @@ function EapActivationProcess(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.activationProcessExplanatoryLabel}</Text>
                                 <Description>
                                     {strings.activationImplementationExplanatoryNote}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.activationProcessRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -165,7 +180,10 @@ function EapActivationProcess(props: Props) {
                         fileIdToUrlMap={fileIdToUrlMap}
                         setFileIdToUrlMap={setFileIdToUrlMap}
                         description={(
-                            <Description variant="light" textSize="sm">
+                            <Description
+                                variant="light"
+                                textSize="sm"
+                            >
                                 {strings.activationFilesCountLabel}
                             </Description>
                         )}
@@ -184,13 +202,19 @@ function EapActivationProcess(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.activationProcessExplanatoryLabel}</Text>
                                 <Description>
                                     {strings.activationTriggerExplanatoryNote}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.activationProcessRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -222,7 +246,10 @@ function EapActivationProcess(props: Props) {
                         fileIdToUrlMap={fileIdToUrlMap}
                         setFileIdToUrlMap={setFileIdToUrlMap}
                         description={(
-                            <Description variant="light" textSize="sm">
+                            <Description
+                                variant="light"
+                                textSize="sm"
+                            >
                                 {strings.activationFilesCountLabel}
                             </Description>
                         )}
@@ -255,13 +282,19 @@ function EapActivationProcess(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.activationProcessExplanatoryLabel}</Text>
                                 <Description>
                                     {strings.activationSelectionExplanatoryNote}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.activationProcessRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -295,13 +328,19 @@ function EapActivationProcess(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.activationProcessExplanatoryLabel}</Text>
                                 <Description>
                                     {strings.activationStopMechanismExplanatoryNote}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.activationProcessRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>

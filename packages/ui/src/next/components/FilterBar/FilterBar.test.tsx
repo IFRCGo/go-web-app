@@ -11,8 +11,16 @@ function noop() {}
 
 test('filters applied by hand get Clear and Apply Filters, which wait for something to do', () => {
     const html = renderToStaticMarkup(
-        <FilterBar onClear={noop} onApply={noop}>
-            <TextInput name="q" label="Country" value={undefined} onChange={noop} />
+        <FilterBar
+            onClear={noop}
+            onApply={noop}
+        >
+            <TextInput
+                name="q"
+                label="Country"
+                value={undefined}
+                onChange={noop}
+            />
         </FilterBar>,
     );
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>.*Clear Filters/);
@@ -22,14 +30,27 @@ test('filters applied by hand get Clear and Apply Filters, which wait for someth
 test('filters applied as they change show Clear Filters only when something is set', () => {
     const unset = renderToStaticMarkup(
         <FilterBar onClear={noop}>
-            <TextInput name="q" label="Country" value={undefined} onChange={noop} />
+            <TextInput
+                name="q"
+                label="Country"
+                value={undefined}
+                onChange={noop}
+            />
         </FilterBar>,
     );
     expect(unset).not.toContain('Clear Filters');
     expect(unset).not.toContain('Apply Filters');
     const set = renderToStaticMarkup(
-        <FilterBar onClear={noop} filtered>
-            <TextInput name="q" label="Country" value="Nepal" onChange={noop} />
+        <FilterBar
+            onClear={noop}
+            filtered
+        >
+            <TextInput
+                name="q"
+                label="Country"
+                value="Nepal"
+                onChange={noop}
+            />
         </FilterBar>,
     );
     expect(set).toContain('Clear Filters');
@@ -37,8 +58,16 @@ test('filters applied as they change show Clear Filters only when something is s
 
 test('the bar is a search landmark whose inputs show their labels as placeholders', () => {
     const html = renderToStaticMarkup(
-        <FilterBar searchText="flood" onSearchTextChange={noop}>
-            <TextInput name="q" label="Country" value={undefined} onChange={noop} />
+        <FilterBar
+            searchText="flood"
+            onSearchTextChange={noop}
+        >
+            <TextInput
+                name="q"
+                label="Country"
+                value={undefined}
+                onChange={noop}
+            />
         </FilterBar>,
     );
     expect(html).toMatch(/^<search/);
@@ -55,7 +84,12 @@ test('selected filters are listed, each with its own remove button', () => {
                 { key: 'type', label: 'Cyclone', onRemove: noop },
             ]}
         >
-            <TextInput name="q" label="Country" value={undefined} onChange={noop} />
+            <TextInput
+                name="q"
+                label="Country"
+                value={undefined}
+                onChange={noop}
+            />
         </FilterBar>,
     );
     expect(html).toContain('Selected filters');

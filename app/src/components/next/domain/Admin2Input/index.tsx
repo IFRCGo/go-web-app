@@ -255,8 +255,14 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
     const hasValue = isDefined(value) && value.length > 0;
 
     return (
-        <ListView layout="block" spacing="sm">
-            <ListView spacing="sm" layoutOptions={{ wrap: true }}>
+        <ListView
+            layout="block"
+            spacing="sm"
+        >
+            <ListView
+                spacing="sm"
+                layoutOptions={{ wrap: true }}
+            >
                 {hasAdmin2 && !readOnly && (
                     <Button
                         name={undefined}
@@ -275,7 +281,10 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
                 )}
             </ListView>
             {hasValue && (
-                <ListView spacing="xs" layoutOptions={{ wrap: true }}>
+                <ListView
+                    spacing="xs"
+                    layoutOptions={{ wrap: true }}
+                >
                     {value.map((admin2Id) => (
                         <ChipLayout
                             key={admin2Id}

@@ -12,9 +12,16 @@ import Tag from '.';
 function forbiddenCombinations() {
     return (
         <>
-            <Tag label="Active" status="positive" variant="primary" />
-            {/* @ts-expect-error tones belong to the building block */}
-            <Tag label="Active" tone="neutral" />
+            <Tag
+                label="Active"
+                status="positive"
+                variant="primary"
+            />
+            <Tag
+                label="Active"
+                // @ts-expect-error tones belong to the building block
+                tone="neutral"
+            />
         </>
     );
 }
@@ -24,7 +31,13 @@ test('the forbidden combinations are compile errors', () => {
 });
 
 test('status sets the tone and the variant sets the fill', () => {
-    const html = renderToStaticMarkup(<Tag label="Late" status="warning" variant="secondary" />);
+    const html = renderToStaticMarkup(
+        <Tag
+            label="Late"
+            status="warning"
+            variant="secondary"
+        />,
+    );
     expect(html).toContain(chipStyles.toneWarning);
     expect(html).toContain(chipStyles.withBorder);
 });

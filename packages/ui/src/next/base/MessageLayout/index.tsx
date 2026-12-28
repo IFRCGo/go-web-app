@@ -57,7 +57,12 @@ function MessageLayout(props: Props) {
         >
             {(icon || pending) && (
                 <div className={styles.icon}>
-                    {pending ? <Spinner className={styles.spinner} decorative /> : icon}
+                    {pending ? (
+                        <Spinner
+                            className={styles.spinner}
+                            decorative
+                        />
+                    ) : icon}
                 </div>
             )}
             {/* NOTE: the colour goes through the text colour context, so links in it mute too */}

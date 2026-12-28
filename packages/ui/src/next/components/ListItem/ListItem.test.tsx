@@ -26,7 +26,12 @@ test('a list item ends its last row with a toggle for its details, which start h
 
 test('a list item without details has no toggle', () => {
     const html = renderToStaticMarkup(
-        <ListItem heading="Swiss Red Cross" footer="2022-03-01">c</ListItem>,
+        <ListItem
+            heading="Swiss Red Cross"
+            footer="2022-03-01"
+        >
+            c
+        </ListItem>,
     );
     expect(html).not.toContain('aria-expanded');
     expect(html).not.toContain('More');

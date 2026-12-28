@@ -111,7 +111,10 @@ function EnablingApproaches(props: Props) {
                     content={(
                         <ListView layout="block">
                             <Heading>{strings.eapEnablingSectionHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.enablingSectionCriteriaIntroduction1}
                                 </Text>
@@ -125,7 +128,10 @@ function EnablingApproaches(props: Props) {
                                     {strings.enablingSectionCriteriaComment13}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.enablingSectionCriteriaIntroduction2}
                                 </Text>
@@ -143,7 +149,10 @@ function EnablingApproaches(props: Props) {
                                 </Description>
                             </ListView>
                             <Heading>{strings.enablingMonitoringSectionCriteriaHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.enablingSectionCriteriaIntroduction3}
                                 </Text>

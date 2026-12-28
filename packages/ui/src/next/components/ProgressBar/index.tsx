@@ -80,7 +80,10 @@ function ProgressBar(props: Props) {
         />
     );
     const track = (
-        <div className={styles.track} aria-hidden>
+        <div
+            className={styles.track}
+            aria-hidden
+        >
             <div
                 className={styles.bar}
                 style={{ width: `${Math.min(Math.max(percentage, 0), 100)}%` }}

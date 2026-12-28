@@ -50,7 +50,10 @@ export function Component() {
 
     // FIXME: Add a wrapper around navigate
     return (
-        <Navigate to={`/emergencies/${emergencyId}`} replace />
+        <Navigate
+            to={`/emergencies/${emergencyId}`}
+            replace
+        />
     );
 }
 

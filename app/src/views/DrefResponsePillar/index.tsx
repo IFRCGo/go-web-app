@@ -184,7 +184,10 @@ export function Component() {
                     name="responseProcess"
                     question={strings.faqResponseProcessQuestion}
                 >
-                    <ListView layout="block" spacing="sm">
+                    <ListView
+                        layout="block"
+                        spacing="sm"
+                    >
                         <FaqHeading variant="section">
                             {strings.faqProcessPlanningHeading}
                         </FaqHeading>
@@ -209,13 +212,19 @@ export function Component() {
                         <p>{strings.faqProcessPlanningTiming}</p>
                         <p>{strings.faqProcessPlanningAdvance}</p>
                     </ListView>
-                    <ListView layout="block" spacing="sm">
+                    <ListView
+                        layout="block"
+                        spacing="sm"
+                    >
                         <FaqHeading variant="section">
                             {strings.faqProcessReviewHeading}
                         </FaqHeading>
                         <p>{strings.faqProcessReviewIntro}</p>
                         <ListView layout="block">
-                            <ListView layout="block" spacing="2xs">
+                            <ListView
+                                layout="block"
+                                spacing="2xs"
+                            >
                                 <FaqHeading variant="subsection">
                                     {strings.faqProcessReviewEligibilityHeading}
                                 </FaqHeading>
@@ -228,7 +237,10 @@ export function Component() {
                                 </ul>
                                 <p>{strings.faqProcessReviewEligibilityTiming}</p>
                             </ListView>
-                            <ListView layout="block" spacing="2xs">
+                            <ListView
+                                layout="block"
+                                spacing="2xs"
+                            >
                                 <FaqHeading variant="subsection">
                                     {strings.faqProcessReviewQualityHeading}
                                 </FaqHeading>
@@ -255,7 +267,10 @@ export function Component() {
                             <li>{strings.faqProcessReviewAgreement}</li>
                         </ul>
                     </ListView>
-                    <ListView layout="block" spacing="sm">
+                    <ListView
+                        layout="block"
+                        spacing="sm"
+                    >
                         <FaqHeading variant="section">
                             {strings.faqProcessImplementationHeading}
                         </FaqHeading>
@@ -277,7 +292,10 @@ export function Component() {
                     question={strings.faqAdvancePaymentQuestion}
                 >
                     <p>{strings.faqAdvancePaymentIntro}</p>
-                    <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+                    <ListView
+                        layout="grid"
+                        layoutOptions={{ numPreferredColumns: 2 }}
+                    >
                         <Card
                             heading={strings.faqAdvancePaymentWhenToUseTitle}
                             actions={(

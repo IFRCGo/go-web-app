@@ -22,7 +22,11 @@ function SurfaceProbe() {
 
 test('children read the section state', () => {
     const html = renderToStaticMarkup(
-        <ContainerLayout pending overlayPending filtered>
+        <ContainerLayout
+            pending
+            overlayPending
+            filtered
+        >
             <StateProbe />
         </ContainerLayout>,
     );
@@ -50,7 +54,10 @@ test('contrast surfaces alternate and dark surfaces pass down', () => {
 
 test('an empty section shows its message instead of its children', () => {
     const html = renderToStaticMarkup(
-        <ContainerLayout empty messages={{ empty: 'No field reports yet.' }}>
+        <ContainerLayout
+            empty
+            messages={{ empty: 'No field reports yet.' }}
+        >
             <span>table</span>
         </ContainerLayout>,
     );
@@ -60,7 +67,10 @@ test('an empty section shows its message instead of its children', () => {
 
 test('pending with overlay keeps the children visible', () => {
     const html = renderToStaticMarkup(
-        <ContainerLayout pending overlayPending>
+        <ContainerLayout
+            pending
+            overlayPending
+        >
             <span>table</span>
         </ContainerLayout>,
     );

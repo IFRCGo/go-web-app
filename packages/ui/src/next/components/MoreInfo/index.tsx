@@ -47,11 +47,17 @@ function MoreInfo(props: Props) {
         >
             <div className={styles.content}>
                 {heading && (
-                    <TextLayout as="div" fontWeight="semibold">
+                    <TextLayout
+                        as="div"
+                        fontWeight="semibold"
+                    >
                         {heading}
                     </TextLayout>
                 )}
-                <TextLayout as="div" textSize="sm">
+                <TextLayout
+                    as="div"
+                    textSize="sm"
+                >
                     {children}
                 </TextLayout>
             </div>

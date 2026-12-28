@@ -80,7 +80,10 @@ function KeyFigureCard(props: Props) {
 
     if (withLabelFirst) {
         const heading = (
-            <InlineLayout after={infoNode} contentAlignment="start">
+            <InlineLayout
+                after={infoNode}
+                contentAlignment="start"
+            >
                 {label}
             </InlineLayout>
         );
@@ -112,7 +115,10 @@ function KeyFigureCard(props: Props) {
     return (
         <Card className={_cs(styles.keyFigureCard, className)}>
             {icon && (
-                <InlineLayout after={infoNode} contentAlignment="start">
+                <InlineLayout
+                    after={infoNode}
+                    contentAlignment="start"
+                >
                     <span className={styles.icon}>{icon}</span>
                 </InlineLayout>
             )}

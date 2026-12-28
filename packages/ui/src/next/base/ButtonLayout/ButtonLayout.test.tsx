@@ -14,7 +14,13 @@ import styles from './styles.module.css';
 
 test('maps tone, fill, border and shape to their classes', () => {
     const html = renderToStaticMarkup(
-        <ButtonLayout tone="primary" fill="solid" withBorder shape="inline" withUnderline>
+        <ButtonLayout
+            tone="primary"
+            fill="solid"
+            withBorder
+            shape="inline"
+            withUnderline
+        >
             Create
         </ButtonLayout>,
     );
@@ -68,7 +74,14 @@ test('the icon shape has its own class and the spacing of text-like buttons', ()
 
 test('text flow lays an inline button out as running text; pills keep their row', () => {
     const flowing = renderToStaticMarkup(
-        <ButtonLayout shape="inline" withTextFlow before="<" after=">">Back</ButtonLayout>,
+        <ButtonLayout
+            shape="inline"
+            withTextFlow
+            before="<"
+            after=">"
+        >
+            Back
+        </ButtonLayout>,
     );
     expect(flowing).toContain(styles.withTextFlow);
     expect(flowing).not.toContain('<div');

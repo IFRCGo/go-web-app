@@ -79,7 +79,10 @@ function OperationsInput(props: Props) {
             heading={operationTitle ?? '--'}
             initiallyExpanded
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 3 }}
+            >
                 <NumberInput
                     name="people_targeted"
                     label={strings.selectionActionsPlannedOperationPeopleTargeted}

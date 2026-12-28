@@ -80,9 +80,16 @@ function ImminentDrefMap() {
         (iso3: string) => {
             const drefs = drefsByIso3[iso3] ?? [];
             return (
-                <ListView layout="block" spacing="sm">
+                <ListView
+                    layout="block"
+                    spacing="sm"
+                >
                     {drefs.map((dref) => (
-                        <ListView key={dref.id} layout="block" spacing="2xs">
+                        <ListView
+                            key={dref.id}
+                            layout="block"
+                            spacing="2xs"
+                        >
                             <Text variant="strong">{dref.title}</Text>
                             <DataDisplay
                                 label={strings.imminentMapStatus}

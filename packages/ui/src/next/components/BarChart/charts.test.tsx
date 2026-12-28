@@ -31,16 +31,35 @@ function valueSelector(row: Row) {
     return row.value;
 }
 
-/* eslint-disable max-len */
 function forbiddenCombinations() {
     return (
         <>
             {/* @ts-expect-error a chart needs a name */}
-            <BarChart data={rows} keySelector={idSelector} valueSelector={valueSelector} labelSelector={idSelector} />
+            <BarChart
+                data={rows}
+                keySelector={idSelector}
+                valueSelector={valueSelector}
+                labelSelector={idSelector}
+            />
             {/* @ts-expect-error a palette and a colour selector exclude each other */}
-            <PieChart ariaLabel="Share" data={rows} keySelector={idSelector} valueSelector={valueSelector} labelSelector={idSelector} colors={['red']} colorSelector={() => 'red'} />
-            {/* @ts-expect-error series colours come from a colour selector, not class names */}
-            <TimeSeriesChart ariaLabel="Trend" dataKeys={['a']} timePoints={[]} valueSelector={() => 1} classNameSelector={() => 'x'} xAxisFormatter={String} />
+            <PieChart
+                ariaLabel="Share"
+                data={rows}
+                keySelector={idSelector}
+                valueSelector={valueSelector}
+                labelSelector={idSelector}
+                colors={['red']}
+                colorSelector={() => 'red'}
+            />
+            <TimeSeriesChart
+                ariaLabel="Trend"
+                dataKeys={['a']}
+                timePoints={[]}
+                valueSelector={() => 1}
+                // @ts-expect-error series colours come from a colour selector, not class names
+                classNameSelector={() => 'x'}
+                xAxisFormatter={String}
+            />
             {/* @ts-expect-error an image needs alternative text */}
             <Image src="/a.png" />
             {/* @ts-expect-error an embedded page needs a title */}
@@ -48,8 +67,6 @@ function forbiddenCombinations() {
         </>
     );
 }
-
-/* eslint-enable max-len */
 
 test('the forbidden combinations are compile errors', () => {
     expect(forbiddenCombinations).toBeTypeOf('function');
@@ -121,9 +138,25 @@ test('a small pie fits beside a key figure', () => {
 });
 
 test('images load lazily; embeds are lazy and titled', () => {
-    expect(renderToStaticMarkup(<Image src="/a.png" alt="A map" />)).toContain('loading="lazy"');
-    expect(renderToStaticMarkup(<Image src="/a.png" alt="" size="xs" />))
+    expect(renderToStaticMarkup(
+        <Image
+            src="/a.png"
+            alt="A map"
+        />,
+    )).toContain('loading="lazy"');
+    expect(renderToStaticMarkup(
+        <Image
+            src="/a.png"
+            alt=""
+            size="xs"
+        />,
+    ))
         .toContain(imageStyles.thumbnailSize);
-    expect(renderToStaticMarkup(<Iframe src="https://example.org" title="Dashboard" />))
+    expect(renderToStaticMarkup(
+        <Iframe
+            src="https://example.org"
+            title="Dashboard"
+        />,
+    ))
         .toContain('title="Dashboard"');
 });

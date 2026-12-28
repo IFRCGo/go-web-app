@@ -524,7 +524,10 @@ export function Component() {
                     date: new Date(dref.date_of_approval),
                     label: (
                         <>
-                            <Text variant="brand" textSize="md">
+                            <Text
+                                variant="brand"
+                                textSize="md"
+                            >
                                 {strings.timelineImminentDrefStart}
                             </Text>
                             <TimelineDrefApplication
@@ -613,7 +616,10 @@ export function Component() {
                         key: `ea-operation-start-${latestAppeal.id}`,
                         date: new Date(latestAppeal.start_date),
                         label: (
-                            <Text variant="brand" textSize="md">
+                            <Text
+                                variant="brand"
+                                textSize="md"
+                            >
                                 {strings.timelineOperationStart}
                             </Text>
                         ),
@@ -647,7 +653,10 @@ export function Component() {
                         key: `ea-operation-end-${latestAppeal.id}`,
                         date: new Date(latestAppeal.end_date),
                         label: (
-                            <Text variant="brand" textSize="md">
+                            <Text
+                                variant="brand"
+                                textSize="md"
+                            >
                                 {strings.timelineOperationEnd}
                             </Text>
                         ),
@@ -698,7 +707,10 @@ export function Component() {
                         date: new Date(dref.date_of_approval),
                         label: (
                             <>
-                                <Text variant="brand" textSize="md">
+                                <Text
+                                    variant="brand"
+                                    textSize="md"
+                                >
                                     {strings.timelineOperationStart}
                                 </Text>
                                 <TimelineDrefApplication
@@ -803,7 +815,10 @@ export function Component() {
                         key: 'end-of-dref-operations',
                         date: new Date(endDate),
                         label: (
-                            <Text variant="brand" textSize="md">
+                            <Text
+                                variant="brand"
+                                textSize="md"
+                            >
                                 {strings.timelineOperationEnd}
                             </Text>
                         ),
@@ -1261,9 +1276,15 @@ export function Component() {
                                     withCompactHeading
                                     withoutHeaderBorder
                                 >
-                                    <ListView layout="block" spacing="3xs">
+                                    <ListView
+                                        layout="block"
+                                        spacing="3xs"
+                                    >
                                         <Description>{contact.title}</Description>
-                                        <Description textSize="sm" variant="light">
+                                        <Description
+                                            textSize="sm"
+                                            variant="light"
+                                        >
                                             {contact.ctype}
                                         </Description>
                                     </ListView>

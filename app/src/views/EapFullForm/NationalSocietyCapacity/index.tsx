@@ -63,14 +63,20 @@ function NationalSocietyCapacity(props: Props) {
                     heading={strings.capacitySectionHeading}
                     content={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.capacityCriteriaIntroduction11}
                                 </Text>
                                 <Description>{strings.capacityCriteriaComment1}</Description>
                                 <Description>{strings.capacityCriteriaComment2}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.capacityCriteriaIntroduction12}
                                 </Text>
@@ -125,11 +131,17 @@ function NationalSocietyCapacity(props: Props) {
                     description={strings.capacityFinancialDescription}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.capacityExplanatoryNoteLabel}</Text>
                                 <Description>{strings.capacityExplanatoryNote}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.capacityRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>

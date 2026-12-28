@@ -111,7 +111,10 @@ function Group<DATUM>(props: GroupProps<DATUM>) {
             aria-labelledby={labelId}
             style={{ '--num-rows': rows.length } as React.CSSProperties}
         >
-            <div id={labelId} className={styles.groupLabel}>
+            <div
+                id={labelId}
+                className={styles.groupLabel}
+            >
                 {label}
             </div>
             {Array.from({ length: NUM_MONTHS }, (_, index) => (
@@ -148,7 +151,12 @@ function Group<DATUM>(props: GroupProps<DATUM>) {
                                 ` – ${longMonthFormat.format(getMonthDate(bar.endMonth - 1))}`
                             )}
                         </span>
-                        {tooltip && <TooltipLayout heading={bar.label} description={tooltip} />}
+                        {tooltip && (
+                            <TooltipLayout
+                                heading={bar.label}
+                                description={tooltip}
+                            />
+                        )}
                     </div>
                 );
             }))}
@@ -208,7 +216,11 @@ function MonthRangeChart<DATUM>(props: Props<DATUM>) {
 
     return (
         <div className={_cs(styles.monthRangeChart, className)}>
-            <div className={styles.chart} role="group" aria-label={ariaLabel}>
+            <div
+                className={styles.chart}
+                role="group"
+                aria-label={ariaLabel}
+            >
                 {groups.map((group) => (
                     <Group
                         key={group.label}
@@ -219,7 +231,10 @@ function MonthRangeChart<DATUM>(props: Props<DATUM>) {
                         longMonthFormat={longMonthFormat}
                     />
                 ))}
-                <div className={styles.monthAxis} aria-hidden>
+                <div
+                    className={styles.monthAxis}
+                    aria-hidden
+                >
                     {Array.from({ length: NUM_MONTHS }, (_, index) => (
                         <div
                             key={index}

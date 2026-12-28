@@ -93,7 +93,10 @@ function ImageWithCaptionInput<const NAME extends string | number>(props: Props<
     );
 
     return (
-        <ListView layout="block" spacing="xs">
+        <ListView
+            layout="block"
+            spacing="xs"
+        >
             {getErrorString(errorFromProps) && (
                 <InputError>{getErrorString(errorFromProps)}</InputError>
             )}

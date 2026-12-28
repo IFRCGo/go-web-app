@@ -810,7 +810,10 @@ export function Component() {
                         status="negative"
                         heading={strings.formLoadErrorTitle}
                         description={(
-                            <ListView layout="block" spacing="sm">
+                            <ListView
+                                layout="block"
+                                spacing="sm"
+                            >
                                 {simplifiedEapResponseError?.value.messageForNotification}
                                 {strings.formLoadErrorHelpText}
                             </ListView>
@@ -874,7 +877,10 @@ export function Component() {
                         </TabPanel>
                         <InlineView
                             after={isEditable && simplifiedEapFormAccess && (
-                                <Button name={undefined} onClick={handleSave}>
+                                <Button
+                                    name={undefined}
+                                    onClick={handleSave}
+                                >
                                     {strings.saveButtonLabel}
                                 </Button>
                             )}

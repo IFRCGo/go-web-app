@@ -154,7 +154,11 @@ function MenuItem<const NAME>(props: Props<NAME>) {
 
     if (disabled || isFalsyString(href)) {
         return (
-            <span className={styles.menuItem} role="menuitem" aria-disabled>
+            <span
+                className={styles.menuItem}
+                role="menuitem"
+                aria-disabled
+            >
                 {content}
             </span>
         );
@@ -182,16 +186,22 @@ function MenuItem<const NAME>(props: Props<NAME>) {
 
     if (InternalLink && getHrefKind(href, getOrigin()) === 'internal') {
         return (
-            // eslint-disable-next-line react/jsx-props-no-spreading
-            <InternalLink {...linkProps} href={href}>
+            <InternalLink
+                // eslint-disable-next-line react/jsx-props-no-spreading
+                {...linkProps}
+                href={href}
+            >
                 {content}
             </InternalLink>
         );
     }
 
     return (
-        // eslint-disable-next-line react/jsx-props-no-spreading
-        <a {...linkProps} href={href}>
+        <a
+            // eslint-disable-next-line react/jsx-props-no-spreading
+            {...linkProps}
+            href={href}
+        >
             {content}
         </a>
     );

@@ -60,7 +60,10 @@ function Legend<ITEM>(props: Props<ITEM>) {
                     {label}
                 </TextLayout>
             )}
-            <ListLayout wrap spacing="sm">
+            <ListLayout
+                wrap
+                spacing="sm"
+            >
                 {items?.map((item) => (
                     <LegendItem
                         key={keySelector(item)}

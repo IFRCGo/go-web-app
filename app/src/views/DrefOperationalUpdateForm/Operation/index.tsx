@@ -506,7 +506,10 @@ function Operation(props: Props) {
                     description={(
                         <>
                             <p>{strings.drefFormRiskSecurityHasChildRiskCompletedDescription}</p>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Link
                                     href="https://www.ifrc.org/document/child-safeguarding-policy"
                                     variant="underline"

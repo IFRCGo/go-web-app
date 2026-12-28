@@ -44,24 +44,70 @@ function setValue(value: string, name: string) {
 /* eslint-disable react/jsx-props-no-spreading */
 function forbiddenCombinations() {
     const common = {
-        name: 'n', label: 'L', options, keySelector, labelSelector,
+        name: 'n',
+        label: 'L',
+        options,
+        keySelector,
+        labelSelector,
     } as const;
     return (
         <>
-            <RadioInput {...common} value="a" onChange={setValue} />
-            <RadioInput {...common} value="a" withDeselect onChange={noop} layout="grid" layoutOptions={{ numPreferredColumns: 2 }} />
+            <RadioInput
+                {...common}
+                value="a"
+                onChange={setValue}
+            />
+            <RadioInput
+                {...common}
+                value="a"
+                withDeselect
+                onChange={noop}
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            />
             {/* @ts-expect-error with deselection the handler must accept undefined */}
-            <RadioInput {...common} value="a" withDeselect onChange={setValue} />
-            {/* @ts-expect-error column options only apply to the grid layout */}
-            <RadioInput {...common} value="a" onChange={noop} layoutOptions={{ numPreferredColumns: 2 }} />
-            {/* @ts-expect-error custom renderers belong to app wrappers built from /base */}
-            <RadioInput {...common} value="a" onChange={noop} renderer={() => null} />
-            {/* @ts-expect-error a checklist holds an array of keys */}
-            <Checklist {...common} value="a" onChange={noop} />
-            {/* @ts-expect-error a single checkbox has no option look */}
-            <Checkbox name="c" label="Agree" value onChange={noop} variant="inline" />
-            {/* @ts-expect-error withAsterisk is now part of required */}
-            <BooleanInput name="b" label="Ok?" value onChange={noop} withAsterisk />
+            <RadioInput
+                {...common}
+                value="a"
+                withDeselect
+                onChange={setValue}
+            />
+            <RadioInput
+                {...common}
+                value="a"
+                onChange={noop}
+                // @ts-expect-error column options only apply to the grid layout
+                layoutOptions={{ numPreferredColumns: 2 }}
+            />
+            <RadioInput
+                {...common}
+                value="a"
+                onChange={noop}
+                // @ts-expect-error custom renderers belong to app wrappers built from /base
+                renderer={() => null}
+            />
+            <Checklist
+                {...common}
+                // @ts-expect-error a checklist holds an array of keys
+                value="a"
+                onChange={noop}
+            />
+            <Checkbox
+                name="c"
+                label="Agree"
+                value
+                onChange={noop}
+                // @ts-expect-error a single checkbox has no option look
+                variant="inline"
+            />
+            <BooleanInput
+                name="b"
+                label="Ok?"
+                value
+                onChange={noop}
+                // @ts-expect-error withAsterisk is now part of required
+                withAsterisk
+            />
         </>
     );
 }
@@ -94,7 +140,15 @@ test('a radio group is named by its label and shares one native name', () => {
 });
 
 test('a read-only checkbox stays focusable and says it is read-only', () => {
-    const html = renderToStaticMarkup(<Checkbox name="c" label="Agree" value readOnly onChange={noop} />);
+    const html = renderToStaticMarkup(
+        <Checkbox
+            name="c"
+            label="Agree"
+            value
+            readOnly
+            onChange={noop}
+        />,
+    );
     expect(html).toContain('aria-readonly="true"');
     expect(html).not.toContain('disabled=""');
 });
@@ -108,9 +162,23 @@ test('a label mixing text and a link stays one element, so it flows as one line'
         </>
     );
     const labelInOneSpan = /<span>I agree with the <a href="\/principles\/">principles<\/a><\/span>/;
-    expect(renderToStaticMarkup(<Checkbox name="c" label={label} value onChange={noop} />))
+    expect(renderToStaticMarkup(
+        <Checkbox
+            name="c"
+            label={label}
+            value
+            onChange={noop}
+        />,
+    ))
         .toMatch(labelInOneSpan);
-    expect(renderToStaticMarkup(<Switch name="s" label={label} value onChange={noop} />))
+    expect(renderToStaticMarkup(
+        <Switch
+            name="s"
+            label={label}
+            value
+            onChange={noop}
+        />,
+    ))
         .toMatch(labelInOneSpan);
     expect(renderToStaticMarkup(
         <RadioInput
@@ -126,7 +194,14 @@ test('a label mixing text and a link stays one element, so it flows as one line'
 });
 
 test('a switch is announced as a switch', () => {
-    expect(renderToStaticMarkup(<Switch name="s" label="Notify" value onChange={noop} />))
+    expect(renderToStaticMarkup(
+        <Switch
+            name="s"
+            label="Notify"
+            value
+            onChange={noop}
+        />,
+    ))
         .toContain('role="switch"');
 });
 
@@ -148,7 +223,14 @@ test('a checklist is a labelled group of checkboxes', () => {
 });
 
 test('yes and no come from the library strings', () => {
-    const html = renderToStaticMarkup(<BooleanInput name="b" label="Ok?" value={false} onChange={noop} />);
+    const html = renderToStaticMarkup(
+        <BooleanInput
+            name="b"
+            label="Ok?"
+            value={false}
+            onChange={noop}
+        />,
+    );
     expect(html).toContain('Yes');
     expect(html).toContain('No');
 });
@@ -171,10 +253,23 @@ test('the segment label sits outside the track', () => {
 
 test('a switch stands on a contrast background only when asked', () => {
     const withSurface = renderToStaticMarkup(
-        <Switch name="s" label="Storm track" value onChange={noop} surface="contrast" />,
+        <Switch
+            name="s"
+            label="Storm track"
+            value
+            onChange={noop}
+            surface="contrast"
+        />,
     );
     expect(withSurface).toContain(switchStyles.withSurface);
-    const plain = renderToStaticMarkup(<Switch name="s" label="Storm track" value onChange={noop} />);
+    const plain = renderToStaticMarkup(
+        <Switch
+            name="s"
+            label="Storm track"
+            value
+            onChange={noop}
+        />,
+    );
     expect(plain).not.toContain(switchStyles.withSurface);
 });
 

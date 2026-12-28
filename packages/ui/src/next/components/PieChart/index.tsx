@@ -146,7 +146,10 @@ function PieChart<DATUM>(props: Props<DATUM>) {
                             <TooltipLayout
                                 heading={segment.label}
                                 description={(
-                                    <RawDisplay valueType="number" value={segment.value} />
+                                    <RawDisplay
+                                        valueType="number"
+                                        value={segment.value}
+                                    />
                                 )}
                             />
                         </path>

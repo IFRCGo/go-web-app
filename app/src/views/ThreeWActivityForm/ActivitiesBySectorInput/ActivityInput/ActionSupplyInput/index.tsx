@@ -59,7 +59,10 @@ function ActionSupplyInput(props: Props) {
             removeLabel={strings.actionRemoveLabel}
             error={getErrorString(errorFromProps)}
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            >
                 <SelectInput
                     name="supply_action"
                     label={strings.actionSupplyLabel}

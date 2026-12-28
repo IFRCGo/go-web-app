@@ -113,14 +113,24 @@ export function LinkCell(props: ValueCellBase & {
         invalidText,
     } = props;
     if (!label) {
-        return <RawDisplay className={className} value={undefined} invalidText={invalidText} />;
+        return (
+            <RawDisplay
+                className={className}
+                value={undefined}
+                invalidText={invalidText}
+            />
+        );
     }
     // NOTE: a record without a page to open reads as plain text, not as a link
     if (!href) {
         return <span className={className}>{label}</span>;
     }
     return (
-        <Link className={className} href={href} variant="underline">
+        <Link
+            className={className}
+            href={href}
+            variant="underline"
+        >
             {label}
         </Link>
     );
@@ -137,9 +147,21 @@ export function TagCell(props: ValueCellBase & {
         invalidText,
     } = props;
     if (!label) {
-        return <RawDisplay className={className} value={undefined} invalidText={invalidText} />;
+        return (
+            <RawDisplay
+                className={className}
+                value={undefined}
+                invalidText={invalidText}
+            />
+        );
     }
-    return <Tag className={className} label={label} status={status} />;
+    return (
+        <Tag
+            className={className}
+            label={label}
+            status={status}
+        />
+    );
 }
 
 export function ActionCell(props: CellBase & {
@@ -148,7 +170,10 @@ export function ActionCell(props: CellBase & {
 }) {
     const { className, items, actions } = props;
     return (
-        <TableActions className={className} actions={actions}>
+        <TableActions
+            className={className}
+            actions={actions}
+        >
             {items}
         </TableActions>
     );
@@ -182,10 +207,16 @@ export function ExpandCell(props: CellBase & {
             aria-expanded={expanded}
             aria-label={label}
         >
-            <ButtonLayout shape="icon" disabled={disabled}>
+            <ButtonLayout
+                shape="icon"
+                disabled={disabled}
+            >
                 {expanded ? <ChevronUpLineIcon /> : <ChevronDownLineIcon />}
             </ButtonLayout>
-            <TooltipLayout description={label} withoutTriggerDescription />
+            <TooltipLayout
+                description={label}
+                withoutTriggerDescription
+            />
         </RawButton>
     );
 }

@@ -57,7 +57,12 @@ function EventDetails(props: Props) {
     } | null;
 
     if (pending) {
-        return <Message pending compact />;
+        return (
+            <Message
+                pending
+                compact
+            />
+        );
     }
 
     const populationValues = [

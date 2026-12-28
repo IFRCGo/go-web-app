@@ -35,11 +35,19 @@ type Story = StoryObj<typeof meta>;
 function TabsExample() {
     const [tab, setTab] = useState('details');
     return (
-        <Tabs value={tab} onChange={setTab}>
+        <Tabs
+            value={tab}
+            onChange={setTab}
+        >
             <TabList>
                 <Tab name="details">Details</Tab>
                 <Tab name="map">Map</Tab>
-                <Tab name="documents" errored>Documents</Tab>
+                <Tab
+                    name="documents"
+                    errored
+                >
+                    Documents
+                </Tab>
             </TabList>
             <TabPanel name="details"><Text>Details panel</Text></TabPanel>
             <TabPanel name="map"><Text>Map panel</Text></TabPanel>
@@ -56,11 +64,30 @@ export const Default: Story = {
 function StepsExample() {
     const [step, setStep] = useState('two');
     return (
-        <Tabs value={step} onChange={setStep} variant="step">
+        <Tabs
+            value={step}
+            onChange={setStep}
+            variant="step"
+        >
             <TabList>
-                <Tab name="one" step={1}>Overview</Tab>
-                <Tab name="two" step={2}>Operation</Tab>
-                <Tab name="three" step={3}>Submission</Tab>
+                <Tab
+                    name="one"
+                    step={1}
+                >
+                    Overview
+                </Tab>
+                <Tab
+                    name="two"
+                    step={2}
+                >
+                    Operation
+                </Tab>
+                <Tab
+                    name="three"
+                    step={3}
+                >
+                    Submission
+                </Tab>
             </TabList>
         </Tabs>
     );
@@ -74,9 +101,22 @@ export const Steps: Story = {
 export const NavigationSteps: Story = {
     name: 'Navigation steps',
     render: () => (
-        <NavigationTabList ariaLabel="Process steps" variant="step">
-            <NavigationTab href="/overview/" completed>Overview</NavigationTab>
-            <NavigationTab href="/assessment/" active>Assessment</NavigationTab>
+        <NavigationTabList
+            ariaLabel="Process steps"
+            variant="step"
+        >
+            <NavigationTab
+                href="/overview/"
+                completed
+            >
+                Overview
+            </NavigationTab>
+            <NavigationTab
+                href="/assessment/"
+                active
+            >
+                Assessment
+            </NavigationTab>
             <NavigationTab href={undefined}>Prioritization</NavigationTab>
         </NavigationTabList>
     ),
@@ -92,7 +132,12 @@ export const PageNavigation: Story = {
                 Nepal Floods
             </Breadcrumbs>
             <NavigationTabList ariaLabel="Emergency sections">
-                <NavigationTab href="/details/" active>Details</NavigationTab>
+                <NavigationTab
+                    href="/details/"
+                    active
+                >
+                    Details
+                </NavigationTab>
                 <NavigationTab href="/reports/">Reports</NavigationTab>
             </NavigationTabList>
         </ListView>

@@ -50,11 +50,17 @@ function IndicatorInput(props: Props) {
     );
 
     return (
-        <ListView layout="block" spacing="sm">
+        <ListView
+            layout="block"
+            spacing="sm"
+        >
             {isDefined(rowError) && (
                 <Description status="negative">{rowError}</Description>
             )}
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 3 }}
+            >
                 <TextInput
                     name="title"
                     label={strings.drefFormIndicatorTitleLabel}

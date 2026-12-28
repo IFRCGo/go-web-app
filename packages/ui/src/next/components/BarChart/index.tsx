@@ -61,7 +61,10 @@ function BarChart<DATUM>(props: Props<DATUM>) {
             const value = valueSelector(datum);
             return isDefined(value)
                 ? {
-                    key: keySelector(datum), value, label: labelSelector(datum), datum,
+                    key: keySelector(datum),
+                    value,
+                    label: labelSelector(datum),
+                    datum,
                 }
                 : undefined;
         })
@@ -75,12 +78,24 @@ function BarChart<DATUM>(props: Props<DATUM>) {
     const fullValue = maxValue === 0 ? 1 : maxValue;
 
     return (
-        <div className={_cs(styles.barChart, className)} role="group" aria-label={ariaLabel}>
+        <div
+            className={_cs(styles.barChart, className)}
+            role="group"
+            aria-label={ariaLabel}
+        >
             {rows.map((row) => {
                 const tooltip = tooltipSelector?.(row.datum);
                 return (
-                    <div key={row.key} className={styles.row}>
-                        {tooltip && <TooltipLayout heading={row.label} description={tooltip} />}
+                    <div
+                        key={row.key}
+                        className={styles.row}
+                    >
+                        {tooltip && (
+                            <TooltipLayout
+                                heading={row.label}
+                                description={tooltip}
+                            />
+                        )}
                         <div
                             className={styles.label}
                             // NOTE: the label keeps to one line; its full text shows on hover
@@ -88,7 +103,10 @@ function BarChart<DATUM>(props: Props<DATUM>) {
                         >
                             {row.label}
                         </div>
-                        <div className={styles.barArea} aria-hidden>
+                        <div
+                            className={styles.barArea}
+                            aria-hidden
+                        >
                             <div className={styles.track}>
                                 <div
                                     className={styles.bar}

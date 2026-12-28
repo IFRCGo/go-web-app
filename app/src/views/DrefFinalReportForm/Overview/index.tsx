@@ -217,7 +217,10 @@ function Overview(props: Props) {
                     )}
                 >
                     {drefUsers.length > 0 ? (
-                        <ListView spacing="sm" layoutOptions={{ wrap: true }}>
+                        <ListView
+                            spacing="sm"
+                            layoutOptions={{ wrap: true }}
+                        >
                             {drefUsers.map((user) => (
                                 <Tag
                                     key={user.id}

@@ -71,7 +71,10 @@ function ActivitiesInput(props: Props) {
             removeLabel={strings.drefFormProposedActionRemoveSector}
             error={getErrorString(errorFromProps)}
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            >
                 <SelectInput
                     name="sector"
                     label={strings.drefFormProposedActionSector}

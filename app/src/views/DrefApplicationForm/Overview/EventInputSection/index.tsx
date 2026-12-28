@@ -281,7 +281,10 @@ function CopyEventSection(props: Props) {
                 />
             </InlineView>
             {isDefined(eventValue) && isNotDefined(latestFieldReportId) && (
-                <Description variant="light" textSize="sm">
+                <Description
+                    variant="light"
+                    textSize="sm"
+                >
                     {strings.noEventDetailsWarningMessage}
                 </Description>
             )}

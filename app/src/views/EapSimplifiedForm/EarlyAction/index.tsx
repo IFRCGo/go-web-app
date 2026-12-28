@@ -140,7 +140,10 @@ function EarlyAction(props: Props) {
                     content={(
                         <ListView layout="block">
                             <Heading>{strings.triggerModelSectionHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.earlySectionCriteriaIntroduction1}
                                 </Text>
@@ -151,7 +154,10 @@ function EarlyAction(props: Props) {
                                 <Description>{strings.earlySectionCriteriaComment15}</Description>
                             </ListView>
                             <Heading>{strings.eapActivationSectionCriteriaHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.earlySectionCriteriaIntroduction2}
                                 </Text>
@@ -159,7 +165,10 @@ function EarlyAction(props: Props) {
                                 <Description>{strings.earlySectionCriteriaComment22}</Description>
                                 <Description>{strings.earlySectionCriteriaComment23}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.earlySectionCriteriaIntroduction3}
                                 </Text>
@@ -180,7 +189,10 @@ function EarlyAction(props: Props) {
                     heading={strings.intervention}
                     description={strings.interventionDescription}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Description>{strings.interventionTooltipDescription}</Description>
                             <Description>
                                 <ul>
@@ -270,7 +282,10 @@ function EarlyAction(props: Props) {
                     info={(
                         <ListView layout="block">
                             <Description>{strings.actionOperationTooltip}</Description>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.actionCriteria}</Text>
                                 <Description>{strings.actionCriteriaTooltip}</Description>
                             </ListView>
@@ -303,7 +318,10 @@ function EarlyAction(props: Props) {
                             <Description>
                                 {strings.actionsStatementTooltipDescriptionOne}
                             </Description>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.actionsStatementTooltipDescriptionTwo}
                                 </Text>
@@ -319,7 +337,10 @@ function EarlyAction(props: Props) {
                                     </ul>
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.actionsStatementTooltipDescriptionFour}
                                 </Text>
@@ -410,7 +431,10 @@ function EarlyAction(props: Props) {
                     info={(
                         <ListView layout="block">
                             <Description>{strings.justificationTooltipDescriptionOne}</Description>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.justificationTooltipDescriptionTwo}
                                 </Text>

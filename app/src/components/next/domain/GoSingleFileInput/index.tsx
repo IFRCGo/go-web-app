@@ -153,8 +153,14 @@ function GoSingleFileInput<const NAME>(props: Props<NAME>) {
     const selectedFileUrl = isDefined(value) ? fileIdToUrlMap[value] : undefined;
 
     return (
-        <ListView layout="block" spacing="sm">
-            <ListView spacing="sm" layoutOptions={{ wrap: true }}>
+        <ListView
+            layout="block"
+            spacing="sm"
+        >
+            <ListView
+                spacing="sm"
+                layoutOptions={{ wrap: true }}
+            >
                 {!readOnly && (
                     <FileInputButton
                         name={name}

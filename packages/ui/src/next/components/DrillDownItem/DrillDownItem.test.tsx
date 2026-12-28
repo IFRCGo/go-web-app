@@ -54,12 +54,25 @@ test('open, an item shows its heading with a way back, then its details', () => 
 
 test('in the list, a short qualifier follows the heading and keeps out of the open item', () => {
     const listed = renderToStaticMarkup(
-        <DrillDownItem name={1} heading="Russia" headingSuffix="Earthquake" onOpen={noop} onBack={noop} />,
+        <DrillDownItem
+            name={1}
+            heading="Russia"
+            headingSuffix="Earthquake"
+            onOpen={noop}
+            onBack={noop}
+        />,
     );
     expect(listed).toContain(styles.headingWithSuffix);
     expect(listed.indexOf('Russia')).toBeLessThan(listed.indexOf('Earthquake'));
     const open = renderToStaticMarkup(
-        <DrillDownItem name={1} heading="Russia" headingSuffix="Earthquake" open onOpen={noop} onBack={noop} />,
+        <DrillDownItem
+            name={1}
+            heading="Russia"
+            headingSuffix="Earthquake"
+            open
+            onOpen={noop}
+            onBack={noop}
+        />,
     );
     expect(open).not.toContain('Earthquake');
 });

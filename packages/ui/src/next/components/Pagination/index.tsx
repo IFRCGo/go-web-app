@@ -49,7 +49,10 @@ function Pagination(props: Props) {
     }
 
     return (
-        <nav className={_cs(styles.pagination, className)} aria-label={strings.paginationLabel}>
+        <nav
+            className={_cs(styles.pagination, className)}
+            aria-label={strings.paginationLabel}
+        >
             <RawButton
                 className={styles.pageButton}
                 name={activePage - 1}
@@ -62,7 +65,11 @@ function Pagination(props: Props) {
             {getPageItems(activePage, numPages).map((item) => {
                 if (item.type === 'gap') {
                     return (
-                        <span key={item.key} className={styles.pageButton} aria-hidden>
+                        <span
+                            key={item.key}
+                            className={styles.pageButton}
+                            aria-hidden
+                        >
                             …
                         </span>
                     );

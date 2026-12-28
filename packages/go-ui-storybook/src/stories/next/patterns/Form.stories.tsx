@@ -76,16 +76,36 @@ function FormExample(props: { readOnly?: boolean; withError?: boolean }) {
     const nextStep = steps[stepIndex + 1];
 
     return (
-        <Tabs value={step} onChange={setStep} variant="step">
+        <Tabs
+            value={step}
+            onChange={setStep}
+            variant="step"
+        >
             <Page
                 heading="DREF Application"
                 variant="form"
                 readOnly={readOnly}
                 headerTabs={(
                     <TabList>
-                        <Tab name="overview" step={1} errored={withError}>Overview</Tab>
-                        <Tab name="operation" step={2}>Operation</Tab>
-                        <Tab name="contacts" step={3}>Contacts</Tab>
+                        <Tab
+                            name="overview"
+                            step={1}
+                            errored={withError}
+                        >
+                            Overview
+                        </Tab>
+                        <Tab
+                            name="operation"
+                            step={2}
+                        >
+                            Operation
+                        </Tab>
+                        <Tab
+                            name="contacts"
+                            step={3}
+                        >
+                            Contacts
+                        </Tab>
                     </TabList>
                 )}
             >
@@ -98,9 +118,21 @@ function FormExample(props: { readOnly?: boolean; withError?: boolean }) {
                     />
                 )}
                 <TabPanel name="overview">
-                    <FormSection heading="Overview" description="What happened and who responds.">
-                        <FieldGroup heading="Operation" layoutOptions={{ numPreferredColumns: 2 }}>
-                            <TextInput name="title" label="Title" value={value.title} onChange={setField} required />
+                    <FormSection
+                        heading="Overview"
+                        description="What happened and who responds."
+                    >
+                        <FieldGroup
+                            heading="Operation"
+                            layoutOptions={{ numPreferredColumns: 2 }}
+                        >
+                            <TextInput
+                                name="title"
+                                label="Title"
+                                value={value.title}
+                                onChange={setField}
+                                required
+                            />
                             <SelectInput
                                 name="type"
                                 label="Type of DREF"
@@ -110,7 +142,12 @@ function FormExample(props: { readOnly?: boolean; withError?: boolean }) {
                                 value={value.type}
                                 onChange={setField}
                             />
-                            <DateInput name="startDate" label="Start date" value={value.startDate} onChange={setField} />
+                            <DateInput
+                                name="startDate"
+                                label="Start date"
+                                value={value.startDate}
+                                onChange={setField}
+                            />
                             <NumberInput
                                 name="people"
                                 label="People targeted"
@@ -120,17 +157,38 @@ function FormExample(props: { readOnly?: boolean; withError?: boolean }) {
                             />
                         </FieldGroup>
                         <FieldGroup withFullWidth>
-                            <TextArea name="summary" label="Summary" value={value.summary} onChange={setField} />
+                            <TextArea
+                                name="summary"
+                                label="Summary"
+                                value={value.summary}
+                                onChange={setField}
+                            />
                         </FieldGroup>
                     </FormSection>
                 </TabPanel>
                 <TabPanel name="operation">
                     <FormSection heading="Operation">
-                        <FieldGroup heading="Needs" description="What the people affected need most.">
-                            <TextArea name="needs" label="Needs identified" value={value.needs} onChange={setField} />
+                        <FieldGroup
+                            heading="Needs"
+                            description="What the people affected need most."
+                        >
+                            <TextArea
+                                name="needs"
+                                label="Needs identified"
+                                value={value.needs}
+                                onChange={setField}
+                            />
                         </FieldGroup>
-                        <FieldGroup heading="Budget" layoutOptions={{ numPreferredColumns: 2 }}>
-                            <NumberInput name="budget" label="Requested amount (CHF)" value={value.budget} onChange={setField} />
+                        <FieldGroup
+                            heading="Budget"
+                            layoutOptions={{ numPreferredColumns: 2 }}
+                        >
+                            <NumberInput
+                                name="budget"
+                                label="Requested amount (CHF)"
+                                value={value.budget}
+                                onChange={setField}
+                            />
                         </FieldGroup>
                     </FormSection>
                 </TabPanel>
@@ -141,20 +199,47 @@ function FormExample(props: { readOnly?: boolean; withError?: boolean }) {
                             description="Who to contact about the operation."
                             layoutOptions={{ numPreferredColumns: 2 }}
                         >
-                            <TextInput name="contactName" label="Name" value={value.contactName} onChange={setField} />
-                            <TextInput name="contactEmail" label="Email" type="email" value={value.contactEmail} onChange={setField} />
+                            <TextInput
+                                name="contactName"
+                                label="Name"
+                                value={value.contactName}
+                                onChange={setField}
+                            />
+                            <TextInput
+                                name="contactEmail"
+                                label="Email"
+                                type="email"
+                                value={value.contactEmail}
+                                onChange={setField}
+                            />
                         </FieldGroup>
                     </FormSection>
                 </TabPanel>
                 {/* NOTE: the steps' way through the form; the last one submits */}
                 <ListView layoutOptions={{ align: 'center' }}>
-                    <Button name={previousStep ?? step} onClick={setStep} disabled={!previousStep}>
+                    <Button
+                        name={previousStep ?? step}
+                        onClick={setStep}
+                        disabled={!previousStep}
+                    >
                         Back
                     </Button>
                     {nextStep ? (
-                        <Button name={nextStep} onClick={setStep}>Continue</Button>
+                        <Button
+                            name={nextStep}
+                            onClick={setStep}
+                        >
+                            Continue
+                        </Button>
                     ) : (
-                        <Button name="submit" variant="primary" onClick={fn()} disabled={readOnly}>Submit</Button>
+                        <Button
+                            name="submit"
+                            variant="primary"
+                            onClick={fn()}
+                            disabled={readOnly}
+                        >
+                            Submit
+                        </Button>
                     )}
                 </ListView>
             </Page>

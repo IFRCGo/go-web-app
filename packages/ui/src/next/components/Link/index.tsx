@@ -33,7 +33,10 @@ type LinkLook = Pick<ButtonLayoutProps, 'tone' | 'fill' | 'withBorder' | 'shape'
 const variantToLook: Record<LinkVariant, LinkLook> = {
     text: { tone: 'neutral', fill: 'none', shape: 'inline' },
     underline: {
-        tone: 'neutral', fill: 'none', shape: 'inline', withUnderline: true,
+        tone: 'neutral',
+        fill: 'none',
+        shape: 'inline',
+        withUnderline: true,
     },
     primary: { tone: 'primary', fill: 'solid' },
     secondary: { tone: 'primary', fill: 'none', withBorder: true },
@@ -164,7 +167,10 @@ function Link(props: Props) {
                 {children}
             </ButtonLayout>
             {iconOnly && (
-                <TooltipLayout description={ariaLabel} withoutTriggerDescription />
+                <TooltipLayout
+                    description={ariaLabel}
+                    withoutTriggerDescription
+                />
             )}
         </>
     );

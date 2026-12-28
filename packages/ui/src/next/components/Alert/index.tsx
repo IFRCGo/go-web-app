@@ -102,7 +102,10 @@ function Alert<const NAME>(props: Props<NAME>) {
             spacing="sm"
             icon={<span className={styles.icon}>{statusToIcon[status]}</span>}
             heading={heading && (
-                <TextLayout as="div" fontWeight="semibold">
+                <TextLayout
+                    as="div"
+                    fontWeight="semibold"
+                >
                     {heading}
                 </TextLayout>
             )}

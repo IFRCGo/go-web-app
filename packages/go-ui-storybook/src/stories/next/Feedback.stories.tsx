@@ -39,8 +39,21 @@ export const Toasts: Story = {
     name: 'Alert toasts',
     render: () => (
         <ListView layout="block">
-            <Alert name="a" variant="toast" status="positive" heading="Report saved" onClose={fn()} />
-            <Alert name="b" variant="toast" status="negative" heading="Upload failed" debugMessage="500" onClose={fn()} />
+            <Alert
+                name="a"
+                variant="toast"
+                status="positive"
+                heading="Report saved"
+                onClose={fn()}
+            />
+            <Alert
+                name="b"
+                variant="toast"
+                status="negative"
+                heading="Upload failed"
+                debugMessage="500"
+                onClose={fn()}
+            />
         </ListView>
     ),
 };
@@ -59,7 +72,19 @@ export const Messages: Story = {
     name: 'Message and block loading',
     render: () => (
         <ListView layout="block">
-            <Message heading="No field reports yet" description="Reports appear here once submitted." icon={<AnalysisIcon />} actions={<Button name="c" onClick={fn()}>Create report</Button>} />
+            <Message
+                heading="No field reports yet"
+                description="Reports appear here once submitted."
+                icon={<AnalysisIcon />}
+                actions={(
+                    <Button
+                        name="c"
+                        onClick={fn()}
+                    >
+                        Create report
+                    </Button>
+                )}
+            />
             <BlockLoading message="Loading the map" />
         </ListView>
     ),
@@ -69,7 +94,12 @@ export const Progress: Story = {
     name: 'Progress bars',
     render: () => (
         <ListView layout="block">
-            <ProgressBar heading="Funding coverage" value={30} totalValue={45} withPercentage />
+            <ProgressBar
+                heading="Funding coverage"
+                value={30}
+                totalValue={45}
+                withPercentage
+            />
             <StackedProgressBar
                 data={[{ label: 'Health', value: 400, color: '#c02c2c' }, { label: 'Shelter', value: 250, color: '#011e41' }]}
                 valueSelector={(datum) => datum.value}

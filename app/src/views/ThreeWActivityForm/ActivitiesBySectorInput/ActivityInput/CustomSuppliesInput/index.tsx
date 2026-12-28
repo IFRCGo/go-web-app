@@ -50,7 +50,10 @@ function CustomSupplyInput(props: Props) {
             removeLabel={strings.removeCustomSupplyLabel}
             error={getErrorString(errorFromProps)}
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            >
                 <TextInput
                     name="supply_label"
                     label={strings.supplyLabel}

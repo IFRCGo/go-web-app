@@ -37,7 +37,10 @@ test('sources and the update date carry their labels', () => {
 
 test('the page back link has the back arrow', () => {
     const html = renderToStaticMarkup(
-        <Page heading="Report" backLink={{ href: '/reports/', label: 'All reports' }} />,
+        <Page
+            heading="Report"
+            backLink={{ href: '/reports/', label: 'All reports' }}
+        />,
     );
     expect(html).toContain('href="/reports/"');
     expect(html).toContain('All reports');

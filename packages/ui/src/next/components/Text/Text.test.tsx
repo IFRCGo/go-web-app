@@ -14,7 +14,13 @@ import Text from '.';
 function forbiddenCombinations() {
     return (
         <>
-            <Text variant="brand" status="negative" textSize="sm">t</Text>
+            <Text
+                variant="brand"
+                status="negative"
+                textSize="sm"
+            >
+                t
+            </Text>
             {/* @ts-expect-error colours are set by variant or status */}
             <Text textColor="light">t</Text>
             {/* @ts-expect-error withLightText is now a variant */}
@@ -35,7 +41,14 @@ test('variants map onto colour and weight specs', () => {
 });
 
 test('status replaces the colour but keeps the weight', () => {
-    const html = renderToStaticMarkup(<Text variant="strong" status="negative">t</Text>);
+    const html = renderToStaticMarkup(
+        <Text
+            variant="strong"
+            status="negative"
+        >
+            t
+        </Text>,
+    );
     expect(html).toContain(specs.textColorNegative);
     expect(html).toContain(specs.fontWeightSemibold);
 });

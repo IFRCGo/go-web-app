@@ -77,7 +77,10 @@ function ApproachesInput(props: Props) {
             heading={approachTitle ?? '--'}
             initiallyExpanded
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 3 }}
+            >
                 <NumberInput
                     name="budget_per_approach"
                     label={strings.approachBudget}

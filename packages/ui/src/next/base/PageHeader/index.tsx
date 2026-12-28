@@ -71,7 +71,10 @@ function PageHeader(props: Props) {
                     <InlineLayout
                         wrapBreakpoint="lg"
                         after={actions && (
-                            <ListLayout wrap spacing="sm">
+                            <ListLayout
+                                wrap
+                                spacing="sm"
+                            >
                                 {actions}
                             </ListLayout>
                         )}
@@ -81,7 +84,10 @@ function PageHeader(props: Props) {
                 )}
                 {(overline || heading || description) && (
                     <hgroup className={styles.headingGroup}>
-                        <ListLayout layout="block" align="center">
+                        <ListLayout
+                            layout="block"
+                            align="center"
+                        >
                             {overline && (
                                 <TextLayout
                                     as="p"

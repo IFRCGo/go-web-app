@@ -113,7 +113,10 @@ function FormSection(props: Props) {
                 footerActions={footerActions}
             >
                 {formState.disabled ? (
-                    <fieldset className={styles.fieldset} disabled>
+                    <fieldset
+                        className={styles.fieldset}
+                        disabled
+                    >
                         {content}
                     </fieldset>
                 ) : content}

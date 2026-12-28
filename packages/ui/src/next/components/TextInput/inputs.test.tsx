@@ -21,28 +21,103 @@ function noop() {}
 function forbiddenCombinations() {
     return (
         <>
-            <TextInput name="a" label="Title" value="" onChange={noop} />
-            <TextInput name="a" ariaLabel="Title" value="" onChange={noop} />
-            <TextInput name="a" label="Title" value="" onChange={noop} withDiffView prevValue={undefined} />
-            <TextInput name="a" label="Title" value="" onChange={noop} withDiffView={false} prevValue="old" />
+            <TextInput
+                name="a"
+                label="Title"
+                value=""
+                onChange={noop}
+            />
+            <TextInput
+                name="a"
+                ariaLabel="Title"
+                value=""
+                onChange={noop}
+            />
+            <TextInput
+                name="a"
+                label="Title"
+                value=""
+                onChange={noop}
+                withDiffView
+                prevValue={undefined}
+            />
+            <TextInput
+                name="a"
+                label="Title"
+                value=""
+                onChange={noop}
+                withDiffView={false}
+                prevValue="old"
+            />
             {/* @ts-expect-error an input needs a name for assistive technology */}
-            <TextInput name="a" value="" onChange={noop} />
+            <TextInput
+                name="a"
+                value=""
+                onChange={noop}
+            />
             {/* @ts-expect-error a visible label already names the input */}
-            <TextInput name="a" label="Title" ariaLabel="Title" value="" onChange={noop} />
+            <TextInput
+                name="a"
+                label="Title"
+                ariaLabel="Title"
+                value=""
+                onChange={noop}
+            />
             {/* @ts-expect-error the diff view needs the previous value */}
-            <TextInput name="a" label="Title" value="" onChange={noop} withDiffView />
+            <TextInput
+                name="a"
+                label="Title"
+                value=""
+                onChange={noop}
+                withDiffView
+            />
             {/* @ts-expect-error a previous value alone shows nothing */}
-            <TextInput name="a" label="Title" value="" onChange={noop} prevValue="old" />
-            {/* @ts-expect-error withAsterisk is now part of required */}
-            <TextInput name="a" label="Title" value="" onChange={noop} withAsterisk />
+            <TextInput
+                name="a"
+                label="Title"
+                value=""
+                onChange={noop}
+                prevValue="old"
+            />
+            <TextInput
+                name="a"
+                label="Title"
+                value=""
+                onChange={noop}
+                // @ts-expect-error withAsterisk is now part of required
+                withAsterisk
+            />
             {/* @ts-expect-error one limit at a time */}
-            <TextArea name="a" label="Notes" value="" onChange={noop} maxLength={10} maxWords={5} />
-            {/* @ts-expect-error a number input holds numbers */}
-            <NumberInput name="a" label="People" value="3" onChange={noop} />
-            {/* @ts-expect-error autocomplete is limited to password tokens */}
-            <PasswordInput name="a" label="Password" value="" onChange={noop} autoComplete="email" />
-            {/* @ts-expect-error the date picker holds ISO strings */}
-            <DateInput name="a" label="Start" value={new Date()} onChange={noop} />
+            <TextArea
+                name="a"
+                label="Notes"
+                value=""
+                onChange={noop}
+                maxLength={10}
+                maxWords={5}
+            />
+            <NumberInput
+                name="a"
+                label="People"
+                // @ts-expect-error a number input holds numbers
+                value="3"
+                onChange={noop}
+            />
+            <PasswordInput
+                name="a"
+                label="Password"
+                value=""
+                onChange={noop}
+                // @ts-expect-error autocomplete is limited to password tokens
+                autoComplete="email"
+            />
+            <DateInput
+                name="a"
+                label="Start"
+                // @ts-expect-error the date picker holds ISO strings
+                value={new Date()}
+                onChange={noop}
+            />
         </>
     );
 }
@@ -53,7 +128,14 @@ test('the forbidden combinations are compile errors', () => {
 
 test('the label names the control and the hint describes it', () => {
     const html = renderToStaticMarkup(
-        <TextInput name="title" label="Title" hint="Short" value="" onChange={noop} required />,
+        <TextInput
+            name="title"
+            label="Title"
+            hint="Short"
+            value=""
+            onChange={noop}
+            required
+        />,
     );
     const id = html.match(/<input[^>]* id="([^"]+)"/)?.[1];
     expect(html).toContain(`for="${id}"`);
@@ -64,7 +146,14 @@ test('the label names the control and the hint describes it', () => {
 
 test('an error replaces the hint in the description', () => {
     const html = renderToStaticMarkup(
-        <TextInput name="title" label="Title" hint="Short" error="Too long" value="" onChange={noop} />,
+        <TextInput
+            name="title"
+            label="Title"
+            hint="Short"
+            error="Too long"
+            value=""
+            onChange={noop}
+        />,
     );
     const id = html.match(/<input[^>]* id="([^"]+)"/)?.[1];
     expect(html).toContain(`aria-describedby="${id}-error"`);
@@ -73,7 +162,14 @@ test('an error replaces the hint in the description', () => {
 
 test('a warning describes the input in place of the hint, until there is an error', () => {
     const warned = renderToStaticMarkup(
-        <TextInput name="end" label="End" hint="Short" warning="Before the start" value="" onChange={noop} />,
+        <TextInput
+            name="end"
+            label="End"
+            hint="Short"
+            warning="Before the start"
+            value=""
+            onChange={noop}
+        />,
     );
     const id = warned.match(/<input[^>]* id="([^"]+)"/)?.[1];
     expect(warned).toContain(`aria-describedby="${id}-warning"`);
@@ -82,7 +178,14 @@ test('a warning describes the input in place of the hint, until there is an erro
     expect(warned).not.toContain('aria-invalid="true"');
 
     const errored = renderToStaticMarkup(
-        <TextInput name="end" label="End" warning="Before the start" error="Required" value="" onChange={noop} />,
+        <TextInput
+            name="end"
+            label="End"
+            warning="Before the start"
+            error="Required"
+            value=""
+            onChange={noop}
+        />,
     );
     expect(errored).not.toContain('Before the start');
     expect(errored).toContain('-error"');
@@ -90,7 +193,13 @@ test('a warning describes the input in place of the hint, until there is an erro
 
 test('every input shows its warning', () => {
     const checkbox = renderToStaticMarkup(
-        <Checkbox name="a" label="Agree" value={false} onChange={noop} warning="Needed to submit" />,
+        <Checkbox
+            name="a"
+            label="Agree"
+            value={false}
+            onChange={noop}
+            warning="Needed to submit"
+        />,
     );
     expect(checkbox).toContain('Needed to submit');
     expect(checkbox).toMatch(/aria-describedby="[^"]+-warning"/);
@@ -116,8 +225,19 @@ test('every input shows its warning', () => {
 test('state and look come from the surroundings unless set', () => {
     const inForm = renderToStaticMarkup(
         <FormSection readOnly>
-            <TextInput name="a" label="A" value="" onChange={noop} />
-            <TextInput name="b" label="B" value="" onChange={noop} readOnly={false} />
+            <TextInput
+                name="a"
+                label="A"
+                value=""
+                onChange={noop}
+            />
+            <TextInput
+                name="b"
+                label="B"
+                value=""
+                onChange={noop}
+                readOnly={false}
+            />
         </FormSection>,
     );
     expect(inForm.match(/<input[^>]*readonly=""/gi)?.length).toBe(1);
@@ -125,8 +245,19 @@ test('state and look come from the surroundings unless set', () => {
 
     const inFilters = renderToStaticMarkup(
         <FilterBar>
-            <TextInput name="q" label="Search" value="" onChange={noop} />
-            <TextInput name="r" label="Region" value="" onChange={noop} variant="general" />
+            <TextInput
+                name="q"
+                label="Search"
+                value=""
+                onChange={noop}
+            />
+            <TextInput
+                name="r"
+                label="Region"
+                value=""
+                onChange={noop}
+                variant="general"
+            />
         </FilterBar>,
     );
     expect(inFilters).toContain(inputContainerStyles.formVariant);
@@ -135,7 +266,13 @@ test('state and look come from the surroundings unless set', () => {
 
 test('a word limit shows a live count', () => {
     const html = renderToStaticMarkup(
-        <TextArea name="a" label="Notes" value="one two" onChange={noop} maxWords={10} />,
+        <TextArea
+            name="a"
+            label="Notes"
+            value="one two"
+            onChange={noop}
+            maxWords={10}
+        />,
     );
     expect(html).toContain('aria-live="polite"');
     expect(html).toContain('2 / 10 words');
@@ -143,7 +280,12 @@ test('a word limit shows a live count', () => {
 
 test('the password toggle is named', () => {
     const html = renderToStaticMarkup(
-        <PasswordInput name="p" label="Password" value="" onChange={noop} />,
+        <PasswordInput
+            name="p"
+            label="Password"
+            value=""
+            onChange={noop}
+        />,
     );
     expect(html).toContain('aria-label="Show password"');
     expect(html).toContain('type="password"');

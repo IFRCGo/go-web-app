@@ -570,7 +570,10 @@ function Operation(props: Props) {
                                 <p>
                                     {strings.drefFormRiskSecurityHasChildRiskCompletedDescription}
                                 </p>
-                                <ListView layout="block" spacing="xs">
+                                <ListView
+                                    layout="block"
+                                    spacing="xs"
+                                >
                                     <Link
                                         href="https://www.ifrc.org/document/child-safeguarding-policy"
                                         variant="underline"
@@ -624,7 +627,10 @@ function Operation(props: Props) {
                         <Description status="warning">
                             {strings.drefFormProposedActionSelectBudgetNote}
                         </Description>
-                        <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+                        <ListView
+                            layout="grid"
+                            layoutOptions={{ numPreferredColumns: 2 }}
+                        >
                             <NumberInput
                                 name="sub_total_cost"
                                 label={strings.drefFormProposedActionSubTotal}

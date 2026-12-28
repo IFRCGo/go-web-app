@@ -119,7 +119,11 @@ function CheckboxLayout<const NAME>(props: Props<NAME>) {
                     {/* NOTE: one element, so text and links in the label flow as one line */}
                     {label && <span>{label}</span>}
                     {description && (
-                        <TextLayout as="span" textColor="light" textSize="xs">
+                        <TextLayout
+                            as="span"
+                            textColor="light"
+                            textSize="xs"
+                        >
                             {description}
                         </TextLayout>
                     )}

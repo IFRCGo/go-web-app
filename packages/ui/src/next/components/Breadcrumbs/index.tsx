@@ -40,7 +40,10 @@ function Breadcrumbs(props: Props) {
                         >
                             {item}
                             {!last && (
-                                <ChevronRightLineIcon className={styles.separator} aria-hidden />
+                                <ChevronRightLineIcon
+                                    className={styles.separator}
+                                    aria-hidden
+                                />
                             )}
                         </li>
                     );

@@ -108,7 +108,14 @@ function LiveFiltersExample(props: { initialFilter?: OperationFilter }) {
                     searchLabel="Search operations"
                     searchText={rawFilter.search}
                     onSearchTextChange={(value) => setFilterField(value, 'search')}
-                    actions={<Button name="export" onClick={fn()}>Export</Button>}
+                    actions={(
+                        <Button
+                            name="export"
+                            onClick={fn()}
+                        >
+                            Export
+                        </Button>
+                    )}
                 >
                     <SelectInput
                         name="type"

@@ -45,11 +45,42 @@ export const Variants: Story = {
     name: 'Button variants',
     render: () => (
         <ListView layoutOptions={{ wrap: true }}>
-            <Button name="p" variant="primary" before={<AddLineIcon />} onClick={fn()}>Primary</Button>
-            <Button name="s" onClick={fn()}>Secondary</Button>
-            <Button name="t" variant="tertiary" onClick={fn()}>Tertiary</Button>
-            <Button name="d" onConfirm={fn()} confirmMessage="The report will be deleted.">Delete</Button>
-            <Button name="i" variant="icon" ariaLabel="Remove" onClick={fn()}><DeleteBinLineIcon /></Button>
+            <Button
+                name="p"
+                variant="primary"
+                before={<AddLineIcon />}
+                onClick={fn()}
+            >
+                Primary
+            </Button>
+            <Button
+                name="s"
+                onClick={fn()}
+            >
+                Secondary
+            </Button>
+            <Button
+                name="t"
+                variant="tertiary"
+                onClick={fn()}
+            >
+                Tertiary
+            </Button>
+            <Button
+                name="d"
+                onConfirm={fn()}
+                confirmMessage="The report will be deleted."
+            >
+                Delete
+            </Button>
+            <Button
+                name="i"
+                variant="icon"
+                ariaLabel="Remove"
+                onClick={fn()}
+            >
+                <DeleteBinLineIcon />
+            </Button>
         </ListView>
     ),
 };
@@ -59,10 +90,27 @@ export const Links: Story = {
     render: () => (
         <ListView layoutOptions={{ wrap: true }}>
             <Link href="/emergencies/">Internal</Link>
-            <Link href="/emergencies/" variant="underline" withLinkIcon>View All Emergencies</Link>
+            <Link
+                href="/emergencies/"
+                variant="underline"
+                withLinkIcon
+            >
+                View All Emergencies
+            </Link>
             <Link href="https://ifrc.org">External</Link>
-            <Link href="https://ifrc.org" variant="secondary">Open dashboard</Link>
-            <Link href="https://go-wiki.ifrc.org" variant="icon" ariaLabel="Wiki"><QuestionLineIcon /></Link>
+            <Link
+                href="https://ifrc.org"
+                variant="secondary"
+            >
+                Open dashboard
+            </Link>
+            <Link
+                href="https://go-wiki.ifrc.org"
+                variant="icon"
+                ariaLabel="Wiki"
+            >
+                <QuestionLineIcon />
+            </Link>
         </ListView>
     ),
 };
@@ -77,7 +125,12 @@ export const LinksInText: Story = {
             {' '}
             before activation; see the
             {' '}
-            <Link href="/emergencies/" variant="underline">list of active emergencies</Link>
+            <Link
+                href="/emergencies/"
+                variant="underline"
+            >
+                list of active emergencies
+            </Link>
             {' '}
             for the current state.
         </Text>
@@ -89,9 +142,19 @@ export const Tags: Story = {
     render: () => (
         <ListView layoutOptions={{ wrap: true }}>
             <Tag label="Draft" />
-            <Tag label="Approved" status="positive" />
-            <Tag label="Late" status="warning" variant="secondary" />
-            <Tag label="Exceeded" variant="primary" />
+            <Tag
+                label="Approved"
+                status="positive"
+            />
+            <Tag
+                label="Late"
+                status="warning"
+                variant="secondary"
+            />
+            <Tag
+                label="Exceeded"
+                variant="primary"
+            />
         </ListView>
     ),
 };
@@ -102,15 +165,49 @@ export const MenusAndPopups: Story = {
         <ListView layoutOptions={{ wrap: true }}>
             <Menu label="Actions">
                 <MenuItem href="/reports/">View report</MenuItem>
-                <MenuItem name="export" onClick={fn()}>Export</MenuItem>
-                <MenuItem name="delete" onConfirm={fn()} confirmMessage="Delete the report?">Delete</MenuItem>
+                <MenuItem
+                    name="export"
+                    onClick={fn()}
+                >
+                    Export
+                </MenuItem>
+                <MenuItem
+                    name="delete"
+                    onConfirm={fn()}
+                    confirmMessage="Delete the report?"
+                >
+                    Delete
+                </MenuItem>
             </Menu>
-            <Menu icon={<MoreFillIcon />} ariaLabel="More actions">
-                <MenuItem name="export" onClick={fn()}>Export</MenuItem>
+            <Menu
+                icon={<MoreFillIcon />}
+                ariaLabel="More actions"
+            >
+                <MenuItem
+                    name="export"
+                    onClick={fn()}
+                >
+                    Export
+                </MenuItem>
             </Menu>
-            <Menu label="Sort by: Rating" variant="tertiary">
-                <MenuItem name="component" onClick={fn()} checked={false}>Component</MenuItem>
-                <MenuItem name="rating" onClick={fn()} checked>Rating</MenuItem>
+            <Menu
+                label="Sort by: Rating"
+                variant="tertiary"
+            >
+                <MenuItem
+                    name="component"
+                    onClick={fn()}
+                    checked={false}
+                >
+                    Component
+                </MenuItem>
+                <MenuItem
+                    name="rating"
+                    onClick={fn()}
+                    checked
+                >
+                    Rating
+                </MenuItem>
             </Menu>
             <Dropdown label="Share">Share options go here.</Dropdown>
             <MoreInfo heading="About the data">Figures come from the latest field report.</MoreInfo>
@@ -121,6 +218,11 @@ export const MenusAndPopups: Story = {
 export const Paging: Story = {
     name: 'Pagination',
     render: () => (
-        <Pagination activePage={4} numItems={200} numItemsPerPage={10} onActivePageChange={fn()} />
+        <Pagination
+            activePage={4}
+            numItems={200}
+            numItemsPerPage={10}
+            onActivePageChange={fn()}
+        />
     ),
 };

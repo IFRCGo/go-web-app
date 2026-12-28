@@ -43,7 +43,10 @@ function LanguageMismatchMessage(props: Props) {
                 { selectedLanguage: selectedLanguageName },
             )}
             description={(
-                <ListView layout="block" spacing="sm">
+                <ListView
+                    layout="block"
+                    spacing="sm"
+                >
                     <Text>
                         {resolveToString(
                             strings.languageMismatchMessageDescription,

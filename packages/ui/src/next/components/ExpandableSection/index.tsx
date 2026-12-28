@@ -136,7 +136,14 @@ function ExpandableSection(props: Props) {
                     aria-labelledby={describedBy ? headingId : undefined}
                     aria-describedby={describedBy || undefined}
                 >
-                    {icon && <span className={styles.icon} aria-hidden>{icon}</span>}
+                    {icon && (
+                        <span
+                            className={styles.icon}
+                            aria-hidden
+                        >
+                            {icon}
+                        </span>
+                    )}
                     {variant === 'text' ? (
                         <TextLayout
                             className={styles.heading}
@@ -167,7 +174,10 @@ function ExpandableSection(props: Props) {
                         </TextLayout>
                     )}
                     {withSummary && (
-                        <span id={summaryId} className={styles.facts}>
+                        <span
+                            id={summaryId}
+                            className={styles.facts}
+                        >
                             {summary}
                         </span>
                     )}

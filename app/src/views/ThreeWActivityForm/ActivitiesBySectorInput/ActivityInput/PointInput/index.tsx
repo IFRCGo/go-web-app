@@ -50,7 +50,10 @@ function PointInput(props: Props) {
             removeLabel={strings.removeLabel}
             error={getErrorString(errorFromProps)}
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 3 }}
+            >
                 <TextInput
                     name="description"
                     label={strings.descriptionLabel}

@@ -96,16 +96,25 @@ function FinanceLogistics(props: Props) {
                     heading={strings.financeSectionHeading}
                     content={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeCriteriaIntroduction11}</Text>
                                 <Text>{strings.financeCriteriaIntroduction12}</Text>
                                 <Description>{strings.financeCriteriaComment1}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeCriteriaIntroduction2}</Text>
                                 <Description>{strings.financeCriteriaComment2}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeCriteriaIntroduction31}</Text>
                                 <Text>{strings.financeCriteriaIntroduction32}</Text>
                                 <Description>{strings.financeCriteriaComment3}</Description>
@@ -129,7 +138,10 @@ function FinanceLogistics(props: Props) {
                         </ul>
                     )}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Text variant="strong">{strings.financeExplanatoryNoteLabel}</Text>
                             <Description>{strings.financeExplanatoryNote}</Description>
                         </ListView>
@@ -154,7 +166,10 @@ function FinanceLogistics(props: Props) {
                 <FieldGroup
                     heading={strings.financeBudgetDetails}
                     description={(
-                        <Link href={templateUrl?.url} variant="underline">
+                        <Link
+                            href={templateUrl?.url}
+                            variant="underline"
+                        >
                             {strings.financeDownloadDescription}
                         </Link>
                     )}
@@ -185,13 +200,19 @@ function FinanceLogistics(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeExplanatoryNoteLabel}</Text>
                                 <Description>
                                     {strings.financeReadinessCostExplanatoryNote}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -232,13 +253,19 @@ function FinanceLogistics(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeExplanatoryNoteLabel}</Text>
                                 <Description>
                                     {strings.financePrePositioningExplanatoryNote}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -281,13 +308,19 @@ function FinanceLogistics(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeExplanatoryNoteLabel}</Text>
                                 <Description>
                                     {strings.financeEarlyActionCostExplanatoryNote}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.financeRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>
@@ -327,7 +360,10 @@ function FinanceLogistics(props: Props) {
                     heading={strings.financeEapEndorsementTitle}
                     description={strings.financeEapEndorsementDescription}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Text variant="strong">{strings.financeExplanatoryNoteLabel}</Text>
                             <Description>
                                 {strings.financeEapEndorsementExplanatoryNote}

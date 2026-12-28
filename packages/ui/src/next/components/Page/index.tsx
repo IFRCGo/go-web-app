@@ -124,18 +124,27 @@ function Page(props: Props) {
         />
     );
     const lastUpdatedElement = isDefined(lastUpdated) && (
-        <LastUpdated className={styles.lastUpdated} date={lastUpdated} />
+        <LastUpdated
+            className={styles.lastUpdated}
+            date={lastUpdated}
+        />
     );
 
     return (
-        <div ref={elementRef} className={_cs(styles.page, className)}>
+        <div
+            ref={elementRef}
+            className={_cs(styles.page, className)}
+        >
             {banner}
             <SurfaceContext.Provider value={headerSurface}>
                 <PageHeader
                     className={_cs(styles.header, !info && !headerTabs && styles.withoutInfo)}
                     breadcrumbs={breadcrumbs}
                     backLink={backLink && (
-                        <Link href={backLink.href} before={<ArrowLeftLineIcon />}>
+                        <Link
+                            href={backLink.href}
+                            before={<ArrowLeftLineIcon />}
+                        >
                             {backLink.label}
                         </Link>
                     )}

@@ -51,18 +51,46 @@ function DashboardExample(props: { pending?: boolean }) {
 
     return (
         <Section pending={pending}>
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 4 }}>
-                <KeyFigureCard pending={pending} value={765} label="Operations included" />
-                <KeyFigureCard pending={pending} value={763} label="Sources used" />
-                <KeyFigureCard pending={pending} value={12619} label="Learning extracts" />
-                <KeyFigureCard pending={pending} value={14} label="Sectors covered" />
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 4 }}
+            >
+                <KeyFigureCard
+                    pending={pending}
+                    value={765}
+                    label="Operations included"
+                />
+                <KeyFigureCard
+                    pending={pending}
+                    value={763}
+                    label="Sources used"
+                />
+                <KeyFigureCard
+                    pending={pending}
+                    value={12619}
+                    label="Learning extracts"
+                />
+                <KeyFigureCard
+                    pending={pending}
+                    value={14}
+                    label="Sectors covered"
+                />
             </ListView>
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            >
                 <Card
                     heading="Learning by sector"
                     footerActions={(
                         <SourceDisplay>
-                            <Link href="https://go.ifrc.org/" external variant="underline">IFRC GO</Link>
+                            <Link
+                                href="https://go.ifrc.org/"
+                                external
+                                variant="underline"
+                            >
+                                IFRC GO
+                            </Link>
                         </SourceDisplay>
                     )}
                 >
@@ -78,7 +106,13 @@ function DashboardExample(props: { pending?: boolean }) {
                     heading="Learning by region"
                     footerActions={(
                         <SourceDisplay>
-                            <Link href="https://go.ifrc.org/" external variant="underline">IFRC GO</Link>
+                            <Link
+                                href="https://go.ifrc.org/"
+                                external
+                                variant="underline"
+                            >
+                                IFRC GO
+                            </Link>
                         </SourceDisplay>
                     )}
                 >
@@ -110,7 +144,10 @@ function DashboardExample(props: { pending?: boolean }) {
                     />
                 )}
             >
-                <ListView layout="grid" layoutOptions={{ sidebar: { position: 'end', size: 'md' } }}>
+                <ListView
+                    layout="grid"
+                    layoutOptions={{ sidebar: { position: 'end', size: 'md' } }}
+                >
                     <TimeSeriesChart
                         ariaLabel="Sources over time"
                         timePoints={years}
@@ -122,7 +159,10 @@ function DashboardExample(props: { pending?: boolean }) {
                         xAxisFormatter={(date) => String(date.getFullYear())}
                     />
                     {selectedYear && (
-                        <Section surface="contrast" heading={selectedYear.getFullYear()}>
+                        <Section
+                            surface="contrast"
+                            heading={selectedYear.getFullYear()}
+                        >
                             {sourceTypes.map((type) => (
                                 <DataDisplay
                                     key={type.key}

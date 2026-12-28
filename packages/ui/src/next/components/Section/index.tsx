@@ -188,7 +188,12 @@ function Section(props: Props) {
             aria-labelledby={heading ? headingId : undefined}
             className={className}
             heading={heading && (
-                <FlavourHeading id={headingId} level={level} variant={headingVariant} info={info}>
+                <FlavourHeading
+                    id={headingId}
+                    level={level}
+                    variant={headingVariant}
+                    info={info}
+                >
                     {heading}
                 </FlavourHeading>
             )}

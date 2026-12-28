@@ -25,7 +25,10 @@ function NonEnglishFormCreationMessage(props: Props) {
             status="negative"
             heading={heading}
             description={(
-                <ListView layout="block" spacing="sm">
+                <ListView
+                    layout="block"
+                    spacing="sm"
+                >
                     <Text>{strings.nonEnglishFormCreationMessageDescription}</Text>
                     <Text>{strings.nonEnglishFormCreationMessageHelpText}</Text>
                 </ListView>

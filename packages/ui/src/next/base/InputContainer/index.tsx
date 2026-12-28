@@ -201,7 +201,11 @@ function InputContainer(props: Props) {
                 {input}
             </InlineLayout>
             {withPrevValue && prevValue && isDefined(highlightMode) && (
-                <TextLayout as="div" className={labelClassName} fontWeight="semibold">
+                <TextLayout
+                    as="div"
+                    className={labelClassName}
+                    fontWeight="semibold"
+                >
                     {prevValue}
                 </TextLayout>
             )}
@@ -217,7 +221,10 @@ function InputContainer(props: Props) {
                 </TextLayout>
             )}
             {!error && warning && (
-                <InputWarning className={labelClassName} id={warningId}>
+                <InputWarning
+                    className={labelClassName}
+                    id={warningId}
+                >
                     {warning}
                 </InputWarning>
             )}

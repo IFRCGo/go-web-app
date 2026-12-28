@@ -33,10 +33,24 @@ function PrintDiffText(props: Props) {
                 // NOTE: segments have no identity; their order is fixed for a given diff
                 const key = `${index}-${segment.type}`;
                 if (segment.type === 'added') {
-                    return <ins key={key} className={styles.added}>{segment.text}</ins>;
+                    return (
+                        <ins
+                            key={key}
+                            className={styles.added}
+                        >
+                            {segment.text}
+                        </ins>
+                    );
                 }
                 if (segment.type === 'removed') {
-                    return <del key={key} className={styles.removed}>{segment.text}</del>;
+                    return (
+                        <del
+                            key={key}
+                            className={styles.removed}
+                        >
+                            {segment.text}
+                        </del>
+                    );
                 }
                 return <span key={key}>{segment.text}</span>;
             })}

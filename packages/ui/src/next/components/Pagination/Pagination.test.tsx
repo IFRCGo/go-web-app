@@ -34,7 +34,12 @@ function noop() {}
 
 test('the active page is current and not a button', () => {
     const html = renderToStaticMarkup(
-        <Pagination activePage={2} onActivePageChange={noop} numItems={100} numItemsPerPage={25} />,
+        <Pagination
+            activePage={2}
+            onActivePageChange={noop}
+            numItems={100}
+            numItemsPerPage={25}
+        />,
     );
     expect(html).toContain('aria-label="Pagination"');
     expect(html).toMatch(/<span[^>]*aria-current="page"[^>]*>2<\/span>/);
@@ -43,6 +48,11 @@ test('the active page is current and not a button', () => {
 
 test('a single page renders nothing', () => {
     expect(renderToStaticMarkup(
-        <Pagination activePage={1} onActivePageChange={noop} numItems={10} numItemsPerPage={25} />,
+        <Pagination
+            activePage={1}
+            onActivePageChange={noop}
+            numItems={10}
+            numItemsPerPage={25}
+        />,
     )).toBe('');
 });

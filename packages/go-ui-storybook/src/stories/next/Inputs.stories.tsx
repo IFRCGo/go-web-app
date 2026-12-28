@@ -70,14 +70,63 @@ function TextLikeInputs() {
     const [people, setPeople] = useState<number | undefined>(1200);
     return (
         <ListView layout="block">
-            <TextInput name="t" label="Title" required value="Floods" onChange={fn()} hint="As shown in the list" />
-            <TextInput name="r" label="Read-only" readOnly value="Floods" onChange={fn()} />
-            <NumberInput name="n" label="People" value={people} onChange={setPeople} />
-            <TextArea name="a" label="Notes" value={notes} onChange={setNotes} maxWords={50} />
-            <DateInput name="d" label="Start date" value="2026-01-05" onChange={fn()} error="Required" />
-            <DateInput name="e" label="End date" value="2025-12-01" onChange={fn()} hint="The last day of the operation" warning="Before the start date" />
-            <PasswordInput name="p" label="Password" value="secret" onChange={fn()} />
-            <TextInput name="x" label="With diff" value="New title" onChange={fn()} withDiffView prevValue="Old title" />
+            <TextInput
+                name="t"
+                label="Title"
+                required
+                value="Floods"
+                onChange={fn()}
+                hint="As shown in the list"
+            />
+            <TextInput
+                name="r"
+                label="Read-only"
+                readOnly
+                value="Floods"
+                onChange={fn()}
+            />
+            <NumberInput
+                name="n"
+                label="People"
+                value={people}
+                onChange={setPeople}
+            />
+            <TextArea
+                name="a"
+                label="Notes"
+                value={notes}
+                onChange={setNotes}
+                maxWords={50}
+            />
+            <DateInput
+                name="d"
+                label="Start date"
+                value="2026-01-05"
+                onChange={fn()}
+                error="Required"
+            />
+            <DateInput
+                name="e"
+                label="End date"
+                value="2025-12-01"
+                onChange={fn()}
+                hint="The last day of the operation"
+                warning="Before the start date"
+            />
+            <PasswordInput
+                name="p"
+                label="Password"
+                value="secret"
+                onChange={fn()}
+            />
+            <TextInput
+                name="x"
+                label="With diff"
+                value="New title"
+                onChange={fn()}
+                withDiffView
+                prevValue="Old title"
+            />
         </ListView>
     );
 }
@@ -93,7 +142,12 @@ function OptionInputs() {
     const [ok, setOk] = useState<boolean | undefined>(true);
     return (
         <ListView layout="block">
-            <Checkbox name="c" label="I agree" value={ok} onChange={setOk} />
+            <Checkbox
+                name="c"
+                label="I agree"
+                value={ok}
+                onChange={setOk}
+            />
             <Checkbox
                 name="consent"
                 label={(
@@ -108,11 +162,45 @@ function OptionInputs() {
                 value={ok}
                 onChange={setOk}
             />
-            <Switch name="s" label="Notify me" value={ok} onChange={setOk} />
-            <RadioInput name="r" label="Hazard" options={hazards} keySelector={keySelector} labelSelector={labelSelector} value={hazard} onChange={setHazard} />
-            <Checklist name="l" label="Hazards" options={hazards} keySelector={keySelector} labelSelector={labelSelector} value={many} onChange={setMany} />
-            <BooleanInput name="b" label="Imminent?" value={ok} onChange={setOk} />
-            <SegmentInput name="v" label="View" options={hazards} keySelector={keySelector} labelSelector={labelSelector} value={hazard} onChange={setHazard} />
+            <Switch
+                name="s"
+                label="Notify me"
+                value={ok}
+                onChange={setOk}
+            />
+            <RadioInput
+                name="r"
+                label="Hazard"
+                options={hazards}
+                keySelector={keySelector}
+                labelSelector={labelSelector}
+                value={hazard}
+                onChange={setHazard}
+            />
+            <Checklist
+                name="l"
+                label="Hazards"
+                options={hazards}
+                keySelector={keySelector}
+                labelSelector={labelSelector}
+                value={many}
+                onChange={setMany}
+            />
+            <BooleanInput
+                name="b"
+                label="Imminent?"
+                value={ok}
+                onChange={setOk}
+            />
+            <SegmentInput
+                name="v"
+                label="View"
+                options={hazards}
+                keySelector={keySelector}
+                labelSelector={labelSelector}
+                value={hazard}
+                onChange={setHazard}
+            />
         </ListView>
     );
 }
@@ -127,8 +215,26 @@ function Selects() {
     const [many, setMany] = useState<string[]>(['flood', 'drought']);
     return (
         <ListView layout="block">
-            <SelectInput name="s" label="Hazard" options={hazards} keySelector={keySelector} labelSelector={labelSelector} value={one} onChange={setOne} />
-            <SelectInput name="m" label="Hazards" options={hazards} keySelector={keySelector} labelSelector={labelSelector} multiple withSelectAllButton value={many} onChange={setMany} />
+            <SelectInput
+                name="s"
+                label="Hazard"
+                options={hazards}
+                keySelector={keySelector}
+                labelSelector={labelSelector}
+                value={one}
+                onChange={setOne}
+            />
+            <SelectInput
+                name="m"
+                label="Hazards"
+                options={hazards}
+                keySelector={keySelector}
+                labelSelector={labelSelector}
+                multiple
+                withSelectAllButton
+                value={many}
+                onChange={setMany}
+            />
             <SearchSelectInput
                 name="r"
                 label="Hazards (server search)"
@@ -164,14 +270,32 @@ function Rows() {
     const { add, update, remove } = useRepeatableList('sources', sources, setSources);
     return (
         <ListView layout="block">
-            <RepeatableList addLabel="Add source" onAdd={() => add()}>
+            <RepeatableList
+                addLabel="Add source"
+                onAdd={() => add()}
+            >
                 {sources.map((source, index) => (
-                    <RemovableItem key={source.client_id} name={source.client_id} onRemove={remove} removeLabel={`Remove source ${index + 1}`}>
-                        <TextInput name="name" label="Name" value={source.name} onChange={(name) => update(source.client_id, { ...source, name })} />
+                    <RemovableItem
+                        key={source.client_id}
+                        name={source.client_id}
+                        onRemove={remove}
+                        removeLabel={`Remove source ${index + 1}`}
+                    >
+                        <TextInput
+                            name="name"
+                            label="Name"
+                            value={source.name}
+                            onChange={(name) => update(source.client_id, { ...source, name })}
+                        />
                     </RemovableItem>
                 ))}
             </RepeatableList>
-            <FileInputButton name="file" onChange={fn()}>Upload document</FileInputButton>
+            <FileInputButton
+                name="file"
+                onChange={fn()}
+            >
+                Upload document
+            </FileInputButton>
         </ListView>
     );
 }

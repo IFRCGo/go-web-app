@@ -22,9 +22,18 @@ function Spinner(props: Props) {
             aria-hidden={decorative ? true : undefined}
             className={_cs(styles.spinner, className)}
         >
-            <div className={styles.spinnerBounce} aria-hidden />
-            <div className={styles.spinnerBounce} aria-hidden />
-            <div className={styles.spinnerBounce} aria-hidden />
+            <div
+                className={styles.spinnerBounce}
+                aria-hidden
+            />
+            <div
+                className={styles.spinnerBounce}
+                aria-hidden
+            />
+            <div
+                className={styles.spinnerBounce}
+                aria-hidden
+            />
         </div>
     );
 }

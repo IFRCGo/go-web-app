@@ -23,13 +23,27 @@ const meta = {
     parameters: { backgrounds: { default: 'Content' } },
     args: {
         heading: 'Nepal Floods 2026',
-        actions: <Tag label="Active" status="positive" />,
+        actions: <Tag
+            label="Active"
+            status="positive"
+        />,
         children: <Text>Monsoon floods displaced families in six districts of the Terai.</Text>,
         footer: '05-01-2026 to 05-04-2026',
         details: (
-            <ListView layout="block" spacing="sm">
-                <DataDisplay label="People targeted" valueType="number" value={12000} />
-                <DataDisplay label="Budget" valueType="number" value={250000} />
+            <ListView
+                layout="block"
+                spacing="sm"
+            >
+                <DataDisplay
+                    label="People targeted"
+                    valueType="number"
+                    value={12000}
+                />
+                <DataDisplay
+                    label="Budget"
+                    valueType="number"
+                    value={250000}
+                />
             </ListView>
         ),
     },
@@ -48,7 +62,10 @@ export const Records: Story = {
     name: 'List items in a list',
     render: () => (
         <Section heading="Field reports">
-            <ListView layout="block" layoutOptions={{ withSeparators: true }}>
+            <ListView
+                layout="block"
+                layoutOptions={{ withSeparators: true }}
+            >
                 <ListItem
                     heading="Nepal - Floods"
                     actions={<Tag label="Event" />}
@@ -72,13 +89,28 @@ export const Records: Story = {
 export const Facts: Story = {
     name: 'Fact group',
     render: () => (
-        <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+        <ListView
+            layout="grid"
+            layoutOptions={{ numPreferredColumns: 2 }}
+        >
             <FactGroup heading="Health">
-                <DataDisplay label="People reached" valueType="number" value={4200} variant="strong-value" withValueFirst />
+                <DataDisplay
+                    label="People reached"
+                    valueType="number"
+                    value={4200}
+                    variant="strong-value"
+                    withValueFirst
+                />
                 <Text variant="light">Mobile clinics in the three most affected districts.</Text>
             </FactGroup>
             <FactGroup heading="Shelter">
-                <DataDisplay label="Households reached" valueType="number" value={860} variant="strong-value" withValueFirst />
+                <DataDisplay
+                    label="Households reached"
+                    valueType="number"
+                    value={860}
+                    variant="strong-value"
+                    withValueFirst
+                />
                 <Text variant="light">Tarpaulins and shelter kits.</Text>
             </FactGroup>
         </ListView>
@@ -94,13 +126,22 @@ interface Event {
 
 const events: Event[] = [
     {
-        id: 1, name: 'Cyclone Remal', hazard: 'Cyclone', people: 820000,
+        id: 1,
+        name: 'Cyclone Remal',
+        hazard: 'Cyclone',
+        people: 820000,
     },
     {
-        id: 2, name: 'Flooding in the Terai region of southern Nepal', hazard: 'Flood', people: 410000,
+        id: 2,
+        name: 'Flooding in the Terai region of southern Nepal',
+        hazard: 'Flood',
+        people: 410000,
     },
     {
-        id: 3, name: 'Earthquake in western Afghanistan', hazard: 'Earthquake', people: 120000,
+        id: 3,
+        name: 'Earthquake in western Afghanistan',
+        hazard: 'Earthquake',
+        people: 120000,
     },
 ];
 
@@ -112,7 +153,10 @@ function DrillDownExample() {
     const openEvent = events.find((event) => event.id === openEventId);
 
     return (
-        <Section heading="Imminent events" description="Each event's share of all people exposed">
+        <Section
+            heading="Imminent events"
+            description="Each event's share of all people exposed"
+        >
             <DrillDownList>
                 {(openEvent ? [openEvent] : events).map((event) => (
                     <DrillDownItem
@@ -131,7 +175,11 @@ function DrillDownExample() {
                         onOpen={setOpenEventId}
                         onBack={() => setOpenEventId(undefined)}
                     >
-                        <DataDisplay label="People exposed" valueType="number" value={event.people} />
+                        <DataDisplay
+                            label="People exposed"
+                            valueType="number"
+                            value={event.people}
+                        />
                     </DrillDownItem>
                 ))}
             </DrillDownList>

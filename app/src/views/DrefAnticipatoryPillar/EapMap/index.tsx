@@ -60,9 +60,16 @@ function EapMap() {
         (iso3: string) => {
             const eaps = eapsByIso3[iso3] ?? [];
             return (
-                <ListView layout="block" spacing="sm">
+                <ListView
+                    layout="block"
+                    spacing="sm"
+                >
                     {eaps.map((eap) => (
-                        <ListView key={eap.id} layout="block" spacing="2xs">
+                        <ListView
+                            key={eap.id}
+                            layout="block"
+                            spacing="2xs"
+                        >
                             <Text variant="strong">{eap.country_details?.name}</Text>
                             <DataDisplay
                                 label={strings.eapMapType}

@@ -52,17 +52,35 @@ function ReadinessCard() {
             heading="Logistics ERU"
             withSeparatedFooter
             footerActions={(
-                <Button name={undefined} variant="tertiary" onClick={dialog.open}>
+                <Button
+                    name={undefined}
+                    variant="tertiary"
+                    onClick={dialog.open}
+                >
                     See readiness
                 </Button>
             )}
         >
-            <DataDisplay label="National Society" value="Swiss Red Cross" variant="strong-value" />
+            <DataDisplay
+                label="National Society"
+                value="Swiss Red Cross"
+                variant="strong-value"
+            />
             {dialog.isOpen && (
-                <Dialog heading="Logistics ERU" description="Readiness by National Society" onClose={dialog.close}>
+                <Dialog
+                    heading="Logistics ERU"
+                    description="Readiness by National Society"
+                    onClose={dialog.close}
+                >
                     <DataDisplayList>
-                        <DataDisplay label="Equipment" value="Ready" />
-                        <DataDisplay label="People" value="Partly ready" />
+                        <DataDisplay
+                            label="Equipment"
+                            value="Ready"
+                        />
+                        <DataDisplay
+                            label="People"
+                            value="Partly ready"
+                        />
                     </DataDisplayList>
                 </Dialog>
             )}
@@ -85,10 +103,22 @@ export const Emergency: Story = {
             description="Monsoon floods across the Terai region."
             backLink={{ href: '/emergencies/', label: 'All emergencies' }}
             lastUpdated="2026-08-20"
-            actions={<Button name="follow" onClick={fn()}>Follow</Button>}
+            actions={(
+                <Button
+                    name="follow"
+                    onClick={fn()}
+                >
+                    Follow
+                </Button>
+            )}
             navigation={(
                 <NavigationTabList ariaLabel="Emergency sections">
-                    <NavigationTab href="/details/" active>Details</NavigationTab>
+                    <NavigationTab
+                        href="/details/"
+                        active
+                    >
+                        Details
+                    </NavigationTab>
                     <NavigationTab href="/reports/">Reports</NavigationTab>
                     <NavigationTab href="/activities/">Activities</NavigationTab>
                 </NavigationTabList>
@@ -96,32 +126,86 @@ export const Emergency: Story = {
         >
             <TabPage>
                 <Section heading="Key facts">
-                    <DataDisplayList layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
-                        <DataDisplay label="Appeal code" value="MDRNP015" />
-                        <DataDisplay label="Disaster type" value="Flood" />
-                        <DataDisplay label="Start date" valueType="date" value="2026-08-02" />
-                        <DataDisplay label="People targeted" valueType="number" value={75000} />
-                        <DataDisplay label="Funding requirements" valueType="number" value={500000} formatOptions={{ suffix: ' CHF' }} />
-                        <DataDisplay label="End date" valueType="date" value={null} />
+                    <DataDisplayList
+                        layout="grid"
+                        layoutOptions={{ numPreferredColumns: 3 }}
+                    >
+                        <DataDisplay
+                            label="Appeal code"
+                            value="MDRNP015"
+                        />
+                        <DataDisplay
+                            label="Disaster type"
+                            value="Flood"
+                        />
+                        <DataDisplay
+                            label="Start date"
+                            valueType="date"
+                            value="2026-08-02"
+                        />
+                        <DataDisplay
+                            label="People targeted"
+                            valueType="number"
+                            value={75000}
+                        />
+                        <DataDisplay
+                            label="Funding requirements"
+                            valueType="number"
+                            value={500000}
+                            formatOptions={{ suffix: ' CHF' }}
+                        />
+                        <DataDisplay
+                            label="End date"
+                            valueType="date"
+                            value={null}
+                        />
                     </DataDisplayList>
                 </Section>
-                <Section heading="Response by sector" layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
+                <Section
+                    heading="Response by sector"
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 3 }}
+                >
                     <FactGroup heading="Health">
-                        <DataDisplay label="People reached" valueType="number" value={4200} variant="strong-value" withValueFirst />
+                        <DataDisplay
+                            label="People reached"
+                            valueType="number"
+                            value={4200}
+                            variant="strong-value"
+                            withValueFirst
+                        />
                         <Description variant="light">Mobile clinics in three districts.</Description>
                     </FactGroup>
                     <FactGroup heading="Shelter">
-                        <DataDisplay label="Households reached" valueType="number" value={860} variant="strong-value" withValueFirst />
+                        <DataDisplay
+                            label="Households reached"
+                            valueType="number"
+                            value={860}
+                            variant="strong-value"
+                            withValueFirst
+                        />
                         <Description variant="light">Tarpaulins and shelter kits.</Description>
                     </FactGroup>
                     <FactGroup heading="WASH">
-                        <DataDisplay label="People reached" valueType="number" value={12500} variant="strong-value" withValueFirst />
+                        <DataDisplay
+                            label="People reached"
+                            valueType="number"
+                            value={12500}
+                            variant="strong-value"
+                            withValueFirst
+                        />
                         <Description variant="light">Water purification tablets.</Description>
                     </FactGroup>
                 </Section>
-                <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+                <ListView
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 2 }}
+                >
                     <Section heading="Documents">
-                        <ListView layout="block" layoutOptions={{ withSeparators: true }}>
+                        <ListView
+                            layout="block"
+                            layoutOptions={{ withSeparators: true }}
+                        >
                             {documents.map((document) => (
                                 <ListItem
                                     key={document.id}
@@ -129,12 +213,21 @@ export const Emergency: Story = {
                                     actions={<Tag label="PDF" />}
                                     footer={document.date}
                                 >
-                                    <Link href={`/documents/${document.id}.pdf`} external variant="underline">Download</Link>
+                                    <Link
+                                        href={`/documents/${document.id}.pdf`}
+                                        external
+                                        variant="underline"
+                                    >
+                                        Download
+                                    </Link>
                                 </ListItem>
                             ))}
                         </ListView>
                     </Section>
-                    <Section heading="Surge" layout="grid">
+                    <Section
+                        heading="Surge"
+                        layout="grid"
+                    >
                         <ReadinessCard />
                     </Section>
                 </ListView>
@@ -143,16 +236,27 @@ export const Emergency: Story = {
                         Early cash transfers reached families before the second flood peak.
                     </Description>
                     <Section surface="contrast">
-                        <Description variant="light" textSize="sm" icon={<InformationLineIcon />}>
+                        <Description
+                            variant="light"
+                            textSize="sm"
+                            icon={<InformationLineIcon />}
+                        >
                             This summary was generated with AI from the operation&apos;s documents.
                         </Description>
                     </Section>
                 </Section>
                 <Section heading="Questions">
-                    <ExpandableSection heading="Who can apply for a DREF?" name="faq" initiallyExpanded>
+                    <ExpandableSection
+                        heading="Who can apply for a DREF?"
+                        name="faq"
+                        initiallyExpanded
+                    >
                         National Societies, through the IFRC.
                     </ExpandableSection>
-                    <ExpandableSection heading="How long does an operation last?" name="faq">
+                    <ExpandableSection
+                        heading="How long does an operation last?"
+                        name="faq"
+                    >
                         Up to six months, extended when needed.
                     </ExpandableSection>
                 </Section>

@@ -53,7 +53,10 @@ function RiskSecurityInput(props: Props) {
             removeLabel={strings.drefOperationalUpdateFormDeleteRisk}
             error={getErrorString(errorFromProps)}
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            >
                 <TextArea
                     name="risk"
                     label={strings.drefFormRiskSecurityRiskLabel}

@@ -77,7 +77,10 @@ function CountryProvinceInput(props: Props) {
             removeLabel={strings.flashUpdateRemove}
             error={getErrorString(errorFromProps)}
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            >
                 <CountrySelectInput
                     name="country"
                     label={strings.flashUpdateFormContextCountryLabel}

@@ -272,7 +272,10 @@ function Overview(props: Props) {
                     heading={strings.workWithGovernmentTitle}
                     description={strings.workWithGovernmentDescription}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Text variant="strong">{strings.overviewExplanatoryNoteLabel}</Text>
                             <Description>{strings.workExplanatoryNote}</Description>
                         </ListView>
@@ -311,11 +314,17 @@ function Overview(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.overviewExplanatoryNoteLabel}</Text>
                                 <Description>{strings.actorsExplanatoryNote}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.overviewRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>

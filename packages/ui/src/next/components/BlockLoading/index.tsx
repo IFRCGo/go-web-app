@@ -27,7 +27,10 @@ function BlockLoading(props: Props) {
             className={_cs(styles.blockLoading, compact && styles.compact, className)}
         >
             <div className={styles.inner}>
-                <SpinnerLayout className={styles.spinner} decorative />
+                <SpinnerLayout
+                    className={styles.spinner}
+                    decorative
+                />
                 {message && <div className={styles.message}>{message}</div>}
             </div>
         </div>

@@ -151,7 +151,11 @@ function Dialog(props: Props) {
                 <ContainerLayout
                     className={_cs(styles.content, className)}
                     heading={heading && (
-                        <Heading id={headingId} level={dialogHeadingLevel.level} variant="card">
+                        <Heading
+                            id={headingId}
+                            level={dialogHeadingLevel.level}
+                            variant="card"
+                        >
                             {heading}
                         </Heading>
                     )}

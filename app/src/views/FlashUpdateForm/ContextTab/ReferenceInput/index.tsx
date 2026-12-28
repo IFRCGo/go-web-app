@@ -60,7 +60,10 @@ function ReferenceInput(props: Props) {
             removeLabel={strings.deleteButtonTitle}
             error={getErrorString(errorFromProps)}
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            >
                 <DateInput
                     name="date"
                     label={strings.flashUpdateFormContextReferenceDateLabel}

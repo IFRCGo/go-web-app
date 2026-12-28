@@ -146,7 +146,10 @@ function ProposedActionsInput(props: Props) {
             )}
             error={getErrorString(errorFromProps)}
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            >
                 <NumberInput
                     name="total_budget"
                     label={strings.drefFormProposedActionBudgetLabel}

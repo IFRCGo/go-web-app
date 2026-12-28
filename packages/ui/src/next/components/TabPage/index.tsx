@@ -113,7 +113,11 @@ function TabPage(props: Props) {
     }), [disabled, readOnly, parentFormState]);
 
     const actionList = actions && (
-        <ListLayout wrap align="end" spacing="sm">
+        <ListLayout
+            wrap
+            align="end"
+            spacing="sm"
+        >
             {actions}
         </ListLayout>
     );
@@ -129,7 +133,10 @@ function TabPage(props: Props) {
                 {backLink && (
                     // NOTE: the wrapper keeps the link from stretching to the full width
                     <div>
-                        <Link href={backLink.href} before={<ArrowLeftLineIcon />}>
+                        <Link
+                            href={backLink.href}
+                            before={<ArrowLeftLineIcon />}
+                        >
                             {backLink.label}
                         </Link>
                     </div>
@@ -137,12 +144,19 @@ function TabPage(props: Props) {
                 <InlineLayout
                     wrapBreakpoint="md"
                     after={actions && (
-                        <ListLayout wrap spacing="sm">
+                        <ListLayout
+                            wrap
+                            spacing="sm"
+                        >
                             {actions}
                         </ListLayout>
                     )}
                 >
-                    <Heading id={headingId} level={level} variant="display">
+                    <Heading
+                        id={headingId}
+                        level={level}
+                        variant="display"
+                    >
                         {heading}
                     </Heading>
                 </InlineLayout>

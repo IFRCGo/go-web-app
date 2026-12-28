@@ -16,19 +16,30 @@ function labelSelector(country: string) {
     return country;
 }
 
-/* eslint-disable max-len */
 function forbiddenCombinations() {
     return (
         <>
-            <ReducedListDisplay data={countries} keySelector={keySelector} labelSelector={labelSelector} />
-            {/* @ts-expect-error v2's renderer and rendererParams became labelSelector */}
-            <ReducedListDisplay data={countries} keySelector={keySelector} renderer={labelSelector} />
-            {/* @ts-expect-error v2's maxItems and minItems became numVisibleItems */}
-            <ReducedListDisplay data={countries} keySelector={keySelector} labelSelector={labelSelector} maxItems={3} />
+            <ReducedListDisplay
+                data={countries}
+                keySelector={keySelector}
+                labelSelector={labelSelector}
+            />
+            <ReducedListDisplay
+                data={countries}
+                // @ts-expect-error v2's renderer and rendererParams became labelSelector
+                keySelector={keySelector}
+                renderer={labelSelector}
+            />
+            <ReducedListDisplay
+                data={countries}
+                keySelector={keySelector}
+                labelSelector={labelSelector}
+                // @ts-expect-error v2's maxItems and minItems became numVisibleItems
+                maxItems={3}
+            />
         </>
     );
 }
-/* eslint-enable max-len */
 
 test('the forbidden combinations are compile errors', () => {
     expect(forbiddenCombinations).toBeTypeOf('function');
@@ -62,6 +73,10 @@ test('a list one item longer than the visible items is shown in full', () => {
 
 test('an empty list renders nothing', () => {
     expect(renderToStaticMarkup(
-        <ReducedListDisplay data={[]} keySelector={keySelector} labelSelector={labelSelector} />,
+        <ReducedListDisplay
+            data={[]}
+            keySelector={keySelector}
+            labelSelector={labelSelector}
+        />,
     )).toBe('');
 });

@@ -85,7 +85,10 @@ function ReducedListDisplay<DATUM>(props: Props<DATUM>) {
                     >
                         <div className={styles.content}>
                             {heading && (
-                                <TextLayout as="div" fontWeight="semibold">
+                                <TextLayout
+                                    as="div"
+                                    fontWeight="semibold"
+                                >
                                     {heading}
                                 </TextLayout>
                             )}

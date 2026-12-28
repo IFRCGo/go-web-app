@@ -33,8 +33,16 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const logo = (
-    <svg viewBox="0 0 10 10" role="img" aria-label="Logo">
-        <rect width="10" height="10" fill="#f5333f" />
+    <svg
+        viewBox="0 0 10 10"
+        role="img"
+        aria-label="Logo"
+    >
+        <rect
+            width="10"
+            height="10"
+            fill="#f5333f"
+        />
     </svg>
 );
 
@@ -44,10 +52,28 @@ export const ExportPage: Story = {
         children: (
             <>
                 <PrintSection breakAfter>
-                    <PrintGrid columns={4} spacing="sm">
-                        <PrintDataDisplay label="Appeal" value="MDRNP015" layout="block" variant="strong-value" />
-                        <PrintDataDisplay label="Hazard" value="Flood" layout="block" variant="strong-value" />
-                        <PrintDataDisplay label="Country" value="Nepal" layout="block" variant="strong-value" />
+                    <PrintGrid
+                        columns={4}
+                        spacing="sm"
+                    >
+                        <PrintDataDisplay
+                            label="Appeal"
+                            value="MDRNP015"
+                            layout="block"
+                            variant="strong-value"
+                        />
+                        <PrintDataDisplay
+                            label="Hazard"
+                            value="Flood"
+                            layout="block"
+                            variant="strong-value"
+                        />
+                        <PrintDataDisplay
+                            label="Country"
+                            value="Nepal"
+                            layout="block"
+                            variant="strong-value"
+                        />
                         <PrintDataDisplay
                             label="Crisis Category"
                             value="Orange"
@@ -86,10 +112,36 @@ export const ExportPage: Story = {
                 </PrintSection>
                 <PrintSection heading="Total Targeted Population">
                     <PrintGrid columns={[2, 1, 2, 1]}>
-                        <PrintDataDisplay label="Women" valueType="number" value={4200} layout="cells" variant="strong-value" />
-                        <PrintDataDisplay label="Rural" valueType="number" value={80} formatOptions={{ suffix: '%' }} layout="cells" variant="strong-value" />
-                        <PrintDataDisplay label="Men" valueType="number" value={3900} layout="cells" variant="strong-value" />
-                        <PrintDataDisplay label="Urban" valueType="number" value={20} formatOptions={{ suffix: '%' }} layout="cells" variant="strong-value" />
+                        <PrintDataDisplay
+                            label="Women"
+                            valueType="number"
+                            value={4200}
+                            layout="cells"
+                            variant="strong-value"
+                        />
+                        <PrintDataDisplay
+                            label="Rural"
+                            valueType="number"
+                            value={80}
+                            formatOptions={{ suffix: '%' }}
+                            layout="cells"
+                            variant="strong-value"
+                        />
+                        <PrintDataDisplay
+                            label="Men"
+                            valueType="number"
+                            value={3900}
+                            layout="cells"
+                            variant="strong-value"
+                        />
+                        <PrintDataDisplay
+                            label="Urban"
+                            valueType="number"
+                            value={20}
+                            formatOptions={{ suffix: '%' }}
+                            layout="cells"
+                            variant="strong-value"
+                        />
                         <PrintDataDisplay
                             label="Total targeted population"
                             valueType="number"
@@ -102,7 +154,11 @@ export const ExportPage: Story = {
                 </PrintSection>
                 <PrintSection heading="Risk and Security Considerations">
                     <PrintGrid columns={2}>
-                        <PrintCell span={2} variant="strong" spacing={{ block: 'sm', inline: 'xs' }}>
+                        <PrintCell
+                            span={2}
+                            variant="strong"
+                            spacing={{ block: 'sm', inline: 'xs' }}
+                        >
                             Potential risks and their mitigation
                         </PrintCell>
                         <PrintCell variant="heading">Risk</PrintCell>
@@ -111,10 +167,27 @@ export const ExportPage: Story = {
                         <PrintDescription value="Pre-position stock in district warehouses" />
                     </PrintGrid>
                 </PrintSection>
-                <PrintSection heading="Signed on behalf of" breakBefore>
-                    <PrintGrid columns={2} variant="plain" spacing="xl">
-                        <PrintCell variant="strong" textAlign="center">National Society</PrintCell>
-                        <PrintCell variant="strong" textAlign="center">IFRC</PrintCell>
+                <PrintSection
+                    heading="Signed on behalf of"
+                    breakBefore
+                >
+                    <PrintGrid
+                        columns={2}
+                        variant="plain"
+                        spacing="xl"
+                    >
+                        <PrintCell
+                            variant="strong"
+                            textAlign="center"
+                        >
+                            National Society
+                        </PrintCell>
+                        <PrintCell
+                            variant="strong"
+                            textAlign="center"
+                        >
+                            IFRC
+                        </PrintCell>
                         <PrintSignature label="Signature" />
                         <PrintSignature label="Signature" />
                     </PrintGrid>
@@ -125,8 +198,17 @@ export const ExportPage: Story = {
 };
 
 const sectorIcon = (
-    <svg viewBox="0 0 10 10" role="img" aria-label="Shelter">
-        <circle cx="5" cy="5" r="5" fill="#f5333f" />
+    <svg
+        viewBox="0 0 10 10"
+        role="img"
+        aria-label="Shelter"
+    >
+        <circle
+            cx="5"
+            cy="5"
+            r="5"
+            fill="#f5333f"
+        />
     </svg>
 );
 
@@ -136,16 +218,31 @@ export const DenseTables: Story = {
         heading: 'DREF Final Report',
         children: (
             <>
-                <PrintSection heading="Activities by sector" headingLevel={3}>
-                    <PrintGrid columns={[4, 4, 11, 3]} withGapAbove>
+                <PrintSection
+                    heading="Activities by sector"
+                    headingLevel={3}
+                >
+                    <PrintGrid
+                        columns={[4, 4, 11, 3]}
+                        withGapAbove
+                    >
                         <PrintCell />
                         <PrintCell textSize="xs">Sector</PrintCell>
                         <PrintCell textSize="xs">Activities</PrintCell>
                         <PrintCell textSize="xs">Budget</PrintCell>
-                        <PrintCell icon={sectorIcon} textSize="sm">Early Actions</PrintCell>
+                        <PrintCell
+                            icon={sectorIcon}
+                            textSize="sm"
+                        >
+                            Early Actions
+                        </PrintCell>
                         <PrintDataDisplay value="Shelter" />
                         <PrintCell textSize="xs">Distribute shelter toolkits</PrintCell>
-                        <PrintDataDisplay valueType="number" value={42000} formatOptions={{ prefix: 'CHF ' }} />
+                        <PrintDataDisplay
+                            valueType="number"
+                            value={42000}
+                            formatOptions={{ prefix: 'CHF ' }}
+                        />
                         <PrintCell withoutGapAbove />
                         <PrintDataDisplay value="WASH" />
                         <PrintCell textSize="xs">Distribute water purification tablets</PrintCell>
@@ -153,22 +250,63 @@ export const DenseTables: Story = {
                     </PrintGrid>
                 </PrintSection>
                 <PrintSection heading="Implementation">
-                    <PrintHeading icon={sectorIcon} spacing="xs">Shelter Housing And Settlements</PrintHeading>
-                    <PrintSection heading="Indicators" headingLevel={5}>
-                        <PrintGrid columns={[5, 2, 2]} variant="dark-cells" withThinGap>
-                            <PrintCell variant="heading" spacing="xs">Title</PrintCell>
-                            <PrintCell variant="heading" spacing="xs">Target</PrintCell>
-                            <PrintCell variant="heading" spacing="xs">Actual</PrintCell>
-                            <PrintDataDisplay label="Households reached" valueType="number" value={2400} layout="cells" />
-                            <PrintDataDisplay valueType="number" value={1800} />
+                    <PrintHeading
+                        icon={sectorIcon}
+                        spacing="xs"
+                    >
+                        Shelter Housing And Settlements
+                    </PrintHeading>
+                    <PrintSection
+                        heading="Indicators"
+                        headingLevel={5}
+                    >
+                        <PrintGrid
+                            columns={[5, 2, 2]}
+                            variant="dark-cells"
+                            withThinGap
+                        >
+                            <PrintCell
+                                variant="heading"
+                                spacing="xs"
+                            >
+                                Title
+                            </PrintCell>
+                            <PrintCell
+                                variant="heading"
+                                spacing="xs"
+                            >
+                                Target
+                            </PrintCell>
+                            <PrintCell
+                                variant="heading"
+                                spacing="xs"
+                            >
+                                Actual
+                            </PrintCell>
+                            <PrintDataDisplay
+                                label="Households reached"
+                                valueType="number"
+                                value={2400}
+                                layout="cells"
+                            />
+                            <PrintDataDisplay
+                                valueType="number"
+                                value={1800}
+                            />
                         </PrintGrid>
                     </PrintSection>
                     <PrintSection>
                         <PrintGrid columns={2}>
                             <PrintCell spacing="2xs">Risk</PrintCell>
                             <PrintCell spacing="2xs">Mitigation action</PrintCell>
-                            <PrintDescription value="Roads cut off by landslides" spacing="2xs" />
-                            <PrintDescription value="Pre-position stock in district warehouses" spacing="2xs" />
+                            <PrintDescription
+                                value="Roads cut off by landslides"
+                                spacing="2xs"
+                            />
+                            <PrintDescription
+                                value="Pre-position stock in district warehouses"
+                                spacing="2xs"
+                            />
                         </PrintGrid>
                     </PrintSection>
                 </PrintSection>
@@ -236,8 +374,16 @@ export const CompactCellsAndWordLevelChanges: Story = {
         description: 'Nepal | Flood',
         children: (
             <>
-                <PrintSection heading="Summary" headingLevel={3} breakAfter>
-                    <PrintGrid columns={[3, 7]} spacing="2xs" withSpacingOpticalCorrection>
+                <PrintSection
+                    heading="Summary"
+                    headingLevel={3}
+                    breakAfter
+                >
+                    <PrintGrid
+                        columns={[3, 7]}
+                        spacing="2xs"
+                        withSpacingOpticalCorrection
+                    >
                         <PrintDataDisplay
                             label="Hazard"
                             value="Flood"
@@ -279,15 +425,27 @@ export const CompactCellsAndWordLevelChanges: Story = {
                             gap={{ block: 'xs', inline: '2xs' }}
                             withSpacingOpticalCorrection
                         >
-                            <PrintDataDisplay label="Name" value="GloFAS" variant="strong-label" />
-                            <PrintDataDisplay label="Link" value="https://www.globalfloods.eu" variant="strong-label" />
+                            <PrintDataDisplay
+                                label="Name"
+                                value="GloFAS"
+                                variant="strong-label"
+                            />
+                            <PrintDataDisplay
+                                label="Link"
+                                value="https://www.globalfloods.eu"
+                                variant="strong-label"
+                            />
                         </PrintGrid>
                     </PrintSection>
                 </PrintSection>
                 <PrintSection heading="Planned Operations">
                     <PrintSection heading="Shelter">
                         <PrintSection heading="Indicators">
-                            <PrintGrid columns={[2, 1]} spacing="2xs" withSpacingOpticalCorrection>
+                            <PrintGrid
+                                columns={[2, 1]}
+                                spacing="2xs"
+                                withSpacingOpticalCorrection
+                            >
                                 <PrintCell variant="plain">Title</PrintCell>
                                 <PrintCell variant="plain">Target</PrintCell>
                                 <PrintDataDisplay

@@ -26,7 +26,10 @@ function LastUpdated(props: Props) {
             textSize="sm"
         >
             <span className={styles.label}>{strings.lastUpdatedDateLabel}</span>
-            <RawDisplay valueType="date" value={date} />
+            <RawDisplay
+                valueType="date"
+                value={date}
+            />
         </TextLayout>
     );
 }

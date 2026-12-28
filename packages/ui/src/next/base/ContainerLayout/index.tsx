@@ -309,7 +309,10 @@ function ContainerLayout(props: Props) {
             {showChildren && overlayPending && (
                 // NOTE: the content keeps one tree while pending toggles, so
                 // nothing in it remounts when it reloads
-                <div ref={overlayContentRef} className={styles.overlayContent}>
+                <div
+                    ref={overlayContentRef}
+                    className={styles.overlayContent}
+                >
                     {overflowChildren}
                 </div>
             )}
@@ -412,7 +415,10 @@ function ContainerLayout(props: Props) {
                         // NOTE: actions alone stay at the end, which wrapping would undo
                         wrapBreakpoint={isDefined(footer) ? footerWrapBreakpoint : 'none'}
                         after={footerActions && (
-                            <ListLayout spacing={spacing} spacingOffset={spacingOffset - 1}>
+                            <ListLayout
+                                spacing={spacing}
+                                spacingOffset={spacingOffset - 1}
+                            >
                                 {footerActions}
                             </ListLayout>
                         )}

@@ -98,7 +98,14 @@ function NumberValue(props: Omit<NumberValueProps, keyof BaseProps> & ResolvedPr
     const formatted = formatNumberPreset(value, format, formatOptions, currentLanguage);
 
     if (isNotDefined(formatted) || isNotDefined(value)) {
-        return <data className={className} value="">{invalidText}</data>;
+        return (
+            <data
+                className={className}
+                value=""
+            >
+                {invalidText}
+            </data>
+        );
     }
     return (
         <data
@@ -151,10 +158,20 @@ function BooleanValue(props: Omit<BooleanValueProps, keyof BaseProps> & Resolved
     const strings = useTranslation(booleanI18n);
 
     if (isNotDefined(value)) {
-        return <data className={className} value="">{invalidText}</data>;
+        return (
+            <data
+                className={className}
+                value=""
+            >
+                {invalidText}
+            </data>
+        );
     }
     return (
-        <data className={className} value={String(value)}>
+        <data
+            className={className}
+            value={String(value)}
+        >
             {value ? strings.booleanYesLabel : strings.booleanNoLabel}
         </data>
     );
@@ -179,16 +196,34 @@ function RawDisplay(props: Props) {
     };
 
     if (valueProps.valueType === 'number') {
-        // eslint-disable-next-line react/jsx-props-no-spreading
-        return <NumberValue {...valueProps} {...resolved} />;
+        return (
+            <NumberValue
+                // eslint-disable-next-line react/jsx-props-no-spreading
+                {...valueProps}
+                // eslint-disable-next-line react/jsx-props-no-spreading
+                {...resolved}
+            />
+        );
     }
     if (valueProps.valueType === 'date') {
-        // eslint-disable-next-line react/jsx-props-no-spreading
-        return <DateValue {...valueProps} {...resolved} />;
+        return (
+            <DateValue
+                // eslint-disable-next-line react/jsx-props-no-spreading
+                {...valueProps}
+                // eslint-disable-next-line react/jsx-props-no-spreading
+                {...resolved}
+            />
+        );
     }
     if (valueProps.valueType === 'boolean') {
-        // eslint-disable-next-line react/jsx-props-no-spreading
-        return <BooleanValue {...valueProps} {...resolved} />;
+        return (
+            <BooleanValue
+                // eslint-disable-next-line react/jsx-props-no-spreading
+                {...valueProps}
+                // eslint-disable-next-line react/jsx-props-no-spreading
+                {...resolved}
+            />
+        );
     }
 
     const { value } = valueProps;

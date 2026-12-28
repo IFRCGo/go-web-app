@@ -916,7 +916,11 @@ export function Component() {
     );
 
     return (
-        <Tabs value={activeTab} onChange={setActiveTab} variant="step">
+        <Tabs
+            value={activeTab}
+            onChange={setActiveTab}
+            variant="step"
+        >
             <Page
                 heading={resolveToString(
                     strings.mainHeading,
@@ -1036,7 +1040,10 @@ export function Component() {
                         status="negative"
                         heading={strings.formLoadErrorTitle}
                         description={(
-                            <ListView layout="block" spacing="sm">
+                            <ListView
+                                layout="block"
+                                spacing="sm"
+                            >
                                 {fullEapResponseError?.value.messageForNotification}
                                 {strings.formLoadErrorHelpText}
                             </ListView>
@@ -1122,7 +1129,10 @@ export function Component() {
                         </TabPanel>
                         <InlineView
                             after={isEditable && fullEapFormAccess && (
-                                <Button name={undefined} onClick={handleSave}>
+                                <Button
+                                    name={undefined}
+                                    onClick={handleSave}
+                                >
                                     {strings.saveButton}
                                 </Button>
                             )}

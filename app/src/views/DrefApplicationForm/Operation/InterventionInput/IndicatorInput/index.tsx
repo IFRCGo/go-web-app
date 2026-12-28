@@ -58,7 +58,10 @@ function IndicatorInput(props: Props) {
             removeLabel={strings.drefIndicatorRemoveButtonLabel}
             error={getErrorString(errorFromProps)}
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            >
                 <TextInput
                     name="title"
                     label={strings.drefFormIndicatorTitleLabel}

@@ -53,12 +53,32 @@ function operationKeySelector(operation: Operation) {
 export const Loading: Story = {
     render: () => (
         <ListView layout="block">
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 3 }}>
-                <KeyFigureCard pending value={undefined} label="Operations" />
-                <KeyFigureCard pending value={undefined} label="People targeted" />
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 3 }}
+            >
+                <KeyFigureCard
+                    pending
+                    value={undefined}
+                    label="Operations"
+                />
+                <KeyFigureCard
+                    pending
+                    value={undefined}
+                    label="People targeted"
+                />
             </ListView>
-            <Section heading="Operations" pending empty>
-                <Table caption="Operations" data={undefined} keySelector={operationKeySelector} columns={columns} />
+            <Section
+                heading="Operations"
+                pending
+                empty
+            >
+                <Table
+                    caption="Operations"
+                    data={undefined}
+                    keySelector={operationKeySelector}
+                    columns={columns}
+                />
             </Section>
         </ListView>
     ),
@@ -67,8 +87,16 @@ export const Loading: Story = {
 /** A reload (another page, a new sort): the rows stay in place, dimmed under the message. */
 export const Reloading: Story = {
     render: () => (
-        <Section heading="Operations" pending>
-            <Table caption="Operations" data={operations} keySelector={operationKeySelector} columns={columns} />
+        <Section
+            heading="Operations"
+            pending
+        >
+            <Table
+                caption="Operations"
+                data={operations}
+                keySelector={operationKeySelector}
+                columns={columns}
+            />
         </Section>
     ),
 };
@@ -76,12 +104,30 @@ export const Reloading: Story = {
 /** Nothing to show: the default message, or one worded for the section with `messages`. */
 export const Empty: Story = {
     render: () => (
-        <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
-            <Section heading="Field reports" empty>
-                <Table caption="Field reports" data={[]} keySelector={operationKeySelector} columns={columns} />
+        <ListView
+            layout="grid"
+            layoutOptions={{ numPreferredColumns: 2 }}
+        >
+            <Section
+                heading="Field reports"
+                empty
+            >
+                <Table
+                    caption="Field reports"
+                    data={[]}
+                    keySelector={operationKeySelector}
+                    columns={columns}
+                />
             </Section>
-            <Section heading="Documents" empty messages={{ empty: 'No documents have been shared for this emergency yet.' }} />
-            <Card heading="Learning by sector" empty>
+            <Section
+                heading="Documents"
+                empty
+                messages={{ empty: 'No documents have been shared for this emergency yet.' }}
+            />
+            <Card
+                heading="Learning by sector"
+                empty
+            >
                 <BarChart
                     ariaLabel="Learning by sector"
                     data={[]}
@@ -102,9 +148,20 @@ export const NothingMatchesTheFilters: Story = {
             empty
             filtered
             onFiltersClear={fn()}
-            filterBar={<FilterBar searchLabel="Search operations" searchText="volcano" onSearchTextChange={fn()} />}
+            filterBar={(
+                <FilterBar
+                    searchLabel="Search operations"
+                    searchText="volcano"
+                    onSearchTextChange={fn()}
+                />
+            )}
         >
-            <Table caption="Operations" data={[]} keySelector={operationKeySelector} columns={columns} />
+            <Table
+                caption="Operations"
+                data={[]}
+                keySelector={operationKeySelector}
+                columns={columns}
+            />
         </Section>
     ),
 };
@@ -112,8 +169,17 @@ export const NothingMatchesTheFilters: Story = {
 /** A failed request: the error message in place of the content, worded with `messages`. */
 export const Failed: Story = {
     render: () => (
-        <Section heading="Operations" errored messages={{ errored: 'Operations could not be loaded. Please try again.' }}>
-            <Table caption="Operations" data={undefined} keySelector={operationKeySelector} columns={columns} />
+        <Section
+            heading="Operations"
+            errored
+            messages={{ errored: 'Operations could not be loaded. Please try again.' }}
+        >
+            <Table
+                caption="Operations"
+                data={undefined}
+                keySelector={operationKeySelector}
+                columns={columns}
+            />
         </Section>
     ),
 };

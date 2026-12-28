@@ -49,7 +49,10 @@ function FlavourHeading(props: Props) {
         >
             {children}
             {required && (
-                <span className={styles.asterisk} aria-hidden>
+                <span
+                    className={styles.asterisk}
+                    aria-hidden
+                >
                     {WORD_JOINER}
                     *
                 </span>

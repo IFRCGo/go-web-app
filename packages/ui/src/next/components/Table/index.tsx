@@ -214,7 +214,11 @@ function Table<DATUM, KEY extends TableKey>(props: Props<DATUM, KEY>) {
                                 className={styles.subRowCell}
                                 colSpan={rowColumns.length - 1}
                             >
-                                <StateMessage pending compact layout="inline" />
+                                <StateMessage
+                                    pending
+                                    compact
+                                    layout="inline"
+                                />
                             </TableData>
                         </TableRow>
                     </>

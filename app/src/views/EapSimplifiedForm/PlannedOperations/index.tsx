@@ -110,7 +110,10 @@ function PlannedOperations(props: Props) {
                     content={(
                         <ListView layout="block">
                             <Heading>{strings.eapPlannedSectionHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.plannedSectionCriteriaIntroduction1}
                                 </Text>
@@ -118,7 +121,10 @@ function PlannedOperations(props: Props) {
                                 <Description>{strings.plannedSectionCriteriaComment12}</Description>
                                 <Description>{strings.plannedSectionCriteriaComment13}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.plannedSectionCriteriaIntroduction2}
                                 </Text>
@@ -128,7 +134,10 @@ function PlannedOperations(props: Props) {
                                 <Description>{strings.plannedSectionCriteriaComment24}</Description>
                             </ListView>
                             <Heading>{strings.monitoringSectionCriteriaHeading}</Heading>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.plannedSectionCriteriaIntroduction3}
                                 </Text>

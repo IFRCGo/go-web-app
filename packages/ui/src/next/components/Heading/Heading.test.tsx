@@ -14,7 +14,12 @@ import styles from './styles.module.css';
 function forbiddenCombinations() {
     return (
         <>
-            <Heading variant="card" level={4}>Heading</Heading>
+            <Heading
+                variant="card"
+                level={4}
+            >
+                Heading
+            </Heading>
             {/* @ts-expect-error looks are curated variants, not sizes */}
             <Heading textSize="lg">Heading</Heading>
             {/* @ts-expect-error the level is a heading level */}
@@ -39,7 +44,14 @@ test('the level is one below the nearest heading above', () => {
 
 test('the look follows the level unless a variant is set', () => {
     expect(renderToStaticMarkup(<Heading>Top</Heading>)).toContain(styles.section);
-    const forced = renderToStaticMarkup(<Heading level={2} variant="group">Top</Heading>);
+    const forced = renderToStaticMarkup(
+        <Heading
+            level={2}
+            variant="group"
+        >
+            Top
+        </Heading>,
+    );
     expect(forced).toMatch(/^<h2 /);
     expect(forced).toContain(styles.group);
 });

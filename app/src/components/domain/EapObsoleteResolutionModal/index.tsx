@@ -60,7 +60,10 @@ function EapObsoleteResolutionModal(props: Props) {
             withoutCloseButton
             footerActions={(
                 <ListView>
-                    <Button name={false} onClick={onCancelButtonClick}>
+                    <Button
+                        name={false}
+                        onClick={onCancelButtonClick}
+                    >
                         {strings.changesCancelButton}
                     </Button>
                     <Button

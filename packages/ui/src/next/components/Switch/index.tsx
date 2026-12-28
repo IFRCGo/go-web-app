@@ -76,7 +76,10 @@ function Switch<const NAME>(props: Props<NAME>) {
                 checked={!!value}
                 onChange={onChange}
                 indicator={(
-                    <span className={_cs(styles.track, value && styles.on)} aria-hidden>
+                    <span
+                        className={_cs(styles.track, value && styles.on)}
+                        aria-hidden
+                    >
                         <span className={styles.knob} />
                     </span>
                 )}

@@ -167,7 +167,11 @@ function TextArea<const NAME>(props: Props<NAME>) {
                         aria-describedby={describedBy}
                     />
                     {count && (
-                        <div className={styles.count} aria-live="polite" aria-atomic>
+                        <div
+                            className={styles.count}
+                            aria-live="polite"
+                            aria-atomic
+                        >
                             {count}
                         </div>
                     )}

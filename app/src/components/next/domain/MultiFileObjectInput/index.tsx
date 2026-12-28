@@ -147,7 +147,10 @@ function MultiFileObjectInput<const NAME extends string | number>(props: Props<N
                 readOnly={readOnly}
                 withoutPreview
                 description={(acceptedFormats?.length ?? 0) > 0 || description ? (
-                    <ListView layout="block" spacing="xs">
+                    <ListView
+                        layout="block"
+                        spacing="xs"
+                    >
                         {description}
                         {acceptedFormats && acceptedFormats.length > 0 && (
                             <Description>
@@ -205,9 +208,15 @@ function MultiFileObjectInput<const NAME extends string | number>(props: Props<N
                                         />
                                     </>
                                 ) : (
-                                    <ListView spacing="xs" layoutOptions={{ wrap: true }}>
+                                    <ListView
+                                        spacing="xs"
+                                        layoutOptions={{ wrap: true }}
+                                    >
                                         {fileExtension && <Tag label={fileExtension} />}
-                                        <Link href={fileUrl} variant="underline">
+                                        <Link
+                                            href={fileUrl}
+                                            variant="underline"
+                                        >
                                             {fileName}
                                         </Link>
                                     </ListView>

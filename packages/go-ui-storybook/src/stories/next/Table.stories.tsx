@@ -44,18 +44,34 @@ const operations: Operation[] = [
         status: 'Active',
         updates: [
             {
-                id: 11, title: 'Operational update 1', people: 1300000, date: '2026-01-20', status: 'Active',
+                id: 11,
+                title: 'Operational update 1',
+                people: 1300000,
+                date: '2026-01-20',
+                status: 'Active',
             },
             {
-                id: 12, title: 'Final report', people: 1350000, date: '2026-03-01', status: 'Closed',
+                id: 12,
+                title: 'Final report',
+                people: 1350000,
+                date: '2026-03-01',
+                status: 'Closed',
             },
         ],
     },
     {
-        id: 2, title: 'Cyclone Freddy', people: null, date: '2026-02-01', status: 'Closed',
+        id: 2,
+        title: 'Cyclone Freddy',
+        people: null,
+        date: '2026-02-01',
+        status: 'Closed',
     },
     {
-        id: 3, title: 'Kenya Drought', people: 52000, date: '2026-02-14', status: 'Active',
+        id: 3,
+        title: 'Kenya Drought',
+        people: 52000,
+        date: '2026-02-14',
+        status: 'Active',
     },
 ];
 
@@ -69,8 +85,22 @@ const columns = [
     createDateColumn<Operation, number>('date', 'Start date', (row) => row.date),
     createTagColumn<Operation, number>('status', 'Status', (row) => row.status, (row) => (row.status === 'Active' ? 'positive' : undefined)),
     createActionColumn<Operation, number>('actions', {
-        itemsSelector: () => <MenuItem name="export" onClick={fn()}>Export</MenuItem>,
-        actionsSelector: (row) => (row.status === 'Active' ? <Button name={row.id} onClick={fn()}>Edit</Button> : undefined),
+        itemsSelector: () => (
+            <MenuItem
+                name="export"
+                onClick={fn()}
+            >
+                Export
+            </MenuItem>
+        ),
+        actionsSelector: (row) => (row.status === 'Active' ? (
+            <Button
+                name={row.id}
+                onClick={fn()}
+            >
+                Edit
+            </Button>
+        ) : undefined),
     }),
 ];
 
@@ -314,7 +344,14 @@ function AppliedFiltersExample() {
                         label: status,
                         onRemove: clearFilters,
                     }] : undefined}
-                    actions={<Button name="export" onClick={fn()}>Export</Button>}
+                    actions={(
+                        <Button
+                            name="export"
+                            onClick={fn()}
+                        >
+                            Export
+                        </Button>
+                    )}
                 >
                     <SelectInput
                         name="status"

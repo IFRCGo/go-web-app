@@ -56,7 +56,10 @@ function EapIndicatorInput(props: Props) {
             removeLabel={strings.eapIndicatorInputRemoveLabel}
             error={getErrorString(errorFromProps)}
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            >
                 <TextInput
                     name="title"
                     label={strings.eapIndicatorInputTitleLabel}

@@ -260,7 +260,10 @@ export function Component() {
                 </Link>
             )}
             description={!shouldHideDetails && (
-                <ListView layout="block" spacing="sm">
+                <ListView
+                    layout="block"
+                    spacing="sm"
+                >
                     <ListView
                         spacing="sm"
                         layoutOptions={{ wrap: true }}

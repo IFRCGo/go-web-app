@@ -73,7 +73,10 @@ function FieldGroup(props: Props) {
     const parentHeadingLevel = useContext(HeadingLevelContext);
 
     const inputs = (
-        <ListLayout layout="block" spacing="sm">
+        <ListLayout
+            layout="block"
+            spacing="sm"
+        >
             <ListLayout
                 layout="grid"
                 numPreferredColumns={layoutOptions?.numPreferredColumns ?? 1}
@@ -122,7 +125,10 @@ function FieldGroup(props: Props) {
                                 {actions}
                             </div>
                         )}
-                        <Description variant="light" textSize="sm">
+                        <Description
+                            variant="light"
+                            textSize="sm"
+                        >
                             {description}
                         </Description>
                     </div>

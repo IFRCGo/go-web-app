@@ -119,7 +119,14 @@ function DataDisplay(props: Props) {
                         variant === 'strong-label' && styles.strong,
                     )}
                 >
-                    {icon && <span className={styles.icon} aria-hidden>{icon}</span>}
+                    {icon && (
+                        <span
+                            className={styles.icon}
+                            aria-hidden
+                        >
+                            {icon}
+                        </span>
+                    )}
                     {label && (
                         <span className={_cs(withColon && !info && styles.withColon)}>
                             {label}

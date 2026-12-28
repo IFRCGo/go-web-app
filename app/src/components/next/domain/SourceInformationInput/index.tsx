@@ -62,7 +62,10 @@ function SourceInformationInput<VALUE extends SourceInformationValue>(props: Pro
             removeLabel={strings.sourceInformationInputRemoveLabel}
             error={getErrorString(errorFromProps)}
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            >
                 <TextInput
                     name="source_name"
                     label={strings.sourceInformationInputNameLabel}

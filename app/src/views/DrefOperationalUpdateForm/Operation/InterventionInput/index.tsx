@@ -80,7 +80,10 @@ function InterventionInput(props: Props) {
             {isDefined(rowError) && (
                 <Description status="negative">{rowError}</Description>
             )}
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            >
                 <NumberInput
                     name="budget"
                     label={strings.drefFormInterventionBudgetLabel}

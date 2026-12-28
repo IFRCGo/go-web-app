@@ -209,7 +209,10 @@ function EapOperationActivityInput(props: Props) {
             removeLabel={strings.eapOperationActivityInputRemoveLabel}
             error={getErrorString(errorFromProps)}
         >
-            <ListView layout="grid" layoutOptions={{ numPreferredColumns: 2 }}>
+            <ListView
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 2 }}
+            >
                 <TextInput
                     name="activity"
                     label={strings.eapOperationActivityInputActivityLabel}

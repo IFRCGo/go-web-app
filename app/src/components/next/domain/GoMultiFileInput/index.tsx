@@ -190,9 +190,15 @@ function GoMultiFileInput<const NAME>(props: Props<NAME>) {
     const hasFiles = isDefined(value) && value.length > 0;
 
     return (
-        <ListView layout="block" spacing="sm">
+        <ListView
+            layout="block"
+            spacing="sm"
+        >
             {(!readOnly || !hasFiles) && (
-                <ListView spacing="sm" layoutOptions={{ wrap: true }}>
+                <ListView
+                    spacing="sm"
+                    layoutOptions={{ wrap: true }}
+                >
                     {!readOnly && (
                         <FileInputButton
                             name={name}
@@ -257,7 +263,10 @@ function GoMultiFileInput<const NAME>(props: Props<NAME>) {
                 </ListView>
             )}
             {description && (
-                <Description variant="light" textSize="sm">
+                <Description
+                    variant="light"
+                    textSize="sm"
+                >
                     {description}
                 </Description>
             )}

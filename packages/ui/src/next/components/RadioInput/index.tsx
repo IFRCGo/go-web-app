@@ -118,7 +118,11 @@ function renderRadioOption<KEY extends RadioKey>(
                     </span>
                 ) : <span>{label}</span>}
                 {description && !withCard && (
-                    <TextLayout as="span" textColor="light" textSize="sm">
+                    <TextLayout
+                        as="span"
+                        textColor="light"
+                        textSize="sm"
+                    >
                         {description}
                     </TextLayout>
                 )}

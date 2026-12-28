@@ -313,7 +313,10 @@ function SelectInputContainer<
                                 title={strings.buttonTitleSelect}
                                 aria-label={strings.buttonTitleSelect}
                             >
-                                <ButtonLayout shape="inline" disabled={disabled}>
+                                <ButtonLayout
+                                    shape="inline"
+                                    disabled={disabled}
+                                >
                                     <CheckDoubleFillIcon className={styles.icon} />
                                 </ButtonLayout>
                             </RawButton>
@@ -326,7 +329,10 @@ function SelectInputContainer<
                                 title={strings.buttonTitleClear}
                                 aria-label={strings.buttonTitleClear}
                             >
-                                <ButtonLayout shape="inline" disabled={disabled}>
+                                <ButtonLayout
+                                    shape="inline"
+                                    disabled={disabled}
+                                >
                                     <CloseLineIcon className={styles.icon} />
                                 </ButtonLayout>
                             </RawButton>
@@ -343,7 +349,10 @@ function SelectInputContainer<
                                     ? strings.buttonTitleClose
                                     : strings.buttonTitleOpen}
                             >
-                                <ButtonLayout shape="inline" disabled={disabled}>
+                                <ButtonLayout
+                                    shape="inline"
+                                    disabled={disabled}
+                                >
                                     {dropdownShownActual
                                         ? <ArrowUpSmallFillIcon className={styles.icon} />
                                         : <ArrowDownSmallFillIcon className={styles.icon} />}

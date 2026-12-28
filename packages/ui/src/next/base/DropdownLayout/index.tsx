@@ -157,7 +157,10 @@ function DropdownLayout(props: Props) {
                     preferredWidth={preferredPopupWidth}
                 >
                     {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
-                    <div className={styles.popupContent} onKeyDown={handleKeyDown}>
+                    <div
+                        className={styles.popupContent}
+                        onKeyDown={handleKeyDown}
+                    >
                         <PopupControlsContext.Provider value={controls}>
                             {children}
                         </PopupControlsContext.Provider>

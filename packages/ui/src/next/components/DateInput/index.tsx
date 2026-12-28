@@ -125,7 +125,10 @@ function DateInput<const NAME>(props: Props<NAME>) {
                         aria-describedby={describedBy}
                     />
                     {showPlaceholder && (
-                        <span className={styles.placeholder} aria-hidden>
+                        <span
+                            className={styles.placeholder}
+                            aria-hidden
+                        >
                             {resolvedPlaceholder}
                         </span>
                     )}

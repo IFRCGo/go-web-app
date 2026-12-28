@@ -75,7 +75,10 @@ function Overview(props: Props) {
                     heading={strings.overviewSectionHeading}
                     content={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.sectionCriteriaIntroduction11}
                                 </Text>
@@ -83,7 +86,10 @@ function Overview(props: Props) {
                                     {strings.sectionCriteriaIntroduction12}
                                 </Text>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.sectionCriteriaComment11}
                                 </Description>

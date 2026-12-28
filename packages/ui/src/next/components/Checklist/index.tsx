@@ -108,8 +108,13 @@ function Checklist<const NAME, OPTION, KEY extends ChecklistKey>(
 
     const prevLabels = getOptionLabels(prevKeys, options, keySelector, labelSelector)
         .map((optionLabel, index) => (
-            // eslint-disable-next-line react/no-array-index-key
-            <span key={index} className={styles.prevLabel}>{optionLabel}</span>
+            <span
+                // eslint-disable-next-line react/no-array-index-key
+                key={index}
+                className={styles.prevLabel}
+            >
+                {optionLabel}
+            </span>
         ));
 
     return (

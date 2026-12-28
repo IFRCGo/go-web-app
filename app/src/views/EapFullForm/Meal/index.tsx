@@ -61,7 +61,10 @@ function Meal(props: Props) {
                     heading={strings.mealSectionHeading}
                     content={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.mealCriteriaIntroduction1}</Text>
                                 <Description>
                                     <ol>
@@ -117,11 +120,17 @@ function Meal(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.mealExplanatoryNoteLabel}</Text>
                                 <Description>{strings.mealExplanatoryNote}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">{strings.mealRequiredPointsLabel}</Text>
                                 <Description>
                                     <ul>

@@ -898,7 +898,10 @@ export function Component() {
                             label={strings.actionTakenLabel}
                             layout="block"
                             value={(
-                                <ListView layout="block" spacing="sm">
+                                <ListView
+                                    layout="block"
+                                    spacing="sm"
+                                >
                                     {value.sectors?.map((sectorId) => (
                                         <ListView
                                             key={sectorId}

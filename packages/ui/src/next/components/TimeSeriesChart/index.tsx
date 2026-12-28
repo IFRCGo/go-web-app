@@ -323,7 +323,10 @@ function TimeSeriesChart<const KEY extends string>(props: Props<KEY>) {
                                 y2={chartBounds.height - chartMargin.bottom + CHART_OFFSET}
                             />
                             {dataKeys.map((dataKey) => (
-                                <g key={dataKey} style={{ color: colorSelector(dataKey) }}>
+                                <g
+                                    key={dataKey}
+                                    style={{ color: colorSelector(dataKey) }}
+                                >
                                     <ChartPoint
                                         active={isActive}
                                         hovered={isHovered}

@@ -217,7 +217,10 @@ function SelectionActions(props: Props) {
                             <Text variant="strong">
                                 {strings.actionsSectionCriteriaIntroduction2}
                             </Text>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.actionsSectionCriteriaComment21}
                                 </Description>
@@ -228,7 +231,10 @@ function SelectionActions(props: Props) {
                             <Text variant="strong">
                                 {strings.actionsSectionCriteriaIntroduction3}
                             </Text>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Description>
                                     {strings.actionsSectionCriteriaComment31}
                                 </Description>
@@ -236,7 +242,10 @@ function SelectionActions(props: Props) {
                                     {strings.actionsSectionCriteriaComment32}
                                 </Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.actionsSectionCriteriaIntroduction41}
                                 </Text>
@@ -247,7 +256,10 @@ function SelectionActions(props: Props) {
                             <Description>
                                 {strings.actionsSectionCriteriaComment4}
                             </Description>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.actionsSectionCriteriaIntroduction51}
                                 </Text>
@@ -283,13 +295,19 @@ function SelectionActions(props: Props) {
                     )}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.selectionActionExplanatoryNoteLabel}
                                 </Text>
                                 <Description>{strings.selectionProcessExplanatoryNote}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.selectionActionRequiredPointsLabel}
                                 </Text>
@@ -378,7 +396,10 @@ function SelectionActions(props: Props) {
                     heading={strings.evidenceBaseTitle}
                     description={strings.evidenceBaseDescription}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Text variant="strong">
                                 {strings.selectionActionExplanatoryNoteLabel}
                             </Text>
@@ -508,7 +529,10 @@ function SelectionActions(props: Props) {
                     heading={strings.useFulnessActionsTitle}
                     description={strings.useFulnessActionsDescription}
                     info={(
-                        <ListView layout="block" spacing="xs">
+                        <ListView
+                            layout="block"
+                            spacing="xs"
+                        >
                             <Text variant="strong">
                                 {strings.selectionActionExplanatoryNoteLabel}
                             </Text>
@@ -531,13 +555,19 @@ function SelectionActions(props: Props) {
                     description={strings.feasibilityDescription}
                     info={(
                         <ListView layout="block">
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.selectionActionExplanatoryNoteLabel}
                                 </Text>
                                 <Description>{strings.feasibilityExplanatoryNote}</Description>
                             </ListView>
-                            <ListView layout="block" spacing="xs">
+                            <ListView
+                                layout="block"
+                                spacing="xs"
+                            >
                                 <Text variant="strong">
                                     {strings.selectionActionRequiredPointsLabel}
                                 </Text>

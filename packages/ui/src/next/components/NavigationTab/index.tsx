@@ -71,16 +71,22 @@ function NavigationTab(props: Props) {
 
     if (InternalLink && getHrefKind(href, getOrigin()) === 'internal') {
         return (
-            // eslint-disable-next-line react/jsx-props-no-spreading
-            <InternalLink {...linkProps} href={href}>
+            <InternalLink
+                // eslint-disable-next-line react/jsx-props-no-spreading
+                {...linkProps}
+                href={href}
+            >
                 {look}
             </InternalLink>
         );
     }
 
     return (
-        // eslint-disable-next-line react/jsx-props-no-spreading
-        <a {...linkProps} href={href}>
+        <a
+            // eslint-disable-next-line react/jsx-props-no-spreading
+            {...linkProps}
+            href={href}
+        >
             {look}
         </a>
     );

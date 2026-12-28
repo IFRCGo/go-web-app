@@ -119,7 +119,11 @@ function Image(props: Props) {
                     ariaLabel={alt || strings.imageExpandLabel}
                     onClose={handleDialogClose}
                 >
-                    <img className={styles.expandedImage} src={src} alt={alt} />
+                    <img
+                        className={styles.expandedImage}
+                        src={src}
+                        alt={alt}
+                    />
                 </Dialog>
             )}
         </>

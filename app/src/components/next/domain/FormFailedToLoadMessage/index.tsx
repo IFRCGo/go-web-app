@@ -31,7 +31,10 @@ function FormFailedToLoadMessage(props: Props) {
             status="negative"
             heading={heading}
             description={(
-                <ListView layout="block" spacing="sm">
+                <ListView
+                    layout="block"
+                    spacing="sm"
+                >
                     <Text>{description}</Text>
                     <Text>{helpText}</Text>
                 </ListView>
