@@ -1,5 +1,6 @@
 import {
     CheckboxBlankCircleFillIcon,
+    LocationIcon,
     TimeLineIcon,
 } from '@ifrc-go/icons';
 import { useTranslation } from '@ifrc-go/ui/hooks';
@@ -52,12 +53,14 @@ function EventListItem(props: Props) {
     const alertLevel = eventDetails?.alertlevel;
 
     // NOTE: GDACS names an event by its alert, hazard, place and dates; the
-    // facts row shows the rest, so the place (or a storm's name) is enough
+    // facts row shows the rest, so a storm's name, or else the place, is enough
     const name = [
-        eventDetails?.country,
         eventDetails?.eventname,
+        eventDetails?.country,
         hazard_name,
     ].find(isTruthyString);
+    const country = eventDetails?.country;
+    const countryInFacts = isTruthyString(country) && country !== name;
 
     const isSingleDay = start_date?.slice(0, 10) === end_date?.slice(0, 10);
 
@@ -90,6 +93,11 @@ function EventListItem(props: Props) {
                             />
                         )}
                     </ImminentEventMetaItem>
+                    {countryInFacts && (
+                        <ImminentEventMetaItem icon={<LocationIcon />}>
+                            {country}
+                        </ImminentEventMetaItem>
+                    )}
                     {isTruthyString(alertLevel) && (
                         <ImminentEventMetaItem
                             icon={(
