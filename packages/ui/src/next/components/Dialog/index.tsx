@@ -23,7 +23,10 @@ import {
     type ContentLayoutProps,
     getAsyncStateLayoutProps,
 } from '#next/utils/container';
-import { notifyModalOpen } from '#next/utils/topLayer';
+import {
+    lockPageScroll,
+    notifyModalOpen,
+} from '#next/utils/topLayer';
 
 import Heading from '../Heading';
 
@@ -122,12 +125,10 @@ function Dialog(props: Props) {
             dialogElement?.focus();
         }
 
-        // NOTE: showModal() inerts the page but does not stop it scrolling
-        const prevOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
+        const unlockPageScroll = lockPageScroll(document.body);
 
         return () => {
-            document.body.style.overflow = prevOverflow;
+            unlockPageScroll();
             dialogElement?.close();
             // NOTE: the dialog is already detached when this runs, so the
             // browser does not restore focus on close

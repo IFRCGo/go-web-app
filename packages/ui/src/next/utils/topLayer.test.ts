@@ -5,6 +5,7 @@ import {
 } from 'vitest';
 
 import {
+    lockPageScroll,
     notifyModalOpen,
     raisePopover,
     subscribeModalOpen,
@@ -41,4 +42,19 @@ test('opening a modal dialog reaches the subscribers until they unsubscribe', ()
     unsubscribe();
     notifyModalOpen();
     expect(listener).toHaveBeenCalledTimes(1);
+});
+
+test('the page scrolls again only once every dialog has closed, in any order', () => {
+    const body = { style: { overflow: 'auto' } } as unknown as HTMLElement;
+    const unlockDialog = lockPageScroll(body);
+    const unlockConfirmation = lockPageScroll(body);
+    expect(body.style.overflow).toBe('hidden');
+
+    unlockDialog();
+    expect(body.style.overflow).toBe('hidden');
+    unlockDialog();
+    expect(body.style.overflow).toBe('hidden');
+
+    unlockConfirmation();
+    expect(body.style.overflow).toBe('auto');
 });
