@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import {
     ChevronLeftLineIcon,
     ChevronRightLineIcon,
@@ -43,6 +44,15 @@ function Pagination(props: Props) {
 
     const numPages = Math.max(Math.ceil(numItems / numItemsPerPage), 1);
     const activePage = Math.min(Math.max(activePageFromProps, 1), numPages);
+
+    // NOTE: removing the last items of the last page leaves the list asking
+    // for a page that no longer exists, so it moves to the new last page
+    const pageGone = numItems > 0 && activePageFromProps > numPages;
+    useEffect(() => {
+        if (pageGone) {
+            onActivePageChange(numPages);
+        }
+    }, [pageGone, numPages, onActivePageChange]);
 
     if (numPages <= 1) {
         return null;
