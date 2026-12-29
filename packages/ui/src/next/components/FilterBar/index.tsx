@@ -161,6 +161,7 @@ function FilterBar(props: Props) {
 
     const secondRowActions = (withManualApply || isDefined(actions)) && (
         <ListLayout
+            className={styles.secondRowActions}
             layout="inline"
             spacing="sm"
             wrap
@@ -200,12 +201,15 @@ function FilterBar(props: Props) {
                     </InlineLayout>
                 )}
                 {(searchInput || secondRowActions) && (
-                    <InlineLayout
-                        after={secondRowActions}
-                        wrapBreakpoint="sm"
+                    <ListLayout
+                        layout="inline"
+                        spacing="sm"
+                        wrap
+                        alignItems="center"
                     >
                         {searchInput}
-                    </InlineLayout>
+                        {secondRowActions}
+                    </ListLayout>
                 )}
                 {hasSelectedFilters && (
                     <ListLayout
