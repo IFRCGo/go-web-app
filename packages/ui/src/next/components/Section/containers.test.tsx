@@ -277,6 +277,16 @@ test('a disabled form section disables its fields natively and through context',
     expect(html).toContain('data-state="true-false-form"');
 });
 
+test('an enabled form section keeps the fieldset, so disabling it does not rebuild the fields', () => {
+    const html = renderToStaticMarkup(
+        <FormSection heading="Overview">
+            <FormStateProbe />
+        </FormSection>,
+    );
+    expect(html).toContain('<fieldset');
+    expect(html).not.toContain('disabled=""');
+});
+
 test('a page passes read-only down; a form section can override it', () => {
     const html = renderToStaticMarkup(
         <Page readOnly>

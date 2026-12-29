@@ -1,4 +1,4 @@
-/* NOTE: a fieldset without a legend, only for the native disabled state */
+/* NOTE: a fieldset without a legend or a role, only for the native disabled state */
 .fieldset {
     margin: 0;
     border: 0;

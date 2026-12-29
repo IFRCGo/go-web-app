@@ -78,18 +78,6 @@ function FormSection(props: Props) {
     // NOTE: the layout union pairs each layout with its options
     const contentLayoutProps = getLayoutProps(layout, layoutOptions);
 
-    const content = (
-        <ListLayout
-            // eslint-disable-next-line react/jsx-props-no-spreading
-            {...contentLayoutProps}
-            spacing="sm"
-        >
-            <HeadingLevelContext.Provider value={heading ? contextValue : parentHeadingLevel}>
-                {children}
-            </HeadingLevelContext.Provider>
-        </ListLayout>
-    );
-
     return (
         <FormStateContext.Provider value={formState}>
             <ContainerLayout
@@ -112,14 +100,26 @@ function FormSection(props: Props) {
                 footer={footer}
                 footerActions={footerActions}
             >
-                {formState.disabled ? (
-                    <fieldset
-                        className={styles.fieldset}
-                        disabled
+                {/* NOTE: always rendered, so the fields are not rebuilt when a
+                save disables the section; an upload or an opened item inside
+                would be lost */}
+                <fieldset
+                    className={styles.fieldset}
+                    role="none"
+                    disabled={formState.disabled}
+                >
+                    <ListLayout
+                        // eslint-disable-next-line react/jsx-props-no-spreading
+                        {...contentLayoutProps}
+                        spacing="sm"
                     >
-                        {content}
-                    </fieldset>
-                ) : content}
+                        <HeadingLevelContext.Provider
+                            value={heading ? contextValue : parentHeadingLevel}
+                        >
+                            {children}
+                        </HeadingLevelContext.Provider>
+                    </ListLayout>
+                </fieldset>
             </ContainerLayout>
         </FormStateContext.Provider>
     );
