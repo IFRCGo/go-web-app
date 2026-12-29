@@ -1,12 +1,10 @@
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    BlockLoading,
     Button,
     Description,
-    ListView,
-    Modal,
-    TextOutput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Dialog,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -34,13 +32,19 @@ function EapObsoleteResolutionModal(props: Props) {
 
     const strings = useTranslation(i18n);
 
-    const { pending: fullEapPending, response: fullEapResponse } = useRequest({
+    const {
+        pending: fullEapPending,
+        response: fullEapResponse,
+    } = useRequest({
         skip: isNotDefined(fullEapId) || isDefined(simplifiedEapId),
         url: '/api/v2/full-eap/{id}/',
         pathVariables: isDefined(fullEapId) ? { id: fullEapId } : undefined,
     });
 
-    const { pending: simplifiedEapPending, response: simplifiedEapResponse } = useRequest({
+    const {
+        pending: simplifiedEapPending,
+        response: simplifiedEapResponse,
+    } = useRequest({
         skip: isNotDefined(simplifiedEapId) || isDefined(fullEapId),
         url: '/api/v2/simplified-eap/{id}/',
         pathVariables: isDefined(simplifiedEapId)
@@ -54,12 +58,12 @@ function EapObsoleteResolutionModal(props: Props) {
     const pending = fullEapPending || simplifiedEapPending;
 
     return (
-        <Modal
+        <Dialog
             heading={strings.changesConflictWhileSaving}
-            headingLevel={3}
-            withoutCloseButton
+            size="sm"
+            pending={pending}
             footerActions={(
-                <ListView>
+                <>
                     <Button
                         name={false}
                         onClick={onCancelButtonClick}
@@ -68,30 +72,30 @@ function EapObsoleteResolutionModal(props: Props) {
                     </Button>
                     <Button
                         name={response?.modified_at}
+                        variant="primary"
                         disabled={pending}
                         onClick={onOverwriteButtonClick}
                     >
                         {strings.changesOverwriteButton}
                     </Button>
-                </ListView>
+                </>
             )}
         >
-            {pending ? <BlockLoading /> : (
-                <ListView layout="block">
-                    <TextOutput
-                        label={strings.conflictWhileSaving}
-                        strongValue
-                        value={getUserName(response?.modified_by_details)}
-                    />
-                    <Description>{strings.changesWillBeOverridden}</Description>
-                    <TextOutput
-                        label={strings.changesNoteLabel}
-                        strongLabel
-                        value={strings.changesWillBeOverridden}
-                    />
-                </ListView>
+            {!pending && (
+                <>
+                    <Description>
+                        {strings.conflictWhileSaving}
+                        {' '}
+                        <Text variant="strong">
+                            {getUserName(response?.modified_by_details)}
+                        </Text>
+                    </Description>
+                    <Description>
+                        {strings.changesWillBeOverridden}
+                    </Description>
+                </>
             )}
-        </Modal>
+        </Dialog>
     );
 }
 

@@ -5,7 +5,6 @@
         "changesWillBeOverridden": "If you continue saving, the previous changes will be overwritten by your changes.",
         "changesConflictWhileSaving": "Conflict while saving",
         "changesCancelButton": "Cancel",
-        "changesOverwriteButton": "Overwrite",
-        "changesNoteLabel": "Note"
+        "changesOverwriteButton": "Overwrite"
     }
 }
