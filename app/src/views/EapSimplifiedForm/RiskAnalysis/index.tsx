@@ -162,7 +162,12 @@ function RiskAnalysis(props: Props) {
                                         </Link>
                                     ),
                                     goPlatformLink: (
-                                        <Link href="https://go.ifrc.org/">
+                                        // NOTE: the same origin in production, which
+                                        // would open in this tab and leave the form
+                                        <Link
+                                            href="https://go.ifrc.org/"
+                                            external
+                                        >
                                             {strings.goPlatformLink}
                                         </Link>
                                     ),
