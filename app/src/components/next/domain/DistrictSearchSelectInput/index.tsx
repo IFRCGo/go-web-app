@@ -40,11 +40,7 @@ type Props<NAME> = DistributiveOmit<
     countryId?: number;
 };
 
-/**
- * A select that searches the districts of a country; `multiple` for
- * several, where select-all picks every district of the country
- */
-function DistrictSearchSelectInput<const NAME>(props: Props<NAME>) {
+function CountryDistrictSearchSelectInput<const NAME>(props: Props<NAME>) {
     const {
         className,
         name,
@@ -157,6 +153,24 @@ function DistrictSearchSelectInput<const NAME>(props: Props<NAME>) {
             labelSelector={labelSelector}
             placeholder={placeholder}
             autoFocus={autoFocus}
+        />
+    );
+}
+
+/**
+ * A select that searches the districts of a country; `multiple` for
+ * several, where select-all picks every district of the country
+ */
+function DistrictSearchSelectInput<const NAME>(props: Props<NAME>) {
+    const { countryId } = props;
+
+    // NOTE: a new country starts a new search, so the options of the previous
+    // country are not offered while those of the new one load
+    return (
+        <CountryDistrictSearchSelectInput
+            key={countryId}
+            // eslint-disable-next-line react/jsx-props-no-spreading
+            {...props}
         />
     );
 }

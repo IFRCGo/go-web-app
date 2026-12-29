@@ -25,8 +25,7 @@ type Props<NAME> = DomainSearchSelectInputProps<NAME, EventItem, number> & {
     countryId?: number;
 };
 
-/** A select that searches GO's emergencies; `multiple` for several */
-function EventSearchSelectInput<const NAME>(props: Props<NAME>) {
+function CountryEventSearchSelectInput<const NAME>(props: Props<NAME>) {
     const {
         countryId,
         ...selectProps
@@ -63,6 +62,21 @@ function EventSearchSelectInput<const NAME>(props: Props<NAME>) {
             optionsErrored={!!error}
             totalOptionsCount={response?.count ?? 0}
             onShowDropdownChange={setOpened}
+        />
+    );
+}
+
+/** A select that searches GO's emergencies; `multiple` for several */
+function EventSearchSelectInput<const NAME>(props: Props<NAME>) {
+    const { countryId } = props;
+
+    // NOTE: a new country starts a new search, so the options of the previous
+    // country are not offered while those of the new one load
+    return (
+        <CountryEventSearchSelectInput
+            key={countryId}
+            // eslint-disable-next-line react/jsx-props-no-spreading
+            {...props}
         />
     );
 }
