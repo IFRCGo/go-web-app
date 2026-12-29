@@ -895,6 +895,9 @@ export function Component() {
                                 </Button>
                                 {isDefined(nextStep) ? (
                                     <Button
+                                        // NOTE: its own element, so the focus does not pass to the
+                                        // submit button that replaces it
+                                        key="continue"
                                         name={nextStep ?? activeTab}
                                         onClick={handleTabChange}
                                     >
@@ -902,6 +905,7 @@ export function Component() {
                                     </Button>
                                 ) : (
                                     <Button
+                                        key="submit"
                                         name={undefined}
                                         onClick={handleRequestForApprovalButtonClick}
                                         disabled={readOnly}

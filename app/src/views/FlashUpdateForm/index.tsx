@@ -456,6 +456,9 @@ export function Component() {
                             </Button>
                             {isDefined(nextTab) ? (
                                 <Button
+                                    // NOTE: its own element, so the focus does not pass to the
+                                    // submit button that replaces it
+                                    key="continue"
                                     name={nextTab}
                                     onClick={handleTabChange}
                                 >
@@ -463,6 +466,7 @@ export function Component() {
                                 </Button>
                             ) : (
                                 <Button
+                                    key="submit"
                                     name={undefined}
                                     onClick={handleFormSubmit}
                                     disabled={activeTab !== 'focal' || submitPending}
