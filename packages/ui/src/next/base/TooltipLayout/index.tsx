@@ -7,10 +7,10 @@ import {
 } from 'react';
 import {
     _cs,
-    bound,
     isNotDefined,
 } from '@togglecorp/fujs';
 
+import placeBesideTrigger from '#next/utils/placement';
 import { raisePopover } from '#next/utils/topLayer';
 
 import Portal from '../Portal';
@@ -32,28 +32,6 @@ export interface Props {
 // px
 const GAP = 8;
 const VIEWPORT_PADDING = 8;
-
-function placeTooltip(trigger: HTMLElement, tooltip: HTMLElement) {
-    const triggerRect = trigger.getBoundingClientRect();
-    const tooltipRect = tooltip.getBoundingClientRect();
-
-    const fitsBelow = triggerRect.bottom + GAP + tooltipRect.height
-        <= window.innerHeight - VIEWPORT_PADDING;
-    const fitsAbove = triggerRect.top - GAP - tooltipRect.height >= VIEWPORT_PADDING;
-    const top = (fitsBelow || !fitsAbove)
-        ? triggerRect.bottom + GAP
-        : triggerRect.top - GAP - tooltipRect.height;
-    const left = bound(
-        triggerRect.left + (triggerRect.width - tooltipRect.width) / 2,
-        VIEWPORT_PADDING,
-        window.innerWidth - VIEWPORT_PADDING - tooltipRect.width,
-    );
-
-    // eslint-disable-next-line no-param-reassign
-    tooltip.style.top = `${top}px`;
-    // eslint-disable-next-line no-param-reassign
-    tooltip.style.left = `${left}px`;
-}
 
 /**
  * A tooltip for its parent element (building block). It shows on hover and
@@ -141,7 +119,12 @@ function TooltipLayout(props: Props) {
 
         // NOTE: in the top layer, so the tooltip shows above an open dialog
         raisePopover(tooltipElement);
-        const handlePlacement = () => placeTooltip(parentElement, tooltipElement);
+        const handlePlacement = () => placeBesideTrigger(
+            parentElement,
+            tooltipElement,
+            GAP,
+            VIEWPORT_PADDING,
+        );
         handlePlacement();
         window.addEventListener('scroll', handlePlacement, true);
         window.addEventListener('resize', handlePlacement);
