@@ -338,6 +338,7 @@ function Overview(props: Props) {
                         name="district"
                         label={strings.drefFormAddRegion}
                         multiple
+                        withSelectAllButton
                         countryId={value.country}
                         options={districtOptions}
                         onOptionsChange={setDistrictOptions}

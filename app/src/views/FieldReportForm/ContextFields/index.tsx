@@ -221,6 +221,7 @@ function ContextFields(props: Props) {
                         label={strings.districtInputLabel}
                         name="districts"
                         multiple
+                        withSelectAllButton
                         countryId={value.country}
                         options={districtOptions}
                         onOptionsChange={setDistrictOptions}

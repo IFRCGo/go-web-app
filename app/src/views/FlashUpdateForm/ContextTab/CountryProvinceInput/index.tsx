@@ -93,6 +93,7 @@ function CountryProvinceInput(props: Props) {
                     name="district"
                     label={strings.flashUpdateFormContextProvinceLabel}
                     multiple
+                    withSelectAllButton
                     countryId={value.country}
                     options={districtOptions}
                     onOptionsChange={setDistrictOptions}

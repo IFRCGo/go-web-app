@@ -661,6 +661,7 @@ export function Component() {
                                 name="districts"
                                 label={strings.regionProvinceLabel}
                                 multiple
+                                withSelectAllButton
                                 countryId={value.country}
                                 options={districtOptions}
                                 onOptionsChange={setDistrictOptions}
