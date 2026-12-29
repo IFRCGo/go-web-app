@@ -316,6 +316,8 @@ export function Component() {
         progress,
         triggerExportStart,
     ] = useRecursiveCsvExport({
+        // NOTE: the activity filters take several values as repeated parameters
+        listParamFormat: 'repeated',
         onFailure: () => {
             alert.show(
                 strings.failedToCreateExport,
@@ -349,7 +351,6 @@ export function Component() {
         exportFilters,
     ).length;
 
-    // FIXME(frozenhelium): useCallback removed for React Compiler compatibility
     const handleExportClick = useCallback(
         () => {
             if (exportCount === 0 || !emergencyResponse) {
