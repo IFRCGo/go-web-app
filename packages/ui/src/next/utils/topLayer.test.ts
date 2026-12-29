@@ -12,9 +12,10 @@ import {
     subscribeModals,
 } from './topLayer';
 
-function createPopover(open: boolean) {
+function createPopover(open: boolean, isConnected = true) {
     const calls: string[] = [];
     const element = {
+        isConnected,
         matches: (selector: string) => selector === ':popover-open' && open,
         hidePopover: () => calls.push('hide'),
         showPopover: () => calls.push('show'),
@@ -32,6 +33,12 @@ test('an open popover is hidden and shown again, so it moves to the top', () => 
     expect(closed.calls).toEqual(['show']);
 
     expect(() => raisePopover(null)).not.toThrow();
+});
+
+test('a popover that left the page with its dialog is not shown', () => {
+    const removed = createPopover(false, false);
+    raisePopover(removed.element);
+    expect(removed.calls).toEqual([]);
 });
 
 test('the last open modal dialog is on top, and each change reaches the subscribers', () => {

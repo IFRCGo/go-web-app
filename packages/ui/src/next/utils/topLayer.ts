@@ -72,7 +72,9 @@ export function lockPageScroll(body: HTMLElement) {
 
 /** Moves a popover to the top of the top layer, showing it if hidden */
 export function raisePopover(element: HTMLElement | null) {
-    if (!element || typeof element.showPopover !== 'function') {
+    // NOTE: a popover inside a dialog leaves the page together with the dialog,
+    // and showPopover() throws on an element that is not in the page
+    if (!element?.isConnected || typeof element.showPopover !== 'function') {
         return;
     }
     if (element.matches(':popover-open')) {
