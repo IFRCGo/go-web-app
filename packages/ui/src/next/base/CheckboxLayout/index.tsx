@@ -77,9 +77,15 @@ function CheckboxLayout<const NAME>(props: Props<NAME>) {
         }
     };
 
+    // NOTE: React reports a change on click, even when the click is prevented
     const handleInputChange = useCallback(
-        (event: ChangeEvent<HTMLInputElement>) => onChange(event.currentTarget.checked, name),
-        [onChange, name],
+        (event: ChangeEvent<HTMLInputElement>) => {
+            if (readOnly) {
+                return;
+            }
+            onChange(event.currentTarget.checked, name);
+        },
+        [onChange, name, readOnly],
     );
 
     return (
