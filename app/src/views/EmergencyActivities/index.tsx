@@ -396,12 +396,16 @@ export function Component() {
                     spacing="sm"
                     layoutOptions={{
                         columnProportions: [1, 1, 1],
+                        minColumnSize: 'md',
                         withoutSpacingOpticalCorrection: true,
                     }}
                 >
                     <Card
                         layout="grid"
-                        layoutOptions={{ columnProportions: [1, 1] }}
+                        layoutOptions={{
+                            columnProportions: [1, 1],
+                            minColumnSize: 'xs',
+                        }}
                     >
                         <KeyFigure
                             value={(uniqueNsCount + uniqueEruCount)}
@@ -422,7 +426,10 @@ export function Component() {
                     </Card>
                     <Card
                         layout="grid"
-                        layoutOptions={{ columnProportions: [2, 3] }}
+                        layoutOptions={{
+                            columnProportions: [2, 3],
+                            minColumnSize: 'xs',
+                        }}
                     >
                         <KeyFigure
                             value={uniqueSectorCount}
@@ -441,7 +448,10 @@ export function Component() {
                     </Card>
                     <Card
                         layout="grid"
-                        layoutOptions={{ columnProportions: [2, 3] }}
+                        layoutOptions={{
+                            columnProportions: [2, 3],
+                            minColumnSize: 'xs',
+                        }}
                     >
                         <KeyFigure
                             value={emergencyProjectListResponse?.count}
