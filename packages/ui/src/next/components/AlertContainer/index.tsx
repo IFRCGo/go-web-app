@@ -3,14 +3,16 @@ import {
     useContext,
     useEffect,
     useRef,
+    useSyncExternalStore,
 } from 'react';
 import { _cs } from '@togglecorp/fujs';
 
 import AlertContext, { type AlertType } from '#contexts/alert';
 import Portal from '#next/base/Portal';
 import {
+    getTopModal,
     raisePopover,
-    subscribeModalOpen,
+    subscribeModals,
 } from '#next/utils/topLayer';
 import type { StatusType } from '#utils/style';
 
@@ -19,6 +21,10 @@ import Alert from '../Alert';
 import styles from './styles.module.css';
 
 const DEFAULT_DISMISS_DURATION = 5000;
+
+function getNoModal() {
+    return undefined;
+}
 
 // NOTE: the shared alert context still uses the v2 names
 const alertTypeToStatus: Record<AlertType, StatusType> = {
@@ -42,17 +48,15 @@ function AlertContainer(props: Props) {
     const timeouts = useRef<Record<string, number>>({});
     const containerRef = useRef<HTMLDivElement>(null);
 
+    // NOTE: the browser blocks everything outside an open modal dialog, so
+    // the toasts move into it to stay usable and announced
+    const topModal = useSyncExternalStore(subscribeModals, getTopModal, getNoModal);
+
     // NOTE: toasts live in the top layer; raising them again on every change
     // keeps them above a dialog opened in the same update
     useEffect(() => {
         raisePopover(containerRef.current);
-    }, [alerts]);
-
-    // NOTE: a modal dialog that opens later enters the top layer above the
-    // toasts, so they are raised again whenever one opens
-    useEffect(() => subscribeModalOpen(() => {
-        raisePopover(containerRef.current);
-    }), []);
+    }, [alerts, topModal]);
 
     useEffect(() => {
         alerts.filter((alert) => !alert.nonDismissable).forEach((alert) => {
@@ -77,7 +81,7 @@ function AlertContainer(props: Props) {
     }
 
     return (
-        <Portal>
+        <Portal container={topModal}>
             <div
                 ref={containerRef}
                 popover="manual"

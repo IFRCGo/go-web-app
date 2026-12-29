@@ -1,21 +1,41 @@
 type Listener = () => void;
 
-const modalOpenListeners = new Set<Listener>();
+const openModals: HTMLDialogElement[] = [];
+const modalListeners = new Set<Listener>();
 
-/**
- * Tells the toasts that a modal dialog opened. showModal() puts the dialog
- * on top of the top layer, above toasts raised earlier in the same update,
- * so they raise themselves again
- */
-export function notifyModalOpen() {
-    modalOpenListeners.forEach((listener) => listener());
+function notifyModalListeners() {
+    modalListeners.forEach((listener) => listener());
 }
 
-/** Returns the unsubscribe function, for an effect's cleanup */
-export function subscribeModalOpen(listener: Listener) {
-    modalOpenListeners.add(listener);
+/**
+ * Records a modal dialog that opened, and tells the subscribers. Returns the
+ * function that records its close, for an effect's cleanup
+ */
+export function registerModal(element: HTMLDialogElement) {
+    openModals.push(element);
+    notifyModalListeners();
     return () => {
-        modalOpenListeners.delete(listener);
+        const index = openModals.lastIndexOf(element);
+        if (index !== -1) {
+            openModals.splice(index, 1);
+            notifyModalListeners();
+        }
+    };
+}
+
+/**
+ * The modal dialog opened last. It is above the rest of the top layer, and
+ * the browser blocks clicks, focus and screen readers outside it
+ */
+export function getTopModal(): HTMLDialogElement | undefined {
+    return openModals[openModals.length - 1];
+}
+
+/** Called when a modal dialog opens or closes; returns the unsubscribe function */
+export function subscribeModals(listener: Listener) {
+    modalListeners.add(listener);
+    return () => {
+        modalListeners.delete(listener);
     };
 }
 

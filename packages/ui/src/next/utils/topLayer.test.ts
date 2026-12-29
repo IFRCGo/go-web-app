@@ -5,10 +5,11 @@ import {
 } from 'vitest';
 
 import {
+    getTopModal,
     lockPageScroll,
-    notifyModalOpen,
     raisePopover,
-    subscribeModalOpen,
+    registerModal,
+    subscribeModals,
 } from './topLayer';
 
 function createPopover(open: boolean) {
@@ -33,15 +34,25 @@ test('an open popover is hidden and shown again, so it moves to the top', () => 
     expect(() => raisePopover(null)).not.toThrow();
 });
 
-test('opening a modal dialog reaches the subscribers until they unsubscribe', () => {
+test('the last open modal dialog is on top, and each change reaches the subscribers', () => {
     const listener = vi.fn();
-    const unsubscribe = subscribeModalOpen(listener);
-    notifyModalOpen();
-    expect(listener).toHaveBeenCalledTimes(1);
+    const unsubscribe = subscribeModals(listener);
+    const dialog = {} as HTMLDialogElement;
+    const confirmation = {} as HTMLDialogElement;
+
+    const closeDialog = registerModal(dialog);
+    const closeConfirmation = registerModal(confirmation);
+    expect(getTopModal()).toBe(confirmation);
+
+    closeConfirmation();
+    expect(getTopModal()).toBe(dialog);
+    closeConfirmation();
+    expect(listener).toHaveBeenCalledTimes(3);
 
     unsubscribe();
-    notifyModalOpen();
-    expect(listener).toHaveBeenCalledTimes(1);
+    closeDialog();
+    expect(getTopModal()).toBeUndefined();
+    expect(listener).toHaveBeenCalledTimes(3);
 });
 
 test('the page scrolls again only once every dialog has closed, in any order', () => {

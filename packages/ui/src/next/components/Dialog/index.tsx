@@ -25,7 +25,7 @@ import {
 } from '#next/utils/container';
 import {
     lockPageScroll,
-    notifyModalOpen,
+    registerModal,
 } from '#next/utils/topLayer';
 
 import Heading from '../Heading';
@@ -115,7 +115,7 @@ function Dialog(props: Props) {
         const autoFocusedElement = autoFocusedElementRef.current;
 
         dialogElement?.showModal();
-        notifyModalOpen();
+        const unregisterModal = dialogElement ? registerModal(dialogElement) : undefined;
         if (autoFocusedElement?.isConnected) {
             // NOTE: showModal() moves focus to the first control
             autoFocusedElement.focus();
@@ -128,6 +128,7 @@ function Dialog(props: Props) {
         const unlockPageScroll = lockPageScroll(document.body);
 
         return () => {
+            unregisterModal?.();
             unlockPageScroll();
             dialogElement?.close();
             // NOTE: the dialog is already detached when this runs, so the
