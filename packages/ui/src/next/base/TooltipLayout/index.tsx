@@ -11,6 +11,8 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
+import { raisePopover } from '#next/utils/topLayer';
+
 import Portal from '../Portal';
 import TextLayout from '../TextLayout';
 
@@ -56,8 +58,9 @@ function placeTooltip(trigger: HTMLElement, tooltip: HTMLElement) {
 /**
  * A tooltip for its parent element (building block). It shows on hover and
  * keyboard focus, hides on leave, blur and Escape, and describes the parent
- * through aria-describedby. It is placed with JavaScript on a portal, so a
- * parent inside an <svg> (a chart point) works too. The parent must be
+ * through aria-describedby. It is placed with JavaScript on a portal, in
+ * the top layer, so a parent inside an <svg> (a chart point) or a dialog
+ * works too. The parent must be
  * focusable for keyboard users to reach it.
  */
 function TooltipLayout(props: Props) {
@@ -136,6 +139,8 @@ function TooltipLayout(props: Props) {
             return undefined;
         }
 
+        // NOTE: in the top layer, so the tooltip shows above an open dialog
+        raisePopover(tooltipElement);
         const handlePlacement = () => placeTooltip(parentElement, tooltipElement);
         handlePlacement();
         window.addEventListener('scroll', handlePlacement, true);
@@ -159,6 +164,7 @@ function TooltipLayout(props: Props) {
                     <div
                         ref={tooltipRef}
                         id={contentId}
+                        popover="manual"
                         role="tooltip"
                         className={_cs(styles.tooltip, className)}
                     >
