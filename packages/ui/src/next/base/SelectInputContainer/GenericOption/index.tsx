@@ -5,6 +5,8 @@ import React, {
 } from 'react';
 import { _cs } from '@togglecorp/fujs';
 
+import scrollToCenterInParent from '#utils/scroll';
+
 import RawButton from '../../RawButton';
 
 import styles from './styles.module.css';
@@ -63,10 +65,8 @@ function GenericOption<
     useEffect(
         () => {
             if (focusedKey && focusedKey.key === optionKey && !focusedKey.mouse && divRef.current) {
-                divRef.current.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'center',
-                });
+                // NOTE: scrollIntoView would also scroll the page behind the popup
+                scrollToCenterInParent(divRef.current);
             }
         },
         [optionKey, focusedKey],
