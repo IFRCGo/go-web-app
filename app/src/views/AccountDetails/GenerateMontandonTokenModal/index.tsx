@@ -72,6 +72,7 @@ function GenerateMontandonTokenModal(props: Props) {
         <Dialog
             heading={strings.title}
             onClose={onClose}
+            withoutCloseOnEscape
             description={!accepted && resolveToComponent(
                 strings.description,
                 {

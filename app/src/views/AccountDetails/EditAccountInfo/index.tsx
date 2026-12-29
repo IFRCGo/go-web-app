@@ -215,6 +215,7 @@ function EditAccountInfo(props: Props) {
         <Dialog
             heading={strings.editUserProfileHeading}
             onClose={onClose}
+            withoutCloseOnEscape
             footerActions={(
                 <>
                     <Button

@@ -215,6 +215,7 @@ function LocalUnitBulkUploadModal(props: Props) {
                 countryName: countryResponse?.name ?? '--',
             })}
             onClose={onClose}
+            withoutCloseOnEscape
             description={
                 !pending
                     ? strings.modalDescription

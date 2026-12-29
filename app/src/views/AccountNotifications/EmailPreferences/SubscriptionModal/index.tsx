@@ -377,6 +377,7 @@ function SubscriptionModal(props: Props) {
                 : strings.addSubscriptionHeading}
             size="full"
             onClose={onClose}
+            withoutCloseOnEscape
             pending={subscriptionDetailPending
                 || updateSubscriptionPending
                 || createSubscriptionPending}

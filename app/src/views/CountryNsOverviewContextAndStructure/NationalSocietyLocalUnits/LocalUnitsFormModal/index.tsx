@@ -478,6 +478,7 @@ function LocalUnitsFormModal(props: Props) {
                 { localUnitType: localUnitName },
             )}
             onClose={onClose}
+            withoutCloseOnEscape
             size="xl"
             actions={(
                 <>

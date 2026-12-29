@@ -108,6 +108,7 @@ function LocalUnitsExportModal(props: Props) {
                 countryName: countryResponse?.name ?? '--',
             })}
             onClose={onClose}
+            withoutCloseOnEscape
             size="sm"
             pending={pendingExport}
             messages={{ pending: strings.generatingExportMessage }}

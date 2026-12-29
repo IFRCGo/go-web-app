@@ -313,6 +313,7 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
                     heading={strings.admin2InputDialogHeading}
                     size="xl"
                     onClose={dialog.close}
+                    withoutCloseOnEscape
                     footerActions={(
                         <Button
                             name={undefined}

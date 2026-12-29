@@ -148,6 +148,7 @@ function LocalUnitDeleteModal(props: Props) {
                 { localUnitName },
             )}
             onClose={onClose}
+            withoutCloseOnEscape
             footerActions={(
                 <Button
                     name={undefined}

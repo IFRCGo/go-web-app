@@ -102,6 +102,7 @@ function BudgetFileInput(props: Props) {
                 <Dialog
                     heading={strings.newBudgetFileUploadLabel}
                     onClose={handleUploadDialogClose}
+                    withoutCloseOnEscape
                     footerActions={(
                         <Button
                             name={requestBody}

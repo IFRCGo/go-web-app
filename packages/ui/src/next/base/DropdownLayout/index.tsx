@@ -94,6 +94,8 @@ function DropdownLayout(props: Props) {
 
     const handleKeyDown = (event: React.KeyboardEvent) => {
         if (event.key === 'Escape' && open) {
+            // NOTE: so a dialog around the popup stays open
+            event.preventDefault();
             event.stopPropagation();
             setOpen(false);
             focusTrigger();

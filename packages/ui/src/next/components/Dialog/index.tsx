@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useEffect,
     useId,
     useRef,
@@ -50,6 +51,8 @@ interface BaseProps extends AsyncStateProps {
     size?: DialogSize;
     /** Called by the close button and Escape; without it the dialog cannot be dismissed */
     onClose?: () => void;
+    /** Keeps the dialog open on Escape, so a form in it keeps what was entered */
+    withoutCloseOnEscape?: boolean;
 }
 
 type NameProps =
@@ -66,7 +69,8 @@ const dialogHeadingLevel = { level: 2, variant: 'card' } as const;
  * traps focus, restores it on close and inerts the page behind it. A child
  * with `autoFocus` keeps the focus on open; otherwise the dialog itself takes
  * it. Escape and the close button call `onClose`; the owner unmounts the
- * dialog. It needs a heading, or an `ariaLabel` when it has none.
+ * dialog. Escape inside an open popup or a nested dialog closes only that.
+ * It needs a heading, or an `ariaLabel` when it has none.
  */
 function Dialog(props: Props) {
     const {
@@ -80,6 +84,7 @@ function Dialog(props: Props) {
         children,
         size = 'md',
         onClose,
+        withoutCloseOnEscape,
         layout = 'block',
         layoutOptions,
         ...asyncStateProps
@@ -132,20 +137,68 @@ function Dialog(props: Props) {
         };
     }, [returnFocusTarget]);
 
-    const handleCancel = (event: React.SyntheticEvent<HTMLDialogElement>) => {
-        // NOTE: the owner closes the dialog by unmounting it, so React stays in charge
-        event.preventDefault();
-        onClose?.();
-    };
+    const closeOnEscape = withoutCloseOnEscape ? undefined : onClose;
+
+    // NOTE: Escape is handled on keydown, as browsers stop honouring a
+    // prevented cancel after a few presses in a row
+    const handleKeyDown = useCallback(
+        (event: React.KeyboardEvent<HTMLDialogElement>) => {
+            // NOTE: a popup or a nested dialog that took the Escape prevents it
+            if (event.key !== 'Escape' || event.defaultPrevented) {
+                return;
+            }
+            event.preventDefault();
+            closeOnEscape?.();
+        },
+        [closeOnEscape],
+    );
+
+    const handleCancel = useCallback(
+        (event: React.SyntheticEvent<HTMLDialogElement>) => {
+            // NOTE: the owner closes the dialog by unmounting it, so React stays in charge
+            event.preventDefault();
+            // NOTE: the cancel of a file picker or a nested dialog bubbles here
+            if (event.target === event.currentTarget) {
+                closeOnEscape?.();
+            }
+        },
+        [closeOnEscape],
+    );
+
+    const handleClose = useCallback(
+        (event: React.SyntheticEvent<HTMLDialogElement>) => {
+            const dialogElement = event.currentTarget;
+            if (
+                event.target !== event.currentTarget
+                || !dialogElement.isConnected
+                || dialogElement.open
+            ) {
+                return;
+            }
+            // NOTE: the browser closed the dialog on its own; it shows again
+            // unless Escape may close it
+            if (closeOnEscape) {
+                closeOnEscape();
+            } else {
+                dialogElement.showModal();
+            }
+        },
+        [closeOnEscape],
+    );
 
     return (
+        // NOTE: the keydown comes from the controls inside, after their own
+        // handlers, so a popup can keep the Escape for itself
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
         <dialog
             ref={dialogRef}
             className={_cs(styles.dialog, sizeToClassName[size])}
             aria-labelledby={heading ? headingId : undefined}
             aria-label={heading ? undefined : ariaLabel}
             tabIndex={-1}
+            onKeyDown={handleKeyDown}
             onCancel={handleCancel}
+            onClose={handleClose}
         >
             <HeadingLevelContext.Provider value={dialogHeadingLevel}>
                 <ContainerLayout

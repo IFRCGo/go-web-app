@@ -192,6 +192,7 @@ function ChangePasswordModal(props: Props) {
         <Dialog
             heading={strings.changePasswordModalHeading}
             onClose={onClose}
+            withoutCloseOnEscape
             footerActions={(
                 <>
                     <Button

@@ -164,6 +164,7 @@ function LocalUnitValidateModal(props: Props) {
     return (
         <Dialog
             onClose={onClose}
+            withoutCloseOnEscape
             heading={heading}
             footerActions={(
                 <Button

@@ -66,6 +66,7 @@ function SwitchWithConfirmation<const NAME extends number>(props: Props<NAME>) {
             {newValue !== value && (
                 <Dialog
                     onClose={handleCancelButtonClick}
+                    withoutCloseOnEscape
                     heading={strings.confirmationModalHeading}
                     description={strings.confirmationModalDescription}
                     size="sm"

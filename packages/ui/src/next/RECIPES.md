@@ -432,6 +432,7 @@ const dialog = useDialogState();
 </Card>
 ```
 
+- Escape closes a dialog. A dialog with fields sets `withoutCloseOnEscape`, so a stray Escape does not throw away what was entered.
 - Model: `app/src/views/SurgeOverview/EmergencyResponseUnit/EmergencyResponseUnitReadiness/NationalSocietyCard/index.tsx`.
 - Pattern: Next/Patterns/Record details; the component: Next/Components/Containers, Dialog.
 

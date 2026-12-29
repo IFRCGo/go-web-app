@@ -98,6 +98,7 @@ function FlashUpdateShareModal(props: Props) {
         <Dialog
             heading={strings.flashUpdateShareTitle}
             onClose={onClose}
+            withoutCloseOnEscape
             footerActions={(
                 <Button
                     name={undefined}

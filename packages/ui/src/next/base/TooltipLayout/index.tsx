@@ -111,18 +111,21 @@ function TooltipLayout(props: Props) {
         if (!withoutTriggerDescription) {
             parentElement.setAttribute('aria-describedby', contentId);
         }
+        // NOTE: in the capture phase, so Escape hides the tooltip before a
+        // dialog around it sees the key
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
+                event.preventDefault();
                 setVisible(false);
             }
         };
-        document.addEventListener('keydown', handleKeyDown);
+        document.addEventListener('keydown', handleKeyDown, true);
 
         return () => {
             if (parentElement.getAttribute('aria-describedby') === contentId) {
                 parentElement.removeAttribute('aria-describedby');
             }
-            document.removeEventListener('keydown', handleKeyDown);
+            document.removeEventListener('keydown', handleKeyDown, true);
         };
     }, [visible, contentId, withoutTriggerDescription]);
 
