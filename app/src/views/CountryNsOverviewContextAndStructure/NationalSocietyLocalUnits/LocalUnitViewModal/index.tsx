@@ -30,6 +30,7 @@ function LocalUnitViewModal(props: Props) {
             heading={strings.confirmChangesModalHeading}
             description={strings.confirmChangesContentQuestion}
             onClose={onClose}
+            withoutCloseOnEscape
             footerActions={footerActions}
         >
             <LocalUnitView
