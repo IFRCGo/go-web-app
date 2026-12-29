@@ -36,6 +36,16 @@
         }
     }
 
+    /* NOTE: read-only fields look different from editable ones; before the
+    highlights of a change, which win over it */
+    &.read-only.form-variant .input-section {
+        background-color: var(--go-ui-color-readonly-element-background);
+    }
+
+    &.read-only.general-variant .input-section {
+        border-bottom-style: dashed;
+    }
+
     &.with-update-highlight {
         &.form-variant,
         &.inline-variant,
@@ -98,14 +108,5 @@
             position: absolute;
             min-width: 10rem;
         }
-    }
-
-    /* NOTE: read-only fields look different from editable ones */
-    &.read-only.form-variant .input-section { /* stylelint-disable-line no-descending-specificity */
-        background-color: var(--go-ui-color-readonly-element-background);
-    }
-
-    &.read-only.general-variant .input-section { /* stylelint-disable-line no-descending-specificity */
-        border-bottom-style: dashed;
     }
 }
