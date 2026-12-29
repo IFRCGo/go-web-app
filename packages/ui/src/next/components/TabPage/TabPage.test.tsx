@@ -140,10 +140,10 @@ test('without a heading, it adds no heading and keeps the current level', () => 
             </TabPage>
         </Page>,
     );
-    // NOTE: the only section is the inner Section
-    expect(html.match(/<section /g)).toHaveLength(1);
+    // NOTE: the only named section is the inner Section
+    expect(html.match(/<section aria-labelledby=/g)).toHaveLength(1);
     expect(html).toMatch(/<h2[^>]*>Catalogue<\/h2>/);
-    expect(renderToStaticMarkup(<TabPage>c</TabPage>)).toMatch(/^<div /);
+    expect(renderToStaticMarkup(<TabPage>c</TabPage>)).not.toContain('aria-labelledby');
 });
 
 test('the back link comes before the heading, the description after it', () => {
@@ -232,7 +232,7 @@ test('without a heading, actions go to the tab row instead of a row above the co
             <TabPage actions={exportButton}><p>content</p></TabPage>
         </TabActionsContext.Provider>,
     );
-    expect(html).toMatch(/^<div data-portal-into="tab-actions">.*Export.*<\/div><div /);
+    expect(html).toMatch(/^<div data-portal-into="tab-actions">.*Export.*<\/div><section /);
     expect(html.match(/Export/g)).toHaveLength(1);
 });
 

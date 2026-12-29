@@ -81,7 +81,9 @@ function FormSection(props: Props) {
     return (
         <FormStateContext.Provider value={formState}>
             <ContainerLayout
-                as={heading ? 'section' : 'div'}
+                // NOTE: a section even without a heading, which names it as a region;
+                // switching the element would rebuild everything inside, such as a map
+                as="section"
                 aria-labelledby={heading ? headingId : undefined}
                 className={className}
                 heading={heading && (

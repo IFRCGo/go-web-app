@@ -130,12 +130,14 @@ test('the page navigation opens the main area; header tabs stay above it', () =>
     expect(withHeaderTabs.indexOf('role="tablist"')).toBeLessThan(withHeaderTabs.indexOf('<main'));
 });
 
-test('a section is named by its heading; without one it is a plain block', () => {
+test('a section is named by its heading; without one it is an unnamed section, so no region', () => {
     const html = renderToStaticMarkup(<Section heading="Operations">c</Section>);
     const id = html.match(/aria-labelledby="([^"]+)"/)?.[1];
     expect(html).toMatch(/^<section /);
     expect(html).toContain(`id="${id}"`);
-    expect(renderToStaticMarkup(<Section>c</Section>)).toMatch(/^<div /);
+    const withoutHeading = renderToStaticMarkup(<Section>c</Section>);
+    expect(withoutHeading).toMatch(/^<section /);
+    expect(withoutHeading).not.toContain('aria-labelledby');
 });
 
 test('a centred header centres the heading and the description', () => {
