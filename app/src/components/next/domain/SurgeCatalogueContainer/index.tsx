@@ -83,6 +83,8 @@ function SurgeCatalogueContainer(props: Props) {
                             key={image.src}
                             src={image.src}
                             alt={image.caption ?? ''}
+                            caption={image.caption}
+                            withoutCaption
                             size="md"
                             expandable
                         />

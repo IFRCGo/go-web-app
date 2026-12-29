@@ -19,6 +19,11 @@ export interface Props {
     alt: string;
     caption?: React.ReactNode;
     /**
+     * Shows the caption only on the enlarged image of an expandable one, for
+     * thumbnails whose captions are too long to sit under them
+     */
+    withoutCaption?: boolean;
+    /**
      * Height of the image; defaults to its natural height. xs is a small
      * square thumbnail beside text, such as a document's preview
      */
@@ -37,6 +42,7 @@ function Image(props: Props) {
         src,
         alt,
         caption,
+        withoutCaption,
         size,
         withContainedFit,
         withoutBackground,
@@ -110,7 +116,9 @@ function Image(props: Props) {
                         {image}
                     </RawButton>
                 ) : image}
-                {caption && <figcaption className={styles.caption}>{caption}</figcaption>}
+                {caption && !withoutCaption && (
+                    <figcaption className={styles.caption}>{caption}</figcaption>
+                )}
             </figure>
             {/* NOTE: outside the figure, so the thumbnail size does not apply */}
             {expanded && (
@@ -119,11 +127,18 @@ function Image(props: Props) {
                     ariaLabel={alt || strings.imageExpandLabel}
                     onClose={handleDialogClose}
                 >
-                    <img
-                        className={styles.expandedImage}
-                        src={src}
-                        alt={alt}
-                    />
+                    <figure className={styles.expandedFigure}>
+                        <img
+                            className={styles.expandedImage}
+                            src={src}
+                            alt={alt}
+                        />
+                        {caption && (
+                            <figcaption className={styles.expandedCaption}>
+                                {caption}
+                            </figcaption>
+                        )}
+                    </figure>
                 </Dialog>
             )}
         </>
