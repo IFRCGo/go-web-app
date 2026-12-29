@@ -203,6 +203,17 @@ function SelectInputContainer<
     };
 
     // FIXME(frozenhelium): useCallback removed for React Compiler compatibility
+    // NOTE: a click leaves the focus on the button, and an Escape from there
+    // would otherwise reach an enclosing dialog
+    const handleActionKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+        if (event.key !== 'Escape' || !dropdownShown || event.defaultPrevented) {
+            return;
+        }
+        event.preventDefault();
+        onDropdownShownChange(false);
+    };
+
+    // FIXME(frozenhelium): useCallback removed for React Compiler compatibility
     const handleShowDropdown = () => {
         // FIXME: this is not atomic. Call only once
         if (!dropdownShown) {
@@ -309,6 +320,7 @@ function SelectInputContainer<
                             <RawButton
                                 name={undefined}
                                 onClick={onSelectAllButtonClick}
+                                onKeyDown={handleActionKeyDown}
                                 disabled={disabled}
                                 title={strings.buttonTitleSelect}
                                 aria-label={strings.buttonTitleSelect}
@@ -325,6 +337,7 @@ function SelectInputContainer<
                             <RawButton
                                 name={undefined}
                                 onClick={onClearButtonClick}
+                                onKeyDown={handleActionKeyDown}
                                 disabled={disabled}
                                 title={strings.buttonTitleClear}
                                 aria-label={strings.buttonTitleClear}
@@ -341,6 +354,7 @@ function SelectInputContainer<
                             <RawButton
                                 name={undefined}
                                 onClick={handleToggleDropdown}
+                                onKeyDown={handleActionKeyDown}
                                 disabled={disabled}
                                 title={dropdownShownActual
                                     ? strings.buttonTitleClose
