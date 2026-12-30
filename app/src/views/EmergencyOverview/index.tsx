@@ -66,6 +66,7 @@ import { useRequest } from '#utils/restRequest';
 
 import CustomKeyFigure from './CustomKeyFigure';
 import EmergencyMap from './EmergencyMap';
+import { stripSummaryHeadings } from './summary';
 
 import i18n from './i18n.json';
 
@@ -399,7 +400,7 @@ export function Component() {
         : undefined;
     const showSituationalOverviewSummary = isTruthyString(situationalOverviewSummary);
     const displayedSituationalOverview = showSituationalOverviewSummary
-        ? situationalOverviewSummary
+        ? stripSummaryHeadings(situationalOverviewSummary)
         : situationalOverviewText;
 
     const showLearnings = stage === STAGE_FINAL_REPORT
