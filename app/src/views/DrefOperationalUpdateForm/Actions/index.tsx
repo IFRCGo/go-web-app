@@ -25,16 +25,14 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import { type GoApiResponse } from '#utils/restRequest';
 
-import {
-    TYPE_ASSESSMENT,
-    TYPE_IMMINENT,
-} from '../common';
+import { TYPE_IMMINENT } from '../common';
 import { type PartialOpsUpdate } from '../schema';
 import NeedInput from './NeedInput';
 
@@ -51,6 +49,7 @@ function needOptionKeySelector(option: NeedOption) {
 
 interface Props {
     value: Value;
+    visibility: VisibilityMap<Value>;
     readOnly: boolean;
     setFieldValue: (...entries: EntriesAsList<Value>) => void;
     error: Error<Value> | undefined;
@@ -62,6 +61,7 @@ interface Props {
 function Actions(props: Props) {
     const {
         value,
+        visibility,
         readOnly,
         setFieldValue,
         error: formError,
@@ -199,7 +199,7 @@ function Actions(props: Props) {
                         onChange={setFieldValue}
                         error={getErrorString(error?.is_there_major_coordination_mechanism)}
                     />
-                    {value.is_there_major_coordination_mechanism && (
+                    {visibility.major_coordination_mechanism && (
                         <TextArea
                             name="major_coordination_mechanism"
                             label={strings.drefFormActionDescription}
@@ -211,13 +211,13 @@ function Actions(props: Props) {
                     )}
                 </FieldGroup>
             </FormSection>
-            {value?.type_of_dref !== TYPE_ASSESSMENT && (
+            {visibility.needs_identified && (
                 <FormSection
                     heading={isImminent
                         ? strings.drefFormImminentNeedsIdentified
                         : strings.drefFormNeedsIdentified}
                 >
-                    {!isImminent && (
+                    {visibility.assessment_report && (
                         <FieldGroup>
                             <GoSingleFileInput
                                 name="assessment_report"
@@ -274,7 +274,7 @@ function Actions(props: Props) {
                             titleDisplayMap={needsIdentifiedTitleDisplayMap}
                         />
                     ))}
-                    {!isImminent && (
+                    {visibility.identified_gaps && (
                         <FieldGroup
                             heading={strings.drefFormGapsInAssessment}
                             description={(

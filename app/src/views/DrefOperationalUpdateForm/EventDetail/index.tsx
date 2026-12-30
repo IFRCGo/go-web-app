@@ -15,6 +15,7 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
@@ -24,7 +25,6 @@ import { DREF_ERF_URL } from '#utils/domain/dref';
 
 import {
     ONSET_SUDDEN,
-    TYPE_ASSESSMENT,
     TYPE_IMMINENT,
     TYPE_LOAN,
 } from '../common';
@@ -36,6 +36,7 @@ type Value = PartialOpsUpdate;
 
 interface Props {
     value: Value;
+    visibility: VisibilityMap<Value>;
     setFieldValue: (...entries: EntriesAsList<Value>) => void;
     error: Error<Value> | undefined;
     fileIdToUrlMap: Record<number, string>;
@@ -55,6 +56,7 @@ function EventDetail(props: Props) {
         error: formError,
         setFieldValue,
         value,
+        visibility,
         fileIdToUrlMap,
         setFileIdToUrlMap,
         readOnly,
@@ -90,7 +92,7 @@ function EventDetail(props: Props) {
             disabled={disabled}
             readOnly={readOnly}
         >
-            {!isLoan && (
+            {visibility.changing_timeframe_operation && (
                 <FormSection
                     heading={strings.drefOperationalUpdateSummaryChangeHeading}
                 >
@@ -164,7 +166,7 @@ function EventDetail(props: Props) {
                             error={getErrorString(error?.request_for_second_allocation)}
                         />
                     </FieldGroup>
-                    {isImminent && (
+                    {visibility.specified_trigger_met && (
                         <FieldGroup
                             heading={strings.drefOperationalUpdateEventMaterializeExplain}
                             description={
@@ -196,7 +198,7 @@ function EventDetail(props: Props) {
             <FormSection
                 heading={strings.drefFormDescriptionEvent}
             >
-                {isImminent ? (
+                {visibility.event_text && (
                     <FieldGroup heading={strings.drefFormApproximateDateOfImpact}>
                         <TextArea
                             name="event_text"
@@ -206,7 +208,8 @@ function EventDetail(props: Props) {
                             error={getErrorString(error?.event_text)}
                         />
                     </FieldGroup>
-                ) : (
+                )}
+                {visibility.event_date && (
                     <FieldGroup
                         heading={eventDateLabel}
                         layoutOptions={{ numPreferredColumns: 2 }}
@@ -245,7 +248,7 @@ function EventDetail(props: Props) {
                         onChange={setFieldValue}
                         error={getErrorString(error?.number_of_people_affected)}
                     />
-                    {!isLoan && (
+                    {visibility.people_in_need && (
                         <NumberInput
                             name="people_in_need"
                             label={isImminent
@@ -299,7 +302,7 @@ function EventDetail(props: Props) {
                         />
                     </FieldGroup>
                 )}
-                {!isLoan && (
+                {visibility.event_description && (
                     <FieldGroup
                         heading={eventDescriptionLabel}
                         description={!isImminent && (
@@ -322,7 +325,7 @@ function EventDetail(props: Props) {
                         />
                     </FieldGroup>
                 )}
-                {isImminent && (
+                {visibility.anticipatory_actions && (
                     <FieldGroup
                         heading={strings.drefFormTargetCommunities}
                         description={strings.drefFormTargetCommunitiesDescription}
@@ -336,7 +339,7 @@ function EventDetail(props: Props) {
                         />
                     </FieldGroup>
                 )}
-                {!isLoan && (
+                {visibility.images_file && (
                     <FieldGroup
                         heading={strings.drefFormUploadPhotos}
                         description={strings.drefFormUploadPhotosLimitation}
@@ -356,7 +359,7 @@ function EventDetail(props: Props) {
                         </MultiFileObjectInput>
                     </FieldGroup>
                 )}
-                {value.type_of_dref !== TYPE_ASSESSMENT && !isLoan && (
+                {visibility.event_scope && (
                     <FieldGroup
                         heading={strings.drefFormScopeAndScaleEvent}
                         description={strings.drefFormScopeAndScaleDescription}
@@ -370,7 +373,7 @@ function EventDetail(props: Props) {
                         />
                     </FieldGroup>
                 )}
-                {!isLoan && (
+                {visibility.source_information && (
                     <FieldGroup
                         heading={strings.drefFormSourceInformationTitle}
                         description={strings.drefFormSourceInformationDescription}

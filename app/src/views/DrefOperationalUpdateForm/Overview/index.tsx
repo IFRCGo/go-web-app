@@ -38,6 +38,7 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import DrefShareModal from '#components/domain/DrefShareModal';
@@ -57,9 +58,6 @@ import {
 } from '#utils/restRequest';
 
 import {
-    DISASTER_FIRE,
-    DISASTER_FLASH_FLOOD,
-    DISASTER_FLOOD,
     TYPE_ASSESSMENT,
     TYPE_IMMINENT,
     TYPE_LOAN,
@@ -89,6 +87,7 @@ function onsetTypeKeySelector(option: OnsetTypeOption) {
 
 interface Props {
     value: PartialOpsUpdate;
+    visibility: VisibilityMap<PartialOpsUpdate>;
     readOnly: boolean;
     isPreviousImminent: boolean;
     setFieldValue: (...entries: EntriesAsList<PartialOpsUpdate>) => void;
@@ -105,6 +104,7 @@ interface Props {
 function Overview(props: Props) {
     const {
         value,
+        visibility,
         readOnly,
         isPreviousImminent,
         setFieldValue,
@@ -144,9 +144,6 @@ function Overview(props: Props) {
     ] = useBooleanState(true);
 
     const isImminent = value?.type_of_dref === TYPE_IMMINENT;
-    const showManMadeEvent = value?.disaster_type === DISASTER_FIRE
-        || value?.disaster_type === DISASTER_FLASH_FLOOD
-        || value?.disaster_type === DISASTER_FLOOD;
     const showChangeToResponseDialog = state?.isNewOpsUpdate
         && !isPreviousImminent
         && showChangeDrefTypeDialog
@@ -329,7 +326,7 @@ function Overview(props: Props) {
                         error={getErrorString(error?.type_of_onset)}
                         required
                     />
-                    {showManMadeEvent && (
+                    {visibility.is_man_made_event && (
                         <BooleanInput
                             name="is_man_made_event"
                             label={strings.drefFormManMadeEvent}
@@ -421,7 +418,7 @@ function Overview(props: Props) {
                         />
                     </InlineView>
                 </FieldGroup>
-                {value?.type_of_dref !== TYPE_LOAN && (
+                {visibility.event_map_file && (
                     <FieldGroup
                         heading={strings.drefFormUploadMap}
                         description={strings.drefFormUploadMapDescription}
@@ -440,7 +437,7 @@ function Overview(props: Props) {
                         />
                     </FieldGroup>
                 )}
-                {value?.type_of_dref !== TYPE_LOAN && (
+                {visibility.cover_image_file && (
                     <FieldGroup
                         heading={strings.drefFormUploadCoverImage}
                         description={strings.drefFormUploadCoverImageDescription}

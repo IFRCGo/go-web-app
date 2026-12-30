@@ -18,12 +18,12 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import ContactFieldGroup from '#components/next/domain/ContactFieldGroup';
 import GlideCodesInput from '#components/next/domain/GlideCodesInput';
 
-import { TYPE_LOAN } from '../common';
 import { type PartialOpsUpdate } from '../schema';
 
 import i18n from './i18n.json';
@@ -32,6 +32,7 @@ type Value = PartialOpsUpdate;
 
 interface Props {
     value: Value;
+    visibility: VisibilityMap<Value>;
     setFieldValue: (...entries: EntriesAsList<Value>) => void;
     error: Error<Value> | undefined;
     readOnly: boolean;
@@ -44,6 +45,7 @@ function Submission(props: Props) {
         error: formError,
         setFieldValue,
         value,
+        visibility,
         readOnly,
         disabled,
         operationTimeframeWarning,
@@ -52,8 +54,6 @@ function Submission(props: Props) {
     const strings = useTranslation(i18n);
 
     const error = getErrorObject(formError);
-
-    const isLoan = value.type_of_dref === TYPE_LOAN;
 
     const handleTotalOperationTimeframeChange = useCallback(
         (
@@ -98,7 +98,7 @@ function Submission(props: Props) {
                 heading={strings.drefFormOperationalTimeframes}
             >
                 <FieldGroup layoutOptions={{ numPreferredColumns: 3 }}>
-                    {!isLoan && (
+                    {visibility.new_operational_start_date && (
                         <DateInput
                             name="new_operational_start_date"
                             label={strings.drefOperationalUpdateTimeFrameDateOfEvent}
@@ -108,7 +108,7 @@ function Submission(props: Props) {
                             readOnly
                         />
                     )}
-                    {isLoan && (
+                    {visibility.ns_request_date && (
                         <DateInput
                             name="ns_request_date"
                             label={strings.drefOperationalUpdateTimeFrameNationalSocietyLoanRequest}
@@ -125,7 +125,7 @@ function Submission(props: Props) {
                         warning={operationTimeframeWarning}
                         error={getErrorString(error?.total_operation_timeframe)}
                     />
-                    {!isLoan && (
+                    {visibility.new_operational_end_date && (
                         <DateInput
                             name="new_operational_end_date"
                             label={strings.drefOperationalUpdateTimeFrameExtensionRequestedIfYes}
@@ -135,7 +135,7 @@ function Submission(props: Props) {
                             readOnly
                         />
                     )}
-                    {isLoan && (
+                    {visibility.date_of_approval && (
                         <DateInput
                             name="date_of_approval"
                             label={strings.drefOperationalDateOfApprovalOfLoan}
@@ -144,7 +144,7 @@ function Submission(props: Props) {
                             error={getErrorString(error?.date_of_approval)}
                         />
                     )}
-                    {!isLoan && (
+                    {visibility.reporting_start_date && (
                         <DateInput
                             name="reporting_start_date"
                             label={strings.drefOperationalUpdateTimeFrameReportingTimeFrameStart}
@@ -153,7 +153,7 @@ function Submission(props: Props) {
                             error={getErrorString(error?.reporting_start_date)}
                         />
                     )}
-                    {!isLoan && (
+                    {visibility.reporting_end_date && (
                         <DateInput
                             name="reporting_end_date"
                             label={strings.drefOperationalUpdateTimeFrameReportingTimeFrameEnd}
@@ -180,7 +180,7 @@ function Submission(props: Props) {
                         error={getErrorString(error?.appeal_code)}
                     />
                 </FieldGroup>
-                {!isLoan && (
+                {visibility.glide_codes && (
                     <FieldGroup
                         heading={strings.drefFormGlideNum}
                         layoutOptions={{ numPreferredColumns: 2 }}
@@ -209,7 +209,7 @@ function Submission(props: Props) {
                     setFieldValue={setFieldValue}
                     error={formError}
                 />
-                {!isLoan && (
+                {visibility.national_society_contact_name && (
                     <ContactFieldGroup
                         heading={strings.drefFormNationalSocietyContact}
                         namePrefix="national_society_contact"
@@ -218,7 +218,7 @@ function Submission(props: Props) {
                         error={formError}
                     />
                 )}
-                {!isLoan && (
+                {visibility.ifrc_emergency_name && (
                     <ContactFieldGroup
                         heading={strings.drefFormIfrcEmergency}
                         namePrefix="ifrc_emergency"
@@ -234,7 +234,7 @@ function Submission(props: Props) {
                     setFieldValue={setFieldValue}
                     error={formError}
                 />
-                {!isLoan && (
+                {visibility.media_contact_name && (
                     <ContactFieldGroup
                         heading={strings.drefFormMediaContact}
                         namePrefix="media_contact"

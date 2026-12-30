@@ -35,6 +35,7 @@ import {
     getErrorObject,
     getErrorString,
     type SetBaseValueArg,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
@@ -49,7 +50,6 @@ import {
 import {
     calculateTotalTargetedPopulation,
     TYPE_ASSESSMENT,
-    TYPE_IMMINENT,
 } from '../common';
 import { type PartialOpsUpdate } from '../schema';
 import InterventionInput from './InterventionInput';
@@ -68,6 +68,7 @@ function plannedInterventionKeySelector(option: PlannedInterventionOption) {
 
 interface Props {
     value: Value;
+    visibility: VisibilityMap<Value>;
     setFieldValue: (...entries: EntriesAsList<Value>) => void;
     setValue: (value: SetBaseValueArg<Value>, partialUpdate?: boolean) => void;
     error: Error<Value> | undefined;
@@ -87,6 +88,7 @@ function Operation(props: Props) {
 
     const {
         value,
+        visibility,
         setFieldValue,
         setValue,
         error: formError,
@@ -169,7 +171,6 @@ function Operation(props: Props) {
         [setValue],
     );
 
-    const isImminent = value?.type_of_dref === TYPE_IMMINENT;
     const isAssessment = value?.type_of_dref === TYPE_ASSESSMENT;
 
     const totalTargetedPopulationMismatch = isDefined(value?.total_targeted_population)
@@ -289,7 +290,7 @@ function Operation(props: Props) {
                     heading={strings.drefFormTargetedPopulation}
                     layoutOptions={{ numPreferredColumns: 2 }}
                 >
-                    {!isAssessment && (
+                    {visibility.women && (
                         <>
                             <NumberInput
                                 name="women"
@@ -348,7 +349,7 @@ function Operation(props: Props) {
                         onChange={setFieldValue}
                         error={getErrorString(error?.displaced_people)}
                     />
-                    {isImminent && (
+                    {visibility.people_targeted_with_early_actions && (
                         <NumberInput
                             name="people_targeted_with_early_actions"
                             label={strings.drefFormPeopleTargetedWithEarlyActions}
@@ -739,7 +740,7 @@ function Operation(props: Props) {
                         onChange={setFieldValue}
                         error={getErrorString(error?.is_surge_personnel_deployed)}
                     />
-                    {value?.is_surge_personnel_deployed && (
+                    {visibility.surge_personnel_deployed && (
                         <TextArea
                             name="surge_personnel_deployed"
                             label={strings.drefFormOperationDescription}
@@ -749,7 +750,7 @@ function Operation(props: Props) {
                         />
                     )}
                 </FieldGroup>
-                {!isAssessment && (
+                {visibility.logistic_capacity_of_ns && (
                     <>
                         <FieldGroup
                             heading={strings.drefFormLogisticCapacityOfNs}
