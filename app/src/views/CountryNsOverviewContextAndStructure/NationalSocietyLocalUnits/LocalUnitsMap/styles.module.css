@@ -1,17 +1,17 @@
-.local-units-map {
-    .contact-details {
-        max-width: 18rem;
-    }
-
-    .legend-icon {
-        filter: invert(1);
-    }
-
-    .icon {
-        font-size: var(--go-ui-height-icon-multiplier);
-    }
+/* FIXME: the next Card has no maximum width, the next Legend no item icons and icons in InlineView no size */
+.contact-details {
+    max-width: 18rem;
 }
 
+.legend-icon {
+    filter: invert(1);
+}
+
+.icon {
+    font-size: var(--go-ui-height-icon-multiplier);
+}
+
+/* FIXME: the map popup is a v2 container without a height option */
 .map-popup {
     height: 16rem;
 }

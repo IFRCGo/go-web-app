@@ -1,0 +1,9 @@
+.menu-list {
+    display: flex;
+    flex-direction: column;
+    padding: var(--go-ui-spacing-xs) 0;
+
+    &:focus {
+        outline: none;
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "namespace": "common",
+    "strings": {
+        "countrySeasonalCalendarHeading": "Seasonal Calendar",
+        "countrySeasonalCalendarEventTypeLabel": "Event type",
+        "countrySeasonalCalendarEventLabel": "Event",
+        "countrySeasonalCalendarMonthsLabel": "Months",
+        "countrySeasonalCalendarSourceLabel": "Source",
+        "countrySeasonalCalendarEmptyMessage": "Data is not available!",
+        "countrySeasonalCalendarAcapsLabel": "ACAPS"
+    }
+}

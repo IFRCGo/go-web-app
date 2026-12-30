@@ -1,8 +1,8 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -13,7 +13,7 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.iMOperationSupportTitle}
-            goBackFallbackLink="surgeCatalogueInformationManagement"
+            backLinkTo="surgeCatalogueInformationManagement"
         >
             <div>{strings.iMOperationSupportDetail}</div>
             <ul>
@@ -28,9 +28,7 @@ export function Component() {
                         link: (
                             <Link
                                 href="https://ifrcgoproject.medium.com/information-saves-lives-scaling-data-analytics-in-the-ifrc-network-fd3686718f9c"
-                                withUnderline
-                                withLinkIcon
-                                external
+                                variant="underline"
                             >
                                 {strings.iMOperationSupportDescriptionLink}
                             </Link>

@@ -12,23 +12,23 @@ import {
 } from 'react-router-dom';
 import { ShareFillIcon } from '@ifrc-go/icons';
 import {
+    useBooleanState,
+    useTranslation,
+} from '@ifrc-go/ui/hooks';
+import {
     Alert,
     Button,
-    IconButton,
-    InlineLayout,
+    Description,
+    Dialog,
+    InlineView,
     ListView,
     Message,
-    Modal,
     Tab,
     TabList,
     TabPanel,
     Tabs,
     TopBanner,
-} from '@ifrc-go/ui';
-import {
-    useBooleanState,
-    useTranslation,
-} from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import {
     injectClientId,
     resolveToString,
@@ -48,8 +48,8 @@ import {
 
 import EapObsoleteResolutionModal from '#components/domain/EapObsoleteResolutionModal';
 import EapShareModal from '#components/domain/EapShareModal';
-import Link from '#components/Link';
-import Page from '#components/Page';
+import Link from '#components/next/Link';
+import Page from '#components/next/Page';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
 import {
@@ -415,7 +415,7 @@ export function Component() {
             : undefined,
         onSuccess: (response) => {
             updateFormValueFromResponse(response);
-            processServerErrors(state.error, value);
+            processServerErrors(state?.error, value);
 
             // NOTE state was used to pass error through navigation.
             // and cleared here to prevent stale error from reappearing on page refresh
@@ -703,7 +703,7 @@ export function Component() {
         <Tabs
             value={activeTab}
             onChange={setActiveTab}
-            styleVariant="step"
+            variant="step"
         >
             <Page
                 heading={resolveToString(
@@ -714,8 +714,11 @@ export function Component() {
                     },
                 )}
                 description={strings.pageDescription}
-                beforeHeaderContent={readOnly && (
-                    <TopBanner variant="warning">
+                variant="form"
+                disabled={disabled}
+                readOnly={readOnly}
+                banner={readOnly && (
+                    <TopBanner status="warning">
                         {strings.readOnlyWarningMessage}
                     </TopBanner>
                 )}
@@ -724,8 +727,7 @@ export function Component() {
                         <>
                             <Link
                                 to="accountMyFormsEap"
-                                styleVariant="outline"
-                                colorVariant="primary"
+                                variant="secondary"
                             >
                                 {strings.cancelButtonLabel}
                             </Link>
@@ -736,28 +738,27 @@ export function Component() {
                                 {strings.saveButtonLabel}
                             </Button>
                             {canShare && (
-                                <IconButton
+                                <Button
+                                    variant="icon"
                                     name={undefined}
                                     onClick={setShowShareModalTrue}
                                     disabled={isNotDefined(eapId) || readOnly}
-                                    title={strings.formShareButtonAriaLabel}
                                     ariaLabel={strings.formShareButtonAriaLabel}
                                 >
                                     <ShareFillIcon />
-                                </IconButton>
+                                </Button>
                             )}
                         </>
                     ) : (
                         <Link
                             to="accountMyFormsEap"
-                            styleVariant="outline"
-                            colorVariant="primary"
+                            variant="secondary"
                         >
                             {strings.backToAccountLinkLabel}
                         </Link>
                     )
                 }
-                info={simplifiedEapFormAccess && (
+                headerTabs={simplifiedEapFormAccess && (
                     <TabList elementRef={tabListRef}>
                         <Tab
                             name="overview"
@@ -803,16 +804,20 @@ export function Component() {
                         </Tab>
                     </TabList>
                 )}
-                withBackgroundColorInMainSection
             >
                 {!simplifiedEapFormAccess ? (
                     <Message
-                        variant="error"
-                        title={strings.formLoadErrorTitle}
-                        description={
-                            simplifiedEapResponseError?.value.messageForNotification
-                        }
-                        actions={strings.formLoadErrorHelpText}
+                        status="negative"
+                        heading={strings.formLoadErrorTitle}
+                        description={(
+                            <ListView
+                                layout="block"
+                                spacing="sm"
+                            >
+                                {simplifiedEapResponseError?.value.messageForNotification}
+                                {strings.formLoadErrorHelpText}
+                            </ListView>
+                        )}
                     />
                 ) : (
                     <>
@@ -821,11 +826,9 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
                                 eapRegistrationDetail={eapRegistrationResponse}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="riskAnalysis">
@@ -833,10 +836,8 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="earlyAction">
@@ -844,9 +845,7 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 eapRegistrationDetail={eapRegistrationResponse}
-                                readOnly={readOnly}
                             />
                         </TabPanel>
                         <TabPanel name="plannedOperations">
@@ -854,8 +853,6 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
-                                readOnly={readOnly}
                                 sectorApCodeOption={apCodeOptions?.sector_ap_codes}
                             />
                         </TabPanel>
@@ -864,8 +861,6 @@ export function Component() {
                                 value={value}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
-                                readOnly={readOnly}
                                 approachApCodeOption={apCodeOptions?.approach_ap_codes}
                             />
                         </TabPanel>
@@ -875,21 +870,22 @@ export function Component() {
                                 setValue={setValue}
                                 setFieldValue={setFieldValue}
                                 error={formError}
-                                disabled={disabled}
                                 fileIdToUrlMap={fileIdToUrlMap}
                                 setFileIdToUrlMap={setFileIdToUrlMap}
-                                readOnly={readOnly}
                                 isRevision={isRevision}
                             />
                         </TabPanel>
-                        <InlineLayout
+                        <InlineView
                             after={isEditable && simplifiedEapFormAccess && (
-                                <Button name={undefined} onClick={handleSave}>
+                                <Button
+                                    name={undefined}
+                                    onClick={handleSave}
+                                >
                                     {strings.saveButtonLabel}
                                 </Button>
                             )}
                         >
-                            <ListView withCenteredContents>
+                            <ListView layoutOptions={{ align: 'center' }}>
                                 <Button
                                     name={prevStep ?? activeTab}
                                     onClick={handleTabChange}
@@ -899,6 +895,9 @@ export function Component() {
                                 </Button>
                                 {isDefined(nextStep) ? (
                                     <Button
+                                        // NOTE: its own element, so the focus does not pass to the
+                                        // submit button that replaces it
+                                        key="continue"
                                         name={nextStep ?? activeTab}
                                         onClick={handleTabChange}
                                     >
@@ -906,26 +905,29 @@ export function Component() {
                                     </Button>
                                 ) : (
                                     <Button
+                                        key="submit"
                                         name={undefined}
                                         onClick={handleRequestForApprovalButtonClick}
                                         disabled={readOnly}
+                                        variant="primary"
                                     >
                                         {strings.submitButtonLabel}
                                     </Button>
                                 )}
                             </ListView>
-                        </InlineLayout>
+                        </InlineView>
                         {shouldSubmit && (
-                            <Modal
+                            <Dialog
                                 heading={strings.submitConfirmHeading}
                                 onClose={handleRequestForApprovalCancel}
                                 pending={
                                     createSimplifiedEapPending || updateSimplifiedEapPending
                                 }
-                                pendingMessage={strings.savingPendingMessage}
+                                messages={{ pending: strings.savingPendingMessage }}
                                 footerActions={(
                                     <Button
                                         name={undefined}
+                                        variant="primary"
                                         disabled={hasFormErrors}
                                         onClick={handleSubmitForApprovalConfirm}
                                     >
@@ -933,19 +935,16 @@ export function Component() {
                                     </Button>
                                 )}
                             >
-                                <ListView layout="block" spacing="sm">
-                                    <div>{strings.submitConfirmMessage}</div>
-                                    {hasFormErrors && (
-                                        <Alert
-                                            name="form-error-warning"
-                                            title={strings.submitFormErrorMessage}
-                                            type="warning"
-                                            withLightBackground
-                                            withoutShadow
-                                        />
-                                    )}
-                                </ListView>
-                            </Modal>
+                                <Description>{strings.submitConfirmMessage}</Description>
+                                {hasFormErrors && (
+                                    <Alert
+                                        name="form-error-warning"
+                                        status="warning"
+                                        heading={strings.submitFormErrorMessage}
+                                        withoutCloseButton
+                                    />
+                                )}
+                            </Dialog>
                         )}
                         {showShareModal && isDefined(eapId) && (
                             <EapShareModal

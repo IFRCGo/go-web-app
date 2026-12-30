@@ -1,8 +1,8 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -14,22 +14,20 @@ export function Component() {
         <SurgeCatalogueContainer
             heading={strings.nsDevelopmentHeading}
         >
-            <SurgeContentContainer
-                heading={strings.otherOverview}
+            <SurgeCatalogueSection
+                type="overview"
             >
                 <div>{strings.otherOverviewDetailOne}</div>
                 <div>{strings.otherOverviewDetailTwo}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.rapidResponse}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="roleProfile"
             >
                 <div>{strings.rapidResponseDetail}</div>
                 <ul>
                     <li>
                         <Link
                             href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EWKlMwewWThHg7IHiTsuUYcBt5CfR_5KvaWLaDGUbETEvw"
-                            external
-                            withLinkIcon
                         >
                             {strings.otherLinkOne}
                         </Link>
@@ -37,14 +35,12 @@ export function Component() {
                     <li>
                         <Link
                             href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Ef5VINFI_29Mkjh9ccWS-_wBrenVKw4wYi5ZgJea7GQ2Vg"
-                            external
-                            withLinkIcon
                         >
                             {strings.otherLinkTwo}
                         </Link>
                     </li>
                 </ul>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

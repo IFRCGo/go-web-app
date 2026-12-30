@@ -1,0 +1,77 @@
+.text-layout {
+    margin: 0;
+    padding: 0;
+    overflow-wrap: break-word;
+
+    &.text-align-start {
+        text-align: start;
+    }
+
+    &.text-align-center {
+        text-align: center;
+    }
+
+    &.text-align-end {
+        text-align: end;
+    }
+
+    &.uppercase {
+        text-transform: uppercase;
+    }
+
+    &.text-decoration-underline {
+        text-decoration: underline;
+    }
+
+    &.text-decoration-underline-dotted {
+        text-decoration: underline dotted;
+    }
+
+    &.text-wrap-balance {
+        text-wrap: balance;
+    }
+
+    &.text-wrap-nowrap {
+        white-space: nowrap;
+    }
+
+    /* NOTE: doubled to win over balanced wrapping */
+    &.ellipsized.ellipsized {
+        display: inline-block;
+        max-width: 100%;
+        overflow: hidden;
+        vertical-align: bottom;
+        text-overflow: ellipsis;
+        text-wrap: nowrap;
+    }
+
+    /* NOTE: an icon in the text sits on its middle, not on its baseline */
+    svg {
+        vertical-align: -0.125em;
+    }
+
+    &.line-clamp-one,
+    &.line-clamp-two,
+    &.line-clamp-three,
+    &.line-clamp-four {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+    }
+
+    &.line-clamp-one {
+        -webkit-line-clamp: 1;
+    }
+
+    &.line-clamp-two {
+        -webkit-line-clamp: 2;
+    }
+
+    &.line-clamp-three {
+        -webkit-line-clamp: 3;
+    }
+
+    &.line-clamp-four {
+        -webkit-line-clamp: 4;
+    }
+}

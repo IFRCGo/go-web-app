@@ -1,8 +1,8 @@
-import { Image } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Image } from '@ifrc-go/ui/next';
 
 import compositionImage from '#assets/images/surge-im-composition.jpg';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
 
 import i18n from './i18n.json';
 
@@ -13,7 +13,7 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.iMCompositionTitle}
-            goBackFallbackLink="surgeCatalogueInformationManagement"
+            backLinkTo="surgeCatalogueInformationManagement"
         >
             <div>{strings.iMCompositionDetail}</div>
             <ul>

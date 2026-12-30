@@ -1,23 +1,22 @@
 import { useMemo } from 'react';
-import {
-    Container,
-    SelectInput,
-    Table,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createNumberColumn,
     createStringColumn,
-    resolveToComponent,
-} from '@ifrc-go/ui/utils';
+    FilterBar,
+    Section,
+    SelectInput,
+    SourceDisplay,
+    Table,
+} from '@ifrc-go/ui/next';
+import { resolveToComponent } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     isFalsyString,
     unique,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
 import type {
     components,
     paths,
@@ -88,14 +87,14 @@ function ReturnPeriodTable(props: Props) {
                 'frequency',
                 strings.returnPeriodTableReturnPeriodTitle,
                 (item) => item.frequencyDisplay,
+                { stretch: true },
             ),
             createNumberColumn<TransformedReturnPeriodData, string | number>(
                 'numRiskOfDisplacement',
                 strings.returnPeriodTableDisplacementTitle,
                 (item) => item.displacement,
                 {
-                    headerInfoTitle: strings.returnPeriodTableDisplacementTitle,
-                    headerInfoDescription: resolveToComponent(
+                    info: resolveToComponent(
                         strings.returnPeriodTableDisplacementDescription,
                         {
                             source: (
@@ -108,7 +107,8 @@ function ReturnPeriodTable(props: Props) {
                             ),
                         },
                     ),
-                    maximumFractionDigits: 0,
+                    formatOptions: { maximumFractionDigits: 0 },
+                    width: 'sm',
                 },
             ),
             createNumberColumn<TransformedReturnPeriodData, string | number>(
@@ -116,8 +116,7 @@ function ReturnPeriodTable(props: Props) {
                 strings.returnPeriodTableEconomicLossesTitle,
                 (item) => item.economicLosses,
                 {
-                    headerInfoTitle: strings.returnPeriodTableEconomicLossesTitle,
-                    headerInfoDescription: resolveToComponent(
+                    info: resolveToComponent(
                         strings.returnPeriodTableEconomicLossesDescription,
                         {
                             source: (
@@ -130,6 +129,7 @@ function ReturnPeriodTable(props: Props) {
                             ),
                         },
                     ),
+                    width: 'sm',
                 },
             ),
         ]),
@@ -187,36 +187,35 @@ function ReturnPeriodTable(props: Props) {
     );
 
     return (
-        <Container
+        <Section
             heading={strings.returnPeriodTableHeading}
-            withHeaderBorder
             footerActions={(
-                <TextOutput
-                    label={strings.returnPeriodSource}
-                    value={strings.returnPeriodIfrcMontandon}
-                    strongValue
-                />
+                <SourceDisplay>
+                    {strings.returnPeriodIfrcMontandon}
+                </SourceDisplay>
             )}
-            filters={(
-                <SelectInput
-                    name={undefined}
-                    options={hazardOptions}
-                    keySelector={hazardTypeKeySelector}
-                    labelSelector={hazardTypeLabelSelector}
-                    value={hazardType}
-                    onChange={setHazardType}
-                    nonClearable
-                />
+            filterBar={(
+                <FilterBar>
+                    <SelectInput
+                        name={undefined}
+                        ariaLabel={strings.returnPeriodHazardTypeLabel}
+                        options={hazardOptions}
+                        keySelector={hazardTypeKeySelector}
+                        labelSelector={hazardTypeLabelSelector}
+                        value={hazardType}
+                        onChange={setHazardType}
+                        withoutClearButton
+                    />
+                </FilterBar>
             )}
         >
             <Table
-                filtered={false}
-                pending={false}
+                caption={strings.returnPeriodTableHeading}
                 data={transformedReturnPeriods}
                 columns={columns}
                 keySelector={returnPeriodKeySelector}
             />
-        </Container>
+        </Section>
     );
 }
 

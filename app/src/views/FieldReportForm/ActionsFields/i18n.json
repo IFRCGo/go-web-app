@@ -25,6 +25,8 @@
         "section1FieldsVolunteersEVTEPILabel": "Number of NS Volunteers Involved",
         "tooltipDescriptionNS": "Number of people currently involved in the response (mobilized for this specific response).",
         "tooltipDescriptionRCRC": "Number of people who have received RCRC services to prevent COVID-19 transmission or provide healthcare, social, or economic services to reduce the impact of COVID-19. Note one person may receive multiple services.",
-        "tooltipDescriptionVolunteers": "Number of people currently involved in the response (mobilized for this specific response)."
+        "tooltipDescriptionVolunteers": "Number of people currently involved in the response (mobilized for this specific response).",
+        "externalPartnersInputLabel": "External partners",
+        "supportedActivitiesInputLabel": "Supported activities"
     }
 }

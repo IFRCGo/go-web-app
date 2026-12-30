@@ -47,16 +47,28 @@ export const WithNavigation: Story = {
     args: {
         children: (
             <nav className="footer-items">
-                <a href="/" className="footer-text">
+                <a
+                    href="/"
+                    className="footer-text"
+                >
                     Home
                 </a>
-                <a href="/" className="footer-text">
+                <a
+                    href="/"
+                    className="footer-text"
+                >
                     About
                 </a>
-                <a href="/" className="footer-text">
+                <a
+                    href="/"
+                    className="footer-text"
+                >
                     Services
                 </a>
-                <a href="/" className="footer-text">
+                <a
+                    href="/"
+                    className="footer-text"
+                >
                     Contact
                 </a>
             </nav>

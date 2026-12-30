@@ -324,7 +324,10 @@ function DrefDecisionTreeModal(props: Props) {
                             </ButtonLayout>
                             <div />
                             {outcome.notes?.map((note) => (
-                                <p className={styles.note} key={note.textKey}>
+                                <p
+                                    className={styles.note}
+                                    key={note.textKey}
+                                >
                                     {t(note.textKey)}
                                     {isDefined(note.link) && (
                                         <>
@@ -340,7 +343,10 @@ function DrefDecisionTreeModal(props: Props) {
                                     )}
                                 </p>
                             ))}
-                            <ListView withCenteredContents withWrap>
+                            <ListView
+                                withCenteredContents
+                                withWrap
+                            >
                                 <Button
                                     name="back"
                                     onClick={handleBack}

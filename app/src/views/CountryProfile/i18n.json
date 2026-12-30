@@ -3,6 +3,7 @@
     "strings": {
         "overviewTabTitle": "Overview",
         "previousEventsTabTitle": "Previous Events",
-        "riskWatchTabTitle": "Risk Watch"
+        "riskWatchTabTitle": "Risk Watch",
+        "countryProfileNavigationLabel": "Country profile sections"
     }
 }

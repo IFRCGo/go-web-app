@@ -1,62 +1,44 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { Text } from '@ifrc-go/ui/next';
 import {
-    Container,
-    DescriptionText,
-    Heading,
-    Signature,
-    TextOutput,
-    type TextOutputProps,
-} from '@ifrc-go/ui/printable';
+    PrintCell,
+    PrintDataDisplay,
+    PrintDescription,
+    PrintGrid,
+    PrintSection,
+    PrintSignature,
+} from '@ifrc-go/ui/next/print';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 const DREF_IMMINENT_OBLIGATION_EXACT_AMOUNT = 75000;
-
-export function BlockTextOutput(props: TextOutputProps
-    & { variant?: never, withoutLabelColon?: never }) {
-    return (
-        <TextOutput
-            // eslint-disable-next-line react/jsx-props-no-spreading
-            {...props}
-            variant="contents"
-            withoutLabelColon
-        />
-    );
-}
 
 function PgaExport() {
     const strings = useTranslation(i18n);
 
     return (
-        <div className={styles.pgaExport}>
-            <Heading level={2}>
-                {strings.imminentDREFRequestHeading}
-            </Heading>
-            <Container
+        <PrintSection
+            heading={strings.imminentDREFRequestHeading}
+            breakBefore
+        >
+            <PrintSection
                 heading={strings.requestHeading}
                 headingLevel={4}
             >
-                <DescriptionText>
-                    <ol
-                        className={styles.description}
-                        type="1"
-                    >
+                <PrintDescription>
+                    <ol type="1">
                         <li>
                             {strings.requestDescription}
                         </li>
                     </ol>
-                </DescriptionText>
-            </Container>
-            <Container
+                </PrintDescription>
+            </PrintSection>
+            <PrintSection
                 heading={strings.nationalSocietyHeading}
                 headingLevel={4}
             >
-                <DescriptionText>
-                    <ol
-                        className={styles.description}
-                        start={2}
-                    >
+                <PrintDescription>
+                    <ol start={2}>
                         <li>
                             {strings.nationalSocietyDescriptionOne}
                         </li>
@@ -65,10 +47,7 @@ function PgaExport() {
                         </li>
                         <li>
                             {strings.nationalSocietyDescriptionThree}
-                            <ol
-                                className={styles.description}
-                                type="a"
-                            >
+                            <ol type="a">
                                 <li>
                                     {strings.nationalSocietyDescriptionFour}
                                 </li>
@@ -115,75 +94,88 @@ function PgaExport() {
                             </ol>
                         </li>
                     </ol>
-                </DescriptionText>
-            </Container>
-            <Container>
-                <DescriptionText>
-                    {strings.nationalSocietyDescriptionSixteen}
-                </DescriptionText>
-            </Container>
-            <Container
+                </PrintDescription>
+            </PrintSection>
+            <PrintSection>
+                <PrintDescription value={strings.nationalSocietyDescriptionSixteen} />
+            </PrintSection>
+            <PrintSection
                 heading={strings.nationalSocietyBankDetails}
                 headingLevel={4}
             >
-                <DescriptionText className={styles.tableDescription}>
-                    {strings.nationalSocietyBankDescription}
-                </DescriptionText>
-                <div className={styles.bankDetails}>
-                    <BlockTextOutput
+                <PrintDescription>
+                    <Text variant="strong">
+                        {strings.nationalSocietyBankDescription}
+                    </Text>
+                </PrintDescription>
+                <PrintGrid
+                    columns={2}
+                    withoutPageBreak
+                >
+                    <PrintDataDisplay
                         label={strings.nationalSocietyBankName}
-                        invalidText={null}
+                        layout="cells"
+                        invalidText=""
                     />
-                    <BlockTextOutput
+                    <PrintDataDisplay
                         label={strings.nationalSocietyBankAccountNumber}
-                        invalidText={null}
+                        layout="cells"
+                        invalidText=""
                     />
-                    <BlockTextOutput
+                    <PrintDataDisplay
                         label={strings.nationalSocietySwiftCode}
-                        invalidText={null}
+                        layout="cells"
+                        invalidText=""
                     />
-                    <BlockTextOutput
+                    <PrintDataDisplay
                         label={strings.nationalSocietyAmount}
                         value={DREF_IMMINENT_OBLIGATION_EXACT_AMOUNT}
                         valueType="number"
+                        layout="cells"
                     />
-                    <BlockTextOutput
+                    <PrintDataDisplay
                         label={strings.nationalSocietyAdvancePayment}
-                        invalidText={null}
+                        layout="cells"
+                        invalidText=""
                     />
-                </div>
-                <i>{strings.nationalSocietyBankFooter}</i>
-            </Container>
-            <Container
+                </PrintGrid>
+                <PrintDescription>
+                    <i>{strings.nationalSocietyBankFooter}</i>
+                </PrintDescription>
+            </PrintSection>
+            <PrintSection
                 heading={strings.imminentDrefRequest}
                 headingLevel={4}
             >
-                <div className={styles.drefSigned}>
-                    <TextOutput
-                        className={styles.drefTable}
-                        label={strings.imminentDrefSigned}
-                        invalidText={null}
-                        strongLabel
-                        withoutLabelColon
-                    />
-                    <TextOutput
-                        className={styles.drefTable}
-                        label={strings.imminentIFRCSigned}
-                        invalidText={null}
-                        strongLabel
-                        withoutLabelColon
-                    />
-                    <Signature label={strings.imminentSignature} />
-                    <Signature label={strings.imminentSignature} />
-                    <Signature label={strings.imminentPrintedSignatory} />
-                    <Signature label={strings.imminentPrintedSignatory} />
-                    <Signature label={strings.imminentTitle} />
-                    <Signature label={strings.imminentTitle} />
-                    <Signature label={strings.imminentDate} />
-                    <Signature label={strings.imminentDate} />
-                </div>
-            </Container>
-        </div>
+                <PrintGrid
+                    columns={2}
+                    variant="plain"
+                    spacing="xl"
+                    withoutPageBreak
+                >
+                    <PrintCell
+                        variant="strong"
+                        textAlign="center"
+                    >
+                        {strings.imminentDrefSigned}
+                    </PrintCell>
+                    <PrintCell
+                        variant="strong"
+                        textAlign="center"
+                    >
+                        {strings.imminentIFRCSigned}
+                    </PrintCell>
+                    <PrintSignature label={strings.imminentSignature} />
+                    <PrintSignature label={strings.imminentSignature} />
+                    <PrintSignature label={strings.imminentPrintedSignatory} />
+                    <PrintSignature label={strings.imminentPrintedSignatory} />
+                    <PrintSignature label={strings.imminentTitle} />
+                    <PrintSignature label={strings.imminentTitle} />
+                    <PrintSignature label={strings.imminentDate} />
+                    <PrintSignature label={strings.imminentDate} />
+                </PrintGrid>
+            </PrintSection>
+        </PrintSection>
     );
 }
 

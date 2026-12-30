@@ -741,7 +741,6 @@ function PERTreemapChart({
         >
             <svg
                 ref={svgRef}
-                className={styles.chart}
                 aria-label={strings.treemapChartLabel}
                 height={height}
             />

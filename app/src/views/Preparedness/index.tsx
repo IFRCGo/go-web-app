@@ -1,16 +1,17 @@
 import { Outlet } from 'react-router-dom';
-import {
-    Container,
-    Description,
-    NavigationTabList,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Description,
+    ListView,
+    NavigationTabList,
+    Section,
+} from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import Link from '#components/Link';
-import NavigationTab from '#components/NavigationTab';
-import Page from '#components/Page';
-import WikiLink from '#components/WikiLink';
+import Link from '#components/next/Link';
+import NavigationTab from '#components/next/NavigationTab';
+import Page from '#components/next/Page';
+import WikiLink from '#components/next/WikiLink';
 
 import i18n from './i18n.json';
 
@@ -23,59 +24,53 @@ export function Component() {
             title={strings.preparednessTitle}
             heading={strings.preparednessHeading}
             description={strings.preparednessDescription}
-        >
-            <Container
-                heading={strings.preparednessApproachSection}
-                withHeaderBorder
-                headerActions={(
-                    <>
-                        <Link
-                            href="mailto:PER.Team@ifrc.org"
-                            external
-                            colorVariant="primary"
-                            styleVariant="filled"
-                        >
-                            {strings.contactPerTeam}
-                        </Link>
-                        <WikiLink
-                            pathName="user_guide/Preparedness"
-                        />
-                    </>
-                )}
-            >
-                <Description textSize="lg">
-                    {resolveToComponent(
-                        strings.perApproachDescription,
-                        {
-                            link: (
-                                <Link
-                                    href="https://www.ifrc.org/our-work/disasters-climate-and-crises/disaster-preparedness"
-                                    external
-                                >
-                                    {strings.approachDescriptionLinkLabel}
-                                </Link>
-                            ),
-                        },
+            intro={(
+                <Section
+                    heading={strings.preparednessApproachSection}
+                    actions={(
+                        <ListView>
+                            <Link
+                                href="mailto:PER.Team@ifrc.org"
+                                external
+                                variant="primary"
+                            >
+                                {strings.contactPerTeam}
+                            </Link>
+                            <WikiLink pathName="user_guide/Preparedness" />
+                        </ListView>
                     )}
-                </Description>
-            </Container>
-            <NavigationTabList>
-                <NavigationTab
-                    to="preparednessGlobalSummary"
                 >
-                    {strings.globalSummary}
-                </NavigationTab>
-                <NavigationTab
-                    to="preparednessGlobalPerformance"
-                >
-                    {strings.globalPerformance}
-                </NavigationTab>
-                <NavigationTab
-                    to="preparednessGlobalCatalogue"
-                >
-                    {strings.catalogueOfResources}
-                </NavigationTab>
-            </NavigationTabList>
+                    <Description textSize="lg">
+                        {resolveToComponent(
+                            strings.perApproachDescription,
+                            {
+                                link: (
+                                    <Link
+                                        href="https://www.ifrc.org/our-work/disasters-climate-and-crises/disaster-preparedness"
+                                        external
+                                    >
+                                        {strings.approachDescriptionLinkLabel}
+                                    </Link>
+                                ),
+                            },
+                        )}
+                    </Description>
+                </Section>
+            )}
+            navigation={(
+                <NavigationTabList ariaLabel={strings.preparednessNavigationLabel}>
+                    <NavigationTab to="preparednessGlobalSummary">
+                        {strings.globalSummary}
+                    </NavigationTab>
+                    <NavigationTab to="preparednessGlobalPerformance">
+                        {strings.globalPerformance}
+                    </NavigationTab>
+                    <NavigationTab to="preparednessGlobalCatalogue">
+                        {strings.catalogueOfResources}
+                    </NavigationTab>
+                </NavigationTabList>
+            )}
+        >
             <Outlet />
         </Page>
     );

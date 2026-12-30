@@ -5,6 +5,10 @@
         "riskSelectHazardTypes": "Select Hazard types",
         "riskSelectMonths": "Select months",
         "riskNormalize": "Normalize by population",
-        "riskCopingCapacity": "Include coping capacity"
+        "riskCopingCapacity": "Include coping capacity",
+        "riskCountriesLabel": "Countries",
+        "riskMetricLabel": "Risk metric",
+        "riskHazardTypesLabel": "Hazard types",
+        "riskMonthsLabel": "Months"
     }
 }

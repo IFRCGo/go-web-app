@@ -4,14 +4,16 @@ import {
     useMemo,
     useState,
 } from 'react';
-import {
-    Container,
-    InlineLayout,
-    LegendItem,
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Card,
+    DataDisplay,
+    FilterBar,
+    InlineView,
+    Legend,
+    ListView,
+    Section,
+} from '@ifrc-go/ui/next';
 import {
     maxSafe,
     sumSafe,
@@ -36,9 +38,10 @@ import {
 import GlobalMap, { type AdminZeroFeatureProperties } from '#components/domain/GlobalMap';
 import GoMapContainer from '#components/GoMapContainer';
 import GradientBar from '#components/GradientBar';
-import Link from '#components/Link';
 import MapPopup from '#components/MapPopup';
-import WikiLink from '#components/WikiLink';
+import Link from '#components/next/Link';
+import MapLayout from '#components/next/MapLayout';
+import WikiLink from '#components/next/WikiLink';
 import useCountry from '#hooks/domain/useCountry';
 import useInputState from '#hooks/useInputState';
 import {
@@ -60,6 +63,8 @@ import {
     getValueForSelectedMonths,
     hasSomeDefinedValue,
     type HazardType,
+    hazardTypeKeySelector,
+    hazardTypeLabelSelector,
     type HazardTypeOption,
     hazardTypeToColorMap,
     type RiskDataItem,
@@ -74,7 +79,6 @@ import Filters, { type FilterValue } from './Filters';
 import TooltipContent from './TooltipContent';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 const defaultFilterValue: FilterValue = {
     months: [],
@@ -94,7 +98,6 @@ interface ClickedPoint {
 }
 
 type BaseProps = {
-    className?: string;
     bbox: LngLatBoundsLike | undefined;
 }
 
@@ -106,9 +109,12 @@ type Props = BaseProps & ({
     regionId: number;
 });
 
+function hazardTypeColorSelector(option: HazardTypeOption) {
+    return hazardTypeToColorMap[option.hazard_type];
+}
+
 function RiskSeasonalMap(props: Props) {
     const {
-        className,
         bbox,
         regionId,
         variant,
@@ -784,86 +790,102 @@ function RiskSeasonalMap(props: Props) {
     ), [filteredData, clickedPointProperties]);
 
     return (
-        <Container
-            className={className}
+        <Section
             heading={strings.riskSeasonalMapHeading}
-            filters={(
-                <Filters
-                    regionId={Number(regionId)}
-                    value={filters}
-                    onChange={setFilters}
-                    hazardTypeOptions={hazardTypeOptions}
-                    riskMetricOptions={riskMetricOptions}
-                />
-            )}
-            headerDescription={(
-                <ListView
-                    layout="block"
-                    withSpacingOpticalCorrection
-                >
-                    <div>
-                        {strings.seasonalEventsDescriptionOne}
-                    </div>
-                    <div>
-                        {strings.seasonalEventsDescriptionTwo}
-                    </div>
+            description={(
+                <ListView layout="block">
+                    {strings.seasonalEventsDescriptionOne}
+                    {strings.seasonalEventsDescriptionTwo}
                 </ListView>
             )}
-            headerActions={(
+            actions={(
                 <WikiLink
                     pathName="user_guide/risk_module#seasonal-risk"
                 />
             )}
-            withHeaderBorder
-            footer={(
-                <ListView
-                    withDarkBackground
-                    withPadding
-                    withWrap
-                    withSpaceBetweenContents
-                >
-                    <TextOutput
-                        label={strings.severityLegendLabel}
-                        value={(
-                            <ListView
-                                layout="block"
-                                spacing="none"
-                            >
-                                <GradientBar
-                                    startColor={RISK_LOW_COLOR}
-                                    endColor={RISK_HIGH_COLOR}
-                                />
-                                <InlineLayout
-                                    before={strings.severityLowLabel}
-                                    after={strings.severityHighLabel}
-                                />
-                            </ListView>
-                        )}
+            filterBar={(
+                <FilterBar>
+                    <Filters
+                        regionId={Number(regionId)}
+                        value={filters}
+                        onChange={setFilters}
+                        hazardTypeOptions={hazardTypeOptions}
+                        riskMetricOptions={riskMetricOptions}
                     />
-                    <TextOutput
-                        label={strings.hazardsTypeLegendLabel}
-                        value={(
-                            <ListView
-                                withWrap
-                                spacing="sm"
-                                withSpacingOpticalCorrection
-                            >
-                                {hazardTypeOptions.map((hazard) => (
-                                    <LegendItem
-                                        key={hazard.hazard_type}
-                                        label={hazard.hazard_type_display}
-                                        color={hazardTypeToColorMap[hazard.hazard_type]}
-                                    />
-                                ))}
-                            </ListView>
-                        )}
-                    />
-                </ListView>
+                </FilterBar>
             )}
         >
-            <ListView
-                layout="grid"
-                withSidebar
+            <MapLayout
+                sidebar={(
+                    <Card
+                        heading={strings.riskSeasonalCountriesByRiskHeading}
+                        pending={dataPending}
+                        empty={isNotDefined(filteredData) || filteredData.length === 0}
+                        withScrollableContent
+                    >
+                        <ListView
+                            layout="block"
+                            spacing="2xs"
+                        >
+                            {filteredData?.map(
+                                (dataItem) => {
+                                    const totalValuePercentage = 100 * dataItem.normalizedValue;
+                                    if (totalValuePercentage < 1) {
+                                        return null;
+                                    }
+
+                                    const countryId = countryIso3ToIdMap[
+                                        dataItem.country_details.iso3
+                                    ];
+
+                                    return (
+                                        <CountryListItem
+                                            key={countryId}
+                                            countryId={countryId}
+                                            hazardList={dataItem.valueListByHazard}
+                                            countryName={dataItem.country_details.name}
+                                            numHazardTypes={filters.hazardTypes.length}
+                                            riskMetric={filters.riskMetric}
+                                        />
+                                    );
+                                },
+                            )}
+                        </ListView>
+                    </Card>
+                )}
+                footer={(
+                    <ListView layoutOptions={{ align: 'between', wrap: true }}>
+                        <DataDisplay
+                            label={strings.severityLegendLabel}
+                            variant="plain"
+                            layout="block"
+                            textSize="sm"
+                            value={(
+                                <ListView
+                                    layout="block"
+                                    spacing="none"
+                                >
+                                    <GradientBar
+                                        startColor={RISK_LOW_COLOR}
+                                        endColor={RISK_HIGH_COLOR}
+                                    />
+                                    <InlineView
+                                        before={strings.severityLowLabel}
+                                        after={strings.severityHighLabel}
+                                        wrapBreakpoint="none"
+                                    />
+                                </ListView>
+                            )}
+                        />
+                        <Legend
+                            label={strings.hazardsTypeLegendLabel}
+                            items={hazardTypeOptions}
+                            keySelector={hazardTypeKeySelector}
+                            labelSelector={hazardTypeLabelSelector}
+                            colorSelector={hazardTypeColorSelector}
+                        />
+                    </ListView>
+                )}
             >
                 <GlobalMap
                     onAdminZeroFillClick={handleCountryClick}
@@ -888,7 +910,7 @@ function RiskSeasonalMap(props: Props) {
                                     urlParams={{
                                         countryId: clickedPointProperties.properties.country_id,
                                     }}
-                                    withUnderline
+                                    variant="underline"
                                 >
                                     {clickedPointProperties.properties.name}
                                 </Link>
@@ -906,49 +928,8 @@ function RiskSeasonalMap(props: Props) {
                         </MapPopup>
                     )}
                 </GlobalMap>
-                <Container
-                    className={styles.countryList}
-                    heading={strings.riskSeasonalCountriesByRiskHeading}
-                    headingLevel={4}
-                    pending={dataPending}
-                    empty={isNotDefined(filteredData) || filteredData?.length === 0}
-                    withPadding
-                    withBackground
-                    withContentOverflow
-                    withShadow
-                    withContentWell
-                    withoutSpacingOpticalCorrection
-                    spacing="sm"
-                >
-                    <ListView
-                        layout="block"
-                        spacing="2xs"
-                    >
-                        {filteredData?.map(
-                            (dataItem) => {
-                                const totalValuePercentage = 100 * dataItem.normalizedValue;
-                                if (totalValuePercentage < 1) {
-                                    return null;
-                                }
-
-                                const countryId = countryIso3ToIdMap[dataItem.country_details.iso3];
-
-                                return (
-                                    <CountryListItem
-                                        key={countryId}
-                                        countryId={countryId}
-                                        hazardList={dataItem.valueListByHazard}
-                                        countryName={dataItem.country_details.name}
-                                        numHazardTypes={filters.hazardTypes.length}
-                                        riskMetric={filters.riskMetric}
-                                    />
-                                );
-                            },
-                        )}
-                    </ListView>
-                </Container>
-            </ListView>
-        </Container>
+            </MapLayout>
+        </Section>
     );
 }
 

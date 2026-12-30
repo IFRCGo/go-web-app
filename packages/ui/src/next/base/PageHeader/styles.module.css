@@ -1,0 +1,26 @@
+.page-header {
+    /* NOTE: keeps the gap after the breadcrumbs row when there is none, so the title sits as low as in the designs */
+    .without-top-row {
+        /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties */
+        padding-block-start: calc(var(--spec-spacing) + var(--spec-spacing-correction));
+    }
+
+    .heading-group {
+        margin: 0;
+    }
+
+    .overline {
+        letter-spacing: var(--go-ui-spacing-5xs);
+    }
+
+    /* NOTE: the page title look (the design's largest heading) */
+    .heading {
+        line-height: var(--go-ui-line-height-xs);
+        letter-spacing: 0.1rem;
+        font-size: 2.5rem;
+    }
+
+    .description {
+        max-width: var(--go-ui-page-header-description-width-max);
+    }
+}

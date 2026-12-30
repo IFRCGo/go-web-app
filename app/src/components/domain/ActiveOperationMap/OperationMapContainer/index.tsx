@@ -239,7 +239,11 @@ function OperationMapContainer(props: Props) {
                             value={scaleBy}
                             onChange={setScaleBy}
                         />
-                        <ListView withWrap withSpacingOpticalCorrection spacing="sm">
+                        <ListView
+                            withWrap
+                            withSpacingOpticalCorrection
+                            spacing="sm"
+                        >
                             {legendOptions.map((legendItem) => (
                                 <LegendItem
                                     key={legendItem.value}
@@ -286,7 +290,11 @@ function OperationMapContainer(props: Props) {
                     empty={isNotDefined(popupDetails) || popupDetails.length === 0}
                     emptyMessage={strings.operationPopoverEmpty}
                 >
-                    <ListView layout="block" spacing="sm" withSpacingOpticalCorrection>
+                    <ListView
+                        layout="block"
+                        spacing="sm"
+                        withSpacingOpticalCorrection
+                    >
                         {popupDetails?.map((appeal) => (
                             <Container
                                 key={appeal.id}

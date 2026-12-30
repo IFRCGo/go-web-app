@@ -8,7 +8,6 @@
         "eventPopulationLabel": "Population exposed",
         "eventPeopleAffectedLabel": "People affected",
         "eventImpactLabel": "Impact",
-        "eventSeverityLabel": "Severity",
-        "eventAlertType": "Alert Type"
+        "eventSeverityLabel": "Severity"
     }
 }

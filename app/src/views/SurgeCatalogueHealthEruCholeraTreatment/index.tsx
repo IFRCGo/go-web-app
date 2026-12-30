@@ -1,8 +1,9 @@
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { DataDisplay } from '@ifrc-go/ui/next';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -13,20 +14,20 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.choleraTreatmentHeading}
-            goBackFallbackLink="surgeCatalogueHealth"
+            backLinkTo="surgeCatalogueHealth"
         >
-            <SurgeContentContainer
-                heading={strings.choleraCapacityTitle}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.choleraDescription}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.choleraEmergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.choleraEmergencyServicesDescription}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.choleraDesignedForTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.choleraDesignedForDescription}</div>
                 <ul>
@@ -34,95 +35,80 @@ export function Component() {
                     <li>{strings.choleraDesignedForListItemTwo}</li>
                     <li>{strings.choleraDesignedForListItemThree}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.choleraDesignedPersonnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.choleraTotalPersonnelValue}
-                    label={strings.choleraTotalPersonnelLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.choleraTotalPersonnelCompositionValue}
-                    label={strings.choleraTotalPersonnelCompositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.choleraStandardComponentsLabel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <div>{strings.choleraStandardComponentsDescription}</div>
-                <TextOutput
+                <DataDisplay
                     value={strings.choleraStandardModuleOneValue}
                     label={strings.choleraStandardModuleOneLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.choleraStandardModuleTwoValue}
                     label={strings.choleraStandardModuleTwoLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.choleraStandardModuleThreeValue}
                     label={strings.choleraStandardModuleThreeLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.choleraStandardModuleFourValue}
                     label={strings.choleraStandardModuleFourLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.choleraStandardModuleFiveValue}
                     label={strings.choleraStandardModuleFiveLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.choleraStandardModuleSixValue}
                     label={strings.choleraStandardModuleSixLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.choleraStandardModuleSevenValue}
                     label={strings.choleraStandardModuleSevenLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.choleraStandardModuleEightValue}
                     label={strings.choleraStandardModuleEightLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.choleraStandardModuleNineValue}
                     label={strings.choleraStandardModuleNineLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.choleraStandardModuleTenValue}
                     label={strings.choleraStandardModuleTenLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.choleraStandardModuleElevenValue}
                     label={strings.choleraStandardModuleElevenLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.choleraStandardModuleTwelveValue}
                     label={strings.choleraStandardModuleTwelveLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.choleraSpecifications}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.choleraSpecificationsValue}
-                    label={strings.choleraSpecificationsLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

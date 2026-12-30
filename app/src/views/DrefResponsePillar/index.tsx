@@ -1,20 +1,21 @@
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Chip,
+    Card,
+    DataDisplay,
     Description,
     ListView,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Tag,
+} from '@ifrc-go/ui/next';
 import { isDefined } from '@togglecorp/fujs';
 
-import DrefDecisionTreeCallout from '#components/domain/DrefDecisionTreeCallout';
-import DrefDocumentLink from '#components/domain/DrefDocumentLink';
-import DrefKeyResources from '#components/domain/DrefKeyResources';
-import Faq from '#components/domain/Faq';
-import FaqHeading from '#components/domain/Faq/FaqHeading';
-import TermText from '#components/domain/Faq/TermText';
-import FaqList from '#components/domain/FaqList';
-import Link from '#components/Link';
-import TabPage from '#components/TabPage';
+import DrefDecisionTreeCallout from '#components/next/domain/DrefDecisionTreeCallout';
+import DrefDocumentLink from '#components/next/domain/DrefDocumentLink';
+import DrefKeyResources from '#components/next/domain/DrefKeyResources';
+import Faq from '#components/next/domain/Faq';
+import FaqHeading from '#components/next/domain/Faq/FaqHeading';
+import TermText from '#components/next/domain/Faq/TermText';
+import FaqList from '#components/next/domain/FaqList';
+import Link from '#components/next/Link';
 import { DREF_TYPE_RESPONSE } from '#utils/constants';
 import {
     DREF_ADVANCE_PAYMENT_FORM_URL,
@@ -29,7 +30,6 @@ import DrefOperationsMap from './DrefOperationsMap';
 import DrefOperationsTable from './DrefOperationsTable';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 const responseDrefRouteState = getNewDrefRouteState(DREF_TYPE_RESPONSE);
 
@@ -38,33 +38,29 @@ export function Component() {
     const strings = useTranslation(i18n);
 
     return (
-        <TabPage>
+        <ListView
+            layout="block"
+            spacing="3xl"
+        >
             <ListView
                 layout="grid"
-                withSidebar
-                sidebarSize="sm"
+                layoutOptions={{ sidebar: { position: 'end', size: 'sm' } }}
             >
                 <Description>
                     {strings.responseIntro}
                 </Description>
-                <ListView
-                    withStartAlignment
-                    withWrap
-                >
+                <ListView layoutOptions={{ wrap: true, alignItems: 'start' }}>
                     <Link
                         to="newDrefApplicationForm"
                         state={responseDrefRouteState}
-                        styleVariant="filled"
-                        colorVariant="primary"
+                        variant="primary"
                     >
                         {strings.drefApplicationFormLink}
                     </Link>
                     <DrefDocumentLink
-                        name="fullResponseGuidance"
                         url={DREF_RESPONSE_GUIDANCE_URL}
                         label={strings.fullResponseGuidanceLink}
-                        styleVariant="action"
-                        colorVariant="text"
+                        variant="text"
                     />
                 </ListView>
             </ListView>
@@ -144,10 +140,8 @@ export function Component() {
                             <ul>
                                 <li>
                                     <Link
-                                        external
                                         href={DREF_GUIDELINES_DROUGHT_URL}
-                                        withUnderline
-                                        withLinkIcon
+                                        variant="underline"
                                     >
                                         {strings.faqCharConsiderationDroughtLink}
                                     </Link>
@@ -164,10 +158,8 @@ export function Component() {
                                 </li>
                                 <li>
                                     <Link
-                                        external
                                         href={DREF_GUIDELINES_READINESS_URL}
-                                        withUnderline
-                                        withLinkIcon
+                                        variant="underline"
                                     >
                                         {strings.faqCharConsiderationReadinessLink}
                                     </Link>
@@ -176,10 +168,8 @@ export function Component() {
                                 </li>
                                 <li>
                                     <Link
-                                        external
                                         href={DREF_GUIDELINES_LOAN_URL}
-                                        withUnderline
-                                        withLinkIcon
+                                        variant="underline"
                                     >
                                         {strings.faqCharConsiderationLoanLink}
                                     </Link>
@@ -196,7 +186,6 @@ export function Component() {
                 >
                     <ListView
                         layout="block"
-                        withSpacingOpticalCorrection
                         spacing="sm"
                     >
                         <FaqHeading variant="section">
@@ -225,20 +214,15 @@ export function Component() {
                     </ListView>
                     <ListView
                         layout="block"
-                        withSpacingOpticalCorrection
                         spacing="sm"
                     >
                         <FaqHeading variant="section">
                             {strings.faqProcessReviewHeading}
                         </FaqHeading>
                         <p>{strings.faqProcessReviewIntro}</p>
-                        <ListView
-                            layout="block"
-                            withSpacingOpticalCorrection
-                        >
+                        <ListView layout="block">
                             <ListView
                                 layout="block"
-                                withSpacingOpticalCorrection
                                 spacing="2xs"
                             >
                                 <FaqHeading variant="subsection">
@@ -255,7 +239,6 @@ export function Component() {
                             </ListView>
                             <ListView
                                 layout="block"
-                                withSpacingOpticalCorrection
                                 spacing="2xs"
                             >
                                 <FaqHeading variant="subsection">
@@ -286,7 +269,6 @@ export function Component() {
                     </ListView>
                     <ListView
                         layout="block"
-                        withSpacingOpticalCorrection
                         spacing="sm"
                     >
                         <FaqHeading variant="section">
@@ -310,53 +292,43 @@ export function Component() {
                     question={strings.faqAdvancePaymentQuestion}
                 >
                     <p>{strings.faqAdvancePaymentIntro}</p>
-                    <div className={styles.advancePaymentDetails}>
-                        <div className={styles.block}>
-                            <div className={styles.blockHeader}>
-                                <div className={styles.blockTitle}>
-                                    {strings.faqAdvancePaymentWhenToUseTitle}
-                                </div>
-                                <Chip
-                                    className={styles.chip}
-                                    name="suddenOnsetOnly"
-                                    label={strings.faqAdvancePaymentSuddenOnsetChip}
-                                    variant="tertiary"
-                                />
-                            </div>
+                    <ListView
+                        layout="grid"
+                        layoutOptions={{ numPreferredColumns: 2 }}
+                    >
+                        <Card
+                            heading={strings.faqAdvancePaymentWhenToUseTitle}
+                            actions={(
+                                <Tag label={strings.faqAdvancePaymentSuddenOnsetChip} />
+                            )}
+                        >
                             <ul>
                                 <li>{strings.faqAdvancePaymentBulletSuddenOnset}</li>
                                 <li>{strings.faqAdvancePaymentBulletGoodStanding}</li>
                                 <li>{strings.faqAdvancePaymentBulletCriteria}</li>
                                 <li>{strings.faqAdvancePaymentBulletPlanning}</li>
                             </ul>
-                        </div>
-                        <div className={styles.block}>
-                            <div className={styles.blockTitle}>
-                                {strings.faqAdvancePaymentFunding}
-                            </div>
-                            <div className={styles.fundingRow}>
-                                <div>{strings.faqAdvancePaymentYellowLabel}</div>
-                                <div className={styles.fundingAmount}>
-                                    {strings.faqAdvancePaymentYellowAmount}
-                                </div>
-                            </div>
-                            <div className={styles.fundingRow}>
-                                <div>{strings.faqAdvancePaymentOrangeRedLabel}</div>
-                                <div className={styles.fundingAmount}>
-                                    {strings.faqAdvancePaymentOrangeRedAmount}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                        </Card>
+                        <Card heading={strings.faqAdvancePaymentFunding}>
+                            <DataDisplay
+                                label={strings.faqAdvancePaymentYellowLabel}
+                                value={strings.faqAdvancePaymentYellowAmount}
+                                variant="strong-value"
+                                surface="contrast"
+                            />
+                            <DataDisplay
+                                label={strings.faqAdvancePaymentOrangeRedLabel}
+                                value={strings.faqAdvancePaymentOrangeRedAmount}
+                                variant="strong-value"
+                                surface="contrast"
+                            />
+                        </Card>
+                    </ListView>
                     {/* Hidden until the form is published (LPC25): an advance payment
                         cannot be requested through the platform yet. */}
                     {isDefined(DREF_ADVANCE_PAYMENT_FORM_URL) && (
-                        <ListView
-                            withStartAlignment
-                            withWrap
-                        >
+                        <ListView layoutOptions={{ wrap: true, alignItems: 'start' }}>
                             <DrefDocumentLink
-                                name="advancePaymentForm"
                                 url={DREF_ADVANCE_PAYMENT_FORM_URL}
                                 label={strings.faqAdvancePaymentFormLink}
                             />
@@ -367,8 +339,8 @@ export function Component() {
             <DrefDecisionTreeCallout />
             <DrefOperationsMap />
             <DrefOperationsTable />
-            <DrefKeyResources variant="response" />
-        </TabPage>
+            <DrefKeyResources pillar="response" />
+        </ListView>
     );
 }
 

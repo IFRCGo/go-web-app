@@ -1,13 +1,13 @@
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     SelectInput,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { stringValueSelector } from '@ifrc-go/ui/utils';
 import { type EntriesAsList } from '@togglecorp/toggle-form';
 
-import CountrySelectInput from '#components/domain/CountrySelectInput';
-import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
+import CountrySelectInput from '#components/next/domain/CountrySelectInput';
+import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
 import { type components } from '#generated/types';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 
@@ -43,12 +43,14 @@ function Filters(props: Props) {
         <>
             <CountrySelectInput
                 name="country"
+                ariaLabel={strings.filterCountryLabel}
                 value={value.country}
                 onChange={onChange}
                 placeholder={strings.filterCountryPlaceholder}
             />
             <SelectInput
                 name="type_of_dref"
+                ariaLabel={strings.filterTypeOfDrefLabel}
                 placeholder={strings.filterTypeOfDrefPlaceholder}
                 options={drefTypeOptions}
                 keySelector={typeOfDrefKeySelector}
@@ -58,12 +60,14 @@ function Filters(props: Props) {
             />
             <DisasterTypeSelectInput
                 name="disaster_type"
+                ariaLabel={strings.filterDisasterTypeLabel}
                 placeholder={strings.filterDisasterTypePlaceholder}
                 value={value.disaster_type}
                 onChange={onChange}
             />
             <TextInput
                 name="appeal_code"
+                ariaLabel={strings.filterAppealCodeLabel}
                 placeholder={strings.filterAppealCodePlaceholder}
                 value={value.appeal_code}
                 onChange={onChange}

@@ -7,8 +7,9 @@
         "actionInputSupportedByLabel": "Supporting National Society",
         "actionInputDueDateLabel": "Due date",
         "actionInputStatusLabel": "Status",
-        "actionSupportedByOrganizationInputLabel":"Supported by",
+        "actionSupportedByOrganizationInputLabel": "Supported by",
         "actionSupportedByOrganizationInputPlaceholder": "Select NS",
-        "actionStatusInputPlaceholder": "Status"
+        "actionStatusInputPlaceholder": "Status",
+        "actionInputActionsLabel": "Actions"
     }
 }

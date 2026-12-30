@@ -1,14 +1,19 @@
-import {
-    useMemo,
-    useRef,
-} from 'react';
+import { useMemo } from 'react';
 import {
     useParams,
     useSearchParams,
 } from 'react-router-dom';
-import { ListView } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { Image } from '@ifrc-go/ui/printable';
+import {
+    PrintCell,
+    PrintDataDisplay,
+    PrintDescription,
+    PrintGrid,
+    PrintImage,
+    PrintLink,
+    PrintSection,
+    PrintTableOfContents,
+} from '@ifrc-go/ui/next/print';
 import {
     isDefined,
     isFalsyString,
@@ -17,14 +22,11 @@ import {
     listToMap,
 } from '@togglecorp/fujs';
 
-import PrintableActivityOutput from '#components/domain/PrintableActivityOutput';
-import Link from '#components/printable/Link';
-import PrintableContainer from '#components/printable/PrintableContainer';
-import PrintableDataDisplay from '#components/printable/PrintableDataDisplay';
-import PrintableDescription from '#components/printable/PrintableDescription';
-import PrintableFileOutput from '#components/printable/PrintableFileOutput';
-import PrintableLabel from '#components/printable/PrintableLabel';
-import PrintablePage from '#components/printable/PrintablePage';
+import PrintableActivityOutput from '#components/next/domain/PrintableActivityOutput';
+import PrintableContactOutput from '#components/next/domain/PrintableContactOutput';
+import PrintableFileOutput from '#components/next/domain/PrintableFileOutput';
+import PrintPage from '#components/next/PrintPage';
+import PrintTextDiff from '#components/next/PrintTextDiff';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useDebouncedValue from '#hooks/useDebouncedValue';
 import {
@@ -33,11 +35,9 @@ import {
 } from '#utils/domain/eapAdminArea';
 import { useRequest } from '#utils/restRequest';
 
-import PrintableContactOutput from './PrintableContactOutput';
-import TableOfContents from './TableOfContents';
+import SourceInformationOutput from './SourceInformationOutput';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
@@ -53,7 +53,6 @@ export function Component() {
             : undefined,
     });
 
-    const mainRef = useRef<HTMLDivElement>(null);
     const [searchParams] = useSearchParams();
 
     const strings = useTranslation(i18n);
@@ -301,36 +300,12 @@ export function Component() {
         [prev_partner_contacts],
     );
 
-    const prevRiskSourceInformationMapping = useMemo(
-        () => listToMap(
-            prev_risk_analysis_source_of_information ?? [],
-            (actor) => actor.id!,
-        ),
-        [prev_risk_analysis_source_of_information],
-    );
-
     const prevTriggerStatementSourceInformationMapping = useMemo(
         () => listToMap(
             prev_trigger_statement_source_of_information ?? [],
             (actor) => actor.id!,
         ),
         [prev_trigger_statement_source_of_information],
-    );
-
-    const prevTriggerModelSourceInformationMapping = useMemo(
-        () => listToMap(
-            prev_trigger_model_source_of_information ?? [],
-            (actor) => actor.id!,
-        ),
-        [prev_trigger_model_source_of_information],
-    );
-
-    const prevEvidenceBaseSourceInformationMapping = useMemo(
-        () => listToMap(
-            prev_evidence_base_source_of_information ?? [],
-            (actor) => actor.id!,
-        ),
-        [prev_evidence_base_source_of_information],
     );
 
     const prevPlannedOperationsMapping = useMemo(
@@ -341,14 +316,6 @@ export function Component() {
     const prevEnableApproachesMapping = useMemo(
         () => listToMap(prev_enabling_approaches ?? [], (approach) => approach.approach!),
         [prev_enabling_approaches],
-    );
-
-    const prevActivationSourceInformationMapping = useMemo(
-        () => listToMap(
-            prev_activation_process_source_of_information ?? [],
-            (actor) => actor.id!,
-        ),
-        [prev_activation_process_source_of_information],
     );
 
     const prevPrioritizedImpactsMapping = useMemo(
@@ -378,13 +345,14 @@ export function Component() {
         : undefined;
 
     const previewReady = !eapRegistrationPending && !fullEapPending && !prevFullEapPending;
-
-    // NOTE: We render Table of Content after preview is ready so adding additional delay
+    // NOTE: the full EAP is only requested once the registration has loaded,
+    // so for a moment nothing is pending; the delay keeps the page from
+    // being printed then
     const dataReady = useDebouncedValue(previewReady);
 
     return (
-        <PrintablePage
-            mainRef={mainRef}
+        <PrintPage
+            ready={dataReady}
             heading={(
                 <>
                     {strings.pageTitleFullText}
@@ -393,238 +361,201 @@ export function Component() {
                 </>
             )}
             description={eapTitle ?? '--'}
-            dataReady={dataReady}
         >
-            <PrintableContainer
+            <PrintSection
                 heading={strings.summaryPageTitle}
+                headingLevel={3}
                 breakAfter
             >
-                <div className={styles.summary}>
-                    <PrintableDataDisplay
+                <PrintGrid
+                    columns={[3, 7]}
+                    spacing="2xs"
+                    withSpacingOpticalCorrection
+                >
+                    <PrintDataDisplay
                         label={strings.hazardLabel}
                         value={disaster_type_details?.name}
                         valueType="text"
-                        strongLabel
-                        variant="contents"
-                        withPadding
-                        withBackground
-                        withDiff={false}
+                        layout="cells"
+                        withLabelColon
+                        variant="strong-label"
                     />
-                    <PrintableDataDisplay
+                    <PrintDataDisplay
                         label={strings.objectiveLabel}
                         value={(
-                            <PrintableDescription
+                            <PrintTextDiff
                                 value={objective}
                                 prevValue={prev_objective}
-                                withDiff={withDiff}
+                                withDiffView={withDiff}
                             />
                         )}
-                        strongLabel
-                        variant="contents"
-                        withPadding
-                        withBackground
-                        withDiff={false}
+                        layout="cells"
+                        withLabelColon
+                        variant="strong-label"
                     />
-                    <PrintableDataDisplay
+                    <PrintDataDisplay
                         label={strings.prioritizedImpactsSummaryLabel}
                         value={(
                             <ol>
                                 {prioritized_impacts?.map((impact) => (
                                     <li key={impact.id}>
-                                        <PrintableDescription
+                                        <PrintTextDiff
                                             value={impact.impact}
                                             prevValue={
                                                 prevPrioritizedImpactsMapping[impact.previous_id!]
                                                     ?.impact
                                             }
-                                            withDiff={withDiff}
+                                            withDiffView={withDiff}
                                         />
                                     </li>
                                 ))}
                             </ol>
                         )}
-                        strongLabel
-                        variant="contents"
-                        withPadding
-                        withBackground
-                        withDiff={false}
+                        layout="cells"
+                        withLabelColon
+                        variant="strong-label"
                     />
-                    <PrintableDataDisplay
+                    <PrintDataDisplay
                         label={strings.earlyActionsSummaryLabel}
                         value={(
                             <ol>
                                 {early_actions?.map((action) => (
-                                    <li key={action.previous_id}>
-                                        <PrintableDescription
+                                    <li key={action.id}>
+                                        <PrintTextDiff
                                             value={action.action}
                                             prevValue={prevEarlyActionsMapping[action.previous_id!]
                                                 ?.action}
-                                            withDiff={withDiff}
+                                            withDiffView={withDiff}
                                         />
                                     </li>
                                 ))}
                             </ol>
                         )}
-                        strongLabel
-                        variant="contents"
-                        withPadding
-                        withBackground
-                        withDiff={false}
+                        layout="cells"
+                        withLabelColon
+                        variant="strong-label"
                     />
-                    <PrintableDataDisplay
+                    <PrintDataDisplay
                         label={strings.houseHoldsSummaryLabel}
                         value="--"
-                        prevValue="--"
-                        strongLabel
                         valueType="text"
-                        variant="contents"
-                        withPadding
-                        withBackground
-                        withDiff={withDiff}
+                        withDiffView={withDiff}
+                        prevValue="--"
+                        layout="cells"
+                        withLabelColon
+                        variant="strong-label"
                     />
-                    <PrintableDataDisplay
+                    <PrintDataDisplay
                         label={strings.eapBudgetSummaryLabel}
                         value={total_budget}
-                        prevValue={prev_total_budget}
-                        strongLabel
                         valueType="number"
-                        variant="contents"
-                        withPadding
-                        withBackground
-                        withDiff={withDiff}
+                        withDiffView={withDiff}
+                        prevValue={prev_total_budget}
+                        layout="cells"
+                        withLabelColon
+                        variant="strong-label"
                     />
-                    <PrintableDataDisplay
+                    <PrintDataDisplay
                         label={strings.sourceForecastLabel}
                         value={trigger_statement_source_of_information?.map((trigger) => (
-                            <PrintableLabel
-                                key={trigger.previous_id}
+                            <PrintTextDiff
+                                key={trigger.id}
                                 value={trigger.source_name}
                                 prevValue={prevTriggerStatementSourceInformationMapping[
                                     trigger.previous_id!]?.source_name}
-                                withDiff={withDiff}
+                                withDiffView={withDiff}
                             />
                         ))}
-                        variant="contents"
-                        withPadding
-                        withBackground
-                        strongLabel
-                        withDiff={false}
+                        layout="cells"
+                        withLabelColon
+                        variant="strong-label"
                     />
-                    <PrintableDataDisplay
+                    <PrintDataDisplay
                         label={strings.triggerStatementLabel}
                         value={(
-                            <PrintableDescription
+                            <PrintTextDiff
                                 value={trigger_statement}
                                 prevValue={prev_trigger_statement}
-                                withDiff={withDiff}
+                                withDiffView={withDiff}
                             />
                         )}
-                        strongLabel
-                        variant="contents"
-                        withPadding
-                        withBackground
-                        withDiff={false}
+                        layout="cells"
+                        withLabelColon
+                        variant="strong-label"
                     />
-                </div>
-            </PrintableContainer>
-            {previewReady && (
-                <PrintableContainer breakAfter>
-                    <TableOfContents mainRef={mainRef} />
-                </PrintableContainer>
-            )}
-            <PrintableContainer
-                heading={strings.overviewHeading}
-                headingLevel={2}
-            >
+                </PrintGrid>
+            </PrintSection>
+            <PrintSection breakAfter>
+                <PrintTableOfContents />
+            </PrintSection>
+            <PrintSection heading={strings.overviewHeading}>
                 {isDefined(cover_image_file?.file) && (
-                    <PrintableContainer>
-                        <Image
+                    <PrintSection>
+                        <PrintImage
                             src={cover_image_file.file}
                             alt={cover_image_file.caption ?? '--'}
                             caption={cover_image_file.caption}
                         />
-                    </PrintableContainer>
+                    </PrintSection>
                 )}
-                <PrintableContainer headingLevel={3}>
-                    <ListView
-                        layout="block"
-                        spacing="4xs"
+                <PrintSection>
+                    <PrintGrid
+                        columns={3}
+                        spacing="2xs"
+                        gap="4xs"
+                        withSpacingOpticalCorrection
                     >
-                        <ListView
-                            layout="grid"
-                            spacing="4xs"
-                            numPreferredGridColumns={3}
-                        >
-                            <PrintableDataDisplay
-                                label={strings.eapNoLabel}
-                                value={undefined}
-                                prevValue={undefined}
-                                valueType="number"
-                                strongValue
-                                variant="block"
-                                withPadding
-                                withBackground
-                                withDiff={withDiff}
-                            />
-                            <PrintableDataDisplay
-                                label={strings.eapTimeframeLabel}
-                                value="5 years"
-                                valueType="text"
-                                strongValue
-                                variant="block"
-                                withPadding
-                                withBackground
-                                withDiff={false}
-                            />
-                            <PrintableDataDisplay
-                                label={strings.eapApprovedLabel}
-                                value={approved_at}
-                                valueType="date"
-                                strongValue
-                                variant="block"
-                                withPadding
-                                withBackground
-                                withDiff={false}
-                            />
-                        </ListView>
-                        <PrintableDataDisplay
+                        <PrintDataDisplay
+                            label={strings.eapNoLabel}
+                            value={undefined}
+                            valueType="number"
+                            withDiffView={withDiff}
+                            prevValue={undefined}
+                            layout="block"
+                            variant="strong-value"
+                        />
+                        <PrintDataDisplay
+                            label={strings.eapTimeframeLabel}
+                            value="5 years"
+                            valueType="text"
+                            layout="block"
+                            variant="strong-value"
+                        />
+                        <PrintDataDisplay
+                            label={strings.eapApprovedLabel}
+                            value={approved_at}
+                            valueType="date"
+                            layout="block"
+                            variant="strong-value"
+                        />
+                        <PrintDataDisplay
                             label={strings.objectiveLabel}
                             value={(
-                                <PrintableDescription
+                                <PrintTextDiff
                                     value={objective}
                                     prevValue={prev_objective}
-                                    withDiff={withDiff}
+                                    withDiffView={withDiff}
                                 />
                             )}
-                            strongValue
-                            variant="block"
-                            withPadding
-                            withBackground
-                            withDiff={false}
+                            layout="block"
+                            variant="strong-value"
+                            span={3}
                         />
-                    </ListView>
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.contactInformationHeading}
-                    headingLevel={3}
-                >
-                    <PrintableContainer headingLevel={4}>
-                        <PrintableDescription
-                            value={strings.contactInformationDescription}
-                        />
-                    </PrintableContainer>
-                    <PrintableContainer
-                        heading={strings.nationalLabel}
-                        headingLevel={4}
-                    >
+                    </PrintGrid>
+                </PrintSection>
+                <PrintSection heading={strings.contactInformationHeading}>
+                    <PrintSection>
+                        <PrintDescription value={strings.contactInformationDescription} />
+                    </PrintSection>
+                    <PrintSection heading={strings.nationalLabel}>
                         <PrintableContactOutput
                             label={strings.nationalSocietyContactLabel}
                             namePrefix="national_society_contact"
                             data={fullEapResponse}
                             prevData={prevFullEapResponse}
-                            withDiff={withDiff}
+                            withDiffView={withDiff}
                         />
-                        <PrintableContainer
+                        <PrintSection
                             heading={strings.partnerNationalSocietyContactLabel}
                             headingLevel={6}
                         >
@@ -632,9 +563,8 @@ export function Component() {
                                 const prevPartner = prevPartnerContactsMapping[partner
                                     .previous_id!];
                                 return (
-                                    <PrintableDescription
+                                    <PrintTextDiff
                                         key={partner.id}
-                                        withDiff={withDiff}
                                         value={[
                                             partner.name,
                                             partner.title,
@@ -651,595 +581,344 @@ export function Component() {
                                         ]
                                             .filter(isTruthyString)
                                             .join(', ')}
+                                        withDiffView={withDiff}
                                     />
                                 );
                             })}
-                        </PrintableContainer>
-                    </PrintableContainer>
-                    <PrintableContainer
-                        heading={strings.regionalGlobalLabel}
-                        headingLevel={4}
-                    >
+                        </PrintSection>
+                    </PrintSection>
+                    <PrintSection heading={strings.regionalGlobalLabel}>
                         <PrintableContactOutput
                             label={strings.drefFocalLabel}
                             namePrefix="dref_focal_point"
                             data={fullEapResponse}
                             prevData={prevFullEapResponse}
-                            withDiff={withDiff}
+                            withDiffView={withDiff}
                         />
                         <PrintableContactOutput
                             label={strings.regionalFocalLabel}
                             namePrefix="ifrc_regional_focal_point"
                             data={fullEapResponse}
                             prevData={prevFullEapResponse}
-                            withDiff={withDiff}
+                            withDiffView={withDiff}
                         />
                         <PrintableContactOutput
                             label={strings.regionalOpsLabel}
                             namePrefix="ifrc_regional_ops_manager"
                             data={fullEapResponse}
                             prevData={prevFullEapResponse}
-                            withDiff={withDiff}
+                            withDiffView={withDiff}
                         />
                         <PrintableContactOutput
                             label={strings.regionalHeadLabel}
                             namePrefix="ifrc_regional_head_dcc"
                             data={fullEapResponse}
                             prevData={prevFullEapResponse}
-                            withDiff={withDiff}
+                            withDiffView={withDiff}
                         />
-                    </PrintableContainer>
-                </PrintableContainer>
-            </PrintableContainer>
-            <PrintableContainer
+                    </PrintSection>
+                </PrintSection>
+            </PrintSection>
+            <PrintSection
                 heading={strings.stakeholdersHeading}
-                headingLevel={2}
                 breakBefore
             >
-                <PrintableContainer headingLevel={3}>
-                    <PrintableDataDisplay
-                        label={strings.workWithGovernmentLabel}
-                        value={is_worked_with_government}
-                        prevValue={prev_is_worked_with_government}
-                        valueType="boolean"
-                        variant="block"
-                        withPadding
-                        withBackground
-                        strongLabel
-                        withDiff={withDiff}
-                    />
-                </PrintableContainer>
-                <PrintableContainer
-                    headingLevel={4}
+                <PrintSection>
+                    <PrintGrid
+                        columns={1}
+                        spacing="2xs"
+                        withSpacingOpticalCorrection
+                    >
+                        <PrintDataDisplay
+                            label={strings.workWithGovernmentLabel}
+                            value={is_worked_with_government}
+                            valueType="boolean"
+                            withDiffView={withDiff}
+                            prevValue={prev_is_worked_with_government}
+                            layout="block"
+                            variant="strong-label"
+                        />
+                    </PrintGrid>
+                </PrintSection>
+                <PrintSection
                     heading={strings.workWithGovernmentDescription}
+                    headingLevel={4}
                 >
-                    <PrintableDescription
+                    <PrintTextDiff
                         value={worked_with_government_description}
                         prevValue={prev_worked_with_government_description}
-                        withDiff={withDiff}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.keyActorsHeading}
-                    headingLevel={3}
-                >
+                </PrintSection>
+                <PrintSection heading={strings.keyActorsHeading}>
                     {key_actors?.map((actor) => (
-                        <PrintableContainer
+                        <PrintSection
                             key={actor.id}
-                            headingLevel={4}
                             heading={(
-                                <PrintableLabel
+                                <PrintTextDiff
                                     value={actor.partner}
                                     prevValue={prevKeyActorsMapping[actor.partner]?.partner}
-                                    withDiff={withDiff}
+                                    withDiffView={withDiff}
+                                    inline
                                 />
                             )}
                         >
-                            <PrintableDescription
+                            <PrintTextDiff
                                 value={actor.description}
-                                prevValue={
-                                    prevKeyActorsMapping[actor.partner]
-                                        ?.description
-                                }
-                                withDiff={withDiff}
+                                prevValue={prevKeyActorsMapping[actor.partner]?.description}
+                                withDiffView={withDiff}
                             />
-                        </PrintableContainer>
+                        </PrintSection>
                     ))}
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.technicalWorkingHeading}
-                    headingLevel={3}
-                >
-                    <PrintableContainer headingLevel={4}>
-                        <PrintableDataDisplay
-                            label={strings.isTechnicalLabel}
-                            value={is_technical_working_groups}
-                            prevValue={prev_is_technical_working_groups}
-                            valueType="boolean"
-                            variant="block"
-                            strongLabel
-                            withDiff={withDiff}
-                        />
-                    </PrintableContainer>
-                    <PrintableContainer
-                        headingLevel={4}
-                        heading={strings.titleLabel}
-                    >
-                        <PrintableDescription
+                </PrintSection>
+                <PrintSection heading={strings.technicalWorkingHeading}>
+                    <PrintSection>
+                        <PrintGrid
+                            columns={1}
+                            variant="plain"
+                            spacing="2xs"
+                            withSpacingOpticalCorrection
+                        >
+                            <PrintDataDisplay
+                                label={strings.isTechnicalLabel}
+                                value={is_technical_working_groups}
+                                valueType="boolean"
+                                withDiffView={withDiff}
+                                prevValue={prev_is_technical_working_groups}
+                                layout="block"
+                                variant="strong-label"
+                            />
+                        </PrintGrid>
+                    </PrintSection>
+                    <PrintSection heading={strings.titleLabel}>
+                        <PrintTextDiff
                             value={technically_working_group_title}
                             prevValue={prev_technically_working_group_title}
-                            withDiff={withDiff}
+                            withDiffView={withDiff}
                         />
-                    </PrintableContainer>
-                    <PrintableContainer
-                        headingLevel={4}
-                        heading={strings.workingDescriptionLabel}
-                    >
-                        <PrintableDescription
+                    </PrintSection>
+                    <PrintSection heading={strings.workingDescriptionLabel}>
+                        <PrintTextDiff
                             value={technical_working_groups_in_place_description}
-                            prevValue={
-                                prev_technical_working_groups_in_place_description
-                            }
-                            withDiff={withDiff}
+                            prevValue={prev_technical_working_groups_in_place_description}
+                            withDiffView={withDiff}
                         />
-                    </PrintableContainer>
-                </PrintableContainer>
-            </PrintableContainer>
-            <PrintableContainer
+                    </PrintSection>
+                </PrintSection>
+            </PrintSection>
+            <PrintSection
                 heading={strings.riskAnalysisHeading}
-                headingLevel={2}
                 breakBefore
             >
-                <PrintableContainer
-                    heading={strings.hazardSelectionHeading}
-                    headingLevel={3}
-                >
-                    <PrintableDescription
+                <PrintSection heading={strings.hazardSelectionHeading}>
+                    <PrintTextDiff
                         value={hazard_selection}
                         prevValue={prev_hazard_selection}
-                        withDiff={withDiff}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer headingLevel={3}>
-                    <PrintableFileOutput
-                        files={hazard_selection_files}
-                    />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.exposedElementsLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDescription
+                </PrintSection>
+                <PrintSection>
+                    <PrintableFileOutput files={hazard_selection_files} />
+                </PrintSection>
+                <PrintSection heading={strings.exposedElementsLabel}>
+                    <PrintTextDiff
                         value={exposed_element_and_vulnerability_factor}
                         prevValue={prev_exposed_element_and_vulnerability_factor}
-                        withDiff={withDiff}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer headingLevel={3}>
-                    <PrintableFileOutput
-                        files={exposed_element_and_vulnerability_factor_files}
-                    />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.prioritizedImpactHeading}
-                    headingLevel={3}
-                >
-                    <PrintableContainer
+                </PrintSection>
+                <PrintSection>
+                    <PrintableFileOutput files={exposed_element_and_vulnerability_factor_files} />
+                </PrintSection>
+                <PrintSection heading={strings.prioritizedImpactHeading}>
+                    <PrintSection
                         heading={strings.listPrioritizedImpactLabel}
                         headingLevel={6}
                     >
-                        <ol>
-                            {prioritized_impacts?.map((impact) => (
-                                <li key={impact.id}>
-                                    <PrintableDescription
-                                        value={impact.impact}
-                                        prevValue={
-                                            prevPrioritizedImpactsMapping[impact.previous_id!]
-                                                ?.impact
-                                        }
-                                        withDiff={withDiff}
-                                    />
-                                </li>
-                            ))}
-                        </ol>
-                    </PrintableContainer>
-                </PrintableContainer>
-                <PrintableContainer
+                        {isDefined(prioritized_impacts) && prioritized_impacts.length > 0 && (
+                            <ol>
+                                {prioritized_impacts.map((impact) => (
+                                    <li key={impact.id}>
+                                        <PrintTextDiff
+                                            value={impact.impact}
+                                            prevValue={
+                                                prevPrioritizedImpactsMapping[impact.previous_id!]
+                                                    ?.impact
+                                            }
+                                            withDiffView={withDiff}
+                                        />
+                                    </li>
+                                ))}
+                            </ol>
+                        )}
+                    </PrintSection>
+                </PrintSection>
+                <PrintSection
                     heading={strings.descriptionLabel}
                     headingLevel={6}
                 >
-                    <PrintableDescription
+                    <PrintTextDiff
                         value={prioritized_impact}
                         prevValue={prev_prioritized_impact}
-                        withDiff={withDiff}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer>
-                    <PrintableFileOutput
-                        files={prioritized_impact_files}
+                </PrintSection>
+                <PrintSection>
+                    <PrintableFileOutput files={prioritized_impact_files} />
+                </PrintSection>
+                <PrintSection heading={strings.sourceInformationLabel}>
+                    <SourceInformationOutput
+                        sources={risk_analysis_source_of_information}
+                        prevSources={prev_risk_analysis_source_of_information}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.sourceInformationLabel}
-                    headingLevel={3}
-                >
-                    <ListView
-                        layout="block"
-                        spacing="xs"
-                    >
-                        {risk_analysis_source_of_information?.map((source) => (
-                            <ListView
-                                key={source.id}
-                                layout="grid"
-                                spacing="2xs"
-                            >
-                                <PrintableDataDisplay
-                                    label={strings.nameLabel}
-                                    value={(
-                                        <PrintableDescription
-                                            value={source.source_name}
-                                            prevValue={
-                                                prevRiskSourceInformationMapping[source
-                                                    .previous_id!]?.source_name
-                                            }
-                                            withDiff={withDiff}
-                                        />
-                                    )}
-                                    variant="inline"
-                                    withPadding
-                                    withBackground
-                                    strongLabel
-                                    withDiff={false}
-                                />
-                                <PrintableDataDisplay
-                                    label={strings.linkLabel}
-                                    value={(
-                                        <PrintableDescription
-                                            value={source.source_link}
-                                            prevValue={
-                                                prevRiskSourceInformationMapping[source
-                                                    .previous_id!]?.source_link
-                                            }
-                                            withDiff={withDiff}
-                                        />
-                                    )}
-                                    withPadding
-                                    withBackground
-                                    variant="inline"
-                                    strongLabel
-                                    withDiff={false}
-                                />
-                            </ListView>
-                        ))}
-                    </ListView>
-                </PrintableContainer>
-            </PrintableContainer>
-            <PrintableContainer
-                heading={strings.triggerModelHeading}
-                headingLevel={2}
-            >
-                <PrintableContainer
-                    heading={strings.triggerStatementLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDescription
+                </PrintSection>
+            </PrintSection>
+            <PrintSection heading={strings.triggerModelHeading}>
+                <PrintSection heading={strings.triggerStatementLabel}>
+                    <PrintTextDiff
                         value={trigger_statement}
                         prevValue={prev_trigger_statement}
-                        withDiff={withDiff}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer headingLevel={3}>
-                    <ListView layout="grid">
-                        <PrintableDataDisplay
+                </PrintSection>
+                <PrintSection>
+                    <PrintGrid
+                        columns={2}
+                        spacing="2xs"
+                        gap="md"
+                        withSpacingOpticalCorrection
+                    >
+                        <PrintDataDisplay
                             label={strings.leadTimeLabel}
                             value={leadTimeWithUnit}
-                            prevValue={prevLeadTimeWithUnit}
                             valueType="text"
-                            variant="block"
-                            withBackground
-                            withPadding
-                            strongLabel
-                            withDiff={withDiff}
+                            withDiffView={withDiff}
+                            prevValue={prevLeadTimeWithUnit}
+                            layout="block"
+                            variant="strong-label"
                         />
-                    </ListView>
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.sourceForecastLabel}
-                    headingLevel={3}
-                >
-                    <ListView layout="block" spacing="xs">
-                        {trigger_statement_source_of_information?.map((trigger) => (
-                            <ListView key={trigger.id} layout="grid" spacing="2xs">
-                                <PrintableDataDisplay
-                                    label={strings.nameLabel}
-                                    value={(
-                                        <PrintableDescription
-                                            value={trigger.source_name}
-                                            prevValue={prevTriggerStatementSourceInformationMapping[
-                                                trigger.previous_id!]?.source_name}
-                                            withDiff={withDiff}
-                                        />
-                                    )}
-                                    variant="inline"
-                                    withPadding
-                                    withBackground
-                                    strongLabel
-                                    withDiff={false}
-                                />
-                                <PrintableDataDisplay
-                                    label={strings.linkLabel}
-                                    value={(
-                                        <PrintableDescription
-                                            value={trigger.source_link}
-                                            prevValue={prevTriggerStatementSourceInformationMapping[
-                                                trigger.previous_id!]?.source_link}
-                                            withDiff={withDiff}
-                                        />
-                                    )}
-                                    withPadding
-                                    withBackground
-                                    variant="inline"
-                                    strongLabel
-                                    withDiff={false}
-                                />
-                            </ListView>
-                        ))}
-                    </ListView>
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.forecastSelectionLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDescription
+                    </PrintGrid>
+                </PrintSection>
+                <PrintSection heading={strings.sourceForecastLabel}>
+                    <SourceInformationOutput
+                        sources={trigger_statement_source_of_information}
+                        prevSources={prev_trigger_statement_source_of_information}
+                        withDiffView={withDiff}
+                    />
+                </PrintSection>
+                <PrintSection heading={strings.forecastSelectionLabel}>
+                    <PrintTextDiff
                         value={forecast_selection}
                         prevValue={prev_forecast_selection}
-                        withDiff={withDiff}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer>
-                    <PrintableFileOutput
-                        files={forecast_selection_files}
-                    />
-                </PrintableContainer>
-                <PrintableContainer>
-                    <Link href={forecast_table_file_details?.file}>
+                </PrintSection>
+                <PrintSection>
+                    <PrintableFileOutput files={forecast_selection_files} />
+                </PrintSection>
+                <PrintSection>
+                    <PrintLink href={forecast_table_file_details?.file}>
                         {strings.downloadForecastTableLabel}
-                    </Link>
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.definitionJustificationLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDescription
+                    </PrintLink>
+                </PrintSection>
+                <PrintSection heading={strings.definitionJustificationLabel}>
+                    <PrintTextDiff
                         value={definition_and_justification_impact_level}
                         prevValue={prev_definition_and_justification_impact_level}
-                        withDiff={withDiff}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer>
-                    <PrintableFileOutput
-                        files={definition_and_justification_impact_level_files}
-                    />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.identificationInterventionLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDescription
+                </PrintSection>
+                <PrintSection>
+                    <PrintableFileOutput files={definition_and_justification_impact_level_files} />
+                </PrintSection>
+                <PrintSection heading={strings.identificationInterventionLabel}>
+                    <PrintTextDiff
                         value={identification_of_the_intervention_area}
                         prevValue={prev_identification_of_the_intervention_area}
-                        withDiff={withDiff}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer>
-                    <PrintableFileOutput
-                        files={identification_of_the_intervention_area_files}
+                </PrintSection>
+                <PrintSection>
+                    <PrintableFileOutput files={identification_of_the_intervention_area_files} />
+                </PrintSection>
+                <PrintSection heading={strings.sourceInformationLabel}>
+                    <SourceInformationOutput
+                        sources={trigger_model_source_of_information}
+                        prevSources={prev_trigger_model_source_of_information}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.sourceInformationLabel}
-                    headingLevel={3}
-                >
-                    <ListView layout="block" spacing="xs">
-                        {trigger_model_source_of_information?.map((trigger) => (
-                            <ListView
-                                key={trigger.id}
-                                layout="grid"
-                                spacing="2xs"
-                            >
-                                <PrintableDataDisplay
-                                    label={strings.nameLabel}
-                                    value={(
-                                        <PrintableDescription
-                                            value={trigger.source_name}
-                                            prevValue={prevTriggerModelSourceInformationMapping[
-                                                trigger.previous_id!]?.source_name}
-                                            withDiff={withDiff}
-                                        />
-                                    )}
-                                    variant="inline"
-                                    withPadding
-                                    withBackground
-                                    strongLabel
-                                    withDiff={false}
-                                />
-                                <PrintableDataDisplay
-                                    label={strings.linkLabel}
-                                    value={(
-                                        <PrintableDescription
-                                            value={trigger.source_link}
-                                            prevValue={prevTriggerModelSourceInformationMapping[
-                                                trigger.previous_id!]?.source_link}
-                                            withDiff={withDiff}
-                                        />
-                                    )}
-                                    withPadding
-                                    withBackground
-                                    variant="inline"
-                                    strongLabel
-                                    withDiff={false}
-                                />
-                            </ListView>
-                        ))}
-                    </ListView>
-                </PrintableContainer>
-            </PrintableContainer>
-            <PrintableContainer
-                heading={strings.selectionOfActionHeading}
-                headingLevel={2}
-            >
-                <PrintableContainer
-                    heading={strings.selectionOfActionHeading}
-                    headingLevel={3}
-                >
-                    <PrintableContainer
+                </PrintSection>
+            </PrintSection>
+            <PrintSection heading={strings.selectionOfActionHeading}>
+                <PrintSection heading={strings.selectionOfActionHeading}>
+                    <PrintSection
                         heading={strings.listEarlyActionsLabel}
                         headingLevel={6}
                     >
-                        <ol>
-                            {early_actions?.map((action) => (
-                                <li key={action.previous_id}>
-                                    <PrintableDescription
-                                        value={action.action}
-                                        prevValue={prevEarlyActionsMapping[action.previous_id!]
-                                            ?.action}
-                                        withDiff={withDiff}
-                                    />
-                                </li>
-                            ))}
-                        </ol>
-                    </PrintableContainer>
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.earlySelectionLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDataDisplay
-                        value={(
-                            <PrintableDescription
-                                value={early_action_selection_process}
-                                prevValue={prev_early_action_selection_process}
-                                withDiff={withDiff}
-                            />
+                        {isDefined(early_actions) && early_actions.length > 0 && (
+                            <ol>
+                                {early_actions.map((action) => (
+                                    <li key={action.id}>
+                                        <PrintTextDiff
+                                            value={action.action}
+                                            prevValue={prevEarlyActionsMapping[action.previous_id!]
+                                                ?.action}
+                                            withDiffView={withDiff}
+                                        />
+                                    </li>
+                                ))}
+                            </ol>
                         )}
-                        withoutLabelColon
-                        variant="block"
-                        strongLabel
-                        withDiff={false}
+                    </PrintSection>
+                </PrintSection>
+                <PrintSection heading={strings.earlySelectionLabel}>
+                    <PrintTextDiff
+                        value={early_action_selection_process}
+                        prevValue={prev_early_action_selection_process}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer>
-                    <PrintableFileOutput
-                        files={early_action_selection_process_files}
-                    />
-                </PrintableContainer>
-                <PrintableContainer>
-                    <Link href={theory_of_change_table_file_details?.file}>
+                </PrintSection>
+                <PrintSection>
+                    <PrintableFileOutput files={early_action_selection_process_files} />
+                </PrintSection>
+                <PrintSection>
+                    <PrintLink href={theory_of_change_table_file_details?.file}>
                         {strings.downloadTheoryChangeTableLabel}
-                    </Link>
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.evidenceBaseLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDataDisplay
-                        value={(
-                            <PrintableDescription
-                                value={evidence_base}
-                                prevValue={prev_evidence_base}
-                                withDiff={withDiff}
-                            />
-                        )}
-                        withoutLabelColon
-                        variant="block"
-                        strongLabel
-                        withDiff={false}
+                    </PrintLink>
+                </PrintSection>
+                <PrintSection heading={strings.evidenceBaseLabel}>
+                    <PrintTextDiff
+                        value={evidence_base}
+                        prevValue={prev_evidence_base}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.sourceInformationLabel}
-                    headingLevel={3}
-                >
-                    <ListView layout="block" spacing="xs">
-                        {evidence_base_source_of_information?.map((trigger) => (
-                            <ListView layout="grid" spacing="2xs">
-                                <PrintableDataDisplay
-                                    label={strings.nameLabel}
-                                    value={(
-                                        <PrintableDescription
-                                            value={trigger.source_name}
-                                            prevValue={prevEvidenceBaseSourceInformationMapping[
-                                                trigger.previous_id!]?.source_name}
-                                            withDiff={withDiff}
-                                        />
-                                    )}
-                                    variant="inline"
-                                    withPadding
-                                    withBackground
-                                    strongLabel
-                                    withDiff={false}
-                                />
-                                <PrintableDataDisplay
-                                    label={strings.linkLabel}
-                                    value={(
-                                        <PrintableDescription
-                                            value={trigger.source_link}
-                                            prevValue={prevEvidenceBaseSourceInformationMapping[
-                                                trigger.previous_id!]?.source_link}
-                                            withDiff={withDiff}
-                                        />
-                                    )}
-                                    withPadding
-                                    withBackground
-                                    variant="inline"
-                                    strongLabel
-                                    withDiff={false}
-                                />
-                            </ListView>
-                        ))}
-                    </ListView>
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.usefulnessActionsLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDataDisplay
-                        value={(
-                            <PrintableDescription
-                                value={usefulness_of_actions}
-                                prevValue={prev_usefulness_of_actions}
-                                withDiff={withDiff}
-                            />
-                        )}
-                        withoutLabelColon
-                        variant="block"
-                        strongLabel
-                        withDiff={false}
+                </PrintSection>
+                <PrintSection heading={strings.sourceInformationLabel}>
+                    <SourceInformationOutput
+                        sources={evidence_base_source_of_information}
+                        prevSources={prev_evidence_base_source_of_information}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.feasibilityLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDataDisplay
-                        value={(
-                            <PrintableDescription
-                                value={feasibility}
-                                prevValue={prev_feasibility}
-                                withDiff={withDiff}
-                            />
-                        )}
-                        withoutLabelColon
-                        variant="block"
-                        strongLabel
-                        withDiff={false}
+                </PrintSection>
+                <PrintSection heading={strings.usefulnessActionsLabel}>
+                    <PrintTextDiff
+                        value={usefulness_of_actions}
+                        prevValue={prev_usefulness_of_actions}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-            </PrintableContainer>
-            <PrintableContainer
-                heading={strings.plannedOperationsHeading}
-                headingLevel={2}
-            >
+                </PrintSection>
+                <PrintSection heading={strings.feasibilityLabel}>
+                    <PrintTextDiff
+                        value={feasibility}
+                        prevValue={prev_feasibility}
+                        withDiffView={withDiff}
+                    />
+                </PrintSection>
+            </PrintSection>
+            {/* NOTE: the parts of an operation keep level 4 when its sector or
+                approach title (a global enum) has not loaded yet */}
+            <PrintSection heading={strings.plannedOperationsHeading}>
                 {planned_operations?.map((operation) => {
                     const prevOperation = prevPlannedOperationsMapping?.[operation.sector];
 
@@ -1267,154 +946,164 @@ export function Component() {
                     );
 
                     return (
-                        <PrintableContainer
+                        <PrintSection
                             key={operation.id}
                             heading={eapSectorTitleMap?.[operation.sector]}
-                            headingLevel={3}
                         >
-                            <PrintableContainer headingLevel={4}>
-                                <ListView
-                                    layout="grid"
-                                    numPreferredGridColumns={3}
+                            <PrintSection>
+                                <PrintGrid
+                                    columns={3}
+                                    variant="plain"
                                     spacing="2xs"
+                                    withSpacingOpticalCorrection
                                 >
-                                    <PrintableDataDisplay
+                                    <PrintDataDisplay
                                         label={strings.operationBudgetLabel}
                                         value={operation.budget_per_sector}
-                                        prevValue={prevOperation?.budget_per_sector}
                                         valueType="number"
-                                        prefix="CHF "
-                                        strongLabel
-                                        withDiff={withDiff}
+                                        formatOptions={{ prefix: 'CHF ' }}
+                                        withDiffView={withDiff}
+                                        prevValue={prevOperation?.budget_per_sector}
+                                        variant="strong-label"
                                     />
-                                    <PrintableDataDisplay
+                                    <PrintDataDisplay
                                         label={strings.operationPeopleTargetedLabel}
                                         value={operation.people_targeted}
-                                        prevValue={prevOperation?.people_targeted}
                                         valueType="number"
-                                        strongLabel
-                                        withDiff={withDiff}
+                                        withDiffView={withDiff}
+                                        prevValue={prevOperation?.people_targeted}
+                                        variant="strong-label"
                                     />
-                                    <PrintableDataDisplay
+                                    <PrintDataDisplay
                                         label={strings.apCodeLabel}
                                         value={apCodeSectorValue}
-                                        prevValue={prevApCodeSectorValue}
                                         valueType="text"
-                                        strongLabel
-                                        withDiff={withDiff}
+                                        withDiffView={withDiff}
+                                        prevValue={prevApCodeSectorValue}
+                                        variant="strong-label"
                                     />
-                                </ListView>
-                            </PrintableContainer>
-                            <PrintableContainer
+                                </PrintGrid>
+                            </PrintSection>
+                            <PrintSection
                                 heading={strings.indicatorsHeading}
                                 headingLevel={4}
                             >
-                                <div className={styles.indicatorItems}>
-                                    <PrintableLabel
-                                        value={strings.indicatorTitleLabel}
-                                    />
-                                    <PrintableLabel
-                                        value={strings.indicatorTargetLabel}
-                                    />
+                                <PrintGrid
+                                    columns={[2, 1]}
+                                    spacing="2xs"
+                                    withSpacingOpticalCorrection
+                                >
+                                    <PrintCell variant="plain">
+                                        {strings.indicatorTitleLabel}
+                                    </PrintCell>
+                                    <PrintCell variant="plain">
+                                        {strings.indicatorTargetLabel}
+                                    </PrintCell>
                                     {operation.indicators.map((indicator) => {
                                         const prevIndicator = prevOperationIndicatorMap
                                             ?.[indicator.previous_id!];
                                         return (
-                                            <PrintableDataDisplay
+                                            <PrintDataDisplay
                                                 key={indicator.id}
                                                 label={(
-                                                    <PrintableLabel
+                                                    <PrintTextDiff
                                                         value={indicator.title}
                                                         prevValue={prevIndicator?.title}
-                                                        withDiff={withDiff}
+                                                        withDiffView={withDiff}
+                                                        inline
                                                     />
                                                 )}
                                                 value={indicator.target}
-                                                prevValue={prevIndicator?.target}
                                                 valueType="number"
-                                                variant="contents"
-                                                withBackground
-                                                withPadding
-                                                withoutLabelColon
-                                                withDiff={withDiff}
+                                                withDiffView={withDiff}
+                                                prevValue={prevIndicator?.target}
+                                                layout="cells"
                                             />
                                         );
                                     })}
-                                </div>
-                            </PrintableContainer>
-                            <PrintableContainer
+                                </PrintGrid>
+                            </PrintSection>
+                            <PrintSection
                                 heading={strings.readinessActivitiesHeading}
                                 headingLevel={4}
                             >
-                                <div className={styles.activityItems}>
-                                    {operation.readiness_activities.map((activity, index) => {
-                                        const prevActivity = prevReadinessActivitiesMap
-                                            ?.[activity.previous_id!];
-                                        return (
+                                {operation.readiness_activities.length > 0 && (
+                                    <PrintGrid
+                                        columns={[2, 1]}
+                                        spacing="2xs"
+                                        withSpacingOpticalCorrection
+                                    >
+                                        {operation.readiness_activities.map((activity, index) => (
                                             <PrintableActivityOutput
                                                 key={activity.id}
                                                 activity={activity}
-                                                prevActivity={prevActivity}
+                                                prevActivity={prevReadinessActivitiesMap
+                                                    ?.[activity.previous_id!]}
                                                 index={index}
-                                                withDiff={withDiff}
+                                                withDiffView={withDiff}
                                             />
-                                        );
-                                    })}
-                                </div>
-                            </PrintableContainer>
-                            <PrintableContainer
+                                        ))}
+                                    </PrintGrid>
+                                )}
+                            </PrintSection>
+                            <PrintSection
                                 heading={strings.prepositioningActivitiesHeading}
                                 headingLevel={4}
                             >
-                                <div className={styles.activityItems}>
-                                    {operation.prepositioning_activities.map(
-                                        (activity, index) => {
-                                            const prevActivity = prevPrepositioningActivitiesMap
-                                                ?.[activity.previous_id!];
-                                            return (
+                                {operation.prepositioning_activities.length > 0 && (
+                                    <PrintGrid
+                                        columns={[2, 1]}
+                                        spacing="2xs"
+                                        withSpacingOpticalCorrection
+                                    >
+                                        {operation.prepositioning_activities.map(
+                                            (activity, index) => (
                                                 <PrintableActivityOutput
                                                     key={activity.id}
                                                     activity={activity}
-                                                    prevActivity={prevActivity}
+                                                    prevActivity={prevPrepositioningActivitiesMap
+                                                        ?.[activity.previous_id!]}
                                                     index={index}
-                                                    withDiff={withDiff}
+                                                    withDiffView={withDiff}
                                                     withActivation
                                                     withoutTimeframe
                                                 />
-                                            );
-                                        },
-                                    )}
-                                </div>
-                            </PrintableContainer>
-                            <PrintableContainer
+                                            ),
+                                        )}
+                                    </PrintGrid>
+                                )}
+                            </PrintSection>
+                            <PrintSection
                                 heading={strings.earlyActionActivitiesHeading}
                                 headingLevel={4}
                             >
-                                <div className={styles.activityItems}>
-                                    {operation.early_action_activities.map((activity, index) => {
-                                        const prevActivity = prevEarlyActionActivitiesMap
-                                            ?.[activity.previous_id!];
-                                        return (
-                                            <PrintableActivityOutput
-                                                key={activity.id}
-                                                activity={activity}
-                                                prevActivity={prevActivity}
-                                                index={index}
-                                                withDiff={withDiff}
-                                                withActivation
-                                            />
-                                        );
-                                    })}
-                                </div>
-                            </PrintableContainer>
-                        </PrintableContainer>
+                                {operation.early_action_activities.length > 0 && (
+                                    <PrintGrid
+                                        columns={[2, 1]}
+                                        spacing="2xs"
+                                        withSpacingOpticalCorrection
+                                    >
+                                        {operation.early_action_activities.map(
+                                            (activity, index) => (
+                                                <PrintableActivityOutput
+                                                    key={activity.id}
+                                                    activity={activity}
+                                                    prevActivity={prevEarlyActionActivitiesMap
+                                                        ?.[activity.previous_id!]}
+                                                    index={index}
+                                                    withDiffView={withDiff}
+                                                    withActivation
+                                                />
+                                            ),
+                                        )}
+                                    </PrintGrid>
+                                )}
+                            </PrintSection>
+                        </PrintSection>
                     );
                 })}
-            </PrintableContainer>
-            <PrintableContainer
-                heading={strings.enablingApproachesLabel}
-                headingLevel={2}
-            >
+            </PrintSection>
+            <PrintSection heading={strings.enablingApproachesLabel}>
                 {enabling_approaches?.map((approach) => {
                     const prevApproach = prevEnableApproachesMapping?.[approach.approach];
 
@@ -1444,478 +1133,336 @@ export function Component() {
                     );
 
                     return (
-                        <PrintableContainer
+                        <PrintSection
                             key={approach.id}
                             heading={eapApproachTitleMap?.[approach.approach]}
-                            headingLevel={3}
                         >
-                            <PrintableContainer headingLevel={4}>
-                                <ListView
-                                    layout="grid"
-                                    numPreferredGridColumns={3}
+                            <PrintSection>
+                                <PrintGrid
+                                    columns={3}
+                                    variant="plain"
                                     spacing="2xs"
+                                    withSpacingOpticalCorrection
                                 >
-                                    <PrintableDataDisplay
+                                    <PrintDataDisplay
                                         label={strings.operationBudgetLabel}
                                         value={approach.budget_per_approach}
-                                        prevValue={prevApproach?.budget_per_approach}
                                         valueType="number"
-                                        prefix="CHF "
-                                        strongLabel
-                                        withDiff={withDiff}
+                                        formatOptions={{ prefix: 'CHF ' }}
+                                        withDiffView={withDiff}
+                                        prevValue={prevApproach?.budget_per_approach}
+                                        variant="strong-label"
                                     />
-                                    <PrintableDataDisplay
+                                    <PrintDataDisplay
                                         label={strings.apCodeLabel}
                                         value={apCodeApproachValue}
-                                        prevValue={prevApCodeApproachValue}
                                         valueType="text"
-                                        strongLabel
-                                        withDiff={withDiff}
+                                        withDiffView={withDiff}
+                                        prevValue={prevApCodeApproachValue}
+                                        variant="strong-label"
                                     />
-                                </ListView>
-                            </PrintableContainer>
-                            <PrintableContainer
+                                </PrintGrid>
+                            </PrintSection>
+                            <PrintSection
                                 heading={strings.indicatorsHeading}
                                 headingLevel={4}
                             >
-                                <div className={styles.indicatorItems}>
-                                    <PrintableLabel
-                                        value={strings.indicatorTitleLabel}
-                                    />
-                                    <PrintableLabel
-                                        value={strings.indicatorTargetLabel}
-                                    />
+                                <PrintGrid
+                                    columns={[2, 1]}
+                                    spacing="2xs"
+                                    withSpacingOpticalCorrection
+                                >
+                                    <PrintCell variant="plain">
+                                        {strings.indicatorTitleLabel}
+                                    </PrintCell>
+                                    <PrintCell variant="plain">
+                                        {strings.indicatorTargetLabel}
+                                    </PrintCell>
                                     {approach.indicators.map((indicator) => {
                                         const prevIndicator = prevApproachIndicatorMap
                                             ?.[indicator.previous_id!];
                                         return (
-                                            <PrintableDataDisplay
+                                            <PrintDataDisplay
                                                 key={indicator.id}
                                                 label={(
-                                                    <PrintableLabel
+                                                    <PrintTextDiff
                                                         value={indicator.title}
                                                         prevValue={prevIndicator?.title}
-                                                        withDiff={withDiff}
+                                                        withDiffView={withDiff}
+                                                        inline
                                                     />
                                                 )}
                                                 value={indicator.target}
-                                                prevValue={prevIndicator?.target}
                                                 valueType="number"
-                                                variant="contents"
-                                                withBackground
-                                                withPadding
-                                                withoutLabelColon
-                                                withDiff={withDiff}
+                                                withDiffView={withDiff}
+                                                prevValue={prevIndicator?.target}
+                                                layout="cells"
                                             />
                                         );
                                     })}
-                                </div>
-                            </PrintableContainer>
-                            <PrintableContainer
+                                </PrintGrid>
+                            </PrintSection>
+                            <PrintSection
                                 heading={strings.readinessActivitiesHeading}
                                 headingLevel={4}
                             >
-                                <div className={styles.activityItems}>
-                                    {approach.readiness_activities.map((activity, index) => {
-                                        const prevActivity = prevReadinessActivitiesMap
-                                            ?.[activity.previous_id!];
-                                        return (
+                                {approach.readiness_activities.length > 0 && (
+                                    <PrintGrid
+                                        columns={[2, 1]}
+                                        spacing="2xs"
+                                        withSpacingOpticalCorrection
+                                    >
+                                        {approach.readiness_activities.map((activity, index) => (
                                             <PrintableActivityOutput
                                                 key={activity.id}
                                                 activity={activity}
-                                                prevActivity={prevActivity}
+                                                prevActivity={prevReadinessActivitiesMap
+                                                    ?.[activity.previous_id!]}
                                                 index={index}
-                                                withDiff={withDiff}
+                                                withDiffView={withDiff}
                                             />
-                                        );
-                                    })}
-                                </div>
-                            </PrintableContainer>
-                            <PrintableContainer
+                                        ))}
+                                    </PrintGrid>
+                                )}
+                            </PrintSection>
+                            <PrintSection
                                 heading={strings.prepositioningActivitiesHeading}
                                 headingLevel={4}
                             >
-                                <div className={styles.activityItems}>
-                                    {approach.prepositioning_activities.map((activity, index) => {
-                                        const prevActivity = prevPrepositioningActivitiesMap
-                                            ?.[activity.previous_id!];
-                                        return (
-                                            <PrintableActivityOutput
-                                                key={activity.id}
-                                                activity={activity}
-                                                prevActivity={prevActivity}
-                                                index={index}
-                                                withDiff={withDiff}
-                                                withActivation
-                                                withoutTimeframe
-                                            />
-                                        );
-                                    })}
-                                </div>
-                            </PrintableContainer>
-                            <PrintableContainer
+                                {approach.prepositioning_activities.length > 0 && (
+                                    <PrintGrid
+                                        columns={[2, 1]}
+                                        spacing="2xs"
+                                        withSpacingOpticalCorrection
+                                    >
+                                        {approach.prepositioning_activities.map(
+                                            (activity, index) => (
+                                                <PrintableActivityOutput
+                                                    key={activity.id}
+                                                    activity={activity}
+                                                    prevActivity={prevPrepositioningActivitiesMap
+                                                        ?.[activity.previous_id!]}
+                                                    index={index}
+                                                    withDiffView={withDiff}
+                                                    withActivation
+                                                    withoutTimeframe
+                                                />
+                                            ),
+                                        )}
+                                    </PrintGrid>
+                                )}
+                            </PrintSection>
+                            <PrintSection
                                 heading={strings.earlyActionActivitiesHeading}
                                 headingLevel={4}
                             >
-                                <div className={styles.activityItems}>
-                                    {approach.early_action_activities.map((activity, index) => {
-                                        const prevActivity = prevEarlyActionActivitiesMap
-                                            ?.[activity.previous_id!];
-                                        return (
-                                            <PrintableActivityOutput
-                                                key={activity.id}
-                                                activity={activity}
-                                                prevActivity={prevActivity}
-                                                index={index}
-                                                withDiff={withDiff}
-                                                withActivation
-                                            />
-                                        );
-                                    })}
-                                </div>
-                            </PrintableContainer>
-                        </PrintableContainer>
+                                {approach.early_action_activities.length > 0 && (
+                                    <PrintGrid
+                                        columns={[2, 1]}
+                                        spacing="2xs"
+                                        withSpacingOpticalCorrection
+                                    >
+                                        {approach.early_action_activities.map(
+                                            (activity, index) => (
+                                                <PrintableActivityOutput
+                                                    key={activity.id}
+                                                    activity={activity}
+                                                    prevActivity={prevEarlyActionActivitiesMap
+                                                        ?.[activity.previous_id!]}
+                                                    index={index}
+                                                    withDiffView={withDiff}
+                                                    withActivation
+                                                />
+                                            ),
+                                        )}
+                                    </PrintGrid>
+                                )}
+                            </PrintSection>
+                        </PrintSection>
                     );
                 })}
-            </PrintableContainer>
-            <PrintableContainer
-                heading={strings.activationProcessHeading}
-                headingLevel={2}
-            >
-                <PrintableContainer
-                    heading={strings.actionProcessLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDataDisplay
-                        value={(
-                            <PrintableDescription
-                                value={early_action_implementation_process}
-                                prevValue={prev_early_action_implementation_process}
-                                withDiff={withDiff}
-                            />
-                        )}
-                        withoutLabelColon
-                        variant="block"
-                        strongLabel
-                        withDiff={false}
+            </PrintSection>
+            <PrintSection heading={strings.activationProcessHeading}>
+                <PrintSection heading={strings.actionProcessLabel}>
+                    <PrintTextDiff
+                        value={early_action_implementation_process}
+                        prevValue={prev_early_action_implementation_process}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer>
-                    <PrintableFileOutput
-                        files={early_action_implementation_files}
+                </PrintSection>
+                <PrintSection>
+                    <PrintableFileOutput files={early_action_implementation_files} />
+                </PrintSection>
+                <PrintSection heading={strings.triggerActivationLabel}>
+                    <PrintTextDiff
+                        value={trigger_activation_system}
+                        prevValue={prev_trigger_activation_system}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.triggerActivationLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDataDisplay
-                        value={(
-                            <PrintableDescription
-                                value={trigger_activation_system}
-                                prevValue={prev_trigger_activation_system}
-                                withDiff={withDiff}
-                            />
-                        )}
-                        withoutLabelColon
-                        variant="block"
-                        strongLabel
-                        withDiff={false}
-                    />
-                </PrintableContainer>
-                <PrintableContainer headingLevel={3}>
-                    <PrintableFileOutput
-                        files={trigger_activation_system_files}
-                    />
-                </PrintableContainer>
-                <PrintableContainer headingLevel={3}>
-                    <ListView layout="grid">
-                        <PrintableDataDisplay
+                </PrintSection>
+                <PrintSection>
+                    <PrintableFileOutput files={trigger_activation_system_files} />
+                </PrintSection>
+                <PrintSection>
+                    <PrintGrid
+                        columns={2}
+                        spacing="2xs"
+                        gap="md"
+                        withSpacingOpticalCorrection
+                    >
+                        <PrintDataDisplay
                             label={strings.peopleTargetLabel}
                             value={total_people_targeted}
-                            prevValue={prev_total_people_targeted}
                             valueType="number"
-                            variant="block"
-                            withBackground
-                            withPadding
-                            strongLabel
-                            withDiff={withDiff}
+                            withDiffView={withDiff}
+                            prevValue={prev_total_people_targeted}
+                            layout="block"
+                            variant="strong-label"
                         />
-                    </ListView>
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.selectionTargetLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDataDisplay
-                        value={(
-                            <PrintableDescription
-                                value={selection_of_target_population}
-                                prevValue={prev_selection_of_target_population}
-                                withDiff={withDiff}
-                            />
-                        )}
-                        withoutLabelColon
-                        variant="block"
-                        strongLabel
-                        withDiff={false}
+                    </PrintGrid>
+                </PrintSection>
+                <PrintSection heading={strings.selectionTargetLabel}>
+                    <PrintTextDiff
+                        value={selection_of_target_population}
+                        prevValue={prev_selection_of_target_population}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.stopMechanismLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDataDisplay
-                        value={(
-                            <PrintableDescription
-                                value={stop_mechanism}
-                                prevValue={prev_stop_mechanism}
-                                withDiff={withDiff}
-                            />
-                        )}
-                        withoutLabelColon
-                        variant="block"
-                        strongLabel
-                        withDiff={false}
+                </PrintSection>
+                <PrintSection heading={strings.stopMechanismLabel}>
+                    <PrintTextDiff
+                        value={stop_mechanism}
+                        prevValue={prev_stop_mechanism}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.sourceInformationLabel}
-                    headingLevel={3}
-                >
-                    <ListView layout="block" spacing="xs">
-                        {activation_process_source_of_information?.map((source) => (
-                            <ListView layout="grid" spacing="2xs">
-                                <PrintableDataDisplay
-                                    label={strings.nameLabel}
-                                    value={(
-                                        <PrintableDescription
-                                            value={source.source_name}
-                                            prevValue={prevActivationSourceInformationMapping[
-                                                source.previous_id!]?.source_name}
-                                            withDiff={withDiff}
-                                        />
-                                    )}
-                                    variant="inline"
-                                    withPadding
-                                    withBackground
-                                    strongLabel
-                                    withDiff={false}
-                                />
-                                <PrintableDataDisplay
-                                    label={strings.linkLabel}
-                                    value={(
-                                        <PrintableDescription
-                                            value={source.source_link}
-                                            prevValue={prevActivationSourceInformationMapping[
-                                                source.previous_id!]?.source_link}
-                                            withDiff={withDiff}
-                                        />
-                                    )}
-                                    withPadding
-                                    withBackground
-                                    variant="inline"
-                                    strongLabel
-                                    withDiff={false}
-                                />
-                            </ListView>
-                        ))}
-                    </ListView>
-                </PrintableContainer>
-            </PrintableContainer>
-            <PrintableContainer heading={strings.mealHeading} headingLevel={2}>
-                <PrintableContainer
-                    heading={strings.mealLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDataDisplay
-                        value={(
-                            <PrintableDescription
-                                value={meal}
-                                prevValue={prev_meal}
-                                withDiff={withDiff}
-                            />
-                        )}
-                        withoutLabelColon
-                        variant="block"
-                        strongLabel
-                        withDiff={false}
+                </PrintSection>
+                <PrintSection heading={strings.sourceInformationLabel}>
+                    <SourceInformationOutput
+                        sources={activation_process_source_of_information}
+                        prevSources={prev_activation_process_source_of_information}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-            </PrintableContainer>
-            <PrintableContainer
-                heading={strings.nationalSocietyHeading}
-                headingLevel={2}
-            >
-                <PrintableContainer
-                    heading={strings.operationalThematicLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDataDisplay
-                        value={(
-                            <PrintableDescription
-                                value={operational_administrative_capacity}
-                                prevValue={prev_operational_administrative_capacity}
-                                withDiff={withDiff}
-                            />
-                        )}
-                        withoutLabelColon
-                        variant="block"
-                        strongLabel
-                        withDiff={false}
+                </PrintSection>
+            </PrintSection>
+            <PrintSection heading={strings.mealHeading}>
+                <PrintSection heading={strings.mealLabel}>
+                    <PrintTextDiff
+                        value={meal}
+                        prevValue={prev_meal}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.strategiesPlanLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDataDisplay
-                        value={(
-                            <PrintableDescription
-                                value={strategies_and_plans}
-                                prevValue={prev_strategies_and_plans}
-                                withDiff={withDiff}
-                            />
-                        )}
-                        withoutLabelColon
-                        variant="block"
-                        strongLabel
-                        withDiff={false}
+                </PrintSection>
+            </PrintSection>
+            <PrintSection heading={strings.nationalSocietyHeading}>
+                <PrintSection heading={strings.operationalThematicLabel}>
+                    <PrintTextDiff
+                        value={operational_administrative_capacity}
+                        prevValue={prev_operational_administrative_capacity}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.financialCapacityLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDataDisplay
-                        value={(
-                            <PrintableDescription
-                                value={advance_financial_capacity}
-                                prevValue={prev_advance_financial_capacity}
-                                withDiff={withDiff}
-                            />
-                        )}
-                        withoutLabelColon
-                        variant="block"
-                        strongLabel
-                        withDiff={false}
+                </PrintSection>
+                <PrintSection heading={strings.strategiesPlanLabel}>
+                    <PrintTextDiff
+                        value={strategies_and_plans}
+                        prevValue={prev_strategies_and_plans}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-            </PrintableContainer>
-            <PrintableContainer
-                heading={strings.financeLogisticsHeading}
-                headingLevel={2}
-            >
-                <PrintableContainer>
-                    <ListView
-                        layout="grid"
-                        spacing="4xs"
-                        numPreferredGridColumns={4}
-                        minGridColumnSize="10rem"
+                </PrintSection>
+                <PrintSection heading={strings.financialCapacityLabel}>
+                    <PrintTextDiff
+                        value={advance_financial_capacity}
+                        prevValue={prev_advance_financial_capacity}
+                        withDiffView={withDiff}
+                    />
+                </PrintSection>
+            </PrintSection>
+            <PrintSection heading={strings.financeLogisticsHeading}>
+                <PrintSection>
+                    <PrintGrid
+                        columns={4}
+                        spacing="2xs"
+                        gap="4xs"
+                        withSpacingOpticalCorrection
                     >
-                        <PrintableDataDisplay
+                        <PrintDataDisplay
                             label={strings.totalBudgetLabel}
                             value={total_budget}
-                            prevValue={prev_total_budget}
                             valueType="number"
-                            variant="block"
-                            strongLabel
-                            withPadding
-                            withBackground
-                            withDiff={withDiff}
+                            withDiffView={withDiff}
+                            prevValue={prev_total_budget}
+                            layout="block"
+                            variant="strong-label"
                         />
-                        <PrintableDataDisplay
+                        <PrintDataDisplay
                             label={strings.totalReadinessLabel}
                             value={readiness_budget}
-                            prevValue={prev_readiness_budget}
                             valueType="number"
-                            variant="block"
-                            strongLabel
-                            withPadding
-                            withBackground
-                            withDiff={withDiff}
+                            withDiffView={withDiff}
+                            prevValue={prev_readiness_budget}
+                            layout="block"
+                            variant="strong-label"
                         />
-                        <PrintableDataDisplay
+                        <PrintDataDisplay
                             label={strings.totalPrepositioningLabel}
                             value={pre_positioning_budget}
-                            prevValue={prev_pre_positioning_budget}
                             valueType="number"
-                            variant="block"
-                            strongLabel
-                            withPadding
-                            withBackground
-                            withDiff={withDiff}
+                            withDiffView={withDiff}
+                            prevValue={prev_pre_positioning_budget}
+                            layout="block"
+                            variant="strong-label"
                         />
-                        <PrintableDataDisplay
+                        <PrintDataDisplay
                             label={strings.totalEarlyActionsLabel}
                             value={early_action_budget}
-                            prevValue={prev_early_action_budget}
                             valueType="number"
-                            variant="block"
-                            strongLabel
-                            withPadding
-                            withBackground
-                            withDiff={withDiff}
+                            withDiffView={withDiff}
+                            prevValue={prev_early_action_budget}
+                            layout="block"
+                            variant="strong-label"
                         />
-                    </ListView>
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.budgetDescriptionLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDescription
+                    </PrintGrid>
+                </PrintSection>
+                <PrintSection heading={strings.budgetDescriptionLabel}>
+                    <PrintTextDiff
                         value={budget_description}
                         prevValue={prev_budget_description}
-                        withDiff={withDiff}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer headingLevel={3}>
-                    <Link href={budget_file_details?.file}>
+                </PrintSection>
+                <PrintSection>
+                    <PrintLink href={budget_file_details?.file}>
                         {strings.downloadBudgetLabel}
-                    </Link>
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.readinessBudgetDescriptionLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDescription
+                    </PrintLink>
+                </PrintSection>
+                <PrintSection heading={strings.readinessBudgetDescriptionLabel}>
+                    <PrintTextDiff
                         value={readiness_cost_description}
                         prevValue={prev_readiness_cost_description}
-                        withDiff={withDiff}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.prepositioningBudgetDescriptionLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDescription
+                </PrintSection>
+                <PrintSection heading={strings.prepositioningBudgetDescriptionLabel}>
+                    <PrintTextDiff
                         value={prepositioning_cost_description}
                         prevValue={prev_prepositioning_cost_description}
-                        withDiff={withDiff}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-                <PrintableContainer
-                    heading={strings.earlyActionsBudgetDescriptionLabel}
-                    headingLevel={3}
-                >
-                    <PrintableDescription
+                </PrintSection>
+                <PrintSection heading={strings.earlyActionsBudgetDescriptionLabel}>
+                    <PrintTextDiff
                         value={early_action_cost_description}
                         prevValue={prev_early_action_cost_description}
-                        withDiff={withDiff}
+                        withDiffView={withDiff}
                     />
-                </PrintableContainer>
-            </PrintableContainer>
-            <PrintableContainer
-                heading={strings.eapEndorsementLabel}
-                headingLevel={2}
-            >
-                <PrintableDescription
+                </PrintSection>
+            </PrintSection>
+            <PrintSection heading={strings.eapEndorsementLabel}>
+                <PrintTextDiff
                     value={eap_endorsement}
                     prevValue={prev_eap_endorsement}
-                    withDiff={withDiff}
+                    withDiffView={withDiff}
                 />
-            </PrintableContainer>
-        </PrintablePage>
+            </PrintSection>
+        </PrintPage>
     );
 }
 

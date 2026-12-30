@@ -3,13 +3,13 @@ import {
     useMemo,
 } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    Container,
+    Dialog,
     ListView,
-    Modal,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Section,
+} from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
 import {
     isNotDefined,
@@ -175,14 +175,12 @@ function ConfigureLocalUnitsModal(props: Props) {
         || externallyManagedUpdatePending;
 
     return (
-        <Modal
+        <Dialog
             heading={resolveToString(
                 strings.modalHeading,
                 { countryName: countryResponse?.name ?? '--' },
             )}
-            headingLevel={4}
             onClose={onClose}
-            withHeaderBorder
             footerActions={(
                 <Button
                     name={undefined}
@@ -192,10 +190,9 @@ function ConfigureLocalUnitsModal(props: Props) {
                 </Button>
             )}
         >
-            <Container
+            <Section
                 heading={strings.manageExternallyHeading}
-                headerDescription={strings.externallyManagedDescription}
-                headingLevel={5}
+                description={strings.externallyManagedDescription}
                 pending={pending}
             >
                 <ListView
@@ -212,8 +209,8 @@ function ConfigureLocalUnitsModal(props: Props) {
                         />
                     ))}
                 </ListView>
-            </Container>
-        </Modal>
+            </Section>
+        </Dialog>
     );
 }
 

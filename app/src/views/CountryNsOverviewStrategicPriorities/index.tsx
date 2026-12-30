@@ -1,17 +1,16 @@
 import { useMemo } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import {
-    CheckboxFillIcon,
-    DownloadFillIcon,
-} from '@ifrc-go/icons';
-import {
-    Container,
-    Description,
-    KeyFigureView,
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
+import { CheckboxFillIcon } from '@ifrc-go/icons';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Card,
+    KeyFigureCard,
+    ListView,
+    Section,
+    SourceDisplay,
+    TabPage,
+    Text,
+} from '@ifrc-go/ui/next';
 import { resolveToString } from '@ifrc-go/ui/utils';
 import {
     compareNumber,
@@ -20,8 +19,8 @@ import {
     isTruthyString,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
-import TabPage from '#components/TabPage';
+import Link from '#components/next/Link';
+import WikiLink from '#components/next/WikiLink';
 import useCountry from '#hooks/domain/useCountry';
 import usePermissions from '#hooks/domain/usePermissions';
 import useDebouncedValue from '#hooks/useDebouncedValue';
@@ -31,7 +30,6 @@ import { useRequest } from '#utils/restRequest';
 import StrategicPrioritiesTable from './StrategicPrioritiesTable';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
@@ -184,223 +182,142 @@ export function Component() {
 
     return (
         <TabPage
-            wikiLinkPathName="user_guide/Country_Pages#strategic-priorities"
+            actions={<WikiLink pathName="user_guide/Country_Pages#strategic-priorities" />}
             pending={pending}
             empty={!hasCountryPlan && !perContentsDefined}
         >
-            <Description withCenteredContent>
-                {strings.strategicPrioritiesDescription}
-            </Description>
+            <Section
+                description={strings.strategicPrioritiesDescription}
+                withCenteredHeader
+            />
             {hasCountryPlan && isDefined(countryPlanResponse) && (
-                <Container
-                    filtered={false}
-                    errored={false}
-                    pending={false}
-                    empty={false}
+                <Section
                     heading={strings.nsStrategicPrioritiesHeading}
                     footerActions={(
-                        <TextOutput
-                            label={strings.source}
-                            value={strings.unifiedPlanning}
-                            strongValue
-                        />
+                        <SourceDisplay>
+                            {strings.unifiedPlanning}
+                        </SourceDisplay>
                     )}
-                    withHeaderBorder
-                    withoutSpacingOpticalCorrection
+                    layout="grid"
+                    layoutOptions={{ minColumnSize: 'md' }}
                 >
-                    <ListView
-                        layout="grid"
-                        spacing="lg"
-                    >
-                        <ListView layout="block">
-                            <ListView
-                                withWrap
-                                spacing="sm"
-                            >
-                                {(documentResponse?.results?.length ?? 0) > 0 && (
-                                    <Link
-                                        href={documentResponse?.results?.[0]?.url}
-                                        external
-                                        before={<DownloadFillIcon />}
-                                        colorVariant="primary"
-                                        styleVariant="outline"
-                                    >
-                                        {resolveToString(
-                                            strings.strategicPlan,
-                                            {
-                                                year: documentResponse?.results?.[0]?.year_text,
-                                            },
-                                        )}
-                                    </Link>
-                                )}
-                                {isDefined(countryPlanResponse.public_plan_file) && (
-                                    <Link
-                                        href={countryPlanResponse.public_plan_file}
-                                        external
-                                        before={<DownloadFillIcon />}
-                                        colorVariant="primary"
-                                        styleVariant="outline"
-                                    >
-                                        {strings.countryPlan}
-                                    </Link>
-                                )}
-                                {isTruthyString(countryPlanResponse.internal_plan_file) && (
-                                    <Link
-                                        href={countryPlanResponse.internal_plan_file}
-                                        external
-                                        before={<DownloadFillIcon />}
-                                        colorVariant="primary"
-                                        styleVariant="outline"
-                                    >
-                                        {strings.countryPlanInternal}
-                                    </Link>
-                                )}
-                            </ListView>
-                            <ListView
-                                layout="grid"
-                                minGridColumnSize="6rem"
-                            >
-                                <KeyFigureView
-                                    value={countryPlanResponse.requested_amount}
-                                    label={strings.countryPlanKeyFigureRequestedAmount}
-                                    valueType="number"
-                                    valueOptions={{ compact: true }}
-                                    withShadow
-                                />
-                                <KeyFigureView
-                                    value={countryPlanResponse.people_targeted}
-                                    label={strings.countryPlanPeopleTargeted}
-                                    valueType="number"
-                                    valueOptions={{ compact: true }}
-                                    withShadow
-                                />
-                            </ListView>
+                    <ListView layout="block">
+                        <ListView
+                            layoutOptions={{ wrap: true }}
+                            spacing="sm"
+                        >
+                            {(documentResponse?.results?.length ?? 0) > 0 && (
+                                <Link
+                                    href={documentResponse?.results?.[0]?.url}
+                                    external
+                                    download
+                                    variant="secondary"
+                                >
+                                    {resolveToString(
+                                        strings.strategicPlan,
+                                        {
+                                            year: documentResponse?.results?.[0]?.year_text,
+                                        },
+                                    )}
+                                </Link>
+                            )}
+                            {isDefined(countryPlanResponse.public_plan_file) && (
+                                <Link
+                                    href={countryPlanResponse.public_plan_file}
+                                    external
+                                    download
+                                    variant="secondary"
+                                >
+                                    {strings.countryPlan}
+                                </Link>
+                            )}
+                            {isTruthyString(countryPlanResponse.internal_plan_file) && (
+                                <Link
+                                    href={countryPlanResponse.internal_plan_file}
+                                    external
+                                    download
+                                    variant="secondary"
+                                >
+                                    {strings.countryPlanInternal}
+                                </Link>
+                            )}
                         </ListView>
-                        <StrategicPrioritiesTable
-                            priorityData={countryPlanResponse.strategic_priorities}
-                        />
+                        <ListView
+                            layout="grid"
+                            layoutOptions={{ minColumnSize: 'xs' }}
+                        >
+                            <KeyFigureCard
+                                value={countryPlanResponse.requested_amount}
+                                label={strings.countryPlanKeyFigureRequestedAmount}
+                                format="compact"
+                            />
+                            <KeyFigureCard
+                                value={countryPlanResponse.people_targeted}
+                                label={strings.countryPlanPeopleTargeted}
+                                format="compact"
+                            />
+                        </ListView>
                     </ListView>
-                </Container>
+                    <StrategicPrioritiesTable
+                        priorityData={countryPlanResponse.strategic_priorities}
+                    />
+                </Section>
             )}
             {perContentsDefined && (
                 <ListView
                     layout="grid"
+                    layoutOptions={{ minColumnSize: 'md' }}
                     spacing="lg"
                 >
                     {hasStrengthComponents && (
-                        <Container
-                            empty={false}
-                            errored={false}
-                            filtered={false}
-                            pending={false}
+                        <Section
                             heading={strings.strengthsHeading}
-                            withHeaderBorder
+                            layout="grid"
+                            layoutOptions={{ minColumnSize: 'md' }}
                         >
-                            <ListView layout="grid">
-                                {strengthComponents?.map(
-                                    (strengthComponent) => {
-                                        if (!isPerAdmin) {
-                                            return (
-                                                <Container
-                                                    empty={false}
-                                                    errored={false}
-                                                    filtered={false}
-                                                    pending={false}
-                                                    key={strengthComponent.component}
-                                                    className={styles.strengthComponent}
-                                                    withPadding
-                                                    withShadow
-                                                    withBackground
-                                                >
-                                                    {strengthComponent?.component_details.title}
-                                                </Container>
-                                            );
-                                        }
-
-                                        return (
-                                            <Container
-                                                empty={false}
-                                                errored={false}
-                                                filtered={false}
-                                                pending={false}
-                                                heading={strengthComponent
-                                                    ?.rating_details?.title}
-                                                headingLevel={5}
-                                                key={strengthComponent.component}
-                                                withHeaderBorder
-                                                headerIcons={(
-                                                    <CheckboxFillIcon className={styles.icon} />
-                                                )}
-                                                className={styles.strengthComponent}
-                                                withPadding
-                                                withShadow
-                                                withBackground
-                                            >
-                                                {strengthComponent?.component_details.title}
-                                            </Container>
-                                        );
-                                    },
-                                )}
-                            </ListView>
-                        </Container>
+                            {strengthComponents?.map(
+                                (strengthComponent) => (
+                                    <Card
+                                        key={strengthComponent.component}
+                                        heading={strengthComponent?.component_details.title}
+                                        withCompactHeading
+                                        icon={isPerAdmin ? (
+                                            <Text status="positive">
+                                                <CheckboxFillIcon />
+                                            </Text>
+                                        ) : undefined}
+                                    >
+                                        {isPerAdmin
+                                            && strengthComponent?.rating_details?.title}
+                                    </Card>
+                                ),
+                            )}
+                        </Section>
                     )}
                     {hasKeyDevelopmentComponents && (
-                        <Container
-                            empty={false}
-                            errored={false}
-                            filtered={false}
-                            pending={false}
+                        <Section
                             heading={strings.keyDevelopmentPrioritiesHeading}
-                            withHeaderBorder
+                            layout="grid"
+                            layoutOptions={{ minColumnSize: 'md' }}
                         >
-                            <ListView layout="grid">
-                                {keyDevelopmentComponents?.map(
-                                    (keyDevelopmentComponent) => {
-                                        if (!isPerAdmin) {
-                                            return (
-                                                <Container
-                                                    empty={false}
-                                                    errored={false}
-                                                    filtered={false}
-                                                    pending={false}
-                                                    key={keyDevelopmentComponent.component}
-                                                    className={styles.priorityComponent}
-                                                    withPadding
-                                                    withShadow
-                                                    withBackground
-                                                >
-                                                    {keyDevelopmentComponent
-                                                        ?.component_details.title}
-                                                </Container>
-                                            );
-                                        }
-                                        return (
-                                            <Container
-                                                empty={false}
-                                                errored={false}
-                                                filtered={false}
-                                                pending={false}
-                                                heading={keyDevelopmentComponent
-                                                    ?.rating_details?.title}
-                                                headingLevel={5}
-                                                key={keyDevelopmentComponent.component}
-                                                withHeaderBorder
-                                                headerIcons={(
-                                                    <CheckboxFillIcon className={styles.icon} />
-                                                )}
-                                                className={styles.priorityComponent}
-                                                withPadding
-                                                withShadow
-                                                withBackground
-                                            >
-                                                {keyDevelopmentComponent
-                                                    ?.component_details.title}
-                                            </Container>
-                                        );
-                                    },
-                                )}
-                            </ListView>
-                        </Container>
+                            {keyDevelopmentComponents?.map(
+                                (keyDevelopmentComponent) => (
+                                    <Card
+                                        key={keyDevelopmentComponent.component}
+                                        heading={keyDevelopmentComponent?.component_details.title}
+                                        withCompactHeading
+                                        icon={isPerAdmin ? (
+                                            <Text status="negative">
+                                                <CheckboxFillIcon />
+                                            </Text>
+                                        ) : undefined}
+                                    >
+                                        {isPerAdmin
+                                            && keyDevelopmentComponent?.rating_details?.title}
+                                    </Card>
+                                ),
+                            )}
+                        </Section>
                     )}
                 </ListView>
             )}

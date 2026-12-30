@@ -1,0 +1,39 @@
+.print-page {
+    font-family: var(--go-ui-font-family-export);
+    font-size: var(--go-ui-font-size-export);
+
+    @media screen {
+        margin: var(--go-ui-spacing-xl) auto;
+        background-color: var(--go-ui-color-foreground);
+        padding: var(--go-ui-export-page-margin);
+        width: var(--go-ui-width-export-page);
+        min-height: var(--go-ui-height-export-page);
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        margin-block-end: var(--go-ui-spacing-lg);
+        text-align: end;
+
+        .logo {
+            display: flex;
+            flex-shrink: 0;
+
+            > * {
+                width: var(--go-ui-height-export-logo);
+                height: var(--go-ui-height-export-logo);
+            }
+        }
+
+        .title {
+            margin-inline-start: auto;
+        }
+
+        .description {
+            color: var(--go-ui-color-primary-blue);
+            font-size: var(--go-ui-font-size-lg);
+            font-weight: var(--go-ui-font-weight-bold);
+        }
+    }
+}

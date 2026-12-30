@@ -1,12 +1,11 @@
 import { useCallback } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    ListView,
+    Dialog,
     Message,
-    Modal,
-    MultiSelectInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    SelectInput,
+} from '@ifrc-go/ui/next';
 import {
     numericIdSelector,
     stringNameSelector,
@@ -17,6 +16,7 @@ import useAlert from '#hooks/useAlert';
 import useInputState from '#hooks/useInputState';
 import {
     type GoApiBody,
+    type GoApiResponse,
     useLazyRequest,
     useRequest,
 } from '#utils/restRequest';
@@ -24,6 +24,11 @@ import {
 import i18n from './i18n.json';
 
 type ShareRequestBody = GoApiBody<'/api/v2/share-flash-update/', 'POST'>;
+type Donor = NonNullable<GoApiResponse<'/api/v2/donor/'>['results']>[number];
+
+function donorLabelSelector(donor: Donor) {
+    return donor.organization_name ?? '--';
+}
 
 interface Props {
     id: number;
@@ -84,56 +89,54 @@ function FlashUpdateShareModal(props: Props) {
                 donor_groups: donorGroups,
             });
         },
-        [triggerShare, donors, donorGroups, id],
+        [triggerShare, id, donors, donorGroups],
     );
 
     const pending = sharePending || donorResponsePending || donorGroupResponsePending;
 
     return (
-        <Modal
+        <Dialog
             heading={strings.flashUpdateShareTitle}
             onClose={onClose}
+            withoutCloseOnEscape
             footerActions={(
                 <Button
                     name={undefined}
                     onClick={handleShareButtonClick}
-                    disabled={!hasDonorOrDonorGroup
-                        || sharePending
-                        || donorResponsePending
-                        || donorGroupResponsePending}
+                    disabled={!hasDonorOrDonorGroup || pending}
                 >
                     {strings.flashUpdateShareButtonLabel}
                 </Button>
             )}
             pending={pending}
         >
-            <ListView layout="block">
-                {isDefined(shareError) && (
-                    <Message
-                        errored
-                        erroredDescription={shareError.value.messageForNotification}
-                    />
-                )}
-                <MultiSelectInput
-                    label={strings.flashUpdateSelectDonors}
-                    value={donors}
-                    onChange={setDonors}
-                    options={donorResponse?.results}
-                    keySelector={numericIdSelector}
-                    labelSelector={(donor) => donor.organization_name ?? '--'}
-                    name={undefined}
+            {isDefined(shareError) && (
+                <Message
+                    status="negative"
+                    description={shareError.value.messageForNotification}
                 />
-                <MultiSelectInput
-                    label={strings.flashUpdateSelectDonorsGroup}
-                    value={donorGroups}
-                    onChange={setDonorGroups}
-                    options={donorGroupResponse?.results}
-                    keySelector={numericIdSelector}
-                    labelSelector={stringNameSelector}
-                    name={undefined}
-                />
-            </ListView>
-        </Modal>
+            )}
+            <SelectInput
+                name={undefined}
+                label={strings.flashUpdateSelectDonors}
+                multiple
+                value={donors}
+                onChange={setDonors}
+                options={donorResponse?.results}
+                keySelector={numericIdSelector}
+                labelSelector={donorLabelSelector}
+            />
+            <SelectInput
+                name={undefined}
+                label={strings.flashUpdateSelectDonorsGroup}
+                multiple
+                value={donorGroups}
+                onChange={setDonorGroups}
+                options={donorGroupResponse?.results}
+                keySelector={numericIdSelector}
+                labelSelector={stringNameSelector}
+            />
+        </Dialog>
     );
 }
 

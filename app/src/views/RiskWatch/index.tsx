@@ -1,9 +1,9 @@
 import { Outlet } from 'react-router-dom';
-import { NavigationTabList } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { NavigationTabList } from '@ifrc-go/ui/next';
 
-import NavigationTab from '#components/NavigationTab';
-import Page from '#components/Page';
+import NavigationTab from '#components/next/NavigationTab';
+import Page from '#components/next/Page';
 
 import i18n from './i18n.json';
 
@@ -15,16 +15,13 @@ export function Component() {
         <Page
             title={strings.riskPageTitle}
             heading={strings.riskPageHeading}
-            description={(
-                <NavigationTabList styleVariant="pill">
-                    <NavigationTab
-                        to="riskWatchImminent"
-                    >
+            description={strings.riskPageDescription}
+            navigation={(
+                <NavigationTabList ariaLabel={strings.riskWatchNavigationLabel}>
+                    <NavigationTab to="riskWatchImminent">
                         {strings.imminentTabLabel}
                     </NavigationTab>
-                    <NavigationTab
-                        to="riskWatchSeasonal"
-                    >
+                    <NavigationTab to="riskWatchSeasonal">
                         {strings.seasonalTabLabel}
                     </NavigationTab>
                 </NavigationTabList>

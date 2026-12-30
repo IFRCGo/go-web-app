@@ -1,13 +1,11 @@
-import { useCallback } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Button,
     DateInput,
     SelectInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { type EntriesAsList } from '@togglecorp/toggle-form';
 
-import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
+import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import type { GoApiResponse } from '#utils/restRequest';
 
@@ -30,24 +28,16 @@ interface FilterValue {
 interface Props {
     value: FilterValue;
     onChange: (...args: EntriesAsList<FilterValue>) => void;
-    setFilter: React.Dispatch<React.SetStateAction<FilterValue>>;
-    filtered?: boolean;
 }
 
 function Filters(props: Props) {
     const {
         value,
         onChange,
-        setFilter,
-        filtered,
     } = props;
 
     const strings = useTranslation(i18n);
     const { api_appeal_type: appealTypeOptions } = useGlobalEnums();
-
-    const handleClearFiltersButtonClick = useCallback(() => {
-        setFilter({});
-    }, [setFilter]);
 
     return (
         <>
@@ -80,13 +70,6 @@ function Filters(props: Props) {
                 value={value.displacement}
                 onChange={onChange}
             />
-            <Button
-                name={undefined}
-                onClick={handleClearFiltersButtonClick}
-                disabled={!filtered}
-            >
-                {strings.operationMapClearFilters}
-            </Button>
         </>
     );
 }

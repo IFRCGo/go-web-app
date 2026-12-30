@@ -379,7 +379,10 @@ export function Component() {
                     src={ifrcLogo}
                     alt={strings.ifrcLogoIFRCAltText}
                 />
-                <Heading level={1} className={styles.countryName}>
+                <Heading
+                    level={1}
+                    className={styles.countryName}
+                >
                     {perResponse?.country_details.society_name}
                 </Heading>
                 <img

@@ -1,0 +1,26 @@
+/* NOTE: the side cells keep the tabs centred, and the end one holds the actions;
+the actions keep their full width when the tabs overflow, as a button's label can shrink away */
+.navigation {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr minmax(0, max-content) minmax(max-content, 1fr);
+    gap: var(--go-ui-spacing-sm);
+
+    .tab-list {
+        grid-column: 2;
+    }
+
+    .tab-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        grid-column: 3;
+        justify-content: flex-end;
+        gap: var(--go-ui-spacing-sm);
+    }
+
+    /* NOTE: the portal target for the current sub-tab's actions; it takes no space of its own */
+    .sub-tab-actions {
+        display: contents;
+    }
+}

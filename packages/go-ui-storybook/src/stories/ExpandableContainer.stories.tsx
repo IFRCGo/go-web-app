@@ -47,7 +47,10 @@ export const ToggleInFooter: Story = {
 export const WithFooterActions: Story = {
     args: {
         footerActions: (
-            <Button key="container-footer-action" name={undefined}>
+            <Button
+                key="container-footer-action"
+                name={undefined}
+            >
                 Save
             </Button>
         ),

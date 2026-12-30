@@ -73,6 +73,10 @@ function useKeyboard<T, Q extends OptionKey>(
             if (isOptionsShown && (keyCode === Keys.Tab || keyCode === Keys.Esc)) {
                 // If tab or escape was pressed and dropdown is being shown,
                 // hide the dropdown.
+                if (keyCode === Keys.Esc) {
+                    // NOTE: so a dialog around the select stays open
+                    e.preventDefault();
+                }
                 onHideOptions();
             } else if (!isOptionsShown && specialKeys.includes(keyCode)) {
                 // If any of the special keys was pressed but the dropdown is currently hidden,

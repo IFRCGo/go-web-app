@@ -1,14 +1,15 @@
 import { useMemo } from 'react';
 import {
-    Container,
-    ListView,
-} from '@ifrc-go/ui';
+    Card,
+    Section,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
 import { type GoApiResponse } from '#utils/restRequest';
 
 // TODO: update typing after removal of projects
@@ -65,62 +66,63 @@ function ResultList(props: Props) {
     }
 
     return (
-        <Container
+        <Section
             heading={heading}
-            headerActions={actions}
-            withHeaderBorder
+            actions={actions}
+            layout="grid"
+            layoutOptions={{ minColumnSize: 'lg' }}
         >
-            <ListView
-                layout="grid"
-                minGridColumnSize="20rem"
-            >
-                {limitedData?.map(
-                    (result) => {
-                        if (isDistrictProvinceResult(result, resultKey)
-                            && isNotDefined(result.country_id)
-                        ) {
-                            return null;
-                        }
+            {limitedData?.map(
+                (result) => {
+                    if (isDistrictProvinceResult(result, resultKey)
+                        && isNotDefined(result.country_id)
+                    ) {
+                        return null;
+                    }
 
-                        return (
-                            <ListView
-                                key={result.id}
-                                withCenteredContents
-                                withDarkBackground
-                            >
-                                {resultKey === 'regions' && (
-                                    <Link
-                                        to="regionsLayout"
-                                        urlParams={{
-                                            regionId: result.id,
-                                        }}
-                                        withLinkIcon
-                                    >
-                                        {result.name}
-                                    </Link>
-                                )}
-                                {(resultKey === 'countries' || resultKey === 'district_province_response') && (
-                                    <Link
-                                        to="countriesLayout"
-                                        urlParams={{
-                                            countryId: isDistrictProvinceResult(result, resultKey)
-                                                ? result.country_id
-                                                : result.id,
-                                        }}
-                                        withLinkIcon
-                                    >
-                                        {isDistrictProvinceResult(result, resultKey)
-                                            ? result.country
-                                            : result.name}
-                                    </Link>
-                                )}
-                                {isDistrictProvinceResult(result, resultKey) && result.name}
-                            </ListView>
-                        );
-                    },
-                )}
-            </ListView>
-        </Container>
+                    return (
+                        <Card
+                            key={result.id}
+                            layout="inline"
+                            layoutOptions={{
+                                align: 'center',
+                                wrap: true,
+                            }}
+                        >
+                            {resultKey === 'regions' && (
+                                <Link
+                                    to="regionsLayout"
+                                    urlParams={{
+                                        regionId: result.id,
+                                    }}
+                                    withLinkIcon
+                                >
+                                    {result.name}
+                                </Link>
+                            )}
+                            {(resultKey === 'countries' || resultKey === 'district_province_response') && (
+                                <Link
+                                    to="countriesLayout"
+                                    urlParams={{
+                                        countryId: isDistrictProvinceResult(result, resultKey)
+                                            ? result.country_id
+                                            : result.id,
+                                    }}
+                                    withLinkIcon
+                                >
+                                    {isDistrictProvinceResult(result, resultKey)
+                                        ? result.country
+                                        : result.name}
+                                </Link>
+                            )}
+                            {isDistrictProvinceResult(result, resultKey) && (
+                                <Text>{result.name}</Text>
+                            )}
+                        </Card>
+                    );
+                },
+            )}
+        </Section>
     );
 }
 

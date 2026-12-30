@@ -1,31 +1,27 @@
 import { useMemo } from 'react';
-import { Table } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createNumberColumn,
     createStringColumn,
-    numericIdSelector,
-} from '@ifrc-go/ui/utils';
+    Table,
+} from '@ifrc-go/ui/next';
+import { numericIdSelector } from '@ifrc-go/ui/utils';
 
 import { type GoApiResponse } from '#utils/restRequest';
 
 import i18n from './i18n.json';
 
 type GetCountryPlanResponse = GoApiResponse<'/api/v2/country-plan/{country}/'>;
+type StrategicPriority = NonNullable<GetCountryPlanResponse['strategic_priorities']>[number];
 
 interface Props {
-    className?: string,
     priorityData?: GetCountryPlanResponse['strategic_priorities'];
 }
 
 function StrategicPrioritiesTable(props: Props) {
-    const {
-        priorityData,
-        className,
-    } = props;
+    const { priorityData } = props;
 
     const strings = useTranslation(i18n);
-    type StrategicPriority = NonNullable<(typeof priorityData)>[number];
 
     const columns = useMemo(
         () => ([
@@ -48,9 +44,6 @@ function StrategicPrioritiesTable(props: Props) {
 
     return (
         <Table
-            className={className}
-            filtered={false}
-            pending={false}
             data={priorityData}
             columns={columns}
             keySelector={numericIdSelector}

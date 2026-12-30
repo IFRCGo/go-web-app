@@ -4,6 +4,7 @@
         "eruEquipmentReadiness": "Equipment Readiness",
         "eruPeopleReadiness": "People Readiness",
         "eruFundingReadiness": "Funding Readiness",
-        "eruComments": "Comments"
+        "eruComments": "Comments",
+        "eruNsContribution": "NS Contribution"
     }
 }

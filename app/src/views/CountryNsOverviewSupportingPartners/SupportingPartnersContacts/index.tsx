@@ -1,24 +1,25 @@
 import { useMemo } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import {
-    Container,
-    ListView,
-    Table,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    createElementColumn,
+    createLinkColumn,
     createStringColumn,
-    numericIdSelector,
-} from '@ifrc-go/ui/utils';
+    Heading,
+    ListView,
+    Section,
+    Table,
+    Text,
+    type TextProps,
+} from '@ifrc-go/ui/next';
+import { numericIdSelector } from '@ifrc-go/ui/utils';
 import {
-    _cs,
     isDefined,
     isNotDefined,
     listToGroupList,
     mapToList,
 } from '@togglecorp/fujs';
 
-import { createLinkColumn } from '#utils/domain/tableHelpers';
 import { type CountryOutletContext } from '#utils/outletContext';
 import {
     type GoApiResponse,
@@ -26,17 +27,24 @@ import {
 } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type GetPartnerResponse = GoApiResponse<'/api/v2/country-supporting-partner/'>;
 type ContactListItem = NonNullable<GetPartnerResponse['results']>[number];
 
-interface Props {
-    className?: string;
+function getContactName(item: ContactListItem) {
+    if (isDefined(item.first_name) && isDefined(item.last_name)) {
+        return `${item.first_name} ${item.last_name}`;
+    }
+    if (isDefined(item.first_name)) {
+        return `${item.first_name}`;
+    }
+    if (isDefined(item.last_name)) {
+        return `${item.last_name}`;
+    }
+    return null;
 }
 
-function SupportingPartnersContacts(props: Props) {
-    const { className } = props;
+function SupportingPartnersContacts() {
     const strings = useTranslation(i18n);
 
     const { countryId } = useOutletContext<CountryOutletContext>();
@@ -67,24 +75,14 @@ function SupportingPartnersContacts(props: Props) {
 
     const columns = useMemo(
         () => ([
-            createStringColumn<ContactListItem, number>(
+            createElementColumn<ContactListItem, number, TextProps>(
                 'name',
                 '',
-                (item) => {
-                    if (isDefined(item.first_name) && isDefined(item.last_name)) {
-                        return `${item.first_name} ${item.last_name}`;
-                    }
-                    if (isDefined(item.first_name)) {
-                        return `${item.first_name}`;
-                    }
-                    if (isDefined(item.last_name)) {
-                        return `${item.last_name}`;
-                    }
-                    return null;
-                },
-                {
-                    cellRendererClassName: styles.name,
-                },
+                Text,
+                (_, item) => ({
+                    children: getContactName(item),
+                    variant: 'strong',
+                }),
             ),
             createStringColumn<ContactListItem, number>(
                 'position',
@@ -95,42 +93,38 @@ function SupportingPartnersContacts(props: Props) {
                 'email',
                 '',
                 (item) => item.email,
-                (item) => ({
-                    href: isDefined(item.email) ? `mailto:${item.email}` : undefined,
-                    external: true,
-                }),
+                (item) => (isDefined(item.email) ? `mailto:${item.email}` : undefined),
             ),
         ]),
         [],
     );
 
     return (
-        <Container
-            className={_cs(className, styles.supportingPartnersContacts)}
+        <Section
             heading={strings.supportingPartnersContactsTitle}
-            withHeaderBorder
             pending={supportingPartnerPending}
             empty={isNotDefined(groupedPartnersList) || groupedPartnersList.length === 0}
-            errored={false}
-            filtered={false}
         >
-            <ListView layout="block">
-                {groupedPartnersList?.map((groupedPartner) => (
+            {groupedPartnersList?.map((groupedPartner) => (
+                <ListView
+                    key={groupedPartner.label}
+                    layout="block"
+                    spacing="sm"
+                >
+                    {/* NOTE: the table caption is visually hidden */}
+                    <Heading variant="group">
+                        {groupedPartner.label}
+                    </Heading>
                     <Table
-                        key={groupedPartner.label}
-                        className={styles.table}
                         caption={groupedPartner.label}
-                        captionClassName={styles.caption}
                         columns={columns}
                         data={groupedPartner.value}
                         headersHidden
-                        filtered={false}
                         keySelector={numericIdSelector}
-                        pending={false}
                     />
-                ))}
-            </ListView>
-        </Container>
+                </ListView>
+            ))}
+        </Section>
     );
 }
 

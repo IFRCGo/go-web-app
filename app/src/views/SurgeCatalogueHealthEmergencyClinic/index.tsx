@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import { DataDisplay } from '@ifrc-go/ui/next';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -22,25 +23,22 @@ export function Component() {
                 caption: strings.emergencyClinicMobileClinic,
             },
         ]),
-        [
-            strings.emergencyClinicMobileDistributing,
-            strings.emergencyClinicMobileClinic,
-        ],
+        [strings],
     );
 
     return (
         <SurgeCatalogueContainer
             heading={strings.emergencyClinicTitle}
-            goBackFallbackLink="surgeCatalogueHealth"
+            backLinkTo="surgeCatalogueHealth"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.emergencyClinicCapacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.emergencyClinicCapacityDetails}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyClinicEmergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.emergencyClinicServicesDetails}</div>
                 <ul>
@@ -53,9 +51,9 @@ export function Component() {
                 <div>
                     {strings.emergencyClinicSectionDescription}
                 </div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyClinicDesignedForDetails}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.emergencyClinicDesignedForDescription}</div>
                 <ul>
@@ -64,60 +62,52 @@ export function Component() {
                     <li>{strings.emergencyClinicDesignedForListThree}</li>
                     <li>{strings.emergencyClinicDesignedForListFour}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyClinicPersonnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.emergencyClinicTotalPersonnelValue}
-                    label={strings.emergencyClinicTotalPersonnelLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.emergencyClinicPersonnelCompositionValue}
-                    label={strings.emergencyClinicPersonnelCompositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyClinicStandardComponents}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <div>{strings.emergencyClinicStandardComponentsDetails}</div>
-                <TextOutput
+                <DataDisplay
                     value={strings.emergencyClinicModuleOneValue}
                     label={strings.emergencyClinicModuleOneLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.emergencyClinicModuleTwoValue}
                     label={strings.emergencyClinicModuleTwoLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.emergencyClinicModuleThreeValue}
                     label={strings.emergencyClinicModuleThreeLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.emergencyClinicModuleFourValue}
                     label={strings.emergencyClinicModuleFourLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <DataDisplay
                     value={strings.emergencyClinicModuleFiveValue}
                     label={strings.emergencyClinicModuleFiveLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyClinicSpecifications}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.emergencyClinicSpecificationsWeightValue}
-                    label={strings.emergencyClinicSpecificationsWeightLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

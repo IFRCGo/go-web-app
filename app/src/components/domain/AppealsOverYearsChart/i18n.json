@@ -1,0 +1,7 @@
+{
+    "namespace": "appealsOverYearsChart",
+    "strings": {
+        "appealsOverYearsChartYearlyLabel": "Yearly",
+        "appealsOverYearsChartMonthlyLabel": "Monthly"
+    }
+}

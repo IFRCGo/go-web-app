@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -30,27 +30,22 @@ export function Component() {
                 caption: strings.protectionImageFourCaption,
             },
         ]),
-        [
-            strings.protectionImageOneCaption,
-            strings.protectionImageTwoCaption,
-            strings.protectionImageThreeCaption,
-            strings.protectionImageFourCaption,
-        ],
+        [strings],
     );
 
     return (
         <SurgeCatalogueContainer
             heading={strings.protectionGenderTitle}
-            goBackFallbackLink="surgeCataloguePgi"
+            backLinkTo="surgeCataloguePgi"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.protectionCapacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.protectionCapacityText}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.protectionEmergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.protectionEmergencyServicesTextOne}</div>
                 <div>{strings.protectionEmergencyServicesTextTwo}</div>
@@ -95,9 +90,9 @@ export function Component() {
                         {strings.protectionStandaloneTextSix}
                     </li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.protectionDesignedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.protectionDesignedForText}</div>
                 <ul>
@@ -111,26 +106,24 @@ export function Component() {
                         {strings.protectionDesignedForTextItemThree}
                     </li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.protectionPersonnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.protectionTotalValue}
-                    label={strings.protectionTotalLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.protectionCompositionValue}
-                    label={strings.protectionCompositionLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.protectionStandardComponents}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <div>{strings.protectionStandardComponentsText}</div>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

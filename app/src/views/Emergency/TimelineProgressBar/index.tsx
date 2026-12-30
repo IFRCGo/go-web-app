@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import {
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    ListView,
+} from '@ifrc-go/ui/next';
 import {
     type DateLike,
     getNumberOfDays,
@@ -55,58 +55,46 @@ function TimelineProgressBar(props: Props) {
         return (100 * numDaysSinceStart) / total;
     }, [end, start, today]);
 
-    if (isNotDefined(start) || isNotDefined(end)) {
-        return null;
-    }
+    const hasDates = isDefined(start) && isDefined(end);
 
+    // NOTE: a missing date shows as empty with no progress, so the card is never blank
     return (
-        <ListView
-            className={styles.timelineProgressBar}
-            spacing="none"
-        >
+        <div className={styles.timelineProgressBar}>
             <div className={styles.startBorder} />
-            <ListView
-                layout="block"
-                className={styles.progressSection}
-                withPadding
-                spacing="2xs"
-            >
+            <div className={styles.progressSection}>
                 <div className={styles.barTrack}>
                     <div
                         className={styles.progress}
-                        style={{ width: `calc(${progress}%` }}
+                        style={{ width: `${progress}%` }}
                     />
-                    <div
-                        className={styles.thumb}
-                        style={{ left: `calc(${progress}% - 0.5rem * ${progress / 100})` }}
-                    />
+                    {hasDates && (
+                        <div
+                            className={styles.thumb}
+                            style={{ left: `calc(${progress}% - 0.5rem * ${progress / 100})` }}
+                        />
+                    )}
                 </div>
-                <ListView withSpaceBetweenContents>
-                    <TextOutput
+                <ListView layoutOptions={{ align: 'between' }}>
+                    <DataDisplay
                         label={strings.startLabel}
                         value={start}
                         valueType="date"
                         textSize="sm"
-                        withBlockLayout
-                        strongLabel
-                        withoutLabelColon
-                        spacing="none"
+                        layout="block"
                     />
-                    <TextOutput
-                        className={styles.endLabel}
-                        label={strings.endLabel}
-                        value={end}
-                        valueType="date"
-                        textSize="sm"
-                        withBlockLayout
-                        strongLabel
-                        withoutLabelColon
-                        spacing="none"
-                    />
+                    <div className={styles.endLabel}>
+                        <DataDisplay
+                            label={strings.endLabel}
+                            value={end}
+                            valueType="date"
+                            textSize="sm"
+                            layout="block"
+                        />
+                    </div>
                 </ListView>
-            </ListView>
+            </div>
             <div className={styles.endBorder} />
-        </ListView>
+        </div>
     );
 }
 

@@ -1,14 +1,12 @@
 import { useMemo } from 'react';
-import {
-    Container,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
     createStringColumn,
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
     formatDate,
     getDuration,
 } from '@ifrc-go/ui/utils';
@@ -17,20 +15,23 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
 import {
     SURGE_ALERT_STATUS_OPEN,
     SURGE_ALERT_STATUS_STOOD_DOWN,
 } from '#utils/constants';
-import { createLinkColumn } from '#utils/domain/tableHelpers';
+import {
+    createCountryColumn,
+    createEventColumn,
+} from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     useRequest,
 } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type GetSurgeAlertResponse = GoApiResponse<'/api/v2/surge_alert/'>;
 type SurgeAlertListItem = NonNullable<GetSurgeAlertResponse['results']>[number];
@@ -60,16 +61,15 @@ function getMolnixKeywords(molnixTags: SurgeAlertListItem['molnix_tags']) {
 
 function ActiveRapidResponseAlertsTable() {
     const strings = useTranslation(i18n);
-    const {
-        sortState,
-        page,
-        setPage,
-        limit,
-        offset,
-    } = useFilterState<object>({
+    const getRouteHref = useRouteHref();
+    const filterState = useFilterState<object>({
         filter: {},
         pageSize: 5,
     });
+    const {
+        limit,
+        offset,
+    } = filterState;
 
     const {
         pending: surgeAlertsPending,
@@ -92,7 +92,6 @@ function ActiveRapidResponseAlertsTable() {
             'opens',
             strings.surgeAlertsTableAlertDate,
             (surgeAlert) => surgeAlert.opens,
-            { sortable: false },
         ),
         createStringColumn<SurgeAlertListItem, number>(
             'duration',
@@ -108,6 +107,7 @@ function ActiveRapidResponseAlertsTable() {
 
                 return duration;
             },
+            { width: 'xs' },
         ),
         createStringColumn<SurgeAlertListItem, number>(
             'start',
@@ -125,47 +125,41 @@ function ActiveRapidResponseAlertsTable() {
                 }
                 return undefined;
             },
-            { columnClassName: styles.startColumn },
+            { width: 'xs' },
         ),
         createStringColumn<SurgeAlertListItem, number>(
             'message',
             strings.surgeAlertsTablePosition,
             (surgeAlert) => getPositionString(surgeAlert),
+            { stretch: true },
         ),
         createStringColumn<SurgeAlertListItem, number>(
             'molnix_tags',
             strings.surgeAlertsTableKeywords,
             (surgeAlert) => getMolnixKeywords(surgeAlert.molnix_tags),
+            { width: 'md' },
         ),
-        createLinkColumn<SurgeAlertListItem, number>(
+        createEventColumn<SurgeAlertListItem, number>(
             'event',
             strings.surgeAlertsTableEmergency,
             (surgeAlert) => surgeAlert.event?.name,
-            (surgeAlert) => ({
-                to: 'emergenciesLayout',
-                urlParams: {
-                    emergencyId: surgeAlert.event?.id,
-                },
-            }),
+            (surgeAlert) => surgeAlert.event?.id,
+            getRouteHref,
         ),
-        createLinkColumn<SurgeAlertListItem, number>(
+        createCountryColumn<SurgeAlertListItem, number>(
             'country',
             strings.surgeAlertsTableCountry,
-            (surgeAlert) => surgeAlert.country?.name,
-            (surgeAlert) => ({
-                to: 'countriesLayout',
-                urlParams: {
-                    countryId: surgeAlert.country?.id,
-                },
-            }),
-            { columnClassName: styles.country },
+            (surgeAlert) => surgeAlert.country,
+            getRouteHref,
         ),
         createStringColumn<SurgeAlertListItem, number>(
             'molnix_status',
             strings.surgeAlertsTableStatus,
             (surgeAlert) => surgeAlert.molnix_status_display,
+            { width: 'xs' },
         ),
     ]), [
+        getRouteHref,
         strings.surgeAlertImmediately,
         strings.surgeAlertsTableAlertDate,
         strings.surgeAlertsTableDuration,
@@ -178,39 +172,31 @@ function ActiveRapidResponseAlertsTable() {
     ]);
 
     return (
-        <Container
+        <Section
             heading={strings.surgeAlertsTableHeading}
-            headerDescription={strings.surgeAlertsTableHeaderDescription}
-            withHeaderBorder
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={surgeAlertsResponse?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
-            headerActions={(
+            description={strings.surgeAlertsTableHeaderDescription}
+            actions={(
                 <Link
                     to="allSurgeAlerts"
+                    variant="underline"
                     withLinkIcon
-                    withUnderline
                 >
                     {strings.surgeAlertsViewAll}
                 </Link>
             )}
+            list={{
+                state: filterState,
+                response: surgeAlertsResponse,
+                pending: surgeAlertsPending,
+            }}
         >
-            <SortContext.Provider value={sortState}>
-                <Table
-                    className={styles.activeRapidResponseTable}
-                    pending={surgeAlertsPending}
-                    columns={columns}
-                    keySelector={surgeAlertKeySelector}
-                    data={surgeAlertsResponse?.results}
-                    filtered={false}
-                />
-            </SortContext.Provider>
-        </Container>
+            <Table
+                caption={strings.surgeAlertsTableHeading}
+                columns={columns}
+                keySelector={surgeAlertKeySelector}
+                data={surgeAlertsResponse?.results}
+            />
+        </Section>
     );
 }
 

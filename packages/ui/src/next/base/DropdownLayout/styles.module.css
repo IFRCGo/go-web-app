@@ -1,0 +1,18 @@
+/* NOTE: the radius matches ButtonLayout's, so the focus ring follows the shape */
+.trigger {
+    display: inline-flex;
+    position: static;
+    border-radius: var(--go-ui-border-radius-full);
+}
+
+.dropdown-icon {
+    margin-inline-start: -0.3em;
+}
+
+.popup {
+    padding: 0;
+}
+
+.popup-content {
+    display: contents;
+}

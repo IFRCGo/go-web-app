@@ -3,17 +3,15 @@ import {
     useMemo,
 } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import {
-    Container,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    createActionColumn,
     createElementColumn,
     createStringColumn,
-    numericIdSelector,
-} from '@ifrc-go/ui/utils';
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import { numericIdSelector } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     isNotDefined,
@@ -35,7 +33,6 @@ import LocalUnitStatus, { type LocalUnitStatusProps } from '../LocalUnitStatus';
 import LocalUnitsTableActions, { type Props as LocalUnitsTableActionsProps } from './LocalUnitTableActions';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 const PAGE_SIZE = 10;
 
@@ -82,6 +79,7 @@ function LocalUnitsTable(props: Props) {
         page,
         setPage,
         setFilter,
+        resetFilter,
     } = useFilterState<FilterValue>({
         filter,
         pageSize: PAGE_SIZE,
@@ -153,7 +151,7 @@ function LocalUnitsTable(props: Props) {
                     'type',
                     strings.localUnitsTableType,
                     (item) => item.type_details.name,
-                    { columnClassName: styles.type },
+                    { width: 'sm' },
                 ),
                 createElementColumn<LocalUnitsTableListItem, number, LocalUnitStatusProps>(
                     'status',
@@ -165,25 +163,25 @@ function LocalUnitsTable(props: Props) {
                         compact: true,
                     }),
                 ),
-                createElementColumn<LocalUnitsTableListItem, number, LocalUnitsTableActionsProps>(
+                createActionColumn<LocalUnitsTableListItem, number, LocalUnitsTableActionsProps>(
                     'actions',
-                    '',
-                    LocalUnitsTableActions,
-                    // FIXME: this should be added to a callback
-                    (_, item) => ({
-                        countryId: item.country,
-                        localUnitId: item.id,
-                        status: item.status,
-                        localUnitType: item.type,
-                        isBulkUploadLocalUnit: isDefined(item.bulk_upload),
-                        isExternallyManagedType: externallyManagedUnitByType?.[item.type],
-                        localUnitName: getFirstTruthyString(
-                            item.local_branch_name,
-                            item.english_branch_name,
-                        ),
-                        onLocalUnitUpdate: refetchLocalUnits,
-                    }),
-                    { columnClassName: styles.actions },
+                    {
+                        renderer: LocalUnitsTableActions,
+                        // FIXME: this should be added to a callback
+                        rendererParams: (_, item) => ({
+                            countryId: item.country,
+                            localUnitId: item.id,
+                            status: item.status,
+                            localUnitType: item.type,
+                            isBulkUploadLocalUnit: isDefined(item.bulk_upload),
+                            isExternallyManagedType: externallyManagedUnitByType?.[item.type],
+                            localUnitName: getFirstTruthyString(
+                                item.local_branch_name,
+                                item.english_branch_name,
+                            ),
+                            onLocalUnitUpdate: refetchLocalUnits,
+                        }),
+                    },
                 ),
             ];
         }
@@ -202,27 +200,27 @@ function LocalUnitsTable(props: Props) {
                 'type',
                 strings.localUnitsTableType,
                 (item) => item.type_details.name,
-                { columnClassName: styles.type },
+                { width: 'sm' },
             ),
-            createElementColumn<LocalUnitsTableListItem, number, LocalUnitsTableActionsProps>(
+            createActionColumn<LocalUnitsTableListItem, number, LocalUnitsTableActionsProps>(
                 'actions',
-                '',
-                LocalUnitsTableActions,
-                // FIXME: this should be added to a callback
-                (_, item) => ({
-                    countryId: item.country,
-                    localUnitId: item.id,
-                    status: item.status,
-                    isBulkUploadLocalUnit: isDefined(item.bulk_upload),
-                    isExternallyManagedType: externallyManagedUnitByType?.[item.type],
-                    localUnitName: getFirstTruthyString(
-                        item.local_branch_name,
-                        item.english_branch_name,
-                    ),
-                    localUnitType: item.type,
-                    onLocalUnitUpdate: refetchLocalUnits,
-                }),
-                { columnClassName: styles.actions },
+                {
+                    renderer: LocalUnitsTableActions,
+                    // FIXME: this should be added to a callback
+                    rendererParams: (_, item) => ({
+                        countryId: item.country,
+                        localUnitId: item.id,
+                        status: item.status,
+                        isBulkUploadLocalUnit: isDefined(item.bulk_upload),
+                        isExternallyManagedType: externallyManagedUnitByType?.[item.type],
+                        localUnitName: getFirstTruthyString(
+                            item.local_branch_name,
+                            item.english_branch_name,
+                        ),
+                        localUnitType: item.type,
+                        onLocalUnitUpdate: refetchLocalUnits,
+                    }),
+                },
             ),
         ];
     }, [
@@ -236,27 +234,26 @@ function LocalUnitsTable(props: Props) {
     ]);
 
     return (
-        <Container
-            footerActions={isDefined(localUnitsResponse)
-                && isDefined(localUnitsResponse.count) && (
-                <Pager
-                    activePage={page}
-                    itemsCount={localUnitsResponse.count}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
+        <Section
+            list={{
+                state: {
+                    page,
+                    setPage,
+                    limit,
+                    filtered,
+                    resetFilter,
+                },
+                response: localUnitsResponse,
+                pending: localUnitsPending || externallyManagedLocalUnitsPending,
+                errored: isDefined(localUnitsError),
+            }}
         >
             <Table
-                pending={localUnitsPending || externallyManagedLocalUnitsPending}
-                filtered={filtered}
-                errored={isDefined(localUnitsError)}
-                className={styles.table}
                 columns={columns}
                 keySelector={numericIdSelector}
                 data={localUnitsResponse?.results}
             />
-        </Container>
+        </Section>
     );
 }
 

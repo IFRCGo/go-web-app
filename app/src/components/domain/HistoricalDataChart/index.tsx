@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
     CycloneIcon,
     DroughtIcon,
@@ -7,12 +8,15 @@ import {
 import {
     ChartAxes,
     ChartContainer,
-    Container,
-    SelectInput,
     TextOutput,
     Tooltip,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    FilterBar,
+    Section,
+    SelectInput,
+} from '@ifrc-go/ui/next';
 import {
     getPercentage,
     numericIdSelector,
@@ -153,29 +157,32 @@ function HistoricalDataChart(props: Props) {
         (option) => option.id,
     );
 
-    const filteredEvents = historicalDataResponse?.results?.map(
-        (event) => {
-            if (!isValidDisaster(event.dtype)) {
-                return undefined;
-            }
+    const filteredEvents = useMemo(
+        () => historicalDataResponse?.results?.map(
+            (event) => {
+                if (!isValidDisaster(event.dtype)) {
+                    return undefined;
+                }
 
-            if (isDefined(disasterFilter) && disasterFilter !== event.dtype.id) {
-                return undefined;
-            }
+                if (isDefined(disasterFilter) && disasterFilter !== event.dtype.id) {
+                    return undefined;
+                }
 
-            const numAffected = getNumAffected(event);
+                const numAffected = getNumAffected(event);
 
-            if (isNotDefined(numAffected)) {
-                return undefined;
-            }
+                if (isNotDefined(numAffected)) {
+                    return undefined;
+                }
 
-            return {
-                ...event,
-                dtype: event.dtype,
-                num_affected: numAffected,
-            };
-        },
-    ).filter(isDefined);
+                return {
+                    ...event,
+                    dtype: event.dtype,
+                    num_affected: numAffected,
+                };
+            },
+        ).filter(isDefined),
+        [historicalDataResponse, disasterFilter],
+    );
 
     const chartData = useTemporalChartData(
         filteredEvents,
@@ -189,20 +196,21 @@ function HistoricalDataChart(props: Props) {
     );
 
     return (
-        <Container
-            className={styles.historicalDataChart}
+        <Section
             heading={strings.historicalChartHeading}
-            withHeaderBorder
-            filters={(
-                <SelectInput
-                    name={undefined}
-                    placeholder={strings.hazardFilterPlaceholder}
-                    value={disasterFilter}
-                    onChange={setDisasterFilter}
-                    options={disasterOptions}
-                    keySelector={numericIdSelector}
-                    labelSelector={stringNameSelector}
-                />
+            filterBar={(
+                <FilterBar>
+                    <SelectInput
+                        name={undefined}
+                        ariaLabel={strings.hazardFilterPlaceholder}
+                        placeholder={strings.hazardFilterPlaceholder}
+                        value={disasterFilter}
+                        onChange={setDisasterFilter}
+                        options={disasterOptions}
+                        keySelector={numericIdSelector}
+                        labelSelector={stringNameSelector}
+                    />
+                </FilterBar>
             )}
         >
             <ChartContainer
@@ -307,7 +315,7 @@ function HistoricalDataChart(props: Props) {
                     ),
                 )}
             </div>
-        </Container>
+        </Section>
     );
 }
 

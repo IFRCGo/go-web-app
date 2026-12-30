@@ -1,0 +1,7 @@
+{
+    "namespace": "common",
+    "strings": {
+        "opsLearningSourcesNoSources": "The extract doesn't have any source.",
+        "opsLearningSourcesViewAllExtracts": "View All Extracts"
+    }
+}

@@ -1,10 +1,9 @@
-import {
-    Container,
-    Label,
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Card,
+    DataDisplay,
+    DataDisplayList,
+} from '@ifrc-go/ui/next';
 import { isDefined } from '@togglecorp/fujs';
 
 import { type GoApiResponse } from '#utils/restRequest';
@@ -14,9 +13,8 @@ import i18n from './i18n.json';
 type ProjectItem = NonNullable<GoApiResponse<'/api/v2/emergency-project/'>['results']>[number];
 type ActivityItem = NonNullable<ProjectItem['activities']>[number];
 
-export type Props = {
+interface Props {
     activityItem: ActivityItem;
-
     supplyMapping: {
         [key: number]: { id: number, title: string };
     } | undefined;
@@ -44,105 +42,88 @@ function ActivityListItem(props: Props) {
         supplies,
     } = activityItem;
 
+    const showGenderCounts = isDefined(male_count) || isDefined(female_count);
+
     return (
-        <Container
+        <Card
             heading={action_details?.title ?? custom_action}
-            headingLevel={4}
+            withCompactHeading
         >
-            <ListView
-                layout="block"
-                withSpacingOpticalCorrection
-            >
-                <ListView
-                    layout="block"
-                    spacing="2xs"
-                    withSpacingOpticalCorrection
-                >
-                    <TextOutput
-                        label={strings.emergencySector}
-                        value={sector_details?.title}
-                        strongLabel
-                    />
-                    <Label>
-                        {action_details?.title}
-                    </Label>
-                    {is_simplified_report && people_households === 'people' && (
-                        <>
-                            {(isDefined(male_count) || isDefined(female_count)) && (
-                                <>
-                                    <TextOutput
-                                        label={strings.emergencyMale}
-                                        value={male_count}
-                                        strongLabel
-                                    />
-                                    <TextOutput
-                                        label={strings.emergencyFemale}
-                                        value={female_count}
-                                        strongLabel
-                                    />
-                                </>
-                            )}
-                            <TextOutput
-                                label={strings.emergencyTotalPeople}
-                                value={people_count}
-                                strongLabel
-                            />
-                        </>
-                    )}
-                    {people_households === 'households' && (
-                        <TextOutput
-                            label={strings.emergencyTotalHouseholds}
-                            value={household_count}
-                            strongLabel
+            <DataDisplayList>
+                <DataDisplay
+                    label={strings.emergencySector}
+                    value={sector_details?.title}
+                />
+                {is_simplified_report && people_households === 'people' && (
+                    <>
+                        {showGenderCounts && (
+                            <>
+                                <DataDisplay
+                                    label={strings.emergencyMale}
+                                    value={male_count}
+                                    valueType="number"
+                                />
+                                <DataDisplay
+                                    label={strings.emergencyFemale}
+                                    value={female_count}
+                                    valueType="number"
+                                />
+                            </>
+                        )}
+                        <DataDisplay
+                            label={strings.emergencyTotalPeople}
+                            value={people_count}
+                            valueType="number"
                         />
-                    )}
-                </ListView>
-                {/* TODO: only show if action type and not cash type */}
-                {isDefined(supplies) && Object.keys(supplies).length > 0 && (
-                    <Container
-                        heading={strings.emergencySupplies}
-                        headingLevel={5}
-                        spacing="none"
-                    >
-                        <ListView
-                            layout="block"
-                            withSpacingOpticalCorrection
-                            spacing="2xs"
-                        >
+                    </>
+                )}
+                {people_households === 'households' && (
+                    <DataDisplay
+                        label={strings.emergencyTotalHouseholds}
+                        value={household_count}
+                        valueType="number"
+                    />
+                )}
+            </DataDisplayList>
+            {/* TODO: only show if action type and not cash type */}
+            {isDefined(supplies) && Object.keys(supplies).length > 0 && (
+                <DataDisplay
+                    label={strings.emergencySupplies}
+                    layout="block"
+                    value={(
+                        <DataDisplayList variant="plain">
                             {Object.entries(supplies).map(([supply, value]) => (
-                                <TextOutput
+                                <DataDisplay
                                     key={supply}
                                     label={supplyMapping?.[Number(supply)]?.title}
                                     value={value}
+                                    valueType="number"
                                 />
                             ))}
-                        </ListView>
-                    </Container>
-                )}
-                {/* TODO: only show if custom type or action type and not cash type */}
-                {Object.keys(custom_supplies).length > 0 && (
-                    <Container
-                        heading={strings.emergencyCustomSupplies}
-                        headingLevel={5}
-                        spacing="none"
-                    >
-                        <ListView
-                            layout="block"
-                            withSpacingOpticalCorrection
-                            spacing="2xs"
-                        >
+                        </DataDisplayList>
+                    )}
+                />
+            )}
+            {/* TODO: only show if custom type or action type and not cash type */}
+            {Object.keys(custom_supplies).length > 0 && (
+                <DataDisplay
+                    label={strings.emergencyCustomSupplies}
+                    layout="block"
+                    value={(
+                        <DataDisplayList variant="plain">
                             {Object.entries(custom_supplies).map(([supply, value]) => (
-                                <TextOutput
+                                <DataDisplay
                                     key={supply}
                                     label={supply}
                                     value={value}
+                                    valueType="number"
                                 />
                             ))}
-                        </ListView>
-                    </Container>
-                )}
-            </ListView>
-        </Container>
+                        </DataDisplayList>
+                    )}
+                />
+            )}
+        </Card>
     );
 }
 

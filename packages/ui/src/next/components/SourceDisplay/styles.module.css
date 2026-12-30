@@ -1,0 +1,10 @@
+.source-display {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--go-ui-spacing-4xs) var(--go-ui-spacing-2xs);
+
+    .label::after {
+        content: ':';
+    }
+}

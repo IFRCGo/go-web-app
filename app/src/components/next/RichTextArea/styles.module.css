@@ -1,0 +1,20 @@
+/* NOTE: TinyMCE draws its own box; the input well of the library replaces it */
+.editor {
+    position: relative;
+    flex-grow: 1;
+    z-index: 0;
+    min-width: 0;
+
+    :global(.tox-tinymce) {
+        margin: unset;
+        border: unset;
+        border-radius: unset;
+        width: 100%;
+    }
+
+    :global(.tox .tox-toolbar-overlord .tox-toolbar__primary),
+    :global(.tox .tox-edit-area__iframe),
+    :global(.tox .tox-statusbar) {
+        background: unset;
+    }
+}

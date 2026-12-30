@@ -1,0 +1,28 @@
+.block-layout {
+    display: flex;
+    flex-direction: column;
+
+    .children {
+        flex-grow: 1;
+    }
+
+    .separator {
+        margin: 0;
+        border: 0;
+        border-top: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator);
+    }
+
+    /* NOTE: an empty area would still take a gap (a card with nothing in its body) */
+    .children,
+    .after-content,
+    .before-content {
+        &:empty {
+            display: none;
+        }
+    }
+
+    &.with-overflow {
+        overflow-block: auto;
+    }
+}
+

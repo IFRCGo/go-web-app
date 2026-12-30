@@ -1,22 +1,23 @@
 import { useOutletContext } from 'react-router-dom';
 import { HumanResourcesIcon } from '@ifrc-go/icons';
 import {
-    Button,
-    Container,
-    Heading,
-    InfoPopup,
-    ListView,
-    Message,
-    Modal,
-    NumberOutput,
-    ProgressBar,
-    TextOutput,
-    Tooltip,
-} from '@ifrc-go/ui';
-import {
     useBooleanState,
     useTranslation,
 } from '@ifrc-go/ui/hooks';
+import {
+    Button,
+    DataDisplay,
+    DataDisplayList,
+    Dialog,
+    Heading,
+    ListView,
+    Message,
+    NumberDisplay,
+    ProgressBar,
+    Section,
+    SourceDisplay,
+    Tooltip,
+} from '@ifrc-go/ui/next';
 import {
     getPercentage,
     maxSafe,
@@ -28,44 +29,51 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
+import { COLOR_PRIMARY_RED } from '#utils/constants';
 import { type CountryOutletContext } from '#utils/outletContext';
 import { type GoApiResponse } from '#utils/restRequest';
 
 import i18n from './i18n.json';
 import styles from './styles.module.css';
 
-interface YearPopupProps {
+const percentageFormatOptions = {
+    maximumFractionDigits: 1,
+    suffix: '%',
+};
+
+interface YearInfoProps {
     year: number | undefined | null;
 }
 
-function YearPopup(props: YearPopupProps) {
+function YearInfo(props: YearInfoProps) {
     const { year } = props;
 
-    if (isNotDefined(year)) {
-        return null;
-    }
+    const strings = useTranslation(i18n);
 
     return (
-        <InfoPopup
-            description={(
-                <TextOutput
-                    label="Data year"
-                    value={year}
-                />
-            )}
+        <DataDisplay
+            label={strings.nationalSocietyDataYearLabel}
+            value={year}
+            variant="plain"
         />
     );
 }
 
 interface Props {
     databankResponse: GoApiResponse<'/api/v2/country/{id}/databank/'> | undefined;
+    pending?: boolean;
+    errored?: boolean;
 }
 
 function NationalSocietyIndicators(props: Props) {
     const strings = useTranslation(i18n);
     const { countryResponse } = useOutletContext<CountryOutletContext>();
-    const { databankResponse } = props;
+    const {
+        databankResponse,
+        pending,
+        errored,
+    } = props;
     const [
         showStaffDisaggregation,
         {
@@ -82,7 +90,13 @@ function NationalSocietyIndicators(props: Props) {
     ] = useBooleanState(false);
 
     if (isNotDefined(databankResponse)) {
-        return null;
+        return (pending || errored) ? (
+            <Section
+                heading={strings.nationalSocietyIndicatorsTitle}
+                pending={pending}
+                errored={errored}
+            />
+        ) : null;
     }
 
     const {
@@ -247,152 +261,127 @@ function NationalSocietyIndicators(props: Props) {
         youthValue = youthValue ?? 0;
     }
 
+    // NOTE: the data year shows only for a value that is defined
+    const getYearInfo = (
+        value: number | undefined | null,
+        year: number | undefined | null,
+    ) => (
+        isDefined(value) && isDefined(year) ? <YearInfo year={year} /> : undefined
+    );
+
     return (
-        <Container
-            empty={false}
-            pending={false}
-            filtered={false}
-            errored={false}
+        <Section
             heading={strings.nationalSocietyIndicatorsTitle}
-            headerActions={isDefined(countryResponse?.fdrs) && (
+            actions={isDefined(countryResponse?.fdrs) ? (
                 <Link
                     href={`https://data.ifrc.org/fdrs/national-society/${countryResponse.fdrs}`}
                     external
-                    withLinkIcon
-                    colorVariant="primary"
-                    styleVariant="filled"
+                    variant="primary"
                 >
                     {strings.goToFDRS}
                 </Link>
-            )}
-            headingLevel={4}
-            withHeaderBorder
+            ) : undefined}
             footerActions={isDefined(countryResponse?.fdrs)
-                && isDefined(countryResponse.society_name) && (
-                <TextOutput
-                    label={strings.indicatorSourceLabel}
-                    value={(
+                && isDefined(countryResponse.society_name) ? (
+                    <SourceDisplay>
                         <Link
-                            styleVariant="action"
                             href={`https://data.ifrc.org/fdrs/national-society/${countryResponse.fdrs}`}
                             external
-                            withUnderline
+                            variant="underline"
                         >
                             {resolveToString(
                                 strings.indicatorSourceFDRSLabel,
                                 { nationalSociety: countryResponse.society_name },
                             )}
                         </Link>
-                    )}
-                />
-            )}
+                    </SourceDisplay>
+                ) : undefined}
         >
-            <ListView
+            <DataDisplayList
                 layout="grid"
-                numPreferredGridColumns={3}
-                withSpacingOpticalCorrection
-                spacing="sm"
+                layoutOptions={{
+                    numPreferredColumns: 3,
+                    minColumnSize: 'md',
+                }}
+                variant="strong-value"
             >
-                <TextOutput
+                <DataDisplay
                     label={strings.nationalSocietyFoundedDateLabel}
                     value={founded_date}
                     valueType="date"
-                    strongValue
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.nationalSocietyTrainedInFirstAidLabel}
                     value={fdrs_trained_in_first_aid}
                     valueType="number"
-                    description={(isDefined(fdrs_trained_in_first_aid)
-                        && <YearPopup year={fdrs_trained_in_first_aid_data_year} />)}
-                    strongValue
+                    info={getYearInfo(
+                        fdrs_trained_in_first_aid,
+                        fdrs_trained_in_first_aid_data_year,
+                    )}
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.nationalSocietyIncomeLabel}
                     value={fdrs_income}
                     valueType="number"
-                    description={isDefined(fdrs_income)
-                        && <YearPopup year={fdrs_income_data_year} />}
-                    strongValue
+                    info={getYearInfo(fdrs_income, fdrs_income_data_year)}
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.nationalSocietyVolunteersLabel}
                     value={fdrs_volunteer_total}
                     valueType="number"
-                    strongValue
-                    description={isDefined(fdrs_volunteer_total) && (
-                        <ListView spacing="xs">
-                            <YearPopup year={fdrs_income_data_year} />
-                            {isDefined(totalVolunteerDisaggregation) && (
-                                <Button
-                                    name={undefined}
-                                    onClick={setShowVolunteerDisaggregationTrue}
-                                    styleVariant="action"
-                                    // FIXME: use strings
-                                    title="Show disaggregation"
-                                >
-                                    <HumanResourcesIcon className={styles.disaggregationIcon} />
-                                </Button>
-                            )}
-                        </ListView>
+                    info={getYearInfo(fdrs_volunteer_total, fdrs_income_data_year)}
+                    actions={isDefined(fdrs_volunteer_total)
+                        && isDefined(totalVolunteerDisaggregation) && (
+                        <Button
+                            name={undefined}
+                            onClick={setShowVolunteerDisaggregationTrue}
+                            variant="icon"
+                            ariaLabel={strings.showDisaggregationButtonLabel}
+                        >
+                            <HumanResourcesIcon />
+                        </Button>
                     )}
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.nationalSocietyYouthLabel}
                     value={youthValue}
                     valueType="number"
-                    description={isDefined(youthValue)
-                        && <YearPopup year={fdrs_volunteer_data_year} />}
-                    strongValue
+                    info={getYearInfo(youthValue, fdrs_volunteer_data_year)}
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.nationalSocietyExpendituresLabel}
                     value={fdrs_expenditures}
-                    description={(isDefined(fdrs_expenditures)
-                        && <YearPopup year={fdrs_expenditures_data_year} />)}
                     valueType="number"
-                    strongValue
+                    info={getYearInfo(fdrs_expenditures, fdrs_expenditures_data_year)}
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.nationalSocietyBranchesLabel}
                     value={fdrs_branches}
-                    description={(isDefined(fdrs_branches)
-                        && <YearPopup year={fdrs_branches_data_year} />)}
                     valueType="number"
-                    strongValue
+                    info={getYearInfo(fdrs_branches, fdrs_branches_data_year)}
                 />
-                <TextOutput
+                <DataDisplay
                     label={strings.nationalSocietyStaffLabel}
                     value={fdrs_staff_total}
                     valueType="number"
-                    strongValue
-                    description={isDefined(fdrs_staff_total) && (
-                        <ListView spacing="xs">
-                            <YearPopup year={fdrs_staff_data_year} />
-                            {isDefined(totalStaffDisaggregation) && (
-                                <Button
-                                    name={undefined}
-                                    onClick={setShowStaffDisaggregationTrue}
-                                    styleVariant="action"
-                                    // FIXME: use strings
-                                    title="Show disaggregation"
-                                >
-                                    <HumanResourcesIcon className={styles.disaggregationIcon} />
-                                </Button>
-                            )}
-                        </ListView>
+                    info={getYearInfo(fdrs_staff_total, fdrs_staff_data_year)}
+                    actions={isDefined(fdrs_staff_total)
+                        && isDefined(totalStaffDisaggregation) && (
+                        <Button
+                            name={undefined}
+                            onClick={setShowStaffDisaggregationTrue}
+                            variant="icon"
+                            ariaLabel={strings.showDisaggregationButtonLabel}
+                        >
+                            <HumanResourcesIcon />
+                        </Button>
                     )}
                 />
-            </ListView>
+            </DataDisplayList>
             {showVolunteerDisaggregation && (
-                <Modal
-                    empty={false}
-                    pending={false}
-                    filtered={false}
-                    errored={false}
+                <Dialog
                     heading={strings.volunteerModalHeading}
                     onClose={setShowVolunteerDisaggregationFalse}
-                    withHeaderBorder
                 >
                     {isNotDefined(totalVolunteerDisaggregation) && (
                         <Message
@@ -401,35 +390,35 @@ function NationalSocietyIndicators(props: Props) {
                     )}
                     {isDefined(totalVolunteerDisaggregation) && (
                         <ListView layout="block">
-                            <div className={styles.volunteer}>
+                            <div className={styles.row}>
                                 <div />
-                                <TextOutput
-                                    className={styles.maleLabel}
-                                    description={strings.maleLabel}
-                                    value={getPercentage(
-                                        totalMaleVolunteer,
-                                        totalVolunteerDisaggregation,
-                                    )}
-                                    valueType="number"
-                                    suffix="%"
-                                    strongValue
-                                />
-                                <Heading
-                                    level={4}
-                                    className={styles.label}
-                                >
-                                    {strings.ageLabel}
-                                </Heading>
-                                <TextOutput
-                                    label="Female"
+                                <div className={styles.endAligned}>
+                                    <DataDisplay
+                                        description={strings.maleLabel}
+                                        value={getPercentage(
+                                            totalMaleVolunteer,
+                                            totalVolunteerDisaggregation,
+                                        )}
+                                        valueType="number"
+                                        formatOptions={percentageFormatOptions}
+                                        variant="strong-value"
+                                    />
+                                </div>
+                                <div className={styles.centered}>
+                                    <Heading variant="group">
+                                        {strings.ageLabel}
+                                    </Heading>
+                                </div>
+                                <DataDisplay
+                                    label={strings.femaleLabel}
                                     value={getPercentage(
                                         totalFemaleVolunteer,
                                         totalVolunteerDisaggregation,
                                     )}
                                     valueType="number"
                                     withoutLabelColon
-                                    suffix="%"
-                                    strongValue
+                                    formatOptions={percentageFormatOptions}
+                                    variant="strong-value"
                                 />
                                 <div />
                             </div>
@@ -437,102 +426,93 @@ function NationalSocietyIndicators(props: Props) {
                                 (volunteer) => (
                                     <div
                                         key={volunteer.label}
-                                        className={styles.volunteer}
+                                        className={styles.row}
                                     >
-                                        <NumberOutput
-                                            className={styles.malePercentage}
+                                        <NumberDisplay
                                             value={getPercentage(
                                                 volunteer.male,
                                                 totalVolunteerDisaggregation,
                                             )}
-                                            suffix="%"
+                                            formatOptions={percentageFormatOptions}
                                         />
-                                        <ProgressBar
-                                            className={styles.maleDisaggregation}
-                                            value={volunteer.male}
-                                            totalValue={maxVolunteerInDisaggregation}
-                                        >
+                                        <div className={styles.mirrored}>
+                                            <ProgressBar
+                                                value={volunteer.male}
+                                                totalValue={maxVolunteerInDisaggregation}
+                                            />
                                             <Tooltip
-                                                title={strings.volunteerTooltipMaleLabel}
+                                                heading={strings.volunteerTooltipMaleLabel}
                                                 description={(
                                                     <>
-                                                        <TextOutput
+                                                        <DataDisplay
                                                             label={resolveToString(
                                                                 strings.tooltipAgeLabel,
                                                                 { ageRange: volunteer.label },
                                                             )}
                                                             value={volunteer.male}
                                                             valueType="number"
-                                                            strongValue
+                                                            variant="strong-value"
                                                         />
-                                                        <TextOutput
+                                                        <DataDisplay
                                                             label={strings.totalLabel}
                                                             value={totalMaleVolunteer}
                                                             valueType="number"
-                                                            strongValue
+                                                            variant="strong-value"
                                                         />
                                                     </>
                                                 )}
-
                                             />
-                                        </ProgressBar>
-                                        <div className={styles.label}>
+                                        </div>
+                                        <div className={styles.centered}>
                                             {volunteer.label}
                                         </div>
-                                        <ProgressBar
-                                            className={styles.femaleDisaggregation}
-                                            value={volunteer.female}
-                                            totalValue={maxVolunteerInDisaggregation}
-                                            colorVariant="primary"
-                                        >
+                                        <div>
+                                            <ProgressBar
+                                                value={volunteer.female}
+                                                totalValue={maxVolunteerInDisaggregation}
+                                                color={COLOR_PRIMARY_RED}
+                                            />
                                             <Tooltip
-                                                title={strings.volunteerTooltipFemaleLabel}
+                                                heading={strings.volunteerTooltipFemaleLabel}
                                                 description={(
                                                     <>
-                                                        <TextOutput
+                                                        <DataDisplay
                                                             label={resolveToString(
                                                                 strings.tooltipAgeLabel,
                                                                 { ageRange: volunteer.label },
                                                             )}
                                                             value={volunteer.female}
                                                             valueType="number"
-                                                            strongValue
+                                                            variant="strong-value"
                                                         />
-                                                        <TextOutput
+                                                        <DataDisplay
                                                             label={strings.totalLabel}
                                                             value={totalFemaleVolunteer}
                                                             valueType="number"
-                                                            strongValue
+                                                            variant="strong-value"
                                                         />
                                                     </>
                                                 )}
-
                                             />
-                                        </ProgressBar>
-                                        <NumberOutput
-                                            className={styles.femalePercentage}
+                                        </div>
+                                        <NumberDisplay
                                             value={getPercentage(
                                                 volunteer.female,
                                                 totalVolunteerDisaggregation,
                                             )}
-                                            suffix="%"
+                                            formatOptions={percentageFormatOptions}
                                         />
                                     </div>
                                 ),
                             )}
                         </ListView>
                     )}
-                </Modal>
+                </Dialog>
             )}
             {showStaffDisaggregation && (
-                <Modal
-                    empty={false}
-                    pending={false}
-                    filtered={false}
-                    errored={false}
+                <Dialog
                     heading={strings.staffModalHeading}
                     onClose={setShowStaffDisaggregationFalse}
-                    withHeaderBorder
                 >
                     {isNotDefined(totalStaffDisaggregation) && (
                         <Message
@@ -541,26 +521,26 @@ function NationalSocietyIndicators(props: Props) {
                     )}
                     {isDefined(totalStaffDisaggregation) && (
                         <ListView layout="block">
-                            <div className={styles.staff}>
+                            <div className={styles.row}>
                                 <div />
-                                <TextOutput
-                                    className={styles.maleLabel}
-                                    description={strings.maleLabel}
-                                    value={getPercentage(
-                                        totalMaleStaff,
-                                        totalStaffDisaggregation,
-                                    )}
-                                    valueType="number"
-                                    suffix="%"
-                                    strongValue
-                                />
-                                <Heading
-                                    level={4}
-                                    className={styles.label}
-                                >
-                                    {strings.ageLabel}
-                                </Heading>
-                                <TextOutput
+                                <div className={styles.endAligned}>
+                                    <DataDisplay
+                                        description={strings.maleLabel}
+                                        value={getPercentage(
+                                            totalMaleStaff,
+                                            totalStaffDisaggregation,
+                                        )}
+                                        valueType="number"
+                                        formatOptions={percentageFormatOptions}
+                                        variant="strong-value"
+                                    />
+                                </div>
+                                <div className={styles.centered}>
+                                    <Heading variant="group">
+                                        {strings.ageLabel}
+                                    </Heading>
+                                </div>
+                                <DataDisplay
                                     label={strings.femaleLabel}
                                     value={getPercentage(
                                         totalFemaleStaff,
@@ -568,8 +548,8 @@ function NationalSocietyIndicators(props: Props) {
                                     )}
                                     valueType="number"
                                     withoutLabelColon
-                                    suffix="%"
-                                    strongValue
+                                    formatOptions={percentageFormatOptions}
+                                    variant="strong-value"
                                 />
                                 <div />
                             </div>
@@ -577,93 +557,90 @@ function NationalSocietyIndicators(props: Props) {
                                 (staff) => (
                                     <div
                                         key={staff.label}
-                                        className={styles.staff}
+                                        className={styles.row}
                                     >
-                                        <NumberOutput
-                                            className={styles.malePercentage}
+                                        <NumberDisplay
                                             value={getPercentage(
                                                 staff.male ?? 0,
                                                 totalStaffDisaggregation,
                                             )}
-                                            suffix="%"
+                                            formatOptions={percentageFormatOptions}
                                         />
-                                        <ProgressBar
-                                            className={styles.maleDisaggregation}
-                                            value={staff.male}
-                                            totalValue={maxStaffInDisaggregation}
-                                        >
+                                        <div className={styles.mirrored}>
+                                            <ProgressBar
+                                                value={staff.male}
+                                                totalValue={maxStaffInDisaggregation}
+                                            />
                                             <Tooltip
-                                                title={strings.staffTooltipMaleLabel}
+                                                heading={strings.staffTooltipMaleLabel}
                                                 description={(
                                                     <>
-                                                        <TextOutput
+                                                        <DataDisplay
                                                             label={resolveToString(
                                                                 strings.tooltipAgeLabel,
                                                                 { ageRange: staff.label },
                                                             )}
                                                             value={staff.male}
                                                             valueType="number"
-                                                            strongValue
+                                                            variant="strong-value"
                                                         />
-                                                        <TextOutput
+                                                        <DataDisplay
                                                             label={strings.totalLabel}
                                                             value={totalMaleStaff}
                                                             valueType="number"
-                                                            strongValue
+                                                            variant="strong-value"
                                                         />
                                                     </>
                                                 )}
-
                                             />
-                                        </ProgressBar>
-                                        <div className={styles.label}>
+                                        </div>
+                                        <div className={styles.centered}>
                                             {staff.label}
                                         </div>
-                                        <ProgressBar
-                                            className={styles.femaleDisaggregation}
-                                            value={staff.female}
-                                            totalValue={maxStaffInDisaggregation}
-                                        >
+                                        <div>
+                                            <ProgressBar
+                                                value={staff.female}
+                                                totalValue={maxStaffInDisaggregation}
+                                                color={COLOR_PRIMARY_RED}
+                                            />
                                             <Tooltip
-                                                title={strings.staffTooltipFemaleLabel}
+                                                heading={strings.staffTooltipFemaleLabel}
                                                 description={(
                                                     <>
-                                                        <TextOutput
+                                                        <DataDisplay
                                                             label={resolveToString(
                                                                 strings.tooltipAgeLabel,
                                                                 { ageRange: staff.label },
                                                             )}
                                                             value={staff.female}
                                                             valueType="number"
-                                                            strongValue
+                                                            variant="strong-value"
                                                         />
-                                                        <TextOutput
+                                                        <DataDisplay
                                                             label={strings.totalLabel}
                                                             value={totalFemaleStaff}
                                                             valueType="number"
-                                                            strongValue
+                                                            variant="strong-value"
                                                         />
                                                     </>
                                                 )}
-
                                             />
-                                        </ProgressBar>
-                                        <NumberOutput
-                                            className={styles.femalePercentage}
+                                        </div>
+                                        <NumberDisplay
                                             value={getPercentage(
                                                 staff.female ?? 0,
                                                 totalStaffDisaggregation,
                                             )}
-                                            suffix="%"
+                                            formatOptions={percentageFormatOptions}
                                         />
                                     </div>
                                 ),
                             )}
                         </ListView>
                     )}
-                </Modal>
+                </Dialog>
             )}
-        </Container>
+        </Section>
     );
 }
 

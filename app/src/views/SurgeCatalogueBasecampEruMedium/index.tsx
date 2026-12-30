@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -34,28 +34,22 @@ export function Component() {
                 caption: strings.basecampEruMediumImageFive,
             },
         ]),
-        [
-            strings.basecampEruMediumImageOne,
-            strings.basecampEruMediumImageTwo,
-            strings.basecampEruMediumImageThree,
-            strings.basecampEruMediumImageFour,
-            strings.basecampEruMediumImageFive,
-        ],
+        [strings],
     );
 
     return (
         <SurgeCatalogueContainer
             heading={strings.basecampEruMediumTitle}
-            goBackFallbackLink="surgeCatalogueBasecamp"
+            backLinkTo="surgeCatalogueBasecamp"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.capacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.capacityDetailsSectionOne}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <ul>
                     <li>{strings.basecampEruEmergencyListItemOne}</li>
@@ -66,9 +60,9 @@ export function Component() {
                     <li>{strings.basecampEruEmergencyListItemSix}</li>
                     <li>{strings.basecampEruEmergencyListItemSeven}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.designedFor}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <ul>
                     <li>{strings.designedForDetailsSectionOne}</li>
@@ -77,24 +71,22 @@ export function Component() {
                     <li>{strings.designedForDetailsSectionFour}</li>
                     <li>{strings.designedForDetailsSectionFive}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.personnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.totalPersonnelValue}
-                    label={strings.totalPersonnelLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.compositionValue}
-                    label={strings.compositionLabel}
-                    strongLabel
                 />
                 <div>{strings.compositionDescription}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.standardComponents}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <ul>
                     <li>{strings.basecampEruComponentListItemOne}</li>
@@ -109,31 +101,28 @@ export function Component() {
                     <li>{strings.basecampEruComponentListItemTen}</li>
                     <li>{strings.basecampEruComponentListItemEleven}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.specifications}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="volume"
                     value={strings.specificationsVolumeValue}
-                    label={strings.specificationsVolumeLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="cost"
                     value={strings.specificationsCostValue}
-                    label={strings.specificationsCostLabel}
-                    strongLabel
                 />
-                <TextOutput
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.specificationsNationalSocietyValue}
-                    label={strings.specificationsNationalSocietyLabel}
-                    strongLabel
                 />
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.specificationsVariationOnConfiguration}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="variationOnConfiguration"
             >
                 <div>{strings.specificationsVariationOnConfigurationText}</div>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

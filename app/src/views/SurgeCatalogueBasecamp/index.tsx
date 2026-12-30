@@ -1,10 +1,11 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import CatalogueInfoCard, { type LinkData } from '#components/CatalogueInfoCard';
-import SurgeCardContainer from '#components/domain/SurgeCardContainer';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import Link from '#components/Link';
+import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -12,53 +13,65 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const eruSmall: LinkData[] = [
-        {
-            title: strings.basecampEruSmallTitle,
-            to: 'surgeCatalogueBasecampEruSmall',
-            withLinkIcon: true,
-        },
-    ];
+    const eruSmall = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.basecampEruSmallTitle,
+                to: 'surgeCatalogueBasecampEruSmall',
+            },
+        ]),
+        [strings],
+    );
 
-    const eruMedium: LinkData[] = [
-        {
-            title: strings.basecampEruMediumTitle,
-            to: 'surgeCatalogueBasecampEruMedium',
-            withLinkIcon: true,
-        },
-    ];
+    const eruMedium = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.basecampEruMediumTitle,
+                to: 'surgeCatalogueBasecampEruMedium',
+            },
+        ]),
+        [strings],
+    );
 
-    const eruLarge: LinkData[] = [
-        {
-            title: strings.basecampEruLargeTitle,
-            to: 'surgeCatalogueBasecampEruLarge',
-            withLinkIcon: true,
-        },
-    ];
+    const eruLarge = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.basecampEruLargeTitle,
+                to: 'surgeCatalogueBasecampEruLarge',
+            },
+        ]),
+        [strings],
+    );
 
-    const facilityManagement: LinkData[] = [
-        {
-            title: strings.basecampFacilityManagementTitle,
-            to: 'surgeCatalogueBasecampFacilityManagement',
-            withLinkIcon: true,
-        },
-    ];
+    const facilityManagement = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.basecampFacilityManagementTitle,
+                to: 'surgeCatalogueBasecampFacilityManagement',
+            },
+        ]),
+        [strings],
+    );
 
-    const office: LinkData[] = [
-        {
-            title: strings.basecampOfficeTitle,
-            to: 'surgeCatalogueBasecampOffice',
-            withLinkIcon: true,
-        },
-    ];
+    const office = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.basecampOfficeTitle,
+                to: 'surgeCatalogueBasecampOffice',
+            },
+        ]),
+        [strings],
+    );
 
-    const welcome: LinkData[] = [
-        {
-            title: strings.basecampWelcomeTitle,
-            to: 'surgeCatalogueBasecampWelcome',
-            withLinkIcon: true,
-        },
-    ];
+    const welcome = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.basecampWelcomeTitle,
+                to: 'surgeCatalogueBasecampWelcome',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer
@@ -72,9 +85,7 @@ export function Component() {
                         link: (
                             <Link
                                 href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ETxoUV5FKsRAiORGfZkhU60B5k8ULQWzA0QrHFQplNQX4A"
-                                external
-                                withUnderline
-                                withLinkIcon
+                                variant="underline"
                             >
                                 {strings.basecampLinkOneText}
                             </Link>
@@ -88,9 +99,7 @@ export function Component() {
                         link: (
                             <Link
                                 href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EQ9p02JRIBBDr2dLmommwNgBOBeDA4JvEUGwSb7E-bprKw"
-                                external
-                                withUnderline
-                                withLinkIcon
+                                variant="underline"
                             >
                                 {strings.basecampLinkTwoText}
                             </Link>
@@ -98,40 +107,41 @@ export function Component() {
                     },
                 )}
             </p>
-            <SurgeCardContainer
-                heading={strings.basecampServicesTitle}
+            <SurgeCatalogueSection
+                type="services"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.basecampEruSmallTitle}
-                    data={eruSmall}
+                    heading={strings.basecampEruSmallTitle}
+                    links={eruSmall}
                     description={strings.eruSmallDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.basecampEruMediumTitle}
-                    data={eruMedium}
+                    heading={strings.basecampEruMediumTitle}
+                    links={eruMedium}
                     description={strings.eruMediumDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.basecampEruLargeTitle}
-                    data={eruLarge}
+                    heading={strings.basecampEruLargeTitle}
+                    links={eruLarge}
                     description={strings.eruLargeDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.basecampFacilityManagementTitle}
-                    data={facilityManagement}
+                    heading={strings.basecampFacilityManagementTitle}
+                    links={facilityManagement}
                     description={strings.basecampFacilityManagementDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.basecampOfficeTitle}
-                    data={office}
+                    heading={strings.basecampOfficeTitle}
+                    links={office}
                     description={strings.basecampOfficeDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.basecampWelcomeTitle}
-                    data={welcome}
+                    heading={strings.basecampWelcomeTitle}
+                    links={welcome}
                     description={strings.basecampWelcomeDetails}
                 />
-            </SurgeCardContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

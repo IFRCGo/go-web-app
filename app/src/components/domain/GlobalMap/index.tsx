@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useMemo,
     useState,
 } from 'react';
@@ -45,6 +46,11 @@ const overlappedDisputedCountriesIso3 = [
     WESTERN_SAHARA_ISO3,
 ];
 
+// NOTE: the layer stays to take the clicks, but draws nothing
+const hiddenHighlightPaint: FillPaint = {
+    'fill-opacity': 0,
+};
+
 const adminZeroHighlightPaint: FillPaint = {
     'fill-color': COLOR_BLACK,
     'fill-opacity': [
@@ -67,6 +73,8 @@ interface Props extends BaseMapProps {
         clickedFeatureProperties: AdminZeroFeatureProperties,
         lngLat: LngLatLike,
     ) => void;
+    /** Countries stay clickable but do not darken on hover */
+    withoutHoverHighlight?: boolean;
 }
 
 function GlobalMap(props: Props) {
@@ -74,31 +82,38 @@ function GlobalMap(props: Props) {
         onAdminZeroFillHover: onHover,
         onAdminZeroFillClick: onClick,
         adminZeroFillPaint,
+        withoutHoverHighlight,
         baseLayers,
         ...baseMapProps
     } = props;
 
     const [hoveredCountryIso3, setHoveredCountryIso3] = useState<string | undefined>();
 
-    const handleFeatureMouseEnter = (feature: MapboxGeoJSONFeature) => {
-        const hoveredFeatureProperties = feature.properties as (
-            AdminZeroFeatureProperties | undefined
-        );
+    const handleFeatureMouseEnter = useCallback(
+        (feature: MapboxGeoJSONFeature) => {
+            const hoveredFeatureProperties = feature.properties as (
+                AdminZeroFeatureProperties | undefined
+            );
 
-        setHoveredCountryIso3(hoveredFeatureProperties?.iso3);
+            setHoveredCountryIso3(hoveredFeatureProperties?.iso3);
 
-        if (onHover) {
-            onHover(hoveredFeatureProperties);
-        }
-    };
+            if (onHover) {
+                onHover(hoveredFeatureProperties);
+            }
+        },
+        [setHoveredCountryIso3, onHover],
+    );
 
-    const handleFeatureMouseLeave = () => {
-        setHoveredCountryIso3(undefined);
+    const handleFeatureMouseLeave = useCallback(
+        () => {
+            setHoveredCountryIso3(undefined);
 
-        if (onHover) {
-            onHover(undefined);
-        }
-    };
+            if (onHover) {
+                onHover(undefined);
+            }
+        },
+        [setHoveredCountryIso3, onHover],
+    );
 
     const handleClick = (feature: MapboxGeoJSONFeature, lngLat: LngLatLike) => {
         if (onClick) {
@@ -133,10 +148,10 @@ function GlobalMap(props: Props) {
                 visibility: 'visible',
                 'fill-sort-key': fillSortKey,
             },
-            paint: adminZeroHighlightPaint,
+            paint: withoutHoverHighlight ? hiddenHighlightPaint : adminZeroHighlightPaint,
             filter: ['!=', ['get', 'iso3'], null],
         }),
-        [fillSortKey],
+        [fillSortKey, withoutHoverHighlight],
     );
 
     const adminZeroBaseLayerOptions = useMemo<Omit<FillLayer, 'id'>>(

@@ -1,0 +1,40 @@
+/* NOTE: positioned, so the way in can cover the whole item and take clicks anywhere on it */
+.drill-down-item {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--go-ui-border-radius-sm);
+    padding: var(--go-ui-spacing-xs) var(--go-ui-spacing-sm);
+    overflow: hidden;
+}
+
+.open-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    border-block-end: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator);
+    padding-block-end: var(--go-ui-spacing-sm);
+}
+
+/* NOTE: the heading shrinks first, so the suffix after it stays whole */
+.heading-with-suffix {
+    display: flex;
+    align-items: baseline;
+    gap: var(--go-ui-spacing-2xs);
+    min-width: 0;
+
+    > :first-child {
+        min-width: 0;
+    }
+
+    .heading-suffix {
+        flex-shrink: 0;
+    }
+}
+
+.heading-with-summary {
+    display: grid;
+    align-items: center;
+    /* NOTE: the heading is what the item is, so it keeps the larger share */
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--go-ui-spacing-sm);
+}

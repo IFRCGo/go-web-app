@@ -1,13 +1,13 @@
-import TabPage from '#components/TabPage';
+import { TabPage } from '@ifrc-go/ui/next';
+
+import WikiLink from '#components/next/WikiLink';
 
 import NationalSocietyDevelopmentInitiatives from './NationalSocietyDevelopmentInitiatives';
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
     return (
-        <TabPage
-            wikiLinkPathName="user_guide/Country_Pages#ns-activities"
-        >
+        <TabPage actions={<WikiLink pathName="user_guide/Country_Pages#ns-activities" />}>
             <NationalSocietyDevelopmentInitiatives />
         </TabPage>
     );

@@ -1,0 +1,15 @@
+.generic-option {
+    display: flex;
+    gap: var(--go-ui-spacing-sm);
+    padding: var(--go-ui-spacing-2xs);
+    text-align: left;
+
+    &:hover {
+        background-color: color-mix(in srgb, var(--go-ui-color-text-black) 5%, transparent);
+    }
+
+    /* NOTE: inset, so the popup's overflow does not clip the focus ring */
+    &.generic-option {
+        outline-offset: calc(-1 * var(--go-ui-width-separator-md));
+    }
+}

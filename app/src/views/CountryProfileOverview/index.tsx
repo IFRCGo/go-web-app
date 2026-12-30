@@ -1,10 +1,13 @@
 import { useOutletContext } from 'react-router-dom';
-import {
-    Container,
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    DataDisplayList,
+    ListView,
+    Section,
+    SourceDisplay,
+    TabPage,
+} from '@ifrc-go/ui/next';
 import {
     getPercentage,
     joinList,
@@ -14,9 +17,9 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import CountrySeasonalCalendar from '#components/domain/CountrySeasonalCalendar';
-import Link from '#components/Link';
-import TabPage from '#components/TabPage';
+import CountrySeasonalCalendar from '#components/next/domain/CountrySeasonalCalendar';
+import Link from '#components/next/Link';
+import WikiLink from '#components/next/WikiLink';
 import { type CountryOutletContext } from '#utils/outletContext';
 import { useRequest } from '#utils/restRequest';
 
@@ -52,140 +55,132 @@ export function Component() {
         <TabPage
             pending={databankResponsePending}
             errored={isDefined(databankResponseError)}
-            errorMessage={databankResponseError?.value?.messageForNotification}
-            wikiLinkPathName="user_guide/Country_Pages#country-profile"
+            messages={{ errored: databankResponseError?.value?.messageForNotification }}
+            empty={!databankResponsePending && isNotDefined(databankResponse)}
+            actions={<WikiLink pathName="user_guide/Country_Pages#country-profile" />}
         >
             {isDefined(databankResponse) && (
-                <Container
+                <Section
                     heading={strings.countryIndicatorsHeading}
-                    withHeaderBorder
                     footerActions={(
-                        <TextOutput
-                            label={strings.sources}
-                            value={joinList([
+                        <SourceDisplay withMultipleSources>
+                            {joinList([
                                 <Link
                                     key="link-databank"
-                                    styleVariant="action"
                                     href="https://data.worldbank.org"
                                     external
-                                    withUnderline
-                                    withLinkIcon
+                                    variant="underline"
                                 >
                                     {strings.dataBank}
                                 </Link>,
                                 <Link
                                     key="link-unicef"
-                                    styleVariant="action"
                                     href="https://sdmx.data.unicef.org/overview.html"
                                     external
-                                    withUnderline
-                                    withLinkIcon
+                                    variant="underline"
                                 >
                                     {strings.unicef}
                                 </Link>,
                                 <Link
                                     key="link-hdr"
-                                    styleVariant="action"
                                     href="https://hdr.undp.org/data-center"
                                     external
-                                    withUnderline
-                                    withLinkIcon
+                                    variant="underline"
                                 >
                                     {strings.hdr}
                                 </Link>,
                             ], ', ')}
-                        />
+                        </SourceDisplay>
                     )}
                 >
-                    <ListView
+                    <DataDisplayList
                         layout="grid"
-                        numPreferredGridColumns={3}
-                        withSpacingOpticalCorrection
+                        layoutOptions={{ numPreferredColumns: 3 }}
+                        variant="strong-value"
                     >
-                        <TextOutput
+                        <DataDisplay
                             label={strings.countryIndicatorsPopulationLabel}
                             value={databankResponse?.world_bank_population}
                             valueType="number"
-                            strongValue
                         />
-                        <TextOutput
+                        <DataDisplay
                             label={strings.countryIndicatorsPopulationUnder18Label}
-                            suffix=" %"
-                            maximumFractionDigits={2}
                             value={populationUnder18Percent}
                             valueType="number"
-                            strongValue
+                            formatOptions={{
+                                suffix: ' %',
+                                maximumFractionDigits: 2,
+                            }}
                         />
-                        <TextOutput
+                        <DataDisplay
                             label={strings.countryIndicatorsUrbanPopulationLabel}
-                            suffix=" %"
                             value={databankResponse?.world_bank_urban_population_percentage}
                             valueType="number"
-                            strongValue
+                            formatOptions={{ suffix: ' %' }}
                         />
-                        <TextOutput
+                        <DataDisplay
                             label={strings.countryIndicatorsGDPLabel}
-                            prefix="$"
-                            maximumFractionDigits={0}
                             value={databankResponse?.world_bank_gdp}
                             valueType="number"
-                            strongValue
+                            formatOptions={{
+                                prefix: '$',
+                                maximumFractionDigits: 0,
+                            }}
                         />
-                        <TextOutput
+                        <DataDisplay
                             label={strings.countryIndicatorsCapitaLabel}
-                            prefix="$"
-                            maximumFractionDigits={0}
                             value={databankResponse?.world_bank_gni_capita}
                             valueType="number"
-                            strongValue
+                            formatOptions={{
+                                prefix: '$',
+                                maximumFractionDigits: 0,
+                            }}
                         />
-                        <TextOutput
+                        <DataDisplay
                             label={strings.countryIndicatorsPovertyLabel}
-                            suffix=" %"
-                            maximumFractionDigits={2}
                             value={databankResponse?.world_bank_poverty_rate}
                             valueType="number"
-                            strongValue
+                            formatOptions={{
+                                suffix: ' %',
+                                maximumFractionDigits: 2,
+                            }}
                         />
-                        <TextOutput
+                        <DataDisplay
                             label={strings.countryIndicatorsLifeExpectancyLabel}
                             value={databankResponse?.world_bank_life_expectancy}
                             valueType="number"
-                            strongValue
                         />
-                        <TextOutput
+                        <DataDisplay
                             label={strings.countryIndicatorsLiteracyLabel}
-                            suffix=" %"
-                            maximumFractionDigits={2}
                             value={databankResponse?.world_bank_literacy_rate}
                             valueType="number"
-                            strongValue
+                            formatOptions={{
+                                suffix: ' %',
+                                maximumFractionDigits: 2,
+                            }}
                         />
-                        <TextOutput
+                        <DataDisplay
                             label={strings.countryIndicatorsGenderInequalityIndexLabel}
                             value={databankResponse?.hdr_gii}
                             valueType="number"
-                            strongValue
                         />
-                    </ListView>
-                </Container>
+                    </DataDisplayList>
+                </Section>
             )}
-            <ListView
-                layout="grid"
-                spacing="lg"
-                minGridColumnSize="20rem"
-            >
-                {isDefined(databankResponse) && (
+            {isDefined(databankResponse) && (
+                <ListView
+                    layout="grid"
+                    spacing="xl"
+                    layoutOptions={{ minColumnSize: 'lg' }}
+                >
                     <PopulationMap
                         data={databankResponse.wb_population}
                     />
-                )}
-                {isDefined(databankResponse) && (
                     <ClimateChart
                         data={databankResponse.key_climate}
                     />
-                )}
-            </ListView>
+                </ListView>
+            )}
             {isDefined(databankResponse) && isDefined(databankResponse.acaps) && (
                 <CountrySeasonalCalendar
                     acapsEvents={databankResponse?.acaps}

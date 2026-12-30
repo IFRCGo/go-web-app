@@ -1,0 +1,6 @@
+{
+    "namespace": "locationSearchInput",
+    "strings": {
+        "locationSearchLabel": "Search for a place"
+    }
+}

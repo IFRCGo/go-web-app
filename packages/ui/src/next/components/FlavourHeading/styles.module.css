@@ -1,0 +1,44 @@
+.inline-heading {
+    display: inline;
+}
+
+.info {
+    white-space: nowrap;
+
+    .icon {
+        display: inline-flex;
+        margin-inline-start: var(--go-ui-spacing-2xs);
+        vertical-align: middle;
+    }
+}
+
+/* NOTE: the asterisk takes the text colour, as on input labels (Figma) */
+.asterisk {
+    margin-inline-start: var(--go-ui-spacing-4xs);
+}
+
+/*
+ * NOTE: one line, cut with an ellipsis; a link inside is cut with it. Doubled
+ * to win over the heading's text-wrap: balance, which resets the wrap mode
+ */
+.ellipsized.ellipsized {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+}
+
+.ellipsized-row {
+    display: flex;
+    align-items: center;
+    gap: var(--go-ui-spacing-2xs);
+    min-width: 0;
+
+    .ellipsized {
+        min-width: 0;
+    }
+
+    .icon {
+        display: inline-flex;
+        flex-shrink: 0;
+    }
+}

@@ -32,14 +32,16 @@ import {
     StaffHealthIcon,
     WaterSanitationAndHygieneIcon,
 } from '@ifrc-go/icons';
-import { NavigationTabList } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    ListView,
+    NavigationTabList,
+    TabPage,
+} from '@ifrc-go/ui/next';
 
-import NavigationTab from '#components/NavigationTab';
-import TabPage from '#components/TabPage';
+import NavigationTab from '#components/next/NavigationTab';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
@@ -47,10 +49,14 @@ export function Component() {
 
     return (
         <TabPage>
-            <div className={styles.surgeCatalogue}>
+            <ListView
+                layout="grid"
+                spacing="xl"
+                layoutOptions={{ sidebar: { position: 'start', size: 'md' } }}
+            >
                 <NavigationTabList
-                    className={styles.tabList}
-                    styleVariant="vertical"
+                    ariaLabel={strings.catalogueNavigationLabel}
+                    variant="vertical"
                 >
                     <NavigationTab
                         to="surgeCatalogueOverview"
@@ -60,232 +66,230 @@ export function Component() {
                     <NavigationTab
                         to="surgeCatalogueAdministration"
                         parentRoute
-                        before={<EditLineTwoIcon className={styles.icon} />}
+                        before={<EditLineTwoIcon />}
                     >
                         {strings.catalogueAdministration}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueCash"
                         parentRoute
-                        before={<CashTransferIcon className={styles.icon} />}
+                        before={<CashTransferIcon />}
                     >
                         {strings.catalogueCash}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOtherCivilMilitaryRelations"
                         parentRoute
-                        before={<CivilMilitaryCoordinationIcon className={styles.icon} />}
+                        before={<CivilMilitaryCoordinationIcon />}
                     >
                         {strings.catalogueCMR}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueCommunication"
                         parentRoute
-                        before={<PublicInformationIcon className={styles.icon} />}
+                        before={<PublicInformationIcon />}
                     >
                         {strings.catalogueCommunication}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueCommunityEngagement"
                         parentRoute
-                        before={<PartnershipIcon className={styles.icon} />}
+                        before={<PartnershipIcon />}
                     >
                         {strings.catalogueCommunityEngagement}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueInformationTechnology"
                         parentRoute
-                        before={<EmergencyTelecommunicationsIcon className={styles.icon} />}
+                        before={<EmergencyTelecommunicationsIcon />}
                     >
                         {strings.catalogueDigitalSystems}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOtherDisasterRiskReduction"
                         parentRoute
-                        before={<DisasterRiskReductionIcon className={styles.icon} />}
+                        before={<DisasterRiskReductionIcon />}
                     >
                         {strings.catalogueDDR}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOtherUAV"
                         parentRoute
-                        before={<DroneTwoIcon className={styles.icon} />}
+                        before={<DroneTwoIcon />}
                     >
                         {strings.catalogueUAV}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueEmergencyNeedsAssessment"
                         parentRoute
-                        before={<CoordinatedAssessementIcon className={styles.icon} />}
+                        before={<CoordinatedAssessementIcon />}
                     >
                         {strings.catalogueEmergency}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOtherGreenResponse"
                         parentRoute
-                        before={<GreenResponseIcon className={styles.icon} />}
+                        before={<GreenResponseIcon />}
                     >
                         {strings.catalogueGR}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueHealth"
                         parentRoute
-                        before={<HealthIcon className={styles.icon} />}
+                        before={<HealthIcon />}
                     >
                         {strings.catalogueHealth}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOtherHumanitarianDiplomacy"
                         parentRoute
-                        before={<ShieldCrossFillIcon className={styles.icon} />}
+                        before={<ShieldCrossFillIcon />}
                     >
                         {strings.catalogueHD}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOtherHumanResources"
                         parentRoute
-                        before={<HumanResourcesIcon className={styles.icon} />}
+                        before={<HumanResourcesIcon />}
                     >
                         {strings.catalogueHR}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueInformationManagement"
                         parentRoute
-                        before={<AnalysisIcon className={styles.icon} />}
+                        before={<AnalysisIcon />}
                     >
                         {strings.catalogueInformationManagement}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOtherInternationalDisasterResponseLaw"
                         parentRoute
-                        before={<LawIcon className={styles.icon} />}
+                        before={<LawIcon />}
                     >
                         {strings.catalogueIDRL}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueLivelihood"
                         parentRoute
-                        before={<LivelihoodIcon className={styles.icon} />}
+                        before={<LivelihoodIcon />}
                     >
                         {strings.catalogueLivelihoodsAndBasicNeeds}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueLogistics"
                         parentRoute
-                        before={<LogisticsIcon className={styles.icon} />}
+                        before={<LogisticsIcon />}
                     >
                         {strings.catalogueLogistics}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOtherMigration"
                         parentRoute
-                        before={<MigrationIcon className={styles.icon} />}
+                        before={<MigrationIcon />}
                     >
                         {strings.catalogueMigration}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOtherNationalSocietyDevelopment"
                         parentRoute
-                        before={<NationalSocietyDevelopmentIcon className={styles.icon} />}
+                        before={<NationalSocietyDevelopmentIcon />}
                     >
                         {strings.catalogueNSD}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOperationsManagement"
                         parentRoute
-                        before={<GroupIcon className={styles.icon} />}
+                        before={<GroupIcon />}
                     >
                         {strings.catalogueOperations}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueBasecamp"
                         parentRoute
-                        before={<BasecampIcon className={styles.icon} />}
+                        before={<BasecampIcon />}
                     >
                         {strings.catalogueBasecamp}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCataloguePmer"
                         parentRoute
-                        before={<MonitoringIcon className={styles.icon} />}
+                        before={<MonitoringIcon />}
                     >
                         {strings.cataloguePMER}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOtherPreparednessEffectiveResponse"
                         parentRoute
-                        before={<PreparednessIcon className={styles.icon} />}
+                        before={<PreparednessIcon />}
                     >
                         {strings.cataloguePER}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCataloguePgi"
                         parentRoute
-                        before={<ProtectionIcon className={styles.icon} />}
+                        before={<ProtectionIcon />}
                     >
                         {strings.catalogueProtection}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOtherRecovery"
                         parentRoute
-                        before={<RecoveryIcon className={styles.icon} />}
+                        before={<RecoveryIcon />}
                     >
                         {strings.catalogueRecovery}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueRelief"
                         parentRoute
-                        before={<NonFoodItemsIcon className={styles.icon} />}
+                        before={<NonFoodItemsIcon />}
                     >
                         {strings.catalogueRelief}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueRiskManagement"
                         parentRoute
-                        before={<RisksIcon className={styles.icon} />}
+                        before={<RisksIcon />}
                     >
                         {strings.catalogueRiskManagement}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueSecurity"
                         parentRoute
-                        before={<SafetyAndSecurityIcon className={styles.icon} />}
+                        before={<SafetyAndSecurityIcon />}
                     >
                         {strings.catalogueSecurity}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueShelter"
                         parentRoute
-                        before={<ShelterIcon className={styles.icon} />}
+                        before={<ShelterIcon />}
                     >
                         {strings.catalogueShelter}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueStaffHealth"
                         parentRoute
-                        before={<StaffHealthIcon className={styles.icon} />}
+                        before={<StaffHealthIcon />}
                     >
                         {strings.catalogueStaffHealth}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueOtherStrategicPartnershipsResourceMobilisation"
                         parentRoute
-                        before={<PartnershipIcon className={styles.icon} />}
+                        before={<PartnershipIcon />}
                     >
                         {strings.catalogueSPRD}
                     </NavigationTab>
                     <NavigationTab
                         to="surgeCatalogueWash"
                         parentRoute
-                        before={<WaterSanitationAndHygieneIcon className={styles.icon} />}
+                        before={<WaterSanitationAndHygieneIcon />}
                     >
                         {strings.catalogueWater}
                     </NavigationTab>
                 </NavigationTabList>
-                <div className={styles.content}>
-                    <Outlet />
-                </div>
-            </div>
+                <Outlet />
+            </ListView>
         </TabPage>
     );
 }

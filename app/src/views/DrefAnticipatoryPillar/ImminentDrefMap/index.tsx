@@ -2,12 +2,14 @@ import {
     useCallback,
     useMemo,
 } from 'react';
-import {
-    Container,
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    FilterBar,
+    ListView,
+    Section,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     listToGroupList,
@@ -16,8 +18,8 @@ import {
 import CountryPointsMap, {
     type CountryPoint,
     type MapLegendOption,
-} from '#components/domain/CountryPointsMap';
-import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
+} from '#components/next/domain/CountryPointsMap';
+import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
 import useFilterState from '#hooks/useFilterState';
 import {
     COLOR_BLUE,
@@ -78,20 +80,25 @@ function ImminentDrefMap() {
         (iso3: string) => {
             const drefs = drefsByIso3[iso3] ?? [];
             return (
-                <ListView layout="block" spacing="sm" withSpacingOpticalCorrection>
+                <ListView
+                    layout="block"
+                    spacing="sm"
+                >
                     {drefs.map((dref) => (
-                        <Container
+                        <ListView
                             key={dref.id}
-                            heading={dref.title}
-                            headingLevel={6}
-                            spacing="xs"
+                            layout="block"
+                            spacing="2xs"
                         >
-                            <TextOutput
+                            <Text variant="strong">{dref.title}</Text>
+                            <DataDisplay
                                 label={strings.imminentMapStatus}
+                                valueType="text"
                                 value={dref.status_display}
+                                variant="plain"
                                 textSize="sm"
                             />
-                        </Container>
+                        </ListView>
                     ))}
                 </ListView>
             );
@@ -100,21 +107,22 @@ function ImminentDrefMap() {
     );
 
     return (
-        <Container
+        <Section
             heading={strings.imminentMapTitle}
-            withHeaderBorder
-            // NOTE: overlayPending keeps the map mounted, otherwise every filter
-            // change would tear down and re-initialise the map canvas.
+            // NOTE: while pending, the map stays mounted under the spinner, otherwise
+            // every filter change would tear down and re-initialise the map canvas
             pending={pending}
-            overlayPending
             errored={isDefined(error)}
-            filters={(
-                <DisasterTypeSelectInput
-                    placeholder={strings.imminentMapDisasterTypePlaceholder}
-                    name="disasterType"
-                    value={rawFilter.disasterType}
-                    onChange={setFilterField}
-                />
+            filterBar={(
+                <FilterBar>
+                    <DisasterTypeSelectInput
+                        name="disasterType"
+                        ariaLabel={strings.imminentMapDisasterTypeLabel}
+                        placeholder={strings.imminentMapDisasterTypePlaceholder}
+                        value={rawFilter.disasterType}
+                        onChange={setFilterField}
+                    />
+                </FilterBar>
             )}
         >
             <CountryPointsMap
@@ -123,7 +131,7 @@ function ImminentDrefMap() {
                 legendOptions={legendOptions}
                 renderPopup={renderPopup}
             />
-        </Container>
+        </Section>
     );
 }
 

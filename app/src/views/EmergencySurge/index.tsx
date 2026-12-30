@@ -3,13 +3,13 @@ import {
     DeployedIcon,
     EmergencyResponseUnitIcon,
 } from '@ifrc-go/icons';
-import {
-    KeyFigureView,
-    ListView,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    KeyFigureCard,
+    ListView,
+    TabPage,
+} from '@ifrc-go/ui/next';
 
-import TabPage from '#components/TabPage';
 import { useRequest } from '#utils/restRequest';
 
 import DeployedErusTable from './DeployedErusTable';
@@ -17,7 +17,6 @@ import RapidResponsePersonnelTable from './RapidResponsePersonnelTable';
 import SurgeTable from './SurgeTable';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
@@ -25,6 +24,7 @@ export function Component() {
     const strings = useTranslation(i18n);
 
     const {
+        pending: deploymentPending,
         response: deploymentResponse,
     } = useRequest({
         url: '/api/v2/deployment/aggregated',
@@ -39,25 +39,21 @@ export function Component() {
         <TabPage>
             <ListView
                 layout="grid"
-                numPreferredGridColumns={4}
+                layoutOptions={{ numPreferredColumns: 4 }}
             >
-                <KeyFigureView
+                <KeyFigureCard
+                    pending={deploymentPending}
                     icon={<DeployedIcon />}
-                    className={styles.keyFigure}
                     value={deploymentResponse?.active_rapid_response_personnel}
-                    valueType="number"
-                    valueOptions={{ compact: true }}
+                    format="compact"
                     label={strings.emergencyActiveDeployments}
-                    withShadow
                 />
-                <KeyFigureView
+                <KeyFigureCard
+                    pending={deploymentPending}
                     icon={<EmergencyResponseUnitIcon />}
-                    className={styles.keyFigure}
                     value={deploymentResponse?.active_emergency_response_units}
-                    valueType="number"
-                    valueOptions={{ compact: true }}
+                    format="compact"
                     label={strings.emergencyActiveErus}
-                    withShadow
                 />
             </ListView>
             <SurgeTable emergencyId={emergencyId} />

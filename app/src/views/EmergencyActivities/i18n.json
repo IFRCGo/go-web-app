@@ -15,9 +15,11 @@
         "emergencyProjectCountry": "Country",
         "emergencyProjectDistrict": "Province / Region",
         "emergencyProjectStatus": "Status",
+        "emergencyProjectBeneficiaries": "Beneficiaries",
         "emergencyProjectPeopleReached": "Services Provided to People in Need",
         "responseActivities": "Response Activities",
         "activitiesBySector": "Activities by Sector",
+        "activitiesByStatus": "Activities by Status",
         "dataNotAvailable": "No Activities"
     }
 }

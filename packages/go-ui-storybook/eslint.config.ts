@@ -82,6 +82,7 @@ const appConfigs = compat.config({
 
         'react/jsx-indent': ['error', 4],
         'react/jsx-indent-props': ['error', 4],
+        'react/jsx-max-props-per-line': ['error', { maximum: 1, when: 'always' }],
         'react/jsx-filename-extension': ['error', { extensions: ['.js', '.jsx', '.ts', '.tsx'] }],
 
         'import/extensions': ['off', 'never'],

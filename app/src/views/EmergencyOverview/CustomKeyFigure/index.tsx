@@ -1,9 +1,12 @@
-import {
-    InfoPopup,
-    KeyFigureView,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    Card,
+    DataDisplay,
+    InlineView,
+    KeyFigureCard,
+    MoreInfo,
+    Text,
+} from '@ifrc-go/ui/next';
 import { isNotDefined } from '@togglecorp/fujs';
 
 import { type GoApiResponse } from '#utils/restRequest';
@@ -30,36 +33,48 @@ function CustomKeyFigure(props: Props) {
     const wholeNumber = getWholeNumber(keyFigure.number);
 
     const sourceInfo = (
-        <InfoPopup
-            description={(
-                <TextOutput
-                    label={strings.customKeyFigureSourceLabel}
-                    value={keyFigure.source}
-                    textSize="sm"
-                />
-            )}
+        <DataDisplay
+            label={strings.customKeyFigureSourceLabel}
+            value={keyFigure.source}
+            valueType="text"
+            variant="plain"
+            textSize="sm"
         />
     );
 
     if (isNotDefined(wholeNumber)) {
+        // NOTE: KeyFigureCard only takes numbers, so free text gets the same
+        // layout from text in a Card
         return (
-            <KeyFigureView
-                label={keyFigure.deck}
-                value={keyFigure.number}
-                valueType="text"
-                info={sourceInfo}
-                withShadow
-            />
+            <Card>
+                <InlineView
+                    after={(
+                        <MoreInfo heading={keyFigure.deck}>
+                            {sourceInfo}
+                        </MoreInfo>
+                    )}
+                    alignItems="start"
+                >
+                    <Text
+                        variant="strong"
+                        textSize="xl"
+                    >
+                        {keyFigure.number}
+                    </Text>
+                </InlineView>
+                <Text textSize="sm">
+                    {keyFigure.deck}
+                </Text>
+            </Card>
         );
     }
 
     return (
-        <KeyFigureView
+        <KeyFigureCard
             label={keyFigure.deck}
             value={wholeNumber}
-            valueType="number"
+            textSize="xl"
             info={sourceInfo}
-            withShadow
         />
     );
 }

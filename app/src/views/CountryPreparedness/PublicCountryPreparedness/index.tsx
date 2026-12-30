@@ -1,22 +1,25 @@
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { ArrowLeftLineIcon } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Container,
-    Label,
+    Card,
+    DataDisplay,
+    DataDisplayList,
     ListView,
     Message,
-    TextOutput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+    Section,
+    TabPage,
+    Text,
+} from '@ifrc-go/ui/next';
 import {
     compareNumber,
     isDefined,
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
-import TabPage from '#components/TabPage';
+import Link from '#components/next/Link';
+import WikiLink from '#components/next/WikiLink';
+import useLink from '#hooks/domain/useLink';
 import { getFormattedComponentName } from '#utils/domain/per';
 import { useRequest } from '#utils/restRequest';
 
@@ -26,6 +29,11 @@ function PublicCountryPreparedness() {
     const strings = useTranslation(i18n);
 
     const { perId, countryId } = useParams<{ perId: string, countryId: string }>();
+    const { to: capacityHref } = useLink({
+        external: false,
+        to: 'countryNsOverviewCapacity',
+        urlParams: { countryId },
+    });
 
     const {
         pending: perStatsResponsePending,
@@ -138,132 +146,111 @@ function PublicCountryPreparedness() {
 
     return (
         <TabPage
-            wikiLinkPathName="user_guide/Preparedness#how-to-use-it"
+            heading={strings.publicNsPreparednessAndResponseCapacityHeading}
+            backLink={{
+                href: capacityHref,
+                label: strings.publicGoBackButtonTitle,
+            }}
+            actions={<WikiLink pathName="user_guide/Preparedness#how-to-use-it" />}
             pending={pending}
         >
-            <Link
-                to="countryNsOverviewCapacity"
-                urlParams={{ countryId }}
-                styleVariant="action"
-                before={<ArrowLeftLineIcon />}
-            >
-                {strings.publicGoBackButtonTitle}
-            </Link>
-            <Container
-                heading={strings.publicNsPreparednessAndResponseCapacityHeading}
-                withHeaderBorder
-            >
-                <Container
-                    headerDescription={(
-                        <TextOutput
-                            label={strings.publicLastUpdatedLabel}
-                            value={processStatusResponse?.updated_at}
-                            valueType="date"
-                            textSize="sm"
-                        />
-                    )}
+            <ListView layout="block">
+                <DataDisplay
+                    label={strings.publicLastUpdatedLabel}
+                    value={processStatusResponse?.updated_at}
+                    valueType="date"
+                    variant="plain"
+                    textSize="sm"
+                />
+                <DataDisplayList
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 3 }}
+                    variant="strong-value"
                 >
-                    <ListView
-                        layout="grid"
-                        numPreferredGridColumns={3}
-                    >
-                        <TextOutput
-                            label={strings.publicStartDateLabel}
-                            value={perStats?.date_of_assessment}
-                            valueType="date"
-                            strongValue
-                        />
-                        <TextOutput
-                            label={strings.publicPerPhaseLabel}
-                            value={processStatusResponse?.phase_display}
-                            strongValue
-                        />
-                        <TextOutput
-                            label={strings.publicFocalPointNameLabel}
-                            value={perStats?.ns_focal_point_name}
-                            strongValue
-                        />
-                        <TextOutput
-                            label={strings.publicPerCycleLabel}
-                            value={perStats?.assessment_number}
-                            valueType="number"
-                            strongValue
-                        />
-                        <TextOutput
-                            label={strings.publicTypeOfAssessmentLabel}
-                            value={perStats?.type_of_assessment?.name}
-                            strongValue
-                        />
-                        <TextOutput
-                            label={strings.publicFocalPointEmailTitle}
-                            value={perStats?.ns_focal_point_email}
-                            strongValue
-                        />
-                    </ListView>
-                </Container>
-            </Container>
+                    <DataDisplay
+                        label={strings.publicStartDateLabel}
+                        value={perStats?.date_of_assessment}
+                        valueType="date"
+                    />
+                    <DataDisplay
+                        label={strings.publicPerPhaseLabel}
+                        value={processStatusResponse?.phase_display}
+                        valueType="text"
+                    />
+                    <DataDisplay
+                        label={strings.publicFocalPointNameLabel}
+                        value={perStats?.ns_focal_point_name}
+                        valueType="text"
+                    />
+                    <DataDisplay
+                        label={strings.publicPerCycleLabel}
+                        value={perStats?.assessment_number}
+                        valueType="number"
+                    />
+                    <DataDisplay
+                        label={strings.publicTypeOfAssessmentLabel}
+                        value={perStats?.type_of_assessment?.name}
+                        valueType="text"
+                    />
+                    <DataDisplay
+                        label={strings.publicFocalPointEmailTitle}
+                        value={perStats?.ns_focal_point_email}
+                        valueType="text"
+                    />
+                </DataDisplayList>
+            </ListView>
             {(isDefined(topFiveRatedComponents) || isDefined(componentsToBeStrengthened)) && (
-                <ListView layout="grid">
+                <ListView
+                    layout="grid"
+                    spacing="xl"
+                    layoutOptions={{ minColumnSize: 'md' }}
+                >
                     {isDefined(topFiveRatedComponents) && (
-                        <Container
+                        <Section
                             heading={strings.publicHighlightedTopRatedComponentHeading}
-                            withHeaderBorder
+                            layout="grid"
+                            layoutOptions={{
+                                numPreferredColumns: 2,
+                                minColumnSize: 'md',
+                            }}
                         >
-                            <ListView
-                                layout="grid"
-                                numPreferredGridColumns={2}
-                            >
-                                {topFiveRatedComponents.map(
-                                    (component) => (
-                                        <Container
-                                            key={component.details.id}
-                                            withDarkBackground
-                                            withPadding
-                                        >
-                                            {component.details.title}
-                                        </Container>
-                                    ),
-                                )}
-                            </ListView>
-                        </Container>
+                            {topFiveRatedComponents.map(
+                                (component) => (
+                                    <Card key={component.details.id}>
+                                        {component.details.title}
+                                    </Card>
+                                ),
+                            )}
+                        </Section>
                     )}
                     {isDefined(componentsToBeStrengthened) && (
-                        <Container
-                            heading={strings.publicPriorityComponentToBeStrengthenedHeading}
-                            withHeaderBorder
-                        >
-                            <ListView
-                                layout="block"
-                                withSpacingOpticalCorrection
-                            >
-                                {componentsToBeStrengthened.map(
-                                    (priorityComponent) => (
-                                        <Label
-                                            key={priorityComponent.id}
-                                            strong
-                                        >
-                                            {getFormattedComponentName({
-                                                component_num: priorityComponent.componentNumber,
-                                                component_letter: priorityComponent.componentLetter,
-                                                title: priorityComponent.label,
-                                            })}
-                                        </Label>
-                                    ),
-                                )}
-                            </ListView>
-                        </Container>
+                        <Section heading={strings.publicPriorityComponentToBeStrengthenedHeading}>
+                            {componentsToBeStrengthened.map(
+                                (priorityComponent) => (
+                                    <Text
+                                        key={priorityComponent.id}
+                                        variant="strong"
+                                    >
+                                        {getFormattedComponentName({
+                                            component_num: priorityComponent.componentNumber,
+                                            component_letter: priorityComponent.componentLetter,
+                                            title: priorityComponent.label,
+                                        })}
+                                    </Text>
+                                ),
+                            )}
+                        </Section>
                     )}
                 </ListView>
             )}
             <Message
-                title={strings.publicComponentLimitedAccess}
+                heading={strings.publicComponentLimitedAccess}
                 description={strings.publicComponentLimitedAccessDescription}
                 actions={(
                     <Link
                         href="mailto:PER.Team@ifrc.org"
                         external
-                        colorVariant="primary"
-                        styleVariant="outline"
+                        variant="secondary"
                     >
                         {strings.publicComponentRequestSeeMore}
                     </Link>

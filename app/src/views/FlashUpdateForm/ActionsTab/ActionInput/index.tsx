@@ -1,22 +1,20 @@
 import {
     Checklist,
+    FieldGroup,
     TextArea,
-} from '@ifrc-go/ui';
+} from '@ifrc-go/ui/next';
 import { randomString } from '@togglecorp/fujs';
 import {
-    type ArrayError,
+    type Error,
     getErrorObject,
     getErrorString,
     type SetValueArg,
     useFormObject,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
 import { type GoApiResponse } from '#utils/restRequest';
 
 import { type PartialActionTaken } from '../../schema';
-
-import styles from './styles.module.css';
 
 type ActionsResponse = GoApiResponse<'/api/v2/flash-update-action/'>;
 type Action = NonNullable<ActionsResponse['results']>[number];
@@ -29,55 +27,61 @@ const defaultValue: PartialActionTaken = {
 };
 
 interface Props {
+    heading: string;
+    description: string;
+    summaryLabel: string;
+    placeholder: string;
     value: PartialActionTaken;
-    // FIXME: Only pass error for this object
-    error: ArrayError<PartialActionTaken> | undefined;
+    /** The row's own error (the list error keyed by its client_id) */
+    error: Error<PartialActionTaken> | undefined;
     onChange: (value: SetValueArg<PartialActionTaken>, index: number) => void;
     index: number;
     options: Action[];
-    disabled?: boolean;
-    placeholder?: string;
 }
 
 function ActionInput(props: Props) {
     const {
+        heading,
+        description,
+        summaryLabel,
+        placeholder,
         value,
         error: errorFromProps,
         onChange,
         index,
-        disabled,
         options,
-        placeholder,
     } = props;
 
     const onFieldChange = useFormObject(index, onChange, defaultValue);
-    const error = (value && value.client_id && errorFromProps)
-        ? getErrorObject(errorFromProps?.[value.client_id])
-        : undefined;
+    const error = getErrorObject(errorFromProps);
 
     return (
-        <div className={styles.actionInput}>
-            <NonFieldError error={error} />
+        <FieldGroup
+            heading={heading}
+            description={description}
+            error={getErrorString(errorFromProps)}
+        >
             <TextArea
                 name="summary"
+                ariaLabel={summaryLabel}
                 value={value.summary}
                 onChange={onFieldChange}
-                error={error?.summary}
+                error={getErrorString(error?.summary)}
                 placeholder={placeholder}
-                disabled={disabled}
             />
             <Checklist
                 name="actions"
+                ariaLabel={heading}
                 onChange={onFieldChange}
                 options={options}
                 labelSelector={actionLabelSelector}
                 keySelector={actionKeySelector}
-                // tooltipSelector={(d) => d.tooltip_text}
                 value={value.actions}
                 error={getErrorString(error?.actions)}
-                disabled={disabled}
+                layout="grid"
+                layoutOptions={{ numPreferredColumns: 3 }}
             />
-        </div>
+        </FieldGroup>
     );
 }
 

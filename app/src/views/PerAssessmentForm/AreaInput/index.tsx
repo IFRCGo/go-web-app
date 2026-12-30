@@ -1,18 +1,22 @@
 import { useMemo } from 'react';
-import { ListView } from '@ifrc-go/ui';
 import {
+    Description,
+    ListView,
+} from '@ifrc-go/ui/next';
+import {
+    isDefined,
     listToGroupList,
     listToMap,
 } from '@togglecorp/fujs';
 import {
     type Error,
     getErrorObject,
+    getErrorString,
     type SetValueArg,
     useFormArray,
     useFormObject,
 } from '@togglecorp/toggle-form';
 
-import NonFieldError from '#components/NonFieldError';
 import {
     type GoApiResponse,
     type ListResponseItem,
@@ -35,7 +39,6 @@ type PerFormComponent = ListResponseItem<PerFormComponentResponse>;
 type PerFormArea = PerFormQuestion['component']['area'];
 
 interface Props {
-    className?: string;
     error: Error<Value> | undefined;
     onChange: (value: SetValueArg<Value>, index: number | undefined) => void;
     value: Value | undefined;
@@ -55,7 +58,6 @@ interface Props {
 
 function AreaInput(props: Props) {
     const {
-        className,
         onChange,
         value,
         index,
@@ -124,13 +126,17 @@ function AreaInput(props: Props) {
         [error],
     );
 
+    const areaErrorMessage = getErrorString(formError);
+    const componentErrorMessage = getErrorString(error?.component_responses);
+
     return (
-        <ListView
-            layout="block"
-            className={className}
-        >
-            <NonFieldError error={error} />
-            <NonFieldError error={componentInputError} />
+        <ListView layout="block">
+            {isDefined(areaErrorMessage) && (
+                <Description status="negative">{areaErrorMessage}</Description>
+            )}
+            {isDefined(componentErrorMessage) && (
+                <Description status="negative">{componentErrorMessage}</Description>
+            )}
             {components?.map((component) => (
                 <ComponentInput
                     key={component.id}

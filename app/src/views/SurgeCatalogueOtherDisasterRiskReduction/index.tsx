@@ -1,9 +1,9 @@
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -15,13 +15,13 @@ export function Component() {
         <SurgeCatalogueContainer
             heading={strings.disasterRiskHeading}
         >
-            <SurgeContentContainer
-                heading={strings.otherOverview}
+            <SurgeCatalogueSection
+                type="overview"
             >
                 <div>{strings.otherOverviewDetail}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.otherRapidResponse}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="roleProfile"
             >
                 <div>
                     {resolveToComponent(
@@ -30,8 +30,6 @@ export function Component() {
                             link: (
                                 <Link
                                     href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EbivNvjEqjxLkiJA3xeaLlUBDCyH8Oh4U8Y7gaRA3XROUQ"
-                                    external
-                                    withLinkIcon
                                 >
                                     {strings.otherLink}
                                 </Link>
@@ -39,7 +37,7 @@ export function Component() {
                         },
                     )}
                 </div>
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

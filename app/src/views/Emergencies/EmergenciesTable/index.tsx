@@ -1,29 +1,33 @@
 import { useMemo } from 'react';
-import {
-    Container,
-    DateInput,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createDateColumn,
     createNumberColumn,
     createStringColumn,
+    DateInput,
+    FilterBar,
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
+    numericIdSelector,
     sumSafe,
 } from '@ifrc-go/ui/utils';
 import {
     encodeDate,
+    isDefined,
     max,
 } from '@togglecorp/fujs';
 
-import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
+import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
 import {
+    createBudgetColumn,
     createCountryListColumn,
-    createLinkColumn,
-} from '#utils/domain/tableHelpers';
+    createDisasterTypeColumn,
+    createEventColumn,
+} from '#utils/domain/tableColumns';
 import type {
     GoApiResponse,
     GoApiUrlQuery,
@@ -31,7 +35,6 @@ import type {
 import { useRequest } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type EventResponse = GoApiResponse<'/api/v2/event/'>;
 type EventQueryParams = GoApiUrlQuery<'/api/v2/event/'>;
@@ -41,8 +44,7 @@ type EventListItem = NonNullable<EventResponse['results']>[number];
 const thirtyDaysAgo = new Date();
 thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 thirtyDaysAgo.setHours(0, 0, 0, 0);
-
-const keySelector = (item: EventListItem) => item.id;
+const defaultStartDateAfter = encodeDate(thirtyDaysAgo);
 
 function getMostRecentAffectedValue(fieldReport: EventListItem['field_reports']) {
     const latestReport = max(fieldReport, (item) => new Date(item.updated_at).getTime());
@@ -51,28 +53,33 @@ function getMostRecentAffectedValue(fieldReport: EventListItem['field_reports'])
 
 function EventItemsTable() {
     const strings = useTranslation(i18n);
-    const {
-        sortState,
-        ordering,
-        page,
-        setPage,
-        limit,
-        offset,
-        rawFilter,
-        filter,
-        setFilterField,
-        filtered,
-    } = useFilterState<{
+    const getRouteHref = useRouteHref();
+    const filterState = useFilterState<{
         startDateAfter?: string,
         startDateBefore?: string,
         dType?: number,
     }>({
         filter: {
-            startDateAfter: encodeDate(thirtyDaysAgo),
+            startDateAfter: defaultStartDateAfter,
         },
         ordering: { name: 'disaster_start_date', direction: 'dsc' },
         pageSize: 5,
     });
+    const {
+        sortState,
+        ordering,
+        limit,
+        offset,
+        rawFilter,
+        filter,
+        setFilterField,
+    } = filterState;
+
+    // NOTE: the list starts from the last 30 days, so only a change from that
+    // counts as filtered (and offers to clear the filters)
+    const filterChanged = filter.startDateAfter !== defaultStartDateAfter
+        || isDefined(filter.startDateBefore)
+        || isDefined(filter.dType);
 
     const columns = useMemo(
         () => ([
@@ -80,22 +87,17 @@ function EventItemsTable() {
                 'disaster_start_date',
                 strings.emergenciesTableDate,
                 (item) => item.disaster_start_date,
-                {
-                    sortable: true,
-                    columnClassName: styles.startDate,
-                },
+                { sortable: true },
             ),
-            createLinkColumn<EventListItem, number>(
+            createEventColumn<EventListItem, number>(
                 'name',
                 strings.emergenciesTableName,
                 (item) => item.name,
-                (item) => ({
-                    to: 'emergenciesLayout',
-                    urlParams: { emergencyId: item.id },
-                }),
+                (item) => item.id,
+                getRouteHref,
                 { sortable: true },
             ),
-            createStringColumn<EventListItem, number>(
+            createDisasterTypeColumn<EventListItem, number>(
                 'dtype',
                 strings.emergenciesTableDisasterType,
                 (item) => item.dtype?.name,
@@ -104,17 +106,17 @@ function EventItemsTable() {
                 'glide',
                 strings.emergenciesTableGlide,
                 (item) => item.glide,
-                { sortable: true },
+                {
+                    sortable: true,
+                    width: 'code',
+                },
             ),
-            createNumberColumn<EventListItem, number>(
+            createBudgetColumn<EventListItem, number>(
                 'amount_requested',
                 strings.emergenciesTableRequestedAmt,
                 (item) => sumSafe(
                     item.appeals.map((appeal) => appeal.amount_requested),
                 ),
-                {
-                    suffix: ' CHF',
-                },
             ),
             createNumberColumn<EventListItem, number>(
                 'num_affected',
@@ -124,7 +126,9 @@ function EventItemsTable() {
                 // emergencies; expose a sortable value that falls back to the
                 // latest field report figure like the one displayed here
                 (item) => item.num_affected ?? getMostRecentAffectedValue(item.field_reports),
-                { sortable: true },
+                {
+                    sortable: true,
+                },
             ),
             createCountryListColumn<EventListItem, number>(
                 'countries',
@@ -133,6 +137,7 @@ function EventItemsTable() {
             ),
         ]),
         [
+            getRouteHref,
             strings.emergenciesTableDate,
             strings.emergenciesTableName,
             strings.emergenciesTableDisasterType,
@@ -164,10 +169,9 @@ function EventItemsTable() {
     });
 
     return (
-        <Container
-            className={styles.emergenciesTable}
-            filters={(
-                <>
+        <Section
+            filterBar={(
+                <FilterBar>
                     <DateInput
                         name="startDateAfter"
                         label={strings.emergenciesTableFilterStartAfter}
@@ -187,28 +191,25 @@ function EventItemsTable() {
                         value={rawFilter.dType}
                         onChange={setFilterField}
                     />
-                </>
+                </FilterBar>
             )}
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={eventResponse?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
+            list={{
+                state: {
+                    ...filterState,
+                    filtered: filterChanged,
+                },
+                response: eventResponse,
+                pending: eventPending,
+            }}
         >
-            <SortContext.Provider value={sortState}>
-                <Table
-                    pending={eventPending}
-                    filtered={filtered}
-                    className={styles.table}
-                    columns={columns}
-                    keySelector={keySelector}
-                    data={eventResponse?.results}
-                />
-            </SortContext.Provider>
-        </Container>
+            <Table
+                columns={columns}
+                keySelector={numericIdSelector}
+                data={eventResponse?.results}
+                sorting={sortState.sorting}
+                onSortingChange={sortState.setSorting}
+            />
+        </Section>
     );
 }
 

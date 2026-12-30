@@ -1,9 +1,6 @@
-import { Button } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import {
-    _cs,
-    isNotDefined,
-} from '@togglecorp/fujs';
+import { Button } from '@ifrc-go/ui/next';
+import { isNotDefined } from '@togglecorp/fujs';
 
 import {
     EXTERNALLY_MANAGED,
@@ -11,7 +8,6 @@ import {
 } from '../common';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 interface Props {
     status: number | undefined;
@@ -39,16 +35,8 @@ function LocalUnitValidateButton(props: Props) {
 
     return (
         <Button
-            className={_cs(isValidated
-                ? styles.localUnitValidatedButton
-                : styles.localUnitValidateButton)}
             name={undefined}
             onClick={onClick}
-            spacing="sm"
-            disabled={
-                !hasValidatePermission
-                || isValidated
-            }
         >
             {strings.localUnitReviewButtonLabel}
         </Button>

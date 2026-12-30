@@ -31,7 +31,10 @@ function TextBadge(props: Props) {
         return (
             <InlineLayout
                 after={(
-                    <Description withLightText textSize="sm">
+                    <Description
+                        withLightText
+                        textSize="sm"
+                    >
                         {resolveToString(
                             strings.textBadgeWordCountLabel,
                             { wordCount, maxWords },
@@ -49,7 +52,10 @@ function TextBadge(props: Props) {
     return (
         <InlineLayout
             after={(
-                <Description withLightText textSize="sm">
+                <Description
+                    withLightText
+                    textSize="sm"
+                >
                     {`${length} / ${maxLength}`}
                 </Description>
             )}

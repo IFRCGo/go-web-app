@@ -17,14 +17,16 @@ function useBlurEffect(
                 const { current: element } = elementRef;
                 const { current: parent } = parentRef;
 
-                const targetNode = e.target as Node | null;
+                // NOTE: the path is taken when the click happens, so a target that
+                // a re-render removed (a swapped icon) still counts as inside
+                const path = e.composedPath();
 
-                const isElementOrContainedInElement = e && element
-                    ? element === e.target || element.contains(targetNode)
+                const isElementOrContainedInElement = element
+                    ? path.includes(element)
                     : false;
 
                 const isParentOrContainedInParent = parent
-                    ? parent === e.target || parent.contains(targetNode)
+                    ? path.includes(parent)
                     : false;
 
                 callback(isElementOrContainedInElement, isParentOrContainedInParent, e);

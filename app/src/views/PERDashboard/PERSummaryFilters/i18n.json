@@ -1,0 +1,12 @@
+{
+    "namespace": "perDashboard",
+    "strings": {
+        "filterPhaseLabel": "Phase",
+        "filterPhasePlaceholder": "All phases",
+        "filterAssessmentTypeLabel": "Assessment type",
+        "filterAssessmentTypePlaceholder": "All assessment types",
+        "filterYearLabel": "Year",
+        "filterYearPlaceholder": "All years",
+        "filterTwoCyclesOnly": "2+ cycles only"
+    }
+}

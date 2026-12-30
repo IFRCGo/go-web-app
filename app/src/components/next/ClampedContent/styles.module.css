@@ -1,0 +1,37 @@
+/* NOTE: registered as lengths so the script reads them in pixels */
+@property --clamp-height {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@property --clamp-tolerance {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+/* FIXME: the library has no clamped content (a box cut to a height with "See more") */
+.content {
+    /* NOTE: about the room the toggle takes, so hiding less than this saves no space */
+    --clamp-tolerance: calc(2 * var(--go-ui-font-size-md) * var(--go-ui-line-height-md));
+
+    width: 100%;
+
+    &.size-sm {
+        --clamp-height: min(9rem, 30vh);
+    }
+
+    &.size-md {
+        --clamp-height: min(20rem, 50vh);
+    }
+
+    &.size-lg {
+        --clamp-height: min(40rem, 70vh);
+    }
+
+    &.collapsed {
+        max-height: var(--clamp-height);
+        overflow: hidden;
+    }
+}

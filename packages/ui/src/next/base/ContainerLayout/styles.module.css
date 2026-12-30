@@ -1,0 +1,116 @@
+.container-layout {
+    &.with-centered-content {
+        margin: 0 auto;
+        width: 100%;
+        max-width: var(--go-ui-width-content-max);
+    }
+
+    &.with-fixed-height {
+        max-height: var(--go-ui-height-scrollable-container);
+    }
+
+    /*
+     * background-color, border-radius and box-shadow come from the
+     * spec utility classes (see #utils/style)
+     */
+    &.with-border {
+        border: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator);
+    }
+
+    &.with-header-well {
+        >.before-container {
+            border-bottom: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator);
+        }
+    }
+
+    .centered-heading {
+        text-align: center;
+    }
+
+    /* NOTE: a section's description keeps to the content width, as in the designs */
+    .section-description {
+        max-width: var(--go-ui-width-content-max);
+    }
+
+    .centered-description {
+        margin-inline: auto;
+        max-width: var(--go-ui-width-content-max);
+    }
+
+    /* NOTE: a note that opens the section (no heading above it) sits up against
+    what comes before, such as the tab row, and apart from the description it
+    introduces, which stays in place */
+    .leading-note {
+        margin-block: calc(-1 * var(--go-ui-spacing-xl)) var(--go-ui-spacing-xl);
+    }
+
+    /* NOTE: lets controls up to about two spacings taller than the heading
+    overlap the padding instead of growing the heading row */
+    .compact-actions {
+        margin-block: calc(-1 * var(--go-ui-spacing-2xs));
+    }
+
+    .content {
+        display: flex;
+        flex-direction: column;
+
+        &:empty {
+            display: none;
+        }
+
+        .overlay-content {
+            display: contents;
+        }
+
+        &.pending-overlaid {
+            isolation: isolate;
+            position: relative;
+            min-height: var(--go-ui-content-min-height);
+
+            > .filters-stack > .filtered-content {
+                position: relative;
+                min-height: var(--go-ui-content-min-height);
+            }
+
+            /* NOTE: the message sits over the stale content, which is dimmed
+            (the wrapper is display: contents, so its children take the opacity);
+            child combinators keep the messages of nested containers in place */
+            > .message,
+            > .filters-stack > .filtered-content > .message {
+                position: absolute;
+                z-index: 1;
+                inset: 0;
+            }
+
+            > .overlay-content > *,
+            > .filters-stack > .filtered-content > .overlay-content > * {
+                opacity: var(--go-ui-opacity-disabled-element);
+            }
+        }
+
+        &.with-overflow {
+            &.without-padding-overflow {
+                overflow-block: auto;
+            }
+
+            &.with-padding-overflow {
+                display: contents;
+
+                .overflow-container {
+                    flex-grow: 1;
+                    overflow-block: auto;
+                }
+            }
+        }
+    }
+
+    &.with-content-well {
+        isolation: isolate;
+
+        >.content {
+            z-index: 1;
+            border-radius: var(--go-ui-border-radius-md);
+            background-color: var(--go-ui-color-background);
+        }
+    }
+}

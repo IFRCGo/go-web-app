@@ -1,4 +1,5 @@
-import TabPage from '#components/TabPage';
+import { TabPage } from '@ifrc-go/ui/next';
+
 import OngoingEruDeployments from '#views/ActiveSurgeDeployments/OngoingEruDeployments';
 
 import EmergencyResponseUnitReadiness from './EmergencyResponseUnitReadiness';

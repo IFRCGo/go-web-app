@@ -1,10 +1,12 @@
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    Section,
+} from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -15,14 +17,12 @@ export function Component() {
     return (
         <SurgeCatalogueContainer
             heading={strings.satelliteImageryTitle}
-            goBackFallbackLink="surgeCatalogueInformationManagement"
+            backLinkTo="surgeCatalogueInformationManagement"
         >
             <div>{strings.satelliteImageryTextOne}</div>
             <div>{strings.satelliteImageryTextTwo}</div>
             <Link
                 href="https://americanredcross.github.io/images-from-above/index.html"
-                external
-                withLinkIcon
             >
                 {strings.satelliteImageryTextThree}
             </Link>
@@ -33,8 +33,6 @@ export function Component() {
                         link: (
                             <Link
                                 href="https://docs.google.com/spreadsheets/d/1IGxQVIRF0PkNXNXUcEA9_dz66-U2MCPRzN5O1hol1Mg/edit#gid=1206256283"
-                                external
-                                withLinkIcon
                             >
                                 {strings.thisSpreadsheetLink}
                             </Link>
@@ -42,7 +40,7 @@ export function Component() {
                     },
                 )}
             </div>
-            <SurgeContentContainer
+            <Section
                 heading={strings.satelliteImageryDefining}
             >
                 <div>
@@ -52,8 +50,6 @@ export function Component() {
                             link: (
                                 <Link
                                     href="https://americanredcross.github.io/images-from-above/index.html"
-                                    external
-                                    withLinkIcon
                                 >
                                     {strings.imagesFromAboveLink}
                                 </Link>
@@ -67,20 +63,18 @@ export function Component() {
                     <li>{strings.satelliteImageryDefiningListItemThree}</li>
                     <li>{strings.satelliteImageryDefiningListItemFour}</li>
                 </ol>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </Section>
+            <Section
                 heading={strings.satelliteImageryAnalysis}
             >
                 <div>{strings.satelliteImageryAnalysisTextOne}</div>
                 <div>{strings.satelliteImageryAnalysisTextTwo}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </Section>
+            <Section
                 heading={strings.satelliteImageryUNOSATTitle}
             >
                 <Link
                     href="https://www.unitar.org/maps"
-                    external
-                    withLinkIcon
                 >
                     {strings.satelliteImageryUnitarLink}
                 </Link>
@@ -97,8 +91,6 @@ export function Component() {
                                     link: (
                                         <Link
                                             href="https://www.unitar.org/maps"
-                                            external
-                                            withLinkIcon
                                         >
                                             {strings.satelliteTheirWebsiteLink}
                                         </Link>
@@ -113,8 +105,6 @@ export function Component() {
                                     link: (
                                         <Link
                                             href="https://smcs.unosat.org/home"
-                                            external
-                                            withLinkIcon
                                         >
                                             {strings.satelliteMappingCoordinationLink}
                                         </Link>
@@ -130,8 +120,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="mailto:im@ifrc.org"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.imageryImEmailLink}
                                     </Link>
@@ -154,8 +142,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://unosat.org/products/"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.satelliteUNOSATItemThreeLink}
                                     </Link>
@@ -165,14 +151,12 @@ export function Component() {
                     </li>
                     <li>{strings.satelliteUNOSATItemFour}</li>
                 </ol>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </Section>
+            <Section
                 heading={strings.satelliteImageryAnalysis}
             >
                 <Link
                     href="https://mapswipe.org"
-                    external
-                    withLinkIcon
                 >
                     {strings.satelliteMapSwipeLink}
                 </Link>
@@ -188,8 +172,6 @@ export function Component() {
                             emailLink: (
                                 <Link
                                     href="mailto:info@mapswipe.org"
-                                    external
-                                    withLinkIcon
                                 >
                                     {strings.satelliteMapSwipeDescriptionEmailLink}
                                 </Link>
@@ -197,8 +179,6 @@ export function Component() {
                             link: (
                                 <Link
                                     href="https://mapswipe.org/en/index.html"
-                                    external
-                                    withLinkIcon
                                 >
                                     {strings.satelliteMapSwipeDescriptionOnTheWebsite}
                                 </Link>
@@ -206,13 +186,13 @@ export function Component() {
                         },
                     )}
                 </div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </Section>
+            <Section
                 heading={strings.imagerySourcesTitle}
             >
                 <div>{strings.imagerySourcesDescription}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </Section>
+            <Section
                 heading={strings.imagerySourcesSubTitle}
             >
                 <div>
@@ -223,8 +203,6 @@ export function Component() {
                         {strings.imagerySourcesSubTitleItemOne}
                         <Link
                             href="https://www.maxar.com/open-data"
-                            external
-                            withLinkIcon
                         >
                             {strings.imagerySourcesSubTitleItemLink}
                         </Link>
@@ -233,8 +211,6 @@ export function Component() {
                         {strings.imagerySourcesSubTitleItemTwo}
                         <Link
                             href="https://www.planet.com/disasterdata"
-                            external
-                            withLinkIcon
                         >
                             {strings.imagerySourcesSubTitleItemTwoLink}
                         </Link>
@@ -247,8 +223,6 @@ export function Component() {
                             link: (
                                 <Link
                                     href="https://openaerialmap.org/"
-                                    external
-                                    withLinkIcon
                                 >
                                     {strings.imagerySourcesSubTitleDetailLink}
                                 </Link>
@@ -256,45 +230,40 @@ export function Component() {
                         },
                     )}
                 </div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </Section>
+            <Section
                 heading={strings.imagerySourcesIFRCPartnerships}
             >
                 <div>{strings.imagerySourcesIFRCPartnershipsDetail}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </Section>
+            <Section
                 heading={strings.imagerySourcesInternationalSpaceTitle}
             >
                 <Link
                     href="https://disasterscharter.org/web/guest/home"
-                    external
-                    withLinkIcon
                 >
                     {strings.imagerySourcesDisastersCharterHomeLink}
                 </Link>
                 <div>{strings.imagerySourcesInternationalSpaceTextOne}</div>
                 <div>{strings.imagerySourcesInternationalSpaceTextTwo}</div>
-                <TextOutput
+                <DataDisplay
+                    variant="plain"
                     label={strings.imagerySourcesInternationalSpaceTextThree}
                     value={(
                         <Link
                             href="https://disasterscharter.org/web/guest/charter-activations"
-                            external
-                            withLinkIcon
                         >
                             {strings.imagerySourcesDisastersCharterLink}
                         </Link>
                     )}
                 />
                 <div>{strings.imagerySourcesInternationalSpaceTextFour}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
+            </Section>
+            <Section
                 heading={strings.imageryAirbusFoundation}
             >
                 <Link
                     href="https://www.intelligence-airbusds.com/airbus-foundation/"
-                    external
-                    withLinkIcon
                 >
                     {strings.imageryAirbusFoundationLink}
                 </Link>
@@ -306,8 +275,6 @@ export function Component() {
                             link: (
                                 <Link
                                     href="mailto:im@ifrc.org"
-                                    external
-                                    withLinkIcon
                                 >
                                     {strings.imageryImEmailLink}
                                 </Link>
@@ -324,8 +291,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="https://www.intelligence-airbusds.com/airbus-foundation/"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.imageryAirbusFoundationListOneLink}
                                     </Link>
@@ -358,8 +323,6 @@ export function Component() {
                                 link: (
                                     <Link
                                         href="mailto:im@ifrc.org"
-                                        external
-                                        withLinkIcon
                                     >
                                         {strings.imageryImEmailLink}
                                     </Link>
@@ -376,7 +339,7 @@ export function Component() {
                     </ul>
                 </ul>
                 <div>{strings.imageryAirbusFoundationTextThree}</div>
-            </SurgeContentContainer>
+            </Section>
         </SurgeCatalogueContainer>
     );
 }

@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { TextOutput } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueDetail from '#components/next/domain/SurgeCatalogueDetail';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -54,33 +54,22 @@ export function Component() {
                 caption: strings.eruReliefImageCaptionTen,
             },
         ]),
-        [
-            strings.eruReliefImageCaptionOne,
-            strings.eruReliefImageCaptionTwo,
-            strings.eruReliefImageCaptionThree,
-            strings.eruReliefImageCaptionFour,
-            strings.eruReliefImageCaptionFive,
-            strings.eruReliefImageCaptionSix,
-            strings.eruReliefImageCaptionSeven,
-            strings.eruReliefImageCaptionEight,
-            strings.eruReliefImageCaptionNine,
-            strings.eruReliefImageCaptionTen,
-        ],
+        [strings],
     );
 
     return (
         <SurgeCatalogueContainer
             heading={strings.eruReliefTitle}
-            goBackFallbackLink="surgeCatalogueRelief"
+            backLinkTo="surgeCatalogueRelief"
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.capacityTitle}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 <div>{strings.capacityDetails}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.emergencyContentOne}</div>
                 <ul>
@@ -90,58 +79,53 @@ export function Component() {
                     <li>{strings.emergencyDetailsFour}</li>
                 </ul>
                 <div>{strings.emergencyContentTwo}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.designedForTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="designedFor"
             >
                 <div>{strings.designedForDetails}</div>
                 <ul>
                     <li>{strings.designedForOne}</li>
                     <li>{strings.designedForTwo}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.personnelTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
-                <TextOutput
-                    label={strings.personnelTotal}
-                    strongLabel
+                <SurgeCatalogueDetail
+                    type="total"
                     value={strings.personnelTotalDetail}
                 />
-                <TextOutput
-                    label={strings.personnelComposition}
-                    strongLabel
+                <SurgeCatalogueDetail
+                    type="composition"
                     value={strings.personnelCompositionDetail}
                 />
                 <div>{strings.personnelContent}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.standardComponents}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <ul>
                     <li>{strings.standardComponentsDetailsOne}</li>
                     <li>{strings.standardComponentsDetailsTwo}</li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.specificationsTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
-                <TextOutput
-                    label={strings.specificationsWeightTitle}
-                    strongLabel
+                <SurgeCatalogueDetail
+                    type="weight"
                     value={strings.specificationsWeightDetails}
                 />
-                <TextOutput
-                    label={strings.specificationsVolumeTitle}
-                    strongLabel
+                <SurgeCatalogueDetail
+                    type="volume"
                     value={strings.specificationsVolumeDetails}
                 />
-                <TextOutput
-                    label={strings.specificationsNSTitle}
-                    strongLabel
+                <SurgeCatalogueDetail
+                    type="nationalSocieties"
                     value={strings.specificationsNSDetails}
                 />
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

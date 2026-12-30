@@ -18,20 +18,8 @@
         "drefFormProjectManager": "IFRC Project Manager:",
         "drefFormProjectManagerDescription": "Added by the regional office",
         "drefFormTrackingData": "Tracking Data and Contacts",
-        "drefFormSubmissionNameLabel": "Name",
-        "drefFormSubmissionTitleLabel": "Title",
-        "drefFromSubmissionEmailLabel": "Email",
-        "drefFromSubmissionPhoneNumberLabel": "Phone Number",
-        "drefFormFocalPointNameLabel": "Name",
-        "drefFormFocalPointTitleLabel": "Title",
-        "drefFromFocalPointEmailLabel": "Email",
         "drefFormNationalSocietyIntegrityTitle": "National Societies' Integrity Focal Point",
-        "drefFormIntegrityContactNameLabel": "Name",
-        "drefFormIntegrityContactEmailLabel": "Email",
-        "drefFormIntegrityContactTitleLabel": "Title",
-        "drefFormIntegrityContactPhoneNumberLabel": "Phone Number",
         "drefFormNationalSocietyHotlineNumberTitle": "National Society Hotline",
-        "drefFormNationalSocietyHotlineNumberLabel": "Phone Number",
-        "drefFromFocalPointPhoneNumberLabel": "Phone Number"
+        "drefFormNationalSocietyHotlineNumberLabel": "Phone Number"
     }
 }

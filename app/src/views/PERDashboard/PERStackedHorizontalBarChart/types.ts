@@ -14,6 +14,7 @@ export interface Props {
     data: DataItem[];
     transitionSpeed?: number;
     maxValue?: number | null;
-    tooltipFormat?: (label: string, value: number) => string;
     tooltipEnabled?: boolean;
+    /** Fades the bars, while another option is the active filter */
+    inactive?: boolean;
 }

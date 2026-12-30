@@ -6,10 +6,11 @@
         "componentSupportedByInputPlaceholder": "National Society",
         "componentDueDateInputLabel": "Due date",
         "componentStatusInputLabel": "Status",
-        "componentSupportedByOrganizationInputLabel":"Supported by",
-        "componentOrganizationInputPlaceholder":"Organization type",
+        "componentSupportedByOrganizationInputLabel": "Supported by",
+        "componentOrganizationInputPlaceholder": "Organization type",
         "componentStatusInputPlaceholder": "Status",
         "componentHeading": "{componentNumber} ({componentLetter}). {componentTitle}",
-        "componentHeadingOther": "{componentNumber}. {componentTitle}"
+        "componentHeadingOther": "{componentNumber}. {componentTitle}",
+        "componentActionsInputLabel": "Actions"
     }
 }

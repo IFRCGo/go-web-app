@@ -1,0 +1,16 @@
+.print-description {
+    text-align: justify;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+
+    ol,
+    ul {
+        margin: 0;
+        padding-inline-start: var(--go-ui-spacing-sm);
+    }
+
+    /* NOTE: roman numerals are wider, so their lists keep the regular indent */
+    ol[type='i'] {
+        padding-inline-start: var(--go-ui-spacing-lg);
+    }
+}

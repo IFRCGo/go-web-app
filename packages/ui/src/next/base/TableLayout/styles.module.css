@@ -1,0 +1,78 @@
+.table {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    min-height: var(--go-ui-content-min-height);
+    overflow-x: auto;
+
+    .table-overflow-wrapper {
+        display: flex;
+        flex-direction: column;
+        overflow-x: auto;
+
+        .table-element {
+            /* NOTE: This will ensure that the z-index in
+             * children elements doesn't affect rest of the page */
+            position: relative;
+            z-index: 0;
+
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: inherit;
+
+            .header-row {
+                .header-element {
+                    position: sticky;
+                    top: 0;
+                    z-index: 1;
+                    background-color: var(--go-ui-color-background);
+
+                    /* NOTE: the heading text is the size of the cells' text, as in the designs */
+                    .header-component {
+                        padding: var(--go-ui-spacing-xs);
+                    }
+                }
+            }
+        }
+    }
+
+    &.pending-overlaid {
+        .table-overflow-wrapper {
+            opacity: var(--go-ui-opacity-disabled-element);
+        }
+
+        .message {
+            position: absolute;
+            z-index: 1;
+            inset: 0;
+        }
+    }
+}
+
+/* NOTE: while the table has room, a stretching column takes all the free
+ * width and the other columns keep the width of their content */
+.with-free-width {
+    --num-stretch-columns: 1;
+
+    .stretch-column {
+        width: calc(100% / var(--num-stretch-columns));
+    }
+
+    .comfortable-content {
+        width: max-content;
+        min-width: 100%;
+    }
+}
+
+/* NOTE: the caption stays available to assistive technology */
+.visually-hidden {
+    position: absolute;
+    margin: -1px;
+    border: 0;
+    padding: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

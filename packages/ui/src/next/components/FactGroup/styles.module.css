@@ -1,0 +1,10 @@
+.fact-group {
+    display: flex;
+    flex-direction: column;
+    /* NOTE: as close as the facts, so the heading reads with them */
+    gap: var(--go-ui-spacing-3xs);
+
+    .heading {
+        margin: 0;
+    }
+}

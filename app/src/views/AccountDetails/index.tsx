@@ -1,19 +1,13 @@
-import {
-    useCallback,
-    useState,
-} from 'react';
 import { PencilFillIcon } from '@ifrc-go/icons';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    Container,
-    ListView,
-    Pager,
-    TextOutput,
-} from '@ifrc-go/ui';
-import {
-    useBooleanState,
-    useTranslation,
-} from '@ifrc-go/ui/hooks';
+    DataDisplay,
+    DataDisplayList,
+    Section,
+    TabPage,
+    useDialogState,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -21,8 +15,7 @@ import {
     listToMap,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
-import TabPage from '#components/TabPage';
+import Link from '#components/next/Link';
 import useCountry from '#hooks/domain/useCountry';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useUserMe from '#hooks/domain/useUserMe';
@@ -42,15 +35,9 @@ const TOKEN_PAGE_SIZE = 12;
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const [showEditProfileModal, setShowEditProfileModal] = useState(false);
-    const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
-    const [
-        showGenerateMontandonTokenModal,
-        {
-            setTrue: setShowGenerateMontandonTokenModalTrue,
-            setFalse: setShowGenerateMontandonTokenModalFalse,
-        },
-    ] = useBooleanState(false);
+    const editProfileDialog = useDialogState();
+    const changePasswordDialog = useDialogState();
+    const generateTokenDialog = useDialogState();
 
     const meResponse = useUserMe();
     const { api_profile_org_types } = useGlobalEnums();
@@ -59,26 +46,21 @@ export function Component() {
         ({ key }) => key,
     );
 
-    // Resolve user's country name from numeric ID
     const userCountry = useCountry({ id: meResponse?.profile?.country ?? -1 });
 
-    const onEditProfileCancel = useCallback(() => {
-        setShowEditProfileModal(false);
-    }, []);
+    // FIXME: use helper from utils
+    const fullName = [meResponse?.first_name, meResponse?.last_name]
+        .filter(isTruthyString)
+        .join(' ');
 
-    const onCancelPasswordChange = useCallback(() => {
-        setShowChangePasswordModal(false);
-    }, []);
-
-    const {
-        limit,
-        offset,
-        page,
-        setPage,
-    } = useFilterState({
+    const tokenListState = useFilterState({
         filter: {},
         pageSize: TOKEN_PAGE_SIZE,
     });
+    const {
+        limit,
+        offset,
+    } = tokenListState;
 
     const {
         pending: montandonTokenPending,
@@ -95,21 +77,20 @@ export function Component() {
 
     return (
         <TabPage>
-            <Container
+            <Section
                 heading={strings.accountInformationHeading}
-                withHeaderBorder
-                headerActions={(
+                actions={(
                     <>
                         <Button
-                            name
-                            onClick={setShowChangePasswordModal}
+                            name={undefined}
+                            onClick={changePasswordDialog.open}
                         >
                             {strings.changePasswordButtonLabel}
                         </Button>
                         <Button
-                            name
+                            name={undefined}
                             before={<PencilFillIcon />}
-                            onClick={setShowEditProfileModal}
+                            onClick={editProfileDialog.open}
                             disabled={isNotDefined(meResponse)}
                         >
                             {strings.editProfileButtonLabel}
@@ -117,150 +98,114 @@ export function Component() {
                     </>
                 )}
             >
-                <ListView
+                <DataDisplayList
                     layout="grid"
-                    numPreferredGridColumns={3}
+                    layoutOptions={{ numPreferredColumns: 3 }}
                 >
-                    <TextOutput
+                    <DataDisplay
                         label={strings.usernameLabel}
                         value={meResponse?.username}
-                        strongLabel
                     />
-                    <TextOutput
+                    <DataDisplay
                         label={strings.fullNameLabel}
-                        strongLabel
-                        value={
-                            // FIXME: use helper from utils
-                            [meResponse?.first_name, meResponse?.last_name]
-                                .filter(isTruthyString).join(' ')
-                        }
+                        value={fullName}
                     />
-                    <TextOutput
+                    <DataDisplay
                         label={strings.emailLabel}
                         value={meResponse?.email}
-                        strongLabel
                     />
-                    <TextOutput
+                    <DataDisplay
                         label={strings.phoneNumberLabel}
                         value={meResponse?.profile?.phone_number}
-                        strongLabel
                     />
-                    <TextOutput
-                        strongLabel
+                    <DataDisplay
                         label={strings.countryLabel}
                         value={userCountry?.name}
                     />
-                    <TextOutput
-                        strongLabel
+                    <DataDisplay
                         label={strings.cityLabel}
                         value={meResponse?.profile?.city}
                     />
-                    <TextOutput
+                    <DataDisplay
                         label={strings.organizationLabel}
                         value={meResponse?.profile?.org}
-                        strongLabel
                     />
-                    <TextOutput
+                    <DataDisplay
                         label={strings.organizationTypeLabel}
                         value={
-                            isDefined(meResponse?.profile.org_type)
+                            isDefined(meResponse?.profile?.org_type)
                                 ? orgTypeMap?.[meResponse?.profile?.org_type]?.value
                                 : undefined
                         }
-                        strongLabel
                     />
-                    <TextOutput
+                    <DataDisplay
                         label={strings.departmentLabel}
                         value={meResponse?.profile?.department}
-                        strongLabel
                     />
-                    <TextOutput
+                    <DataDisplay
                         label={strings.positionLabel}
                         value={meResponse?.profile?.position}
-                        strongLabel
                     />
-                </ListView>
-            </Container>
-            <Container
+                </DataDisplayList>
+            </Section>
+            <Section
                 heading={strings.externalConnectionsTitle}
-                headerDescription={strings.externalConnectionsDescription}
-                withHeaderBorder
+                description={strings.externalConnectionsDescription}
             >
-                <Container
+                <Section
                     heading={strings.externalConnectionMontandonTitle}
-                    headerDescription={(
+                    description={(
                         <>
                             {strings.externalConnectionMontandonDescription}
                             &nbsp;
                             <Link
                                 to="montandonLandingPage"
+                                variant="underline"
                                 withLinkIcon
-                                withUnderline
                             >
                                 {strings.viewMoreDetailsLabel}
                             </Link>
                         </>
                     )}
-                    headingLevel={4}
-                    headerActions={(
+                    actions={(
                         <Button
                             name={undefined}
-                            onClick={setShowGenerateMontandonTokenModalTrue}
+                            onClick={generateTokenDialog.open}
                         >
                             {strings.generateNewTokenLabel}
                         </Button>
                     )}
-                    pending={montandonTokenPending}
-                    footerActions={isDefined(montandonTokenResponse)
-                        && isDefined(montandonTokenResponse.count)
-                        && (
-                            <Pager
-                                activePage={page}
-                                itemsCount={montandonTokenResponse.count}
-                                maxItemsPerPage={TOKEN_PAGE_SIZE}
-                                onActivePageChange={setPage}
-                            />
-                        )}
-                    overlayPending
-                    withPadding
-                    withDarkBackground
-                    spacing="lg"
-                    empty={isNotDefined(montandonTokenResponse)
-                        || montandonTokenResponse.results.length === 0}
+                    surface="contrast"
+                    list={{
+                        state: tokenListState,
+                        response: montandonTokenResponse,
+                        pending: montandonTokenPending,
+                    }}
+                    layout="grid"
+                    layoutOptions={{ numPreferredColumns: 3 }}
                 >
-                    <ListView
-                        layout="grid"
-                        numPreferredGridColumns={3}
-                        spacing="sm"
-                    >
-                        {/* FIXME: use list */}
-                        {montandonTokenResponse?.results?.map(
-                            (tokenResponse, i) => (
-                                <TokenDetails
-                                    // NOTE: id should be provided from the server
-                                    // eslint-disable-next-line react/no-array-index-key
-                                    key={i}
-                                    data={tokenResponse}
-                                />
-                            ),
-                        )}
-                    </ListView>
-                </Container>
-            </Container>
-            {showEditProfileModal && (
+                    {montandonTokenResponse?.results?.map((token) => (
+                        <TokenDetails
+                            key={token.id}
+                            data={token}
+                        />
+                    ))}
+                </Section>
+            </Section>
+            {editProfileDialog.isOpen && (
                 <EditAccountInfo
                     userDetails={meResponse}
-                    handleModalCloseButton={onEditProfileCancel}
+                    onClose={editProfileDialog.close}
                 />
             )}
-            {showChangePasswordModal && (
+            {changePasswordDialog.isOpen && (
                 <ChangePasswordModal
-                    handleModalCloseButton={onCancelPasswordChange}
+                    onClose={changePasswordDialog.close}
                 />
             )}
-            {showGenerateMontandonTokenModal && (
+            {generateTokenDialog.isOpen && (
                 <GenerateMontandonTokenModal
-                    onClose={setShowGenerateMontandonTokenModalFalse}
+                    onClose={generateTokenDialog.close}
                     onCreate={refetchMontandonTokenList}
                 />
             )}

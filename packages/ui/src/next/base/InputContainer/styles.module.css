@@ -1,0 +1,112 @@
+.input-container {
+    position: relative;
+
+    /* NOTE: out of view but still read as the input's name */
+    .hidden-label {
+        position: absolute;
+        margin: -1px;
+        border: 0;
+        padding: 0;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .input-section {
+        align-items: center;
+        transition: var(--go-ui-duration-transition-medium) var(--go-ui-color-gray-10) ease-in-out;
+        border-bottom: var(--go-ui-width-separator-thin) solid transparent;
+        border-radius: var(--go-ui-border-radius-md);
+    }
+
+    &.general-variant {
+        .input-section {
+            border-radius: 0;
+            border-bottom-color: var(--go-ui-color-separator);
+        }
+    }
+
+    &.disabled {
+        opacity: var(--go-ui-opacity-disabled-element);
+
+        .input-section {
+            cursor: not-allowed;
+        }
+    }
+
+    /* NOTE: read-only fields look different from editable ones; before the
+    highlights of a change, which win over it */
+    &.read-only.form-variant .input-section {
+        background-color: var(--go-ui-color-readonly-element-background);
+    }
+
+    &.read-only.general-variant .input-section {
+        border-bottom-style: dashed;
+    }
+
+    &.with-update-highlight {
+        &.form-variant,
+        &.inline-variant,
+        &.general-variant {
+            .input-section {
+                background-color: color-mix(in srgb, var(--go-ui-color-semantic-yellow) 30%, transparent);
+            }
+        }
+    }
+
+    &.with-add-highlight {
+        &.form-variant,
+        &.inline-variant,
+        &.general-variant {
+            .input-section {
+                background-color: color-mix(in srgb, var(--go-ui-color-green) 20%, transparent);
+            }
+        }
+    }
+
+    &.with-remove-highlight {
+        &.form-variant,
+        &.inline-variant,
+        &.general-variant {
+            .input-section {
+                background-color: color-mix(in srgb, var(--go-ui-color-red) 20%, transparent);
+            }
+        }
+    }
+
+    &.form-variant {
+        .input-section { /* stylelint-disable-line no-descending-specificity */
+            background-color: var(--go-ui-color-gray-20);
+        }
+
+        &.errored {
+            .input-section {
+                border-color: var(--go-ui-color-red);
+            }
+        }
+
+        &:not(.read-only):not(.disabled) {
+            .input-section {
+                &:hover,
+                &:focus-within {
+                    border-bottom-color: var(--go-ui-color-primary-red);
+                }
+            }
+        }
+
+        &:not(.disabled):not(.read-only):hover:enabled {
+            .input-section {
+                border-bottom-color: var(--go-ui-color-primary-red);
+            }
+        }
+    }
+
+    .input-error {
+        &.error-on-tooltip {
+            position: absolute;
+            min-width: 10rem;
+        }
+    }
+}

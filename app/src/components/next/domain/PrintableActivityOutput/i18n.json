@@ -1,0 +1,7 @@
+{
+    "namespace": "common",
+    "strings": {
+        "printableActivityOutputActivationOneLabel": "Activation 1",
+        "printableActivityOutputActivationTwoLabel": "Activation 2"
+    }
+}

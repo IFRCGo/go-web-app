@@ -1,0 +1,8 @@
+{
+    "namespace": "common",
+    "strings": {
+        "nonEnglishFormCreationMessageHeading": "Not Available!",
+        "nonEnglishFormCreationMessageDescription": "This form can only be created in English at the moment!",
+        "nonEnglishFormCreationMessageHelpText": "Please change the language to English to use it!"
+    }
+}

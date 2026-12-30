@@ -2,20 +2,22 @@ import {
     useCallback,
     useMemo,
 } from 'react';
-import {
-    Container,
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    FilterBar,
+    ListView,
+    Section,
+    Text,
+} from '@ifrc-go/ui/next';
 import { listToGroupList } from '@togglecorp/fujs';
 
 import { APPEAL_TYPE_DREF } from '#components/domain/ActiveOperationMap/utils';
 import CountryPointsMap, {
     type CountryPoint,
     type MapLegendOption,
-} from '#components/domain/CountryPointsMap';
-import DisasterTypeSelectInput from '#components/domain/DisasterTypeSelectInput';
+} from '#components/next/domain/CountryPointsMap';
+import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
 import useFilterState from '#hooks/useFilterState';
 import { COLOR_BLUE } from '#utils/constants';
 import { useRequest } from '#utils/restRequest';
@@ -73,21 +75,25 @@ function DrefOperationsMap() {
         (iso3: string) => {
             const appeals = appealsByIso3[iso3] ?? [];
             return (
-                <ListView layout="block" spacing="sm" withSpacingOpticalCorrection>
+                <ListView
+                    layout="block"
+                    spacing="sm"
+                >
                     {appeals.map((appeal) => (
-                        <Container
+                        <ListView
                             key={appeal.id}
-                            heading={appeal.name}
-                            headingLevel={6}
-                            spacing="xs"
+                            layout="block"
+                            spacing="2xs"
                         >
-                            <TextOutput
+                            <Text variant="strong">{appeal.name}</Text>
+                            <DataDisplay
                                 label={strings.drefMapFunding}
-                                value={appeal.amount_requested}
                                 valueType="number"
+                                value={appeal.amount_requested}
+                                variant="plain"
                                 textSize="sm"
                             />
-                        </Container>
+                        </ListView>
                     ))}
                 </ListView>
             );
@@ -96,16 +102,18 @@ function DrefOperationsMap() {
     );
 
     return (
-        <Container
+        <Section
             heading={strings.drefMapTitle}
-            withHeaderBorder
-            filters={(
-                <DisasterTypeSelectInput
-                    placeholder={strings.drefMapDisasterTypePlaceholder}
-                    name="disasterType"
-                    value={rawFilter.disasterType}
-                    onChange={setFilterField}
-                />
+            filterBar={(
+                <FilterBar>
+                    <DisasterTypeSelectInput
+                        ariaLabel={strings.drefMapDisasterTypeLabel}
+                        placeholder={strings.drefMapDisasterTypePlaceholder}
+                        name="disasterType"
+                        value={rawFilter.disasterType}
+                        onChange={setFilterField}
+                    />
+                </FilterBar>
             )}
         >
             <CountryPointsMap
@@ -114,7 +122,7 @@ function DrefOperationsMap() {
                 legendOptions={legendOptions}
                 renderPopup={renderPopup}
             />
-        </Container>
+        </Section>
     );
 }
 

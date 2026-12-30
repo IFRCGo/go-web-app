@@ -1,6 +1,5 @@
-/* FIXME: moved with the PER components from @ifrc-go/ui; replace the layout rules with Container, ListView and InlineLayout and keep only the chart styles */
+/* FIXME: the bars are drawn with Chart.js, which sizes the chart to this container */
 .container {
     position: relative;
-    width: 100%;
-    height: 200px;
+    height: var(--go-ui-height-chart-sm);
 }

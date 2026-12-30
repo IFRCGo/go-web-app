@@ -1,0 +1,17 @@
+{
+    "namespace": "common",
+    "strings": {
+        "surgeCatalogueSectionOverview": "Overview",
+        "surgeCatalogueSectionCapacity": "Capacity",
+        "surgeCatalogueSectionEmergencyServices": "Emergency Services",
+        "surgeCatalogueSectionDesignedFor": "Designed For",
+        "surgeCatalogueSectionPersonnel": "Personnel",
+        "surgeCatalogueSectionStandardComponents": "Standard Components",
+        "surgeCatalogueSectionSpecifications": "Specifications",
+        "surgeCatalogueSectionVariationOnConfiguration": "Variation on Configuration",
+        "surgeCatalogueSectionServices": "Services",
+        "surgeCatalogueSectionRapidResponsePersonnel": "Rapid Response Personnel",
+        "surgeCatalogueSectionRoleProfile": "Rapid Response Personnel Role Profile",
+        "surgeCatalogueSectionAdditionalResources": "Additional Resources"
+    }
+}

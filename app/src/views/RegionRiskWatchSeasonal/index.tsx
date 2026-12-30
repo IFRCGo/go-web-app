@@ -3,11 +3,11 @@ import {
     useOutletContext,
     useParams,
 } from 'react-router-dom';
+import { ListView } from '@ifrc-go/ui/next';
 import { type LngLatBoundsLike } from 'mapbox-gl';
 
 import HistoricalDataChart from '#components/domain/HistoricalDataChart';
 import RiskSeasonalMap from '#components/domain/RiskSeasonalMap';
-import TabPage from '#components/TabPage';
 import { getGeoJsonBounds } from '#utils/geo';
 import { type RegionOutletContext } from '#utils/outletContext';
 
@@ -23,7 +23,10 @@ export function Component() {
     );
 
     return (
-        <TabPage>
+        <ListView
+            layout="block"
+            spacing="4xl"
+        >
             <RiskSeasonalMap
                 variant="region"
                 regionId={Number(regionId)}
@@ -33,7 +36,7 @@ export function Component() {
                 variant="region"
                 regionId={Number(regionId)}
             />
-        </TabPage>
+        </ListView>
     );
 }
 

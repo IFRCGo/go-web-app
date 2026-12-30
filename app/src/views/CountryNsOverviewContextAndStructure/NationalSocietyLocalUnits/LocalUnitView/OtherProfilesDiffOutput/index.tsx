@@ -1,11 +1,10 @@
-import {
-    ListView,
-    TextOutput,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    DataDisplay,
+    Section,
+} from '@ifrc-go/ui/next';
 
-import DiffWrapper from '#components/DiffWrapper';
-
+import { isChanged } from '../../common';
 import { type PartialLocalUnits } from '../../LocalUnitsFormModal/schema';
 
 import i18n from './i18n.json';
@@ -17,51 +16,38 @@ type OtherProfile = NonNullable<
 interface Props {
     newValue: OtherProfile;
     oldValue: OtherProfile | undefined;
-    withBackground?: boolean;
 }
 
 function OtherProfilesDiffOutput(props: Props) {
     const {
         newValue,
         oldValue,
-        withBackground,
     } = props;
 
     const strings = useTranslation(i18n);
 
     return (
-        <ListView
-            withPadding={withBackground}
-            withBackground={withBackground}
-            spacing="sm"
+        <Section
+            surface="contrast"
             layout="grid"
         >
-            <DiffWrapper
-                hideOnPristine
-                value={newValue?.position}
-                previousValue={oldValue?.position}
-                diffViewEnabled
-            >
-                <TextOutput
-                    strongValue
+            {isChanged(newValue?.position, oldValue?.position) && (
+                <DataDisplay
                     value={newValue.position}
+                    valueType="text"
                     label={strings.otherProfilePositionOutputLabel}
+                    variant="strong-value"
                 />
-            </DiffWrapper>
-            <DiffWrapper
-                hideOnPristine
-                value={newValue?.number}
-                previousValue={oldValue?.number}
-                diffViewEnabled
-            >
-                <TextOutput
-                    strongValue
+            )}
+            {isChanged(newValue?.number, oldValue?.number) && (
+                <DataDisplay
+                    value={newValue.number}
                     valueType="number"
                     label={strings.otherProfileNumberOutputLabel}
-                    value={newValue.number}
+                    variant="strong-value"
                 />
-            </DiffWrapper>
-        </ListView>
+            )}
+        </Section>
     );
 }
 

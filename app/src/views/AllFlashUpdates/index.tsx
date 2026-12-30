@@ -1,53 +1,50 @@
 import { useMemo } from 'react';
-import {
-    Container,
-    NumberOutput,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    createActionColumn,
     createDateColumn,
-    createElementColumn,
-    createStringColumn,
+    NumberDisplay,
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
+    numericIdSelector,
     resolveToComponent,
 } from '@ifrc-go/ui/utils';
 
-import Page from '#components/Page';
+import Page from '#components/next/Page';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
 import {
     createCountryListColumn,
-    createLinkColumn,
-} from '#utils/domain/tableHelpers';
+    createDisasterTypeColumn,
+    createTitleLinkColumn,
+} from '#utils/domain/tableColumns';
 import type { GoApiResponse } from '#utils/restRequest';
 import { useRequest } from '#utils/restRequest';
 
-import FlashUpdatesTableAction, { type Props as FlashUpdatesTableActions } from './FlashUpdatesTableActions';
+import FlashUpdatesTableActions, { type Props as FlashUpdatesTableActionsProps } from './FlashUpdatesTableActions';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type FlashUpdateResponse = GoApiResponse<'/api/v2/flash-update/'>;
 type FlashUpdateListItem = NonNullable<FlashUpdateResponse['results']>[number];
 type TableKey = number;
 
-const keySelector = (item: FlashUpdateListItem) => item.id;
-
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
     const strings = useTranslation(i18n);
-    const {
-        sortState,
-        ordering,
-        page,
-        setPage,
-        limit,
-        offset,
-    } = useFilterState<object>({
+    const filterState = useFilterState<object>({
         filter: {},
         pageSize: 15,
     });
+    const {
+        sortState,
+        ordering,
+        limit,
+        offset,
+    } = filterState;
+    const getRouteHref = useRouteHref();
 
     const columns = useMemo(
         () => ([
@@ -55,25 +52,19 @@ export function Component() {
                 'created_at',
                 strings.allFlashUpdatesLastUpdate,
                 (item) => item.created_at,
-                {
-                    sortable: true,
-                    columnClassName: styles.createdAt,
-                },
+                { sortable: true },
             ),
-            createLinkColumn<FlashUpdateListItem, TableKey>(
+            createTitleLinkColumn<FlashUpdateListItem, TableKey>(
                 'title',
                 strings.allFlashUpdatesReport,
                 (item) => item.title,
-                (item) => ({
+                (item) => getRouteHref({
                     to: 'flashUpdateFormDetails',
                     urlParams: { flashUpdateId: item.id },
                 }),
-                {
-                    sortable: true,
-                    columnClassName: styles.title,
-                },
+                { sortable: true },
             ),
-            createStringColumn<FlashUpdateListItem, TableKey>(
+            createDisasterTypeColumn<FlashUpdateListItem, TableKey>(
                 'hazard_type',
                 strings.allFlashUpdatesDisasterType,
                 (item) => item.hazard_type_details.name,
@@ -83,24 +74,19 @@ export function Component() {
                 'country_district',
                 strings.allFlashUpdatesCountry,
                 (item) => item.country_district?.map(
-                    (country_district) => country_district.country_details,
+                    (countryDistrict) => countryDistrict.country_details,
                 ),
             ),
-            createElementColumn<
-                FlashUpdateListItem,
-                number,
-                FlashUpdatesTableActions
-            >(
+            createActionColumn<FlashUpdateListItem, TableKey, FlashUpdatesTableActionsProps>(
                 'actions',
-                '',
-                FlashUpdatesTableAction,
-                (flashUpdateId) => ({
-                    type: 'activity',
-                    flashUpdateId,
-                }),
+                {
+                    renderer: FlashUpdatesTableActions,
+                    rendererParams: (flashUpdateId) => ({ flashUpdateId }),
+                },
             ),
         ]),
         [
+            getRouteHref,
             strings.allFlashUpdatesLastUpdate,
             strings.allFlashUpdatesReport,
             strings.allFlashUpdatesDisasterType,
@@ -121,48 +107,32 @@ export function Component() {
         },
     });
 
-    const heading = useMemo(
-        () => resolveToComponent(
-            strings.allFlashUpdatesHeading,
-            {
-                numFlashUpdates: (
-                    <NumberOutput
-                        value={flashUpdateResponse?.count}
-                    />
-                ),
-            },
-        ),
-        [strings.allFlashUpdatesHeading, flashUpdateResponse],
+    const heading = resolveToComponent(
+        strings.allFlashUpdatesHeading,
+        { numFlashUpdates: <NumberDisplay value={flashUpdateResponse?.count} /> },
     );
 
     return (
         <Page
-            className={styles.allFlashUpdates}
             title={strings.allFlashUpdatesTitle}
             heading={heading}
         >
-            <Container
-                className={styles.flashUpdatesTable}
-                footerActions={(
-                    <Pager
-                        activePage={page}
-                        itemsCount={flashUpdateResponse?.count ?? 0}
-                        maxItemsPerPage={limit}
-                        onActivePageChange={setPage}
-                    />
-                )}
+            <Section
+                list={{
+                    state: filterState,
+                    response: flashUpdateResponse,
+                    pending: flashUpdatePending,
+                }}
             >
-                <SortContext.Provider value={sortState}>
-                    <Table
-                        pending={flashUpdatePending}
-                        filtered={false}
-                        className={styles.table}
-                        columns={columns}
-                        keySelector={keySelector}
-                        data={flashUpdateResponse?.results}
-                    />
-                </SortContext.Provider>
-            </Container>
+                <Table
+                    caption={strings.allFlashUpdatesTitle}
+                    columns={columns}
+                    keySelector={numericIdSelector}
+                    data={flashUpdateResponse?.results}
+                    sorting={sortState.sorting}
+                    onSortingChange={sortState.setSorting}
+                />
+            </Section>
         </Page>
     );
 }

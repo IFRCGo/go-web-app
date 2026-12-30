@@ -1,5 +1,6 @@
+/* FIXME: the next library has no chart primitives; the points are drawn on the v2 ChartContainer */
 .emergencies-over-month {
-    height: 16rem;
+    height: var(--go-ui-height-chart-md);
 
     .data-point {
         color: var(--go-ui-color-primary-red);

@@ -1,6 +1,7 @@
 {
     "namespace": "accountMyFormsEap",
     "strings": {
-        "filterStatusPlaceholder": "Select Status"
+        "filterStatusPlaceholder": "Select Status",
+        "filterStatusLabel": "Status"
     }
 }

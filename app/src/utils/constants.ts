@@ -73,9 +73,20 @@ export const COLOR_RED = '#f5333f';
 export const COLOR_GREEN = '#8BB656';
 // const COLOR_DARK_RED = '#730413';
 export const COLOR_PRIMARY_BLUE = '#011e41';
+
+// NOTE: a three-step scale for choropleths (the blue token steps 40, 70 and 90),
+// whose lightest step still stands out from the map land
+export const COLOR_CHOROPLETH_LOW = '#99a5b3';
+export const COLOR_CHOROPLETH_MEDIUM = '#4d617a';
+export const COLOR_CHOROPLETH_HIGH = '#011e41';
 export const COLOR_PRIMARY_RED = '#f5333f';
 
 export const COLOR_ACTIVE_REGION = '#7d8b9d';
+
+// NOTE: an emergency map shows its countries on the plain land, with the affected provinces darker
+export const COLOR_MAP_LAND = '#ededed';
+export const COLOR_AFFECTED_COUNTRY = '#e0e3e7';
+export const COLOR_AFFECTED_PROVINCE = '#67788d';
 
 // Import template
 
@@ -161,6 +172,11 @@ export type DisasterCategory = components<'read'>['schemas']['ApiAlertLevelEnumK
 export const DISASTER_CATEGORY_YELLOW = 0 satisfies DisasterCategory;
 export const DISASTER_CATEGORY_ORANGE = 1 satisfies DisasterCategory;
 export const DISASTER_CATEGORY_RED = 2 satisfies DisasterCategory;
+export const disasterCategoryColorMap: Record<DisasterCategory, string> = {
+    [DISASTER_CATEGORY_YELLOW]: COLOR_DREF_YELLOW,
+    [DISASTER_CATEGORY_ORANGE]: COLOR_ORANGE,
+    [DISASTER_CATEGORY_RED]: COLOR_RED,
+};
 
 export const COUNTRY_AMERICAS_REGION = 282;
 export const COUNTRY_ASIA_REGION = 283;
@@ -184,8 +200,8 @@ export const regionKeyList: Region[] = [
 
 // TODO: use these in ActiveOperationMap and AppealsOverYearsChart, which keep their own copies
 type AppealType = components<'read'>['schemas']['ApiAppealTypeEnumKey'];
-const APPEAL_TYPE_DREF = 0 satisfies AppealType;
-const APPEAL_TYPE_EMERGENCY = 1 satisfies AppealType;
+export const APPEAL_TYPE_DREF = 0 satisfies AppealType;
+export const APPEAL_TYPE_EMERGENCY = 1 satisfies AppealType;
 const APPEAL_TYPE_INTERNATIONAL = 2 satisfies AppealType;
 const APPEAL_TYPE_EAP = 3 satisfies AppealType;
 export const appealTypeKeyList: AppealType[] = [

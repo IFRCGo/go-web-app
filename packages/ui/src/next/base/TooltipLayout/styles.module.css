@@ -1,0 +1,39 @@
+.anchor {
+    display: none;
+}
+
+.tooltip {
+    display: flex;
+    position: fixed;
+    flex-direction: column;
+    z-index: 1;
+    /* NOTE: resets the popover defaults, which centre it in the viewport */
+    margin: 0;
+    border: 0;
+    border-radius: var(--go-ui-border-radius-md);
+    box-shadow: var(--go-ui-box-shadow-md);
+    background-color: var(--go-ui-color-white);
+    padding: var(--go-ui-spacing-xs) var(--go-ui-spacing-sm);
+    width: max-content;
+    max-width: min(20rem, calc(100vw - 1rem));
+    max-height: min(36rem, 70vh);
+    overflow: auto;
+    inset: 0 auto auto 0;
+    animation: fade-in var(--go-ui-duration-transition-fast) ease-in both;
+    animation-delay: var(--go-ui-duration-transition-fast);
+    white-space: pre-wrap;
+    color: var(--go-ui-color-text);
+    font-size: var(--go-ui-font-size-sm);
+    gap: var(--go-ui-spacing-2xs);
+    pointer-events: none;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}

@@ -4,6 +4,7 @@ import json from "@eslint/json";
 import tseslint  from 'typescript-eslint';
 import process from 'process';
 import { Linter } from 'eslint';
+import compatPlugin from 'eslint-plugin-compat';
 
 const dirname = process.cwd();
 
@@ -82,6 +83,7 @@ const appConfigs = compat.config({
 
         'react/jsx-indent': ['error', 4],
         'react/jsx-indent-props': ['error', 4],
+        'react/jsx-max-props-per-line': ['error', { maximum: 1, when: 'always' }],
         'react/jsx-filename-extension': ['error', { extensions: ['.js', '.jsx', '.ts', '.tsx'] }],
 
         'import/extensions': ['off', 'never'],
@@ -133,6 +135,12 @@ const otherConfig = {
     ...js.configs.recommended,
 };
 
+// NOTE: browser APIs are checked against the root browserslist (Baseline widely available)
+const compatConfig: Linter.Config = {
+    ...compatPlugin.configs['flat/recommended'],
+    files: ['src/**/*.tsx', 'src/**/*.ts'],
+};
+
 const jsonConfig: Linter.Config = {
     files: ['**/*.json'],
     language: 'json/json',
@@ -152,6 +160,7 @@ const config = tseslint.config(
     ...appConfigs,
     otherConfig,
     jsonConfig,
+    compatConfig,
 );
 
 export default config;

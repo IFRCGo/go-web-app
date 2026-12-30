@@ -34,5 +34,4 @@ export interface Props {
     };
     areaData: PERAreaData[];
     componentData: PERComponentData[];
-    className?: string;
 }

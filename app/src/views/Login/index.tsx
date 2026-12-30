@@ -2,26 +2,27 @@ import {
     useContext,
     useMemo,
 } from 'react';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     Button,
-    Container,
     ListView,
     PasswordInput,
     TextInput,
-} from '@ifrc-go/ui';
-import { useTranslation } from '@ifrc-go/ui/hooks';
+} from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 import {
     createSubmitHandler,
     getErrorObject,
+    getErrorString,
     type ObjectSchema,
     requiredStringCondition,
     useForm,
 } from '@togglecorp/toggle-form';
 
-import Link from '#components/Link';
-import NonFieldError from '#components/NonFieldError';
-import Page from '#components/Page';
+import AccountFormContainer from '#components/next/domain/AccountFormContainer';
+import FormErrorAlert from '#components/next/FormErrorAlert';
+import Link from '#components/next/Link';
+import Page from '#components/next/Page';
 import UserContext from '#contexts/user';
 import useAlert from '#hooks/useAlert';
 import { getUserName } from '#utils/domain/user';
@@ -134,7 +135,7 @@ export function Component() {
             signUpLink: (
                 <Link
                     to="register"
-                    withUnderline
+                    variant="underline"
                 >
                     {strings.loginSignUp}
                 </Link>
@@ -147,82 +148,62 @@ export function Component() {
             title={strings.loginTitle}
             heading={strings.loginHeader}
             description={strings.loginSubHeader}
+            disabled={loginPending}
         >
             <form onSubmit={handleFormSubmit}>
-                <Container
-                    pending={loginPending}
-                    spacing="lg"
-                    withCenteredContent
-                    withPadding
-                >
+                <AccountFormContainer pending={loginPending}>
+                    <FormErrorAlert error={formError} />
                     <ListView
                         layout="block"
-                        spacing="xl"
+                        spacing="lg"
                     >
-                        <NonFieldError
-                            error={formError}
-                            withFallbackError
+                        <TextInput
+                            name="username"
+                            label={strings.loginEmailUsername}
+                            value={formValue.username}
+                            onChange={setFieldValue}
+                            error={getErrorString(fieldError?.username)}
+                            required
+                            autoFocus
                         />
-                        <ListView
-                            layout="block"
-                            spacing="lg"
-                        >
-                            <TextInput
-                                name="username"
-                                label={strings.loginEmailUsername}
-                                value={formValue.username}
-                                onChange={setFieldValue}
-                                error={fieldError?.username}
-                                withAsterisk
-                                disabled={loginPending}
-                                autoFocus
-                            />
-                            <PasswordInput
-                                name="password"
-                                label={strings.loginPassword}
-                                value={formValue.password}
-                                onChange={setFieldValue}
-                                error={fieldError?.password}
-                                withAsterisk
-                                disabled={loginPending}
-                            />
-                        </ListView>
-                        <ListView
-                            layout="block"
-                            withSpacingOpticalCorrection
-                        >
-                            <Link
-                                to="recoverAccount"
-                                title={strings.loginRecoverTitle}
-                                withUnderline
-                            >
-                                {strings.loginForgotUserPass}
-                            </Link>
-                            <Link
-                                to="resendValidationEmail"
-                                title={strings.loginResendValidationTitle}
-                                withUnderline
-                            >
-                                {strings.loginResendValidation}
-                            </Link>
-                        </ListView>
-                        <ListView
-                            layout="block"
-                            withCenteredContents
-                        >
-                            <Button
-                                name={undefined}
-                                type="submit"
-                                disabled={loginPending}
-                            >
-                                {strings.loginButton}
-                            </Button>
-                            <div>
-                                {signupInfo}
-                            </div>
-                        </ListView>
+                        <PasswordInput
+                            name="password"
+                            label={strings.loginPassword}
+                            value={formValue.password}
+                            onChange={setFieldValue}
+                            error={getErrorString(fieldError?.password)}
+                            required
+                        />
                     </ListView>
-                </Container>
+                    <ListView layout="block">
+                        <Link
+                            to="recoverAccount"
+                            variant="underline"
+                        >
+                            {strings.loginForgotUserPass}
+                        </Link>
+                        <Link
+                            to="resendValidationEmail"
+                            variant="underline"
+                        >
+                            {strings.loginResendValidation}
+                        </Link>
+                    </ListView>
+                    <ListView
+                        layout="block"
+                        layoutOptions={{ align: 'center' }}
+                    >
+                        <Button
+                            name={undefined}
+                            type="submit"
+                        >
+                            {strings.loginButton}
+                        </Button>
+                        <div>
+                            {signupInfo}
+                        </div>
+                    </ListView>
+                </AccountFormContainer>
             </form>
         </Page>
     );

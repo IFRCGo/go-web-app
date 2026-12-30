@@ -1,20 +1,19 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    Container,
+    Button,
     ListView,
     NavigationTabList,
-} from '@ifrc-go/ui';
-import {
-    useBooleanState,
-    useTranslation,
-} from '@ifrc-go/ui/hooks';
+    Section,
+    useDialogState,
+} from '@ifrc-go/ui/next';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 import { isFalsyString } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
-import NavigationTab from '#components/NavigationTab';
-import Page from '#components/Page';
+import Link from '#components/next/Link';
+import NavigationTab from '#components/next/NavigationTab';
+import Page from '#components/next/Page';
 import useAuth from '#hooks/domain/useAuth';
 
 import ConditionsModal from './ConditionsModal';
@@ -39,10 +38,7 @@ export function Component() {
 
     const { hash: locationHash } = useLocation();
 
-    const [showHereConditionModal, {
-        setTrue: setShowHereModalTrue,
-        setFalse: setShowHereModalFalse,
-    }] = useBooleanState(false);
+    const conditionsDialog = useDialogState();
 
     useEffect(() => {
         if (isFalsyString(locationHash)) {
@@ -62,11 +58,11 @@ export function Component() {
         <Page heading={strings.termsAndConditionTitle}>
             <ListView
                 layout="grid"
-                withSidebar
-                sidebarPosition="start"
+                layoutOptions={{ sidebar: { position: 'start' } }}
             >
                 <NavigationTabList
-                    styleVariant="vertical"
+                    ariaLabel={strings.termsAndConditionsNavigationLabel}
+                    variant="vertical"
                 >
                     <NavigationTab
                         to="termsAndConditions"
@@ -126,19 +122,14 @@ export function Component() {
                         <div>{strings.termsAndConditionsDescription2}</div>
                         <div>{strings.termsAndConditionsDescription3}</div>
                     </ListView>
-                    <Container
-                        heading={strings.dataProvenanceHeading}
-                        withHeaderBorder
-                        id={sectionUrlHash.dataProvenance}
-                    >
-                        {strings.dataProvenanceDescription}
-                    </Container>
-                    <Container
-                        heading={strings.userRegistrationHeading}
-                        withHeaderBorder
-                        id={sectionUrlHash.userRegistration}
-                    >
-                        <ListView layout="block">
+                    {/* NOTE: Section takes no id, so a wrapper is the hash target */}
+                    <div id={sectionUrlHash.dataProvenance}>
+                        <Section heading={strings.dataProvenanceHeading}>
+                            {strings.dataProvenanceDescription}
+                        </Section>
+                    </div>
+                    <div id={sectionUrlHash.userRegistration}>
+                        <Section heading={strings.userRegistrationHeading}>
                             <div>{strings.userRegistrationDescription}</div>
                             {!isAuthenticated && (
                                 <div>
@@ -148,7 +139,7 @@ export function Component() {
                                             registerLink: (
                                                 <Link
                                                     to="register"
-                                                    withUnderline
+                                                    variant="underline"
                                                 >
                                                     {strings.userRegistrationDescriptionLink}
                                                 </Link>
@@ -177,8 +168,7 @@ export function Component() {
                                                         termsLink: (
                                                             <Link
                                                                 href="https://monty-api.ifrc.org/__docs__/"
-                                                                withUnderline
-                                                                external
+                                                                variant="underline"
                                                             >
                                                                 https://monty-api.ifrc.org/__docs__/
                                                             </Link>
@@ -193,14 +183,10 @@ export function Component() {
                                 <li>{strings.userRegistrationDescriptionList4}</li>
                             </ul>
                             <div>{strings.userRegistrationDescription5}</div>
-                        </ListView>
-                    </Container>
-                    <Container
-                        heading={strings.unAuthorisedUsesHeading}
-                        withHeaderBorder
-                        id={sectionUrlHash.unauthorizedUses}
-                    >
-                        <ListView layout="block">
+                        </Section>
+                    </div>
+                    <div id={sectionUrlHash.unauthorizedUses}>
+                        <Section heading={strings.unAuthorisedUsesHeading}>
                             <p>{strings.unAuthorisedUsesDescription}</p>
                             <ul>
                                 <li>{strings.unAuthorisedUsesDescriptionList1}</li>
@@ -216,32 +202,28 @@ export function Component() {
                             </ul>
                             <p>{strings.unAuthorisedUsesDescription2}</p>
                             <p>{strings.unAuthorisedUsesDescription3}</p>
-                        </ListView>
-                    </Container>
-                    <Container
-                        heading={strings.complianceDateOwnerHeading}
-                        withHeaderBorder
-                        id={sectionUrlHash.complianceOfUserOwner}
-                    >
-                        <ListView layout="block">
+                        </Section>
+                    </div>
+                    <div id={sectionUrlHash.complianceOfUserOwner}>
+                        <Section heading={strings.complianceDateOwnerHeading}>
                             <p>{strings.complianceDateOwnerDescription1}</p>
                             <div>
                                 {resolveToComponent(
                                     strings.complianceDateOwnerDescription2,
                                     {
                                         termsLink: (
-                                            <Link
-                                                to="termsAndConditions"
-                                                withUnderline
-                                                onClick={setShowHereModalTrue}
+                                            <Button
+                                                name={undefined}
+                                                variant="tertiary"
+                                                onClick={conditionsDialog.open}
                                             >
                                                 {strings.complianceDateOwnerDescription2Link}
-                                            </Link>
+                                            </Button>
                                         ),
                                     },
                                 )}
-                                {showHereConditionModal && (
-                                    <ConditionsModal onClose={setShowHereModalFalse} />
+                                {conditionsDialog.isOpen && (
+                                    <ConditionsModal onClose={conditionsDialog.close} />
                                 )}
                             </div>
                             <div>
@@ -251,8 +233,7 @@ export function Component() {
                                         termsLink: (
                                             <Link
                                                 href="mailto:IM@ifrc.org"
-                                                withUnderline
-                                                external
+                                                variant="underline"
                                             >
                                                 IM@ifrc.org
                                             </Link>
@@ -262,14 +243,10 @@ export function Component() {
                             </div>
                             <p>{strings.complianceDateOwnerDescription4}</p>
                             <p>{strings.complianceDateOwnerDescription5}</p>
-                        </ListView>
-                    </Container>
-                    <Container
-                        heading={strings.liabilityOfIFRCHeading}
-                        withHeaderBorder
-                        id={sectionUrlHash.liabilityOfIfrc}
-                    >
-                        <ListView layout="block">
+                        </Section>
+                    </div>
+                    <div id={sectionUrlHash.liabilityOfIfrc}>
+                        <Section heading={strings.liabilityOfIFRCHeading}>
                             <p>{strings.liabilityOfIFRCDescription}</p>
                             <ul>
                                 <li>{strings.liabilityOfIFRCDescriptionList1}</li>
@@ -280,11 +257,9 @@ export function Component() {
                                         {
                                             termsLink: (
                                                 <Link
-                                                    external
                                                     href="https://www.go-fair.org/fair-principles/"
                                                 >
                                                     {strings.liabilityOfIFRCDescription3Link}
-
                                                 </Link>
                                             ),
                                         },
@@ -297,14 +272,10 @@ export function Component() {
                             <p>{strings.liabilityOfIFRCDescription3}</p>
                             <p>{strings.liabilityOfIFRCDescription4}</p>
                             <p>{strings.liabilityOfIFRCDescription5}</p>
-                        </ListView>
-                    </Container>
-                    <Container
-                        heading={strings.protectionUsersPersonalDataHeading}
-                        withHeaderBorder
-                        id={sectionUrlHash.protectionPersonalData}
-                    >
-                        <ListView layout="block">
+                        </Section>
+                    </div>
+                    <div id={sectionUrlHash.protectionPersonalData}>
+                        <Section heading={strings.protectionUsersPersonalDataHeading}>
                             <p>{strings.protectionUsersPersonalDataDescription}</p>
                             <ul>
                                 <li>{strings.protectionUsersPersonalDataDescriptionList1}</li>
@@ -319,9 +290,7 @@ export function Component() {
                                         termsLink: (
                                             <Link
                                                 href="mailto:IM@ifrc.org"
-                                                external
-                                                withUnderline
-
+                                                variant="underline"
                                             >
                                                 IM@ifrc.org
                                             </Link>
@@ -335,11 +304,9 @@ export function Component() {
                                     {
                                         termsLink: (
                                             <Link
-                                                external
                                                 href="https://www.ifrc.org/document/IFRC-Data-Protection-Policy"
                                             >
                                                 {strings.protectionUsersPersonalDataLink3}
-
                                             </Link>
                                         ),
                                     },
@@ -353,9 +320,7 @@ export function Component() {
                                         termsLink: (
                                             <Link
                                                 href="mailto:IM@ifrc.org"
-                                                external
-                                                withUnderline
-
+                                                variant="underline"
                                             >
                                                 IM@ifrc.org
                                             </Link>
@@ -363,21 +328,15 @@ export function Component() {
                                     },
                                 )}
                             </div>
-                        </ListView>
-                    </Container>
-                    <Container
-                        heading={strings.privilegesAndImmunitiesHeading}
-                        withHeaderBorder
-                        id={sectionUrlHash.privilegesAndImmunities}
-                    >
-                        {strings.privilegesAndImmunitiesDescription}
-                    </Container>
-                    <Container
-                        heading={strings.finalProvisionsHeading}
-                        withHeaderBorder
-                        id={sectionUrlHash.finalProvisions}
-                    >
-                        <ListView layout="block">
+                        </Section>
+                    </div>
+                    <div id={sectionUrlHash.privilegesAndImmunities}>
+                        <Section heading={strings.privilegesAndImmunitiesHeading}>
+                            {strings.privilegesAndImmunitiesDescription}
+                        </Section>
+                    </div>
+                    <div id={sectionUrlHash.finalProvisions}>
+                        <Section heading={strings.finalProvisionsHeading}>
                             <p>{strings.finalProvisionsDescription1}</p>
                             <p>{strings.finalProvisionsDescription2}</p>
                             <div>
@@ -386,9 +345,8 @@ export function Component() {
                                     {
                                         termsLink: (
                                             <Link
-                                                external
                                                 href="mailto:IM@ifrc.org"
-                                                withUnderline
+                                                variant="underline"
                                             >
                                                 IM@ifrc.org
                                             </Link>
@@ -397,8 +355,8 @@ export function Component() {
                                 )}
                             </div>
                             <p>{strings.finalProvisionsDescription4}</p>
-                        </ListView>
-                    </Container>
+                        </Section>
+                    </div>
                 </ListView>
             </ListView>
         </Page>

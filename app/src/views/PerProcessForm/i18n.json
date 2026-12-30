@@ -8,6 +8,7 @@
         "perFormTabAssessmentLabel": "2. Assessment",
         "perFormTabPrioritizationLabel": "3. Prioritization",
         "perFormTabWorkPlanLabel": "4. Work-Plan",
-        "perProcessBackButtonLabel": "Back"
+        "perProcessBackButtonLabel": "Back",
+        "perFormStepsLabel": "PER process steps"
     }
 }

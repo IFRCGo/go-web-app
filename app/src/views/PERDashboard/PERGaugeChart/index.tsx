@@ -1,168 +1,102 @@
 import {
     useEffect,
     useRef,
-    useState,
 } from 'react';
-import { RawButton } from '@ifrc-go/ui';
+import { useSizeTracking } from '@ifrc-go/ui/hooks';
 import {
-    _cs,
-    isNotDefined,
-} from '@togglecorp/fujs';
+    ListView,
+    Text,
+} from '@ifrc-go/ui/next';
 import * as d3 from 'd3';
+
+import ToggleButton from '#components/next/ToggleButton';
 
 import { PER_CONSIDERATION_GAUGE_COLOR } from '../assessmentPalette';
 
 import styles from './styles.module.css';
 
-interface Props {
-    /**
-     * Percentage value to display in the gauge (0-100)
-     * @default 33
-     */
-    percentage?: number;
+const GAUGE_INNER_RADIUS_RATIO = 0.74;
+const ICON_SIZE = 30;
 
-    /**
-     * Number of National Societies represented by the percentage
-     */
+interface Props<NAME> {
+    /** Passed to onClick */
+    name: NAME;
+    /** Percentage value to display in the gauge (0-100) */
+    percentage: number;
+    /** Number of National Societies represented by the percentage */
     count?: number;
-
-    /**
-     * URL of the icon to display in the center
-     */
+    /** URL of the icon to display in the center */
     icon?: string;
-
-    /**
-     * Label text to display below the gauge
-     * @default 'EPI-ready'
-     */
-    label?: string;
-
-    /**
-     * Color of the gauge fill
-     * @default PER_CONSIDERATION_GAUGE_COLOR
-     */
+    /** Label text to display below the gauge */
+    label: string;
+    /** Color of the gauge fill */
     gaugeColor?: string;
-
-    /**
-     * Background color of the gauge
-     * @default '#F2F2F2'
-     */
+    /** Background color of the gauge */
     backgroundColor?: string;
-
-    /**
-     * Duration of the transition animation in milliseconds
-     * @default 750
-     */
+    /** Duration of the transition animation in milliseconds */
     transitionSpeed?: number;
-
-    /**
-     * Callback function when the gauge is clicked
-     */
-    onClick?: () => void;
-
-    /**
-     * Whether the gauge is the selected filter
-     * @default false
-     */
-    active?: boolean;
-
-    /**
-     * Title text to display above the gauge
-     * @default 'Chart title'
-     */
-    title?: string;
-
-    /**
-     * Supporting text to display below the title
-     */
+    onClick: (name: NAME) => void;
+    /** Whether the gauge is the selected filter */
+    active: boolean;
+    /** Title text to display above the gauge */
+    title: string;
+    /** Supporting text to display below the title */
     subtitle?: string;
-
-    /**
-     * Additional CSS class names
-     */
-    className?: string;
 }
 
-function PERGaugeChart({
-    percentage = 33,
+function PERGaugeChart<const NAME>({
+    name,
+    percentage,
     count,
     icon,
-    label = 'EPI-ready',
+    label,
     gaugeColor = PER_CONSIDERATION_GAUGE_COLOR,
     backgroundColor = '#F2F2F2',
     transitionSpeed = 1000,
-    onClick = () => undefined,
-    active = false,
-    title = 'Chart title',
+    onClick,
+    active,
+    title,
     subtitle,
-    className,
-}: Props) {
+}: Props<NAME>) {
     const svgRef = useRef<SVGSVGElement | null>(null);
-    const containerRef = useRef<HTMLButtonElement | null>(null);
-    const [containerWidth, setContainerWidth] = useState<number>(200);
+    const containerRef = useRef<HTMLDivElement | null>(null);
     const prevPercentage = useRef(percentage);
-
-    useEffect(() => {
-        const container = containerRef.current;
-        if (!container) return;
-
-        const resizeObserver = new ResizeObserver((entries) => {
-            const width = entries[0]?.contentRect.width;
-            if (isNotDefined(width)) {
-                return;
-            }
-            // Subtract padding from the width
-            const padding = 32; // --go-ui-spacing-md (16px) * 2
-            setContainerWidth(Math.max(width - padding, 0));
-        });
-
-        resizeObserver.observe(container);
-
-        // eslint-disable-next-line consistent-return
-        return () => {
-            resizeObserver.disconnect();
-        };
-    }, []);
+    const { width: containerWidth } = useSizeTracking(containerRef);
 
     const radius = containerWidth / 2;
     const height = containerWidth / 2;
 
     useEffect(() => {
-        if (!svgRef.current) {
+        if (!svgRef.current || radius <= 0) {
             return;
         }
 
         const svg = d3.select(svgRef.current);
         svg.selectAll('*').remove();
 
-        // Create a group for the gauge
         const g = svg
             .append('g')
             .attr('transform', `translate(${radius}, ${radius})`);
 
-        // Define the background arc
         const backgroundArc = d3
             .arc<unknown>()
-            .innerRadius(radius * 0.74)
+            .innerRadius(radius * GAUGE_INNER_RADIUS_RATIO)
             .outerRadius(radius)
             .startAngle(-Math.PI / 2)
             .endAngle(Math.PI / 2);
 
-        // Append the background arc
         g.append('path')
             .attr('d', backgroundArc(null)!)
             .attr('fill', backgroundColor)
             .attr('class', 'gauge-background');
 
-        // Define the gauge arc
         const gaugeArc = d3
             .arc<number>()
-            .innerRadius(radius * 0.74)
+            .innerRadius(radius * GAUGE_INNER_RADIUS_RATIO)
             .outerRadius(radius)
             .startAngle(-Math.PI / 2)
             .endAngle((d) => -Math.PI / 2 + d * Math.PI);
 
-        // Append the gauge arc
         g.append('path')
             .datum(prevPercentage.current / 100)
             .attr('d', (d) => gaugeArc(d)!)
@@ -172,24 +106,24 @@ function PERGaugeChart({
         if (icon) {
             g.append('image')
                 .attr('href', icon)
-                .attr('x', -15)
+                .attr('x', -ICON_SIZE / 2)
                 .attr('y', -radius / 2)
-                .attr('width', 30)
-                .attr('height', 30)
+                .attr('width', ICON_SIZE)
+                .attr('height', ICON_SIZE)
                 .attr('preserveAspectRatio', 'xMidYMid meet')
                 .attr('class', 'icon-image');
         }
-    }, [radius, backgroundColor, gaugeColor, icon, containerWidth]);
+    }, [radius, backgroundColor, gaugeColor, icon]);
 
     useEffect(() => {
-        if (!svgRef.current) {
+        if (!svgRef.current || radius <= 0) {
             return;
         }
 
         const svg = d3.select(svgRef.current);
         const gaugeArc = d3
             .arc<number>()
-            .innerRadius(radius * 0.74)
+            .innerRadius(radius * GAUGE_INNER_RADIUS_RATIO)
             .outerRadius(radius)
             .startAngle(-Math.PI / 2)
             .endAngle((d) => -Math.PI / 2 + d * Math.PI);
@@ -215,51 +149,68 @@ function PERGaugeChart({
     }, [percentage, radius, transitionSpeed]);
 
     return (
-        <RawButton
-            name={undefined}
-            elementRef={containerRef}
-            className={_cs(styles.container, className)}
-            onClick={onClick ? () => onClick() : undefined}
-            aria-pressed={active}
+        <ToggleButton
+            name={name}
+            onClick={onClick}
+            pressed={active}
         >
-            {title && (
-                <div className={styles.title}>
-                    {title}
+            <ListView
+                layout="block"
+                spacing="2xs"
+            >
+                <ListView
+                    layout="block"
+                    spacing="none"
+                    layoutOptions={{ align: 'center' }}
+                >
+                    <Text variant="strong">
+                        {title}
+                    </Text>
+                    {subtitle && (
+                        <Text variant="light">
+                            {subtitle}
+                        </Text>
+                    )}
+                </ListView>
+                <div
+                    ref={containerRef}
+                    className={styles.gauge}
+                >
+                    <svg
+                        ref={svgRef}
+                        width={containerWidth}
+                        height={height}
+                        viewBox={`0 0 ${containerWidth} ${height}`}
+                        preserveAspectRatio="xMidYMid meet"
+                        // NOTE: the percentage is also shown as text over the gauge
+                        aria-hidden
+                    />
+                    <span className={styles.percentage}>
+                        <Text
+                            variant="strong"
+                            textSize="lg"
+                        >
+                            {percentage}
+                            %
+                        </Text>
+                    </span>
                 </div>
-            )}
-            {subtitle && (
-                <div className={styles.subtitle}>
-                    {subtitle}
-                </div>
-            )}
-            <div className={styles.svgContainer}>
-                <svg
-                    ref={svgRef}
-                    width={containerWidth}
-                    height={height}
-                    viewBox={`0 0 ${containerWidth} ${height}`}
-                    preserveAspectRatio="xMidYMid meet"
-                    // NOTE: the percentage is also shown as text below the gauge
-                    aria-hidden
-                />
-            </div>
-            {label && (
-                <div className={styles.label}>
-                    {label}
-                </div>
-            )}
-            <div className={styles.percentage}>
-                {percentage}
-                %
-            </div>
-            {count !== undefined && (
-                <div className={styles.count}>
-                    {count}
-                    {' '}
-                    NS
-                </div>
-            )}
-        </RawButton>
+                <ListView
+                    layout="block"
+                    spacing="none"
+                    layoutOptions={{ align: 'center' }}
+                >
+                    <Text>{label}</Text>
+                    {count !== undefined && (
+                        <Text variant="light">
+                            {count}
+                            {' '}
+                            NS
+                        </Text>
+                    )}
+                </ListView>
+            </ListView>
+        </ToggleButton>
     );
 }
 

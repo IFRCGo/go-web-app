@@ -1,5 +1,6 @@
+/* FIXME: the next library has no chart primitives; this chart is drawn on the v2 ChartContainer */
 .rating-by-area-chart {
-    height: 20rem;
+    height: var(--go-ui-height-chart-lg);
 
     .text {
         font-size: var(--go-ui-font-size-sm);

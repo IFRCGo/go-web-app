@@ -6,19 +6,21 @@ import {
     ChartAxes,
     ChartContainer,
     ChartPoint,
-    Container,
     DateOutput,
-    SelectInput,
     TextOutput,
     Tooltip,
 } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    FilterBar,
+    Section,
+    SelectInput,
+} from '@ifrc-go/ui/next';
+import {
     getPercentage,
     stringLabelSelector,
 } from '@ifrc-go/ui/utils';
 import {
-    _cs,
     encodeDate,
     isDefined,
     isNotDefined,
@@ -44,14 +46,12 @@ function eventMetricKeySelector({ key }: { key: EventMetricKey }) {
 }
 
 interface Props {
-    className?: string;
     countryId: string | undefined;
     disasterType?: number | null;
 }
 
 function CountryPastEventsChart(props: Props) {
     const {
-        className,
         countryId,
         disasterType,
     } = props;
@@ -154,34 +154,36 @@ function CountryPastEventsChart(props: Props) {
         : undefined;
 
     return (
-        <Container
+        <Section
             heading={strings.pastEventsChartEvents}
-            className={_cs(styles.countryPastEventsChart, className)}
-            withHeaderBorder
             pending={historicalDisastersPending}
             errored={isDefined(historicalDisastersError)}
-            errorMessage={historicalDisastersError?.value?.messageForNotification}
-            filters={(
-                <>
+            messages={{
+                errored: historicalDisastersError?.value?.messageForNotification,
+            }}
+            filterBar={(
+                <FilterBar>
                     <SelectInput
                         name="eventMetric"
+                        label={strings.pastEventsMetricLabel}
                         options={eventMetricOptions}
                         value={selectedEventMetricKey}
                         onChange={setSelectedEventMetricKey}
                         keySelector={eventMetricKeySelector}
                         labelSelector={stringLabelSelector}
-                        nonClearable
+                        withoutClearButton
                     />
                     <SelectInput
                         name="timePeriod"
+                        label={strings.pastEventsTimePeriodLabel}
                         options={timePeriodOptions}
                         value={selectedTimePeriodKey}
                         onChange={setSelectedTimePeriodKey}
                         keySelector={timePeriodKeySelector}
                         labelSelector={stringLabelSelector}
-                        nonClearable
+                        withoutClearButton
                     />
-                </>
+                </FilterBar>
             )}
         >
             <ChartContainer chartData={chartData}>
@@ -232,7 +234,7 @@ function CountryPastEventsChart(props: Props) {
                     ),
                 )}
             </ChartContainer>
-        </Container>
+        </Section>
     );
 }
 

@@ -1,0 +1,29 @@
+.filter-bar {
+    /* NOTE: inputs are wider than the cap and so share one width, while
+    switches and buttons keep theirs; aligning on the last line of text puts
+    a labelled input's box, a switch and a button on one line */
+    .inputs {
+        align-items: last baseline;
+
+        > * {
+            max-width: var(--go-ui-width-filter-input);
+        }
+    }
+
+    /* NOTE: the actions move under the search once it would get narrower
+    than its width, and it shrinks only when alone on its row */
+    .search {
+        flex: 1 1 var(--go-ui-width-filter-search);
+        min-width: 0;
+        max-width: var(--go-ui-width-filter-search);
+
+        /* NOTE: the field has its own clear button, in the library's look */
+        input::-webkit-search-cancel-button {
+            appearance: none;
+        }
+    }
+
+    .second-row-actions {
+        margin-inline-start: auto;
+    }
+}

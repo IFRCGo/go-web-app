@@ -1,47 +1,32 @@
-import { useCallback } from 'react';
-import {
-    Container,
-    ListView,
-    Pager,
-    RawList,
-} from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
-import { numericIdSelector } from '@ifrc-go/ui/utils';
 import {
-    isDefined,
-    isNotDefined,
-} from '@togglecorp/fujs';
+    Section,
+    TabPage,
+} from '@ifrc-go/ui/next';
+import { isDefined } from '@togglecorp/fujs';
 
-import OperationListItem, { type Props as OperationListItemProps } from '#components/domain/OperationListItem';
-import TabPage from '#components/TabPage';
+import OperationListItem from '#components/next/domain/OperationListItem';
 import { environment } from '#config';
 import useFilterState from '#hooks/useFilterState';
-import {
-    type GoApiResponse,
-    useRequest,
-} from '#utils/restRequest';
+import { useRequest } from '#utils/restRequest';
 
 import EmailPreferences from './EmailPreferences';
 import SubscriptionPreferences from './SubscriptionPreferences';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
-
-type OperationsResponse = GoApiResponse<'/api/v2/event/'>;
 
 // eslint-disable-next-line import/prefer-default-export
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const {
-        page,
-        setPage,
-        limit,
-        offset,
-    } = useFilterState<object>({
+    const subscribedEventsListState = useFilterState<object>({
         filter: {},
         pageSize: 5,
     });
+    const {
+        limit,
+        offset,
+    } = subscribedEventsListState;
 
     const {
         error: subscribedEventsResponseError,
@@ -58,52 +43,28 @@ export function Component() {
         preserveResponse: true,
     });
 
-    const rendererParams = useCallback(
-        (
-            _: number,
-            operation: NonNullable<OperationsResponse['results']>[number],
-        ): OperationListItemProps => ({
-            eventItem: operation,
-            updateSubscribedEvents: updateSubscribedEventsResponse,
-        }),
-        [updateSubscribedEventsResponse],
-    );
-
-    const eventList = subscribedEventsResponse?.results;
-
     return (
         <TabPage>
             {environment !== 'production' && (
                 <EmailPreferences />
             )}
-            <Container
-                className={styles.operationsFollowing}
+            <Section
                 heading={strings.operationFollowingHeading}
-                withHeaderBorder
-                footerActions={(
-                    <Pager
-                        activePage={page}
-                        itemsCount={subscribedEventsResponse?.count ?? 0}
-                        maxItemsPerPage={limit}
-                        onActivePageChange={setPage}
-                    />
-                )}
-                pending={subscribedEventsResponsePending}
-                errored={isDefined(subscribedEventsResponseError)}
-                empty={isNotDefined(eventList) || eventList?.length === 0}
+                list={{
+                    state: subscribedEventsListState,
+                    response: subscribedEventsResponse,
+                    pending: subscribedEventsResponsePending,
+                    errored: isDefined(subscribedEventsResponseError),
+                }}
             >
-                <ListView
-                    layout="block"
-                    spacing="xl"
-                >
-                    <RawList
-                        data={eventList}
-                        keySelector={numericIdSelector}
-                        renderer={OperationListItem}
-                        rendererParams={rendererParams}
+                {subscribedEventsResponse?.results?.map((operation) => (
+                    <OperationListItem
+                        key={operation.id}
+                        eventItem={operation}
+                        onUnfollow={updateSubscribedEventsResponse}
                     />
-                </ListView>
-            </Container>
+                ))}
+            </Section>
             <SubscriptionPreferences />
         </TabPage>
     );

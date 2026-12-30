@@ -10,6 +10,10 @@ import {
 } from 'react-router-dom';
 import { DownloadTwoLineIcon } from '@ifrc-go/icons';
 import {
+    useBooleanState,
+    useTranslation,
+} from '@ifrc-go/ui/hooks';
+import {
     Button,
     ListView,
     Message,
@@ -17,11 +21,8 @@ import {
     TabList,
     TabPanel,
     Tabs,
-} from '@ifrc-go/ui';
-import {
-    useBooleanState,
-    useTranslation,
-} from '@ifrc-go/ui/hooks';
+    TopBanner,
+} from '@ifrc-go/ui/next';
 import { injectClientId } from '@ifrc-go/ui/utils';
 import {
     isDefined,
@@ -35,15 +36,14 @@ import {
     useForm,
 } from '@togglecorp/toggle-form';
 
-import { type DistrictItem } from '#components/domain/DistrictSearchMultiSelectInput';
 import DrefExportModal from '#components/domain/DrefExportModal';
-import { type EventItem as EventSearchItem } from '#components/domain/EventSearchSelectInput';
-import FormFailedToLoadMessage from '#components/domain/FormFailedToLoadMessage';
-import LanguageMismatchMessage from '#components/domain/LanguageMismatchMessage';
-import Link from '#components/Link';
-import NonFieldError from '#components/NonFieldError';
-import Page from '#components/Page';
-import ViewOnlyModeBanner from '#components/ViewOnlyModeBanner';
+import { type DistrictItem } from '#components/next/domain/DistrictSearchSelectInput';
+import { type EventItem as EventSearchItem } from '#components/next/domain/EventSearchSelectInput';
+import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
+import LanguageMismatchMessage from '#components/next/domain/LanguageMismatchMessage';
+import FormErrorAlert from '#components/next/FormErrorAlert';
+import Link from '#components/next/Link';
+import Page from '#components/next/Page';
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
@@ -626,26 +626,20 @@ export function Component() {
                 return;
             }
 
+            const body = {
+                ...result.value,
+                modified_at: modifiedAt ?? lastModifiedAtRef.current,
+                glide_codes: sanitizeGlideCodes(result.value.glide_codes),
+                cover_image_file: isNotDefined(result.value.cover_image_file?.id)
+                    ? null : result.value.cover_image_file,
+                event_map_file: isNotDefined(result.value.event_map_file?.id)
+                    ? null : result.value.event_map_file,
+            };
+
             if (isDefined(drefId)) {
-                updateDref({
-                    ...result.value,
-                    modified_at: modifiedAt ?? lastModifiedAtRef.current,
-                    glide_codes: sanitizeGlideCodes(result.value.glide_codes),
-                    cover_image_file: isNotDefined(result.value.cover_image_file?.id)
-                        ? null : result.value.cover_image_file,
-                    event_map_file: isNotDefined(result.value.event_map_file?.id)
-                        ? null : result.value.event_map_file,
-                } as DrefRequestBody);
+                updateDref(body as DrefRequestBody);
             } else {
-                createDref({
-                    ...result.value,
-                    modified_at: modifiedAt ?? lastModifiedAtRef.current,
-                    glide_codes: sanitizeGlideCodes(result.value.glide_codes),
-                    cover_image_file: isNotDefined(result.value.cover_image_file?.id)
-                        ? null : result.value.cover_image_file,
-                    event_map_file: isNotDefined(result.value.event_map_file?.id)
-                        ? null : result.value.cover_image_file,
-                } as DrefRequestPostBody);
+                createDref(body as DrefRequestPostBody);
             }
         },
         [validate, setError, updateDref, createDref, drefId],
@@ -672,9 +666,8 @@ export function Component() {
 
     // NOTE: this also covers the case where DREF is finalized
     // and the user's language is not english
-    const languageMismatch = isNotDefined(drefId)
-        ? false
-        : currentLanguage !== drefResponse?.translation_module_original_language;
+    const languageMismatch = isDefined(drefResponse)
+        && currentLanguage !== drefResponse.translation_module_original_language;
 
     const isEditable = useMemo(() => {
         // New DREF
@@ -756,7 +749,7 @@ export function Component() {
             value={activeTab}
             // NOTE: not using handleTabChange here
             onChange={setActiveTab}
-            styleVariant="step"
+            variant="step"
         >
             <Page
                 title={strings.formPageTitle}
@@ -764,13 +757,19 @@ export function Component() {
                 description={(
                     <Link
                         href="https://forms.office.com/e/wFQsu0V7Zb"
-                        styleVariant="action"
+                        variant="underline"
                         external
-                        withLinkIcon
-                        withUnderline
                     >
                         {strings.drefFeedbackForm}
                     </Link>
+                )}
+                variant="form"
+                disabled={disabled}
+                readOnly={readOnly}
+                banner={!fetchingDref && readOnly && (
+                    <TopBanner status="warning">
+                        {strings.formReadOnlyBannerMessage}
+                    </TopBanner>
                 )}
                 actions={(
                     <>
@@ -797,11 +796,8 @@ export function Component() {
                         </Button>
                     </>
                 )}
-                info={!shouldHideForm && (
-                    <TabList
-                        styleVariant="step"
-                        elementRef={tabListRef}
-                    >
+                headerTabs={!shouldHideForm && (
+                    <TabList elementRef={tabListRef}>
                         {tabs.map((tab, i) => (
                             <Tab
                                 key={tab.key}
@@ -814,36 +810,29 @@ export function Component() {
                         ))}
                     </TabList>
                 )}
-                withBackgroundColorInMainSection
-                beforeHeaderContent={!fetchingDref && readOnly && (
-                    <ViewOnlyModeBanner />
-                )}
             >
                 {fetchingDref && (
                     <Message
+                        heading={strings.formLoadingMessage}
                         pending
-                        title={strings.formLoadingMessage}
                     />
                 )}
                 {!fetchingDref && languageMismatch && (
                     <LanguageMismatchMessage
-                        title={strings.formEditNotAvailableInSelectedLanguageMessage}
+                        heading={strings.formEditNotAvailableInSelectedLanguageMessage}
                         originalLanguage={drefResponse?.translation_module_original_language}
                         selectedLanguage={currentLanguage}
                     />
                 )}
                 {isDefined(drefResponseError) && (
                     <FormFailedToLoadMessage
-                        title={strings.formLoadErrorTitle}
+                        heading={strings.formLoadErrorTitle}
                         description={drefResponseError.value.messageForNotification}
                     />
                 )}
                 {!shouldHideForm && (
                     <>
-                        <NonFieldError
-                            error={formError}
-                            withFallbackError
-                        />
+                        <FormErrorAlert error={formError} />
                         <TabPanel name="overview">
                             <Overview
                                 value={value}
@@ -903,7 +892,7 @@ export function Component() {
                                 disabled={disabled}
                             />
                         </TabPanel>
-                        <ListView withCenteredContents>
+                        <ListView layoutOptions={{ align: 'center' }}>
                             <Button
                                 name={prevStep ?? activeTab}
                                 onClick={handleTabChange}
@@ -913,6 +902,9 @@ export function Component() {
                             </Button>
                             {isDefined(nextStep) ? (
                                 <Button
+                                    // NOTE: its own element, so the focus does not pass to the
+                                    // submit button that replaces it
+                                    key="continue"
                                     name={nextStep ?? activeTab}
                                     onClick={handleTabChange}
                                 >
@@ -920,6 +912,7 @@ export function Component() {
                                 </Button>
                             ) : (
                                 <Button
+                                    key="submit"
                                     name={undefined}
                                     onClick={handleFormSubmit}
                                     disabled={disabled || readOnly}

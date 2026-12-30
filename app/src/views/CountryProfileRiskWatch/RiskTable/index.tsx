@@ -2,24 +2,26 @@ import {
     useCallback,
     useMemo,
 } from 'react';
-import { Table } from '@ifrc-go/ui';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     createNumberColumn,
     createStringColumn,
-    DEFAULT_INVALID_TEXT,
+    ListView,
+    Table,
+    Text,
+} from '@ifrc-go/ui/next';
+import {
     minSafe,
     resolveToComponent,
 } from '@ifrc-go/ui/utils';
 import {
-    _cs,
     isDefined,
     isNotDefined,
     listToMap,
     unique,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
 import {
     CATEGORY_RISK_HIGH,
     CATEGORY_RISK_LOW,
@@ -38,13 +40,11 @@ import {
 import { type RiskApiResponse } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type CountryRiskResponse = RiskApiResponse<'/api/v1/country-seasonal/'>;
 type RiskData = CountryRiskResponse[number];
 
 interface Props {
-    className?: string;
     riskData: RiskData | undefined;
     selectedMonths: Record<number, boolean> | undefined;
     dataPending: boolean;
@@ -53,7 +53,6 @@ interface Props {
 function RiskTable(props: Props) {
     const {
         riskData,
-        className,
         selectedMonths,
         dataPending,
     } = props;
@@ -99,7 +98,7 @@ function RiskTable(props: Props) {
     const riskScoreToLabel = useCallback(
         (score: number | undefined | null, hazardType: HazardTypeOption['hazard_type']) => {
             if (isNotDefined(score) || score < 0) {
-                return DEFAULT_INVALID_TEXT;
+                return undefined;
             }
 
             const riskCategory = riskScoreToCategory(score, hazardType);
@@ -166,6 +165,7 @@ function RiskTable(props: Props) {
                 'hazard_type',
                 strings.riskTableHazardTypeTitle,
                 (item) => item.hazard_type_display,
+                { stretch: true },
             ),
             createStringColumn<HazardTypeOption, string>(
                 'riskScore',
@@ -179,17 +179,16 @@ function RiskTable(props: Props) {
                     option.hazard_type,
                 ),
                 {
-                    headerInfoTitle: strings.riskTableInformTitle,
                     // FIXME: add description for wildfire
-                    headerInfoDescription: (
-                        <div className={styles.informDescription}>
-                            <div>
+                    info: (
+                        <ListView layout="block">
+                            <Text>
                                 {strings.riskTableInformDescriptionP1}
-                            </div>
-                            <div>
+                            </Text>
+                            <Text>
                                 {strings.riskTableInformDescriptionP2}
-                            </div>
-                            <div>
+                            </Text>
+                            <Text>
                                 {resolveToComponent(
                                     strings.riskTableInformDescriptionP3,
                                     {
@@ -203,8 +202,8 @@ function RiskTable(props: Props) {
                                         ),
                                     },
                                 )}
-                            </div>
-                        </div>
+                            </Text>
+                        </ListView>
                     ),
                 },
             ),
@@ -217,9 +216,9 @@ function RiskTable(props: Props) {
                     option.hazard_type === 'FI' ? 'max' : 'sum',
                 ),
                 {
-                    headerInfoTitle: strings.riskTablePeopleExposedTitle,
-                    headerInfoDescription: strings.riskTablePeopleExposedDescription,
-                    maximumFractionDigits: 0,
+                    info: strings.riskTablePeopleExposedDescription,
+                    formatOptions: { maximumFractionDigits: 0 },
+                    width: 'sm',
                 },
             ),
             createNumberColumn<HazardTypeOption, string>(
@@ -248,9 +247,9 @@ function RiskTable(props: Props) {
                     return minSafe([exposure, displacement]);
                 },
                 {
-                    headerInfoTitle: strings.riskTableDisplacementTitle,
-                    headerInfoDescription: strings.riskTableDisplacementDescription,
-                    maximumFractionDigits: 0,
+                    info: strings.riskTableDisplacementDescription,
+                    formatOptions: { maximumFractionDigits: 0 },
+                    width: 'sm',
                 },
             ),
         ]),
@@ -275,9 +274,7 @@ function RiskTable(props: Props) {
 
     return (
         <Table
-            filtered={false}
             pending={dataPending}
-            className={_cs(styles.riskTable, className)}
             data={hazardTypeList}
             columns={riskTableColumns}
             keySelector={hazardKeySelector}

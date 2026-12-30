@@ -4,8 +4,13 @@ import {
     EditCircleLineIcon,
     LockLineIcon,
 } from '@ifrc-go/icons';
-import { Tooltip } from '@ifrc-go/ui';
-import { _cs } from '@togglecorp/fujs';
+import { useTranslation } from '@ifrc-go/ui/hooks';
+import {
+    ListView,
+    Text,
+    type TextProps,
+    Tooltip,
+} from '@ifrc-go/ui/next';
 
 import {
     EXTERNALLY_MANAGED,
@@ -15,10 +20,25 @@ import {
     type ValidationStatusKey,
 } from '../common';
 
-import styles from './styles.module.css';
+import i18n from './i18n.json';
+
+function getTextLook(value: ValidationStatusKey | undefined): Pick<TextProps, 'status' | 'variant'> {
+    if (value === VALIDATED) {
+        return { status: 'positive' };
+    }
+    if (value === UNVALIDATED) {
+        return { status: 'negative' };
+    }
+    if (value === PENDING_VALIDATION) {
+        return { status: 'information' };
+    }
+    if (value === EXTERNALLY_MANAGED) {
+        return { variant: 'light' };
+    }
+    return {};
+}
 
 export interface LocalUnitStatusProps {
-    className?: string;
     value: ValidationStatusKey | undefined;
     valueDisplay: string | undefined;
     compact?: boolean;
@@ -27,51 +47,43 @@ export interface LocalUnitStatusProps {
 function LocalUnitStatus(props: LocalUnitStatusProps) {
     const {
         value,
-        className,
         valueDisplay,
         compact,
     } = props;
 
+    const strings = useTranslation(i18n);
+
+    const textLook = getTextLook(value);
+
     return (
-        <div
-            className={_cs(
-                styles.localUnitStatus,
-                value === VALIDATED && styles.validated,
-                value === UNVALIDATED && styles.unvalidated,
-                value === PENDING_VALIDATION && styles.pendingValidation,
-                value === EXTERNALLY_MANAGED && styles.externallyManaged,
-                className,
-            )}
+        <ListView
+            spacing="xs"
+            layoutOptions={{ alignItems: 'center' }}
         >
-            {value === VALIDATED && (
-                <CheckboxCircleLineIcon
-                    className={styles.icon}
-                />
+            <Text
+                status={textLook.status}
+                variant={textLook.variant}
+            >
+                {value === VALIDATED && <CheckboxCircleLineIcon />}
+                {value === PENDING_VALIDATION && <EditCircleLineIcon />}
+                {value === UNVALIDATED && <CloseCircleLineIcon />}
+                {value === EXTERNALLY_MANAGED && <LockLineIcon />}
+            </Text>
+            {!compact && (
+                <Text
+                    status={textLook.status}
+                    variant={textLook.variant}
+                >
+                    {valueDisplay}
+                </Text>
             )}
-            {value === PENDING_VALIDATION && (
-                <EditCircleLineIcon
-                    className={styles.icon}
-                />
-            )}
-            {value === UNVALIDATED && (
-                <CloseCircleLineIcon
-                    className={styles.icon}
-                />
-            )}
-            {value === EXTERNALLY_MANAGED && (
-                <LockLineIcon
-                    className={styles.icon}
-                />
-            )}
-            {!compact && valueDisplay}
             {compact && valueDisplay && (
                 <Tooltip
-                    // FIXME: use translations
-                    title="Status"
+                    heading={strings.localUnitStatusTooltipHeading}
                     description={valueDisplay}
                 />
             )}
-        </div>
+        </ListView>
     );
 }
 

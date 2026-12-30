@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import { resolveToComponent } from '@ifrc-go/ui/utils';
 
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
-import SurgeContentContainer from '#components/domain/SurgeContentContainer';
-import Link from '#components/Link';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
+import Link from '#components/next/Link';
 
 import i18n from './i18n.json';
 
@@ -27,13 +27,13 @@ export function Component() {
             heading={strings.uavHeading}
             imageList={imageList}
         >
-            <SurgeContentContainer
-                heading={strings.capacity}
+            <SurgeCatalogueSection
+                type="capacity"
             >
                 {strings.capacityDetails}
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.emergencyServices}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="emergencyServices"
             >
                 <div>{strings.emergencyServicesDetails}</div>
                 <ul>
@@ -55,14 +55,14 @@ export function Component() {
                     </li>
                 </ul>
                 <div>{strings.mustAllow}</div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.otherUAVPersonnel}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="personnel"
             >
                 {strings.otherUAVPersonnelDetails}
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.otherUAVStandardComponents}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="standardComponents"
             >
                 <ul>
                     <li>
@@ -72,9 +72,9 @@ export function Component() {
                         {strings.otherUAVStandardComponentsListItemTwo}
                     </li>
                 </ul>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.otherUAVSpecifications}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="specifications"
             >
                 <div>
                     <strong>{strings.otherUAVCostHeader}</strong>
@@ -93,9 +93,9 @@ export function Component() {
                         </li>
                     </ul>
                 </div>
-            </SurgeContentContainer>
-            <SurgeContentContainer
-                heading={strings.rapidResponse}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="roleProfile"
             >
                 {resolveToComponent(
                     strings.rapidResponseDetail,
@@ -103,15 +103,13 @@ export function Component() {
                         link: (
                             <Link
                                 href="https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EVJrxE_3BpxOliHeThEBk_oB3nAcku47-5BxA-sXV2s8YQ"
-                                external
-                                withLinkIcon
                             >
                                 {strings.otherLink}
                             </Link>
                         ),
                     },
                 )}
-            </SurgeContentContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }

@@ -7,7 +7,7 @@ import { isDefined } from '@togglecorp/fujs';
 
 import DomainContext, { type PrimarySectors } from '#contexts/domain';
 
-export type PrimarySector = NonNullable<PrimarySectors>[number];
+type PrimarySector = NonNullable<PrimarySectors>[number];
 
 type ListProps = {
     id?: never;

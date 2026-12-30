@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import {
-    Container,
+    Section,
     Table,
-} from '@ifrc-go/ui';
-import { type Column } from '@ifrc-go/ui';
+    type TableColumn,
+} from '@ifrc-go/ui/next';
 import {
     isDefined,
     isNotDefined,
@@ -26,8 +26,6 @@ interface Props {
     maxItems?: number;
     heading: React.ReactNode;
     actions: React.ReactNode;
-    pending: boolean;
-    filtered: boolean;
 }
 
 function ResultTable(props: Props) {
@@ -37,8 +35,6 @@ function ResultTable(props: Props) {
         maxItems,
         heading,
         actions,
-        pending,
-        filtered,
     } = props;
 
     const columnMap = useColumns(searchResponse);
@@ -49,8 +45,7 @@ function ResultTable(props: Props) {
         data: unknown,
         keySelector: unknown,
     }): map is {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        columns: Column<RESULT, number, any, any>[],
+        columns: TableColumn<RESULT, number>[],
         data: RESULT[],
         keySelector: (datum: RESULT) => number,
     } {
@@ -78,19 +73,16 @@ function ResultTable(props: Props) {
     }
 
     return (
-        <Container
+        <Section
             heading={heading}
-            headerActions={actions}
-            withHeaderBorder
+            actions={actions}
         >
             <Table
                 data={limitedData}
                 columns={mappings.columns}
                 keySelector={mappings.keySelector}
-                pending={pending}
-                filtered={filtered}
             />
-        </Container>
+        </Section>
     );
 }
 

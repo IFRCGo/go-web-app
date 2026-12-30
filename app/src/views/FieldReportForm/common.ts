@@ -20,7 +20,7 @@ import {
     undefinedValue,
 } from '@togglecorp/toggle-form';
 
-import { type DistrictItem } from '#components/domain/DistrictSearchMultiSelectInput';
+import { type DistrictItem } from '#components/next/domain/DistrictSearchSelectInput';
 import {
     type ContactType,
     DISASTER_TYPE_EPIDEMIC,

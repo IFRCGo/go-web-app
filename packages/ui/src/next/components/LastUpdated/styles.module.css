@@ -1,0 +1,8 @@
+.last-updated {
+    display: inline-flex;
+    gap: var(--go-ui-spacing-2xs);
+
+    .label::after {
+        content: ':';
+    }
+}

@@ -1,6 +1,6 @@
 {
     "namespace": "riskImminentEvents",
     "strings": {
-        "gdacsEventStartedOn": "Started On"
+        "gdacsEventAlertLevel": "{alertLevel} alert"
     }
 }

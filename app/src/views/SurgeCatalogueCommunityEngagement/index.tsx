@@ -1,8 +1,9 @@
+import { useMemo } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 
-import CatalogueInfoCard, { type LinkData } from '#components/CatalogueInfoCard';
-import SurgeCardContainer from '#components/domain/SurgeCardContainer';
-import SurgeCatalogueContainer from '#components/domain/SurgeCatalogueContainer';
+import CatalogueInfoCard, { type CatalogueLink } from '#components/next/CatalogueInfoCard';
+import SurgeCatalogueContainer from '#components/next/domain/SurgeCatalogueContainer';
+import SurgeCatalogueSection from '#components/next/domain/SurgeCatalogueSection';
 
 import i18n from './i18n.json';
 
@@ -10,96 +11,102 @@ import i18n from './i18n.json';
 export function Component() {
     const strings = useTranslation(i18n);
 
-    const roleProfiles: LinkData[] = [
-        {
-            title: strings.communityEngagementCoordinator,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EZVuH1YHpyhBmk4FqGvLjGwBzn3NrfPHQSbFJ6saNUUdeA',
-            external: true,
-            withLinkIcon: true,
-        },
-        {
-            title: strings.communityEngagementOfficer,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ES9FRfhJCYhBglzjsHm84pYBKlo6qMx-kyQILQntuTt5aw',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const roleProfiles = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.communityEngagementCoordinator,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/EZVuH1YHpyhBmk4FqGvLjGwBzn3NrfPHQSbFJ6saNUUdeA',
+            },
+            {
+                label: strings.communityEngagementOfficer,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/ES9FRfhJCYhBglzjsHm84pYBKlo6qMx-kyQILQntuTt5aw',
+            },
+        ]),
+        [strings],
+    );
 
-    const frameworkData: LinkData[] = [
-        {
-            title: strings.technicalFrameworkCEA,
-            href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Edrjy2fp-NpKslCklWup1BkBI_JykrE0ouEDwoysoekCyg',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const frameworkData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.technicalFrameworkCEA,
+                href: 'https://ifrcorg.sharepoint.com/:b:/s/IFRCSharing/Edrjy2fp-NpKslCklWup1BkBI_JykrE0ouEDwoysoekCyg',
+            },
+        ]),
+        [strings],
+    );
 
-    const ceaData: LinkData[] = [
-        {
-            title: strings.ifrcCEA,
-            href: 'https://www.ifrc.org/CEA',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const ceaData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.ifrcCEA,
+                href: 'https://www.ifrc.org/CEA',
+            },
+        ]),
+        [strings],
+    );
 
-    const ceaHubData: LinkData[] = [
-        {
-            title: strings.ceaHubData,
-            href: 'https://www.communityengagementhub.org/',
-            external: true,
-            withLinkIcon: true,
-        },
-    ];
+    const ceaHubData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.ceaHubData,
+                href: 'https://www.communityengagementhub.org/',
+            },
+        ]),
+        [strings],
+    );
 
-    const ceaServicesData: LinkData[] = [
-        {
-            title: strings.ceaLearnMore,
-            to: 'surgeCatalogueCommunityEngagementRapidResponse',
-            withLinkIcon: true,
-        },
-    ];
+    const ceaServicesData = useMemo<CatalogueLink[]>(
+        () => ([
+            {
+                label: strings.ceaLearnMore,
+                to: 'surgeCatalogueCommunityEngagementRapidResponse',
+            },
+        ]),
+        [strings],
+    );
 
     return (
         <SurgeCatalogueContainer
             heading={strings.communityEngagementTitle}
         >
-            <SurgeCardContainer
-                heading={strings.communityEngagementRapidResponsePersonnelTitle}
+            <SurgeCatalogueSection
+                type="rapidResponsePersonnel"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.communityEngagementRoleProfiles}
-                    data={roleProfiles}
+                    type="roleProfiles"
+                    links={roleProfiles}
                 />
                 <CatalogueInfoCard
-                    title={strings.technicalCompetencyFramework}
-                    data={frameworkData}
-                    description={strings.technicalCompetencyFrameworkDetails}
+                    type="technicalCompetencyFramework"
+                    links={frameworkData}
                 />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.communityEngagementServicesTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="services"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.rapidResponseTitle}
-                    data={ceaServicesData}
+                    type="rapidResponse"
+                    links={ceaServicesData}
                     description={strings.rapidResponseDetails}
                 />
-            </SurgeCardContainer>
-            <SurgeCardContainer
-                heading={strings.communityEngagementAdditionalResourcesTitle}
+            </SurgeCatalogueSection>
+            <SurgeCatalogueSection
+                type="additionalResources"
+                withCardGrid
             >
                 <CatalogueInfoCard
-                    title={strings.ceaTitle}
-                    data={ceaData}
+                    heading={strings.ceaTitle}
+                    links={ceaData}
                     description={strings.ceaDetails}
                 />
                 <CatalogueInfoCard
-                    title={strings.communityEngagementHubTitle}
-                    data={ceaHubData}
+                    heading={strings.communityEngagementHubTitle}
+                    links={ceaHubData}
                     description={strings.communityEngagementHubDetails}
                 />
-            </SurgeCardContainer>
+            </SurgeCatalogueSection>
         </SurgeCatalogueContainer>
     );
 }
