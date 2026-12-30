@@ -29,6 +29,7 @@ import {
 
 import CountrySelectInput from '#components/next/domain/CountrySelectInput';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import DomainContext from '#contexts/domain';
 import UserContext from '#contexts/user';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -132,6 +133,7 @@ function EditAccountInfo(props: Props) {
 
     const strings = useTranslation(i18n);
     const alert = useAlert();
+    const showValidationErrorAlert = useValidationErrorAlert();
     const { userAuth } = useContext(UserContext);
     const { invalidate } = useContext(DomainContext);
     const { api_profile_org_types: organizationTypeOptions } = useGlobalEnums();
@@ -202,6 +204,7 @@ function EditAccountInfo(props: Props) {
         (formValues: PartialFormFields) => {
             updateAccountInfo(formValues as AccountRequestBody);
         },
+        showValidationErrorAlert,
     );
 
     const fieldError = getErrorObject(formError);

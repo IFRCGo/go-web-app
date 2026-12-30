@@ -1,12 +1,6 @@
-import { useTranslation } from '@ifrc-go/ui/hooks';
 import { Alert } from '@ifrc-go/ui/next';
 import { isNotDefined } from '@togglecorp/fujs';
-import {
-    analyzeErrors,
-    getErrorString,
-} from '@togglecorp/toggle-form';
-
-import i18n from './i18n.json';
+import { getErrorString } from '@togglecorp/toggle-form';
 
 interface Props {
     /** The form's whole error, as useForm returns it */
@@ -14,15 +8,13 @@ interface Props {
 }
 
 /**
- * The form's own error from the server, or a prompt to fix the fields when
- * only they have errors
+ * The form's own error from the server, which belongs to no field. Errors in
+ * the fields are shown beside them, with a pop-up from useValidationErrorAlert.
  */
 function FormErrorAlert(props: Props) {
     const { error } = props;
-    const strings = useTranslation(i18n);
 
-    const message = getErrorString(error)
-        ?? (analyzeErrors(error) ? strings.formErrorAlertFallbackMessage : undefined);
+    const message = getErrorString(error);
 
     if (isNotDefined(message)) {
         return null;

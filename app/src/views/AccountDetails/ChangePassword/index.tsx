@@ -26,6 +26,7 @@ import {
 import RecoverAccountForm from '#components/next/domain/RecoverAccountForm';
 import useRecoverAccountForm from '#components/next/domain/RecoverAccountForm/useRecoverAccountForm';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import useAlert from '#hooks/useAlert';
 import {
     type GoApiBody,
@@ -65,6 +66,7 @@ function ChangePasswordModal(props: Props) {
 
     const strings = useTranslation(i18n);
     const alert = useAlert();
+    const showValidationErrorAlert = useValidationErrorAlert();
     const [changeMethod, setChangeMethod] = useState<ChangeMethod>(CHANGE_METHOD_OLD_PASSWORD);
 
     const changeMethodOptions = useMemo<ChangeMethodOption[]>(
@@ -182,6 +184,7 @@ function ChangePasswordModal(props: Props) {
         (formValues: PartialFormValue) => {
             updatePassword(formValues as PasswordChangeRequestBody);
         },
+        showValidationErrorAlert,
     );
 
     const fieldError = getErrorObject(formError);

@@ -16,6 +16,7 @@ import {
 
 import AccountFormContainer from '#components/next/domain/AccountFormContainer';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import Page from '#components/next/Page';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
@@ -47,6 +48,7 @@ const formSchema: FormSchema = {
 export function Component() {
     const strings = useTranslation(i18n);
     const alert = useAlert();
+    const showValidationErrorAlert = useValidationErrorAlert();
     const { navigate } = useRouting();
 
     const {
@@ -95,8 +97,9 @@ export function Component() {
             validate,
             setError,
             requestPasswordRecovery,
+            showValidationErrorAlert,
         ),
-        [validate, setError, requestPasswordRecovery],
+        [validate, setError, requestPasswordRecovery, showValidationErrorAlert],
     );
 
     const fieldError = getErrorObject(formError);

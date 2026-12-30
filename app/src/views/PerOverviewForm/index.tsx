@@ -41,6 +41,7 @@ import {
 import GoMultiFileInput from '#components/next/domain/GoMultiFileInput';
 import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import useUserMe from '#hooks/domain/useUserMe';
 import useAlertContext from '#hooks/useAlert';
@@ -76,6 +77,7 @@ function perAssessmentMethodsKeySelector(option: PerOverviewAssessmentMethods) {
 export function Component() {
     const strings = useTranslation(i18n);
     const alert = useAlertContext();
+    const showValidationErrorAlert = useValidationErrorAlert();
     const { navigate } = useRouting();
     const { perId } = useParams<{ perId: string }>();
     const {
@@ -312,7 +314,8 @@ export function Component() {
 
     const handleFormError = useCallback(() => {
         setTimeout(() => formContentRef.current?.scrollIntoView(), 200);
-    }, []);
+        showValidationErrorAlert();
+    }, [showValidationErrorAlert]);
 
     const handleSetupPerProcess = useCallback(() => {
         isSettingUpProcess.current = true;

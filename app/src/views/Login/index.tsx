@@ -21,6 +21,7 @@ import {
 
 import AccountFormContainer from '#components/next/domain/AccountFormContainer';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import Link from '#components/next/Link';
 import Page from '#components/next/Page';
 import UserContext from '#contexts/user';
@@ -78,6 +79,8 @@ export function Component() {
 
     const alert = useAlert();
 
+    const showValidationErrorAlert = useValidationErrorAlert();
+
     const {
         trigger: login,
         pending: loginPending,
@@ -123,8 +126,9 @@ export function Component() {
             validate,
             setError,
             login,
+            showValidationErrorAlert,
         ),
-        [validate, setError, login],
+        [validate, setError, login, showValidationErrorAlert],
     );
 
     const fieldError = getErrorObject(formError);

@@ -42,6 +42,7 @@ import {
 import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
 import PerAssessmentSummary from '#components/next/domain/PerAssessmentSummary';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
 import { PER_PHASE_ASSESSMENT } from '#utils/domain/per';
@@ -82,6 +83,7 @@ export function Component() {
     const formContentRef = useRef<HTMLDivElement>(null);
     const strings = useTranslation(i18n);
     const alert = useAlert();
+    const showValidationErrorAlert = useValidationErrorAlert();
     const { navigate } = useRouting();
     const {
         fetchingStatus,
@@ -308,7 +310,8 @@ export function Component() {
 
     const handleFormError = useCallback(() => {
         formContentRef.current?.scrollIntoView();
-    }, []);
+        showValidationErrorAlert();
+    }, [showValidationErrorAlert]);
 
     // FIXME: We might need to use useFormArrayWithEmptyCheck
     const {

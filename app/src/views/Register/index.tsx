@@ -34,6 +34,7 @@ import {
 import AccountFormContainer from '#components/next/domain/AccountFormContainer';
 import CountrySelectInput from '#components/next/domain/CountrySelectInput';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import Link from '#components/next/Link';
 import Page from '#components/next/Page';
 import WikiLink from '#components/next/WikiLink';
@@ -190,6 +191,8 @@ export function Component() {
     const { api_profile_org_types: organizationTypes } = useGlobalEnums();
 
     const alert = useAlert();
+
+    const showValidationErrorAlert = useValidationErrorAlert();
     const { navigate } = useRouting();
 
     const {
@@ -262,7 +265,12 @@ export function Component() {
         [setFieldValue],
     );
 
-    const handleFormSubmit = createSubmitHandler(validate, setError, handleRegister);
+    const handleFormSubmit = createSubmitHandler(
+        validate,
+        setError,
+        handleRegister,
+        showValidationErrorAlert,
+    );
 
     const fieldError = getErrorObject(formError);
 

@@ -6,6 +6,7 @@ import {
     useForm,
 } from '@togglecorp/toggle-form';
 
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import useAlert from '#hooks/useAlert';
 import { useLazyRequest } from '#utils/restRequest';
 import { transformObjectError } from '#utils/restRequest/error';
@@ -41,6 +42,7 @@ function useRecoverAccountForm(props: Props) {
 
     const strings = useTranslation(i18n);
     const alert = useAlert();
+    const showValidationErrorAlert = useValidationErrorAlert();
 
     const {
         value,
@@ -88,6 +90,7 @@ function useRecoverAccountForm(props: Props) {
         validate,
         setError,
         requestPasswordRecovery,
+        showValidationErrorAlert,
     );
 
     return {

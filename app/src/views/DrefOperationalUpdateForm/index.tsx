@@ -40,6 +40,7 @@ import { type DistrictItem } from '#components/next/domain/DistrictSearchSelectI
 import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
 import LanguageMismatchMessage from '#components/next/domain/LanguageMismatchMessage';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import Link from '#components/next/Link';
 import Page from '#components/next/Page';
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
@@ -122,6 +123,8 @@ export function Component() {
     const { opsUpdateId } = useParams<{ opsUpdateId: string }>();
 
     const alert = useAlert();
+
+    const showValidationErrorAlert = useValidationErrorAlert();
     const strings = useTranslation(i18n);
 
     const tabListRef = useRef<HTMLDivElement>(null);
@@ -429,6 +432,7 @@ export function Component() {
             const result = validate();
             if (result.errored) {
                 setError(result.error);
+                showValidationErrorAlert();
                 return;
             }
 
@@ -442,7 +446,7 @@ export function Component() {
                     ? null : result.value.event_map_file,
             } as OpsUpdateRequestBody);
         },
-        [validate, setError, updateOpsUpdate],
+        [validate, setError, showValidationErrorAlert, updateOpsUpdate],
     );
 
     const handleObsoletePayloadOverwriteButtonClick = useCallback(

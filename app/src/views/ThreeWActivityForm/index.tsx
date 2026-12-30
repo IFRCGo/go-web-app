@@ -60,6 +60,7 @@ import LanguageMismatchMessage from '#components/next/domain/LanguageMismatchMes
 import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
 import NonEnglishFormCreationMessage from '#components/next/domain/NonEnglishFormCreationMessage';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import Link from '#components/next/Link';
 import Page from '#components/next/Page';
 import { type GlobalEnums } from '#contexts/domain';
@@ -267,6 +268,7 @@ export function Component() {
         url: '/api/v2/emergency-project/options/',
     });
     const alert = useAlert();
+    const showValidationErrorAlert = useValidationErrorAlert();
     const { navigate } = useRouting();
 
     const {
@@ -535,6 +537,7 @@ export function Component() {
                 },
                 () => {
                     formContentRef.current?.scrollIntoView();
+                    showValidationErrorAlert();
                 },
             );
             submit();
@@ -546,6 +549,7 @@ export function Component() {
             formContentRef,
             setFinalValues,
             showSubmitConfirmation,
+            showValidationErrorAlert,
         ],
     );
 

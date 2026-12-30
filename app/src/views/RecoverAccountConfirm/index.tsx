@@ -23,6 +23,7 @@ import {
 
 import AccountFormContainer from '#components/next/domain/AccountFormContainer';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import Page from '#components/next/Page';
 import UserContext from '#contexts/user';
 import useAlert from '#hooks/useAlert';
@@ -90,6 +91,7 @@ export function Component() {
     const { username, token } = useParams<{ username: string, token: string }>();
     const strings = useTranslation(i18n);
     const alert = useAlert();
+    const showValidationErrorAlert = useValidationErrorAlert();
     const { navigate } = useRouting();
     const { removeUserAuth } = useContext(UserContext);
     const {
@@ -152,6 +154,7 @@ export function Component() {
         validate,
         setError,
         handleChangePassword,
+        showValidationErrorAlert,
     );
 
     const fieldError = getErrorObject(formError);

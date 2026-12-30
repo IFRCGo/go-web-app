@@ -35,6 +35,7 @@ import { type EventItem } from '#components/next/domain/EventSearchSelectInput';
 import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
 import LanguageMismatchMessage from '#components/next/domain/LanguageMismatchMessage';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import Page from '#components/next/Page';
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
 import useAlert from '#hooks/useAlert';
@@ -124,6 +125,7 @@ export function Component() {
     const { fieldReportId } = useParams<{ fieldReportId: string }>();
     const { navigate } = useRouting();
     const alert = useAlert();
+    const showValidationErrorAlert = useValidationErrorAlert();
     const strings = useTranslation(i18n);
     const formContentRef = useRef<HTMLDivElement>(null);
     const currentLanguage = useCurrentLanguage();
@@ -401,7 +403,8 @@ export function Component() {
 
     const handleFormError = useCallback(() => {
         formContentRef.current?.scrollIntoView();
-    }, []);
+        showValidationErrorAlert();
+    }, [showValidationErrorAlert]);
 
     const handleTabChange = useCallback((newTab: TabKeys) => {
         formContentRef.current?.scrollIntoView();
