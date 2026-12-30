@@ -539,7 +539,11 @@ const schema: DrefFormSchema = {
             ['is_there_major_coordination_mechanism', 'type_of_dref'],
             ['major_coordination_mechanism'],
             (val): Pick<DrefFormSchemaFields, 'major_coordination_mechanism'> => {
-                if (val?.type_of_dref !== TYPE_LOAN && val?.is_there_major_coordination_mechanism) {
+                if (
+                    val?.type_of_dref !== TYPE_LOAN
+                    && val?.type_of_dref !== TYPE_IMMINENT
+                    && val?.is_there_major_coordination_mechanism
+                ) {
                     return {
                         major_coordination_mechanism: {},
                     };
@@ -562,7 +566,6 @@ const schema: DrefFormSchema = {
             'government_requested_assistance',
             'national_authorities',
             'un_or_other_actor',
-            'major_coordination_mechanism',
             'is_there_major_coordination_mechanism',
         ] as const;
         type ActionsDrefTypeRelatedFields = Pick<
@@ -588,7 +591,6 @@ const schema: DrefFormSchema = {
                     national_authorities: { forceValue: nullValue },
                     un_or_other_actor: { forceValue: nullValue },
                     is_there_major_coordination_mechanism: { forceValue: nullValue },
-                    major_coordination_mechanism: { forceValue: nullValue },
                 };
                 if (val?.type_of_dref === TYPE_LOAN || val?.type_of_dref === TYPE_IMMINENT) {
                     return conditionalFields;
@@ -620,7 +622,6 @@ const schema: DrefFormSchema = {
                     national_authorities: {},
                     un_or_other_actor: {},
                     is_there_major_coordination_mechanism: {},
-                    major_coordination_mechanism: {},
                 };
                 if (val?.type_of_dref !== TYPE_ASSESSMENT) {
                     conditionalFields = {
