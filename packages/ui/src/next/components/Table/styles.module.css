@@ -101,3 +101,58 @@
 .sub-row-cell {
     background-color: var(--go-ui-color-background);
 }
+
+/* NOTE: the timeline spans the whole cell, so its marks run on through the rows */
+.timeline-cell {
+    position: relative;
+}
+
+.timeline {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--go-ui-spacing-sm);
+
+    .timeline-track {
+        position: absolute;
+        inset: 0;
+        border-inline: var(--go-ui-width-separator-thin) dashed var(--go-ui-color-separator);
+    }
+
+    .timeline-today {
+        position: absolute;
+        inset-block: 0;
+        border-inline-start: var(--go-ui-width-separator-thin) dashed var(--go-ui-color-primary-blue);
+    }
+
+    .timeline-bar {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        border-radius: var(--go-ui-border-radius-md);
+        background-color: var(--go-ui-color-primary-red);
+        height: var(--go-ui-height-progress-bar-md);
+    }
+
+    .timeline-context-bar {
+        background-color: var(--go-ui-color-gray-30);
+    }
+}
+
+.timeline-header-title {
+    display: flex;
+    flex-grow: 1;
+    justify-content: space-between;
+    gap: var(--go-ui-spacing-sm);
+}
+
+.visually-hidden {
+    position: absolute;
+    margin: -1px;
+    border: 0;
+    padding: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

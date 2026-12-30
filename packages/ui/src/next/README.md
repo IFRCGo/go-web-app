@@ -58,6 +58,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 - A select-then-add picker sits in a `FieldGroup` whose heading also names the select (`ariaLabel`), so the select stays in the input column.
 - A table column of progress bars (`ProgressBar` with `withPercentage` and no heading) keeps one bar length: the percentage after each bar has a fixed width.
 - Tables load sub-rows lazily: `hasSubRows` decides which rows can expand, and `getSubRows` returns `undefined` while a row's sub-rows load. Column helpers take `invalidText`; `''` leaves a cell blank. A column's `width` is also its minimum, so a narrow screen scrolls the table instead of squeezing its columns.
+- `createTimelineColumn` draws each row's period as a bar on a timeline shared by the rows, headed by its first and last dates, with today marked; a grey bar behind it shows a longer period around it, such as the emergency around a deployment. The view computes the shared dates from its rows.
 
 ### Filters
 

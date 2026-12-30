@@ -28,6 +28,9 @@ import {
     NumberCell,
     TagCell,
     TextCell,
+    TimelineCell,
+    type TimelineDateRange,
+    TimelineHeaderCell,
 } from './cells';
 
 import styles from './styles.module.css';
@@ -253,6 +256,59 @@ export function createLinkColumn<DATUM, KEY>(
         }),
         valueComparator: (a, b) => compareString(accessor(a), accessor(b)),
     });
+}
+
+/** A row's period on a timeline column */
+export interface TimelinePeriod {
+    startDate: DateLike | null | undefined;
+    endDate: DateLike | null | undefined;
+    /** A longer period around it, such as the emergency around a deployment, drawn in grey */
+    contextStartDate?: DateLike | null | undefined;
+    contextEndDate?: DateLike | null | undefined;
+}
+
+export interface TimelineColumnOptions extends ColumnOptions {
+    /** Names the longer period around a row's period, in its tooltip */
+    contextLabel?: string;
+}
+
+/**
+ * Each row's period as a bar on a timeline shared by the rows, whose first
+ * and last dates head the column; the title names the period for assistive
+ * technology and in each bar's tooltip. It sorts by the start dates.
+ */
+export function createTimelineColumn<DATUM, KEY>(
+    id: string,
+    title: string,
+    dateRange: TimelineDateRange | undefined,
+    accessor: (datum: DATUM) => TimelinePeriod,
+    options?: TimelineColumnOptions,
+) {
+    const column = createColumn<DATUM, KEY, React.ComponentProps<typeof TimelineCell>>({
+        id,
+        title,
+        options: { width: 'lg', ...options },
+        cellRenderer: TimelineCell,
+        cellRendererParams: (_, datum) => ({
+            ...accessor(datum),
+            dateRange,
+            label: title,
+            contextLabel: options?.contextLabel,
+        }),
+        valueComparator: (a, b) => compareDate(accessor(a).startDate, accessor(b).startDate),
+        cellClassName: styles.timelineCell,
+    });
+
+    // NOTE: the header cell takes the timeline's dates on top of the usual
+    // header props, which the column type erases as it does the cell props
+    return {
+        ...column,
+        headerCellRenderer: TimelineHeaderCell,
+        headerCellRendererParams: {
+            ...column.headerCellRendererParams,
+            dateRange,
+        },
+    } as unknown as TableColumn<DATUM, KEY>;
 }
 
 /** A status or category as a Tag */

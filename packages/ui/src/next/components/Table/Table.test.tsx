@@ -15,6 +15,7 @@ import {
     createNumberColumn,
     createStringColumn,
     createTagColumn,
+    createTimelineColumn,
 } from './columns';
 import Table from '.';
 
@@ -368,4 +369,77 @@ test('an empty table inside a filtered section says nothing matches', () => {
         />,
     );
     expect(html).not.toBe(unfiltered);
+});
+
+interface Deployment {
+    id: number;
+    start: string;
+    end: string;
+}
+
+const deployments: Deployment[] = [
+    { id: 1, start: '2026-01-03', end: '2026-01-07' },
+];
+
+const timelineDateRange = {
+    start: new Date('2026-01-01'),
+    end: new Date('2026-01-09'),
+};
+
+function deploymentKeySelector(deployment: Deployment) {
+    return deployment.id;
+}
+
+test('a timeline column is headed by its first and last dates and places each period on them', () => {
+    const html = renderToStaticMarkup(
+        <Table
+            data={deployments}
+            keySelector={deploymentKeySelector}
+            columns={[
+                createTimelineColumn<Deployment, number>(
+                    'timeline',
+                    'Deployment',
+                    timelineDateRange,
+                    (deployment) => ({
+                        startDate: deployment.start,
+                        endDate: deployment.end,
+                        contextStartDate: '2026-01-01',
+                        contextEndDate: '2026-01-09',
+                    }),
+                    { contextLabel: 'Emergency' },
+                ),
+            ]}
+        />,
+    );
+    expect(html).toContain(styles.timelineHeaderTitle);
+    expect(html).toContain('2026-01-01');
+    expect(html).toContain('2026-01-09');
+    expect(html).toMatch(new RegExp(`<span class="${styles.visuallyHidden}">Deployment</span>`));
+    expect(html).toContain('inset-inline-start:25%;inset-inline-end:25%');
+    expect(html).toContain('inset-inline-start:0%;inset-inline-end:0%');
+    expect(html).toContain(styles.timelineContextBar);
+    expect(html).toContain('Emergency');
+});
+
+test('a timeline column without dates shows its title and leaves its cells blank', () => {
+    const html = renderToStaticMarkup(
+        <Table
+            data={deployments}
+            keySelector={deploymentKeySelector}
+            columns={[
+                createTimelineColumn<Deployment, number>(
+                    'timeline',
+                    'Deployment',
+                    undefined,
+                    (deployment) => ({
+                        startDate: deployment.start,
+                        endDate: deployment.end,
+                    }),
+                ),
+            ]}
+        />,
+    );
+    expect(html).not.toContain(styles.timelineHeaderTitle);
+    expect(html).toContain('>Deployment<');
+    expect(html).not.toContain(styles.timelineBar);
 });
