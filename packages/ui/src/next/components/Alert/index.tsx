@@ -1,10 +1,10 @@
 import { useCallback } from 'react';
 import {
+    AlertLineIcon,
     CheckboxCircleLineIcon,
     CloseLineIcon,
     ErrorWarningLineIcon,
     InformationLineIcon,
-    QuestionLineIcon,
 } from '@ifrc-go/icons';
 import {
     _cs,
@@ -23,7 +23,10 @@ import Button from '../Button';
 
 import styles from './styles.module.css';
 
-/** inline: a tinted notice in the page (the default); toast: a solid, raised notification */
+/**
+ * inline: a tinted notice in the page (the default); toast: a raised
+ * notification marked by its status
+ */
 export type AlertVariant = 'inline' | 'toast';
 
 interface BaseProps<NAME> {
@@ -47,9 +50,9 @@ export type Props<NAME> = BaseProps<NAME> & CloseProps<NAME>;
 
 const statusToIcon: Record<StatusType, React.ReactNode> = {
     positive: <CheckboxCircleLineIcon />,
-    negative: <ErrorWarningLineIcon />,
+    negative: <AlertLineIcon />,
     information: <InformationLineIcon />,
-    warning: <QuestionLineIcon />,
+    warning: <ErrorWarningLineIcon />,
 };
 
 const statusToClassName: Record<StatusType, string> = {
@@ -96,15 +99,15 @@ function Alert<const NAME>(props: Props<NAME>) {
                 variant === 'toast' && styles.toast,
                 className,
             )}
-            surface={variant === 'toast' ? 'dark' : undefined}
-            boxShadow={variant === 'toast' ? 'md' : undefined}
+            boxShadow={variant === 'toast' ? 'xl' : undefined}
             withPadding
             spacing="sm"
             icon={<span className={styles.icon}>{statusToIcon[status]}</span>}
             heading={heading && (
                 <TextLayout
                     as="div"
-                    fontWeight="semibold"
+                    // NOTE: a toast with only a message reads as plain text
+                    fontWeight={variant === 'toast' && !description ? undefined : 'semibold'}
                 >
                     {heading}
                 </TextLayout>

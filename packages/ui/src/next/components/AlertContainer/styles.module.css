@@ -1,7 +1,12 @@
 .alert-container {
+    /* NOTE: the scrolling container clips what lies outside it, so its
+    padding leaves room for the toasts' shadow */
+    --shadow-room: var(--go-ui-spacing-md);
+    --gap: var(--go-ui-spacing-xs);
+
     display: flex;
     position: fixed;
-    top: var(--go-ui-spacing-2xl);
+    top: calc(var(--go-ui-spacing-2xl) - var(--shadow-room));
     left: 50%;
     flex-direction: column;
     transform: translateX(-50%);
@@ -10,12 +15,114 @@
     margin: 0;
     border: 0;
     background-color: transparent;
-    padding: 0;
-    width: min(26rem, calc(100vw - 2rem));
-    max-height: calc(100vh - 2 * var(--go-ui-spacing-2xl));
+    padding: var(--shadow-room);
+    width: min(calc(26rem + 2 * var(--shadow-room)), 100vw);
+    max-height: calc(100vh - 2 * var(--go-ui-spacing-2xl) + 2 * var(--shadow-room));
     overflow: auto;
+    /* NOTE: a popover starts from the browser's own text colour */
+    color: var(--go-ui-color-text);
+    pointer-events: none;
     inset-block-end: auto;
     inset-inline-end: auto;
-    gap: var(--go-ui-spacing-xs);
+    gap: var(--gap);
     isolation: isolate;
+
+    > * {
+        pointer-events: auto;
+    }
+}
+
+/* NOTE: a slot grows to its toast's height as it arrives and shrinks away
+after it leaves, so the other toasts slide into place */
+.slot {
+    --depth: 0;
+
+    display: grid;
+    position: relative;
+    grid-template-rows: 1fr;
+    min-height: 0;
+
+    /* NOTE: the toast clips its content as its slot shrinks, so nothing
+    spills out for the container to scroll to; its own shadow stays */
+    > * {
+        transition: box-shadow var(--go-ui-duration-transition-medium) ease-in-out;
+        min-height: 0;
+        overflow: clip;
+    }
+
+    /* NOTE: a veil over the toast fades it without letting the page show
+    through; it takes the toast's own corners */
+    &::after {
+        position: absolute;
+        inset: 0;
+        transition: opacity var(--go-ui-duration-transition-medium) ease-in-out;
+        opacity: 0;
+        border-radius: var(--go-ui-border-radius-md);
+        background-color: var(--go-ui-color-foreground);
+        pointer-events: none;
+        content: '';
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        transition: transform var(--go-ui-duration-transition-medium) ease-in-out;
+        animation: open var(--go-ui-duration-transition-medium) ease-out;
+    }
+
+    &.leaving {
+        /* NOTE: a transition would override the leaving animation */
+        transition: none;
+        animation: fade-out var(--go-ui-duration-transition-medium) ease-in forwards;
+
+        @media (prefers-reduced-motion: no-preference) {
+            animation: close var(--go-ui-duration-transition-slow) ease-in-out forwards;
+        }
+    }
+}
+
+/* NOTE: the toasts after the newest one recede, each a step further than
+the one above it, until pointed at or focused */
+.slot:not(.leaving) ~ .slot:not(:hover, :focus-within) {
+    transform: scale(max(0.88, 1 - 0.04 * var(--depth)));
+
+    > * {
+        box-shadow: var(--go-ui-box-shadow-md);
+    }
+
+    &::after {
+        opacity: calc(1 - var(--go-ui-opacity-inactive-element));
+    }
+}
+
+@keyframes open {
+    from {
+        grid-template-rows: 0fr;
+        margin-block-end: calc(-1 * var(--gap));
+    }
+}
+
+/* NOTE: the toast drops as it fades, then its slot closes; it moves back
+while hidden, so the closing slot never pushes past the container */
+@keyframes close {
+    40% {
+        transform: translateY(var(--go-ui-spacing-md));
+        opacity: 0;
+        grid-template-rows: 1fr;
+        margin-block-end: 0;
+    }
+
+    50% {
+        transform: none;
+    }
+
+    to {
+        opacity: 0;
+        grid-template-rows: 0fr;
+        margin-block-end: calc(-1 * var(--gap));
+    }
+}
+
+@keyframes fade-out {
+    to {
+        opacity: 0;
+    }
 }

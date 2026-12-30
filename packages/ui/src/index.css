@@ -223,6 +223,7 @@
     --go-ui-color-background-hover: rgb(0 0 0 / .06);
 
     --go-ui-opacity-disabled-element: 0.5;
+    --go-ui-opacity-inactive-element: 0.7;
     --go-ui-opacity-chart-point: 0.8;
     --go-ui-opacity-message: 0.8;
 
