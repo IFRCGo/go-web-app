@@ -19,7 +19,6 @@ import {
     stringNameSelector,
 } from '@ifrc-go/ui/utils';
 import {
-    isNotDefined,
     listToMap,
     randomString,
 } from '@togglecorp/fujs';
@@ -28,20 +27,11 @@ import {
     getErrorObject,
     getErrorString,
     type ObjectError,
+    type ObjectVisibility,
     useFormArray,
 } from '@togglecorp/toggle-form';
 
 import { type components } from '#generated/types';
-import {
-    AMBULANCE_TYPE,
-    HOSPITAL_TYPE,
-    OTHER_TRAINING_FACILITIES,
-    OTHER_TYPE,
-    PRIMARY_HEALTH_TYPE,
-    RESIDENTIAL_TYPE,
-    SPECIALIZED_SERVICES_TYPE,
-    TRAINING_FACILITY_TYPE,
-} from '#utils/constants';
 
 import { type PartialOtherProfileFields } from './HealthOtherProfileInput/schema';
 import HealthOtherProfileInput from './HealthOtherProfileInput';
@@ -53,6 +43,7 @@ type LocalUnitOptions = components<'read'>['schemas']['LocalUnitOptions'];
 
 interface Props {
     value: PartialHealthFields | undefined;
+    visibility: ObjectVisibility<PartialHealthFields> | undefined;
     prevValue?: PartialHealthFields | null;
     setFieldValue: (...entries: EntriesAsList<PartialHealthFields>) => void;
     withDiffView?: boolean;
@@ -64,6 +55,7 @@ interface Props {
 function HealthFields(props: Props) {
     const {
         value,
+        visibility,
         prevValue,
         withDiffView,
         readOnly,
@@ -98,15 +90,6 @@ function HealthFields(props: Props) {
         [setFieldValue],
     );
 
-    const hasSomeOtherTrainingFacility = useMemo(() => {
-        if (isNotDefined(value?.professional_training_facilities)) {
-            return false;
-        }
-        return value?.professional_training_facilities?.some(
-            (facility) => facility === OTHER_TRAINING_FACILITIES,
-        );
-    }, [value?.professional_training_facilities]);
-
     const prevOtherProfilesMapping = useMemo(() => (
         listToMap(
             prevValue?.other_profiles,
@@ -137,7 +120,7 @@ function HealthFields(props: Props) {
                                 withDiffView={withDiffView}
                                 prevValue={prevValue?.health_facility_type}
                             />
-                            {value?.health_facility_type === OTHER_TYPE && (
+                            {visibility?.other_facility_type && (
                                 <TextInput
                                     required
                                     label={strings.otherFacilityType}
@@ -150,7 +133,7 @@ function HealthFields(props: Props) {
                                     prevValue={prevValue?.other_facility_type}
                                 />
                             )}
-                            {value?.health_facility_type === PRIMARY_HEALTH_TYPE && (
+                            {visibility?.primary_health_care_center && (
                                 <SelectInput
                                     required
                                     label={strings.primaryHealthCareCenter}
@@ -166,7 +149,7 @@ function HealthFields(props: Props) {
                                     prevValue={prevValue?.primary_health_care_center}
                                 />
                             )}
-                            {value?.health_facility_type === SPECIALIZED_SERVICES_TYPE && (
+                            {visibility?.speciality && (
                                 <TextInput
                                     required
                                     label={strings.specialities}
@@ -179,7 +162,7 @@ function HealthFields(props: Props) {
                                     prevValue={prevValue?.speciality}
                                 />
                             )}
-                            {value?.health_facility_type === HOSPITAL_TYPE && (
+                            {visibility?.hospital_type && (
                                 <SelectInput
                                     label={strings.hospitalType}
                                     name="hospital_type"
@@ -194,7 +177,7 @@ function HealthFields(props: Props) {
                                     prevValue={prevValue?.hospital_type}
                                 />
                             )}
-                            {value?.health_facility_type === AMBULANCE_TYPE && (
+                            {visibility?.ambulance_type_a && (
                                 <>
                                     <NumberInput
                                         label={strings.ambulanceTypeA}
@@ -228,7 +211,7 @@ function HealthFields(props: Props) {
                                     />
                                 </>
                             )}
-                            {value?.health_facility_type === TRAINING_FACILITY_TYPE && (
+                            {visibility?.professional_training_facilities && (
                                 <>
                                     <Checklist
                                         label={strings.professionalTrainingFacilities}
@@ -245,7 +228,7 @@ function HealthFields(props: Props) {
                                         withDiffView={withDiffView}
                                         prevValue={prevValue?.professional_training_facilities}
                                     />
-                                    {hasSomeOtherTrainingFacility && (
+                                    {visibility?.other_training_facilities && (
                                         <TextInput
                                             required
                                             name="other_training_facilities"
@@ -260,7 +243,7 @@ function HealthFields(props: Props) {
                                     )}
                                 </>
                             )}
-                            {value?.health_facility_type === HOSPITAL_TYPE && (
+                            {visibility?.is_teaching_hospital && (
                                 <BooleanInput
                                     required
                                     label={strings.teachingHospital}
@@ -273,12 +256,7 @@ function HealthFields(props: Props) {
                                     prevValue={prevValue?.is_teaching_hospital}
                                 />
                             )}
-                            {(value?.health_facility_type === HOSPITAL_TYPE
-                                || value?.health_facility_type === PRIMARY_HEALTH_TYPE
-                                || value?.health_facility_type === SPECIALIZED_SERVICES_TYPE
-                                || value?.health_facility_type === RESIDENTIAL_TYPE
-                                || value?.health_facility_type === OTHER_TYPE
-                            ) && (
+                            {visibility?.is_in_patient_capacity && (
                                 <>
                                     <BooleanInput
                                         required
@@ -291,7 +269,7 @@ function HealthFields(props: Props) {
                                         withDiffView={withDiffView}
                                         prevValue={prevValue?.is_in_patient_capacity}
                                     />
-                                    {value?.is_in_patient_capacity && (
+                                    {visibility?.maximum_capacity && (
                                         <NumberInput
                                             required
                                             label={strings.maximumCapacity}
@@ -315,7 +293,7 @@ function HealthFields(props: Props) {
                                         withDiffView={withDiffView}
                                         prevValue={prevValue?.is_isolation_rooms_wards}
                                     />
-                                    {value?.is_isolation_rooms_wards && (
+                                    {visibility?.number_of_isolation_rooms && (
                                         <NumberInput
                                             required
                                             label={strings.numberOfIsolationRooms}

@@ -7,6 +7,7 @@ import {
     type ObjectSchema,
     type PartialForm,
     requiredStringCondition,
+    undefinedValue,
     urlCondition,
 } from '@togglecorp/toggle-form';
 
@@ -46,19 +47,12 @@ const schema: LocalUnitsFormSchema = {
                 validations: [lengthSmallerThanCondition(200)],
             },
             english_branch_name: { validations: [lengthSmallerThanCondition(200)] },
-            level: {},
-            focal_person_en: { validations: [lengthSmallerThanCondition(200)] },
             date_of_data: { required: true },
-            source_loc: {},
-            source_en: {},
             address_en: { validations: [lengthSmallerThanCondition(200)] },
             address_loc: { validations: [lengthSmallerThanCondition(200)] },
             postcode: { validations: [lengthSmallerThanCondition(20)] },
-            phone: { validations: [lengthSmallerThanCondition(100)] },
-            email: { validations: [emailCondition] },
             city_en: { validations: [lengthSmallerThanCondition(100)] },
             city_loc: { validations: [lengthSmallerThanCondition(100)] },
-            link: { validations: [urlCondition] },
             location_json: {
                 fields: () => ({
                     lng: {
@@ -86,11 +80,33 @@ const schema: LocalUnitsFormSchema = {
             baseFields,
             value,
             ['type'],
-            ['health', 'focal_person_loc'],
+            [
+                'health',
+                'focal_person_loc',
+                'focal_person_en',
+                'level',
+                'phone',
+                'email',
+                'link',
+                'source_en',
+                'source_loc',
+            ],
             ({ type }) => {
+                // NOTE: imported local units can hold these, so a hidden one keeps its value
+                const keptHidden = {
+                    forceValue: undefinedValue,
+                    hidden: true,
+                } as const;
                 if (type === TYPE_HEALTH_CARE) {
                     return {
                         focal_person_loc: { forceValue: nullValue },
+                        focal_person_en: { validations: [lengthSmallerThanCondition(200)] },
+                        level: keptHidden,
+                        phone: keptHidden,
+                        email: keptHidden,
+                        link: keptHidden,
+                        source_en: keptHidden,
+                        source_loc: keptHidden,
                         health: healthSchema,
                     };
                 }
@@ -101,6 +117,13 @@ const schema: LocalUnitsFormSchema = {
                         validations: [lengthSmallerThanCondition(200)],
                         required: true,
                     },
+                    focal_person_en: keptHidden,
+                    level: {},
+                    phone: { validations: [lengthSmallerThanCondition(100)] },
+                    email: { validations: [emailCondition] },
+                    link: { validations: [urlCondition] },
+                    source_en: {},
+                    source_loc: {},
                     health: { forceValue: nullValue },
                 };
             },

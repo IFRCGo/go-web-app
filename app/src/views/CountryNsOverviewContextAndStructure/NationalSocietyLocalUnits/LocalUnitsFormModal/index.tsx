@@ -38,6 +38,7 @@ import {
 import {
     getErrorObject,
     getErrorString,
+    getVisibilityObject,
     useForm,
     useFormObject,
 } from '@togglecorp/toggle-form';
@@ -48,10 +49,7 @@ import useAuth from '#hooks/domain/useAuth';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import usePermissions from '#hooks/domain/usePermissions';
 import useAlert from '#hooks/useAlert';
-import {
-    OTHER_AFFILIATION,
-    VISIBILITY_PUBLIC,
-} from '#utils/constants';
+import { VISIBILITY_PUBLIC } from '#utils/constants';
 import { getUserName } from '#utils/domain/user';
 import { type CountryOutletContext } from '#utils/outletContext';
 import {
@@ -74,10 +72,7 @@ import LocalUnitValidateButton from '../LocalUnitValidateButton';
 import LocalUnitValidateModal from '../LocalUnitValidateModal';
 import LocalUnitViewModal from '../LocalUnitViewModal';
 import HealthFields from './HealthFields';
-import schema, {
-    type PartialLocalUnits,
-    TYPE_HEALTH_CARE,
-} from './schema';
+import schema, { type PartialLocalUnits } from './schema';
 
 import i18n from './i18n.json';
 
@@ -139,6 +134,8 @@ function LocalUnitsFormModal(props: Props) {
 
     const {
         value,
+        // NOTE: `visibility` is also a field of a local unit
+        visibility: fieldVisibility,
         error: formError,
         setFieldValue,
         validate,
@@ -388,6 +385,7 @@ function LocalUnitsFormModal(props: Props) {
 
     const error = getErrorObject(formError);
     const healthFormError = getErrorObject(error?.health);
+    const healthVisibility = getVisibilityObject(fieldVisibility.health);
     const formErrorMessage = getErrorString(formError);
 
     const isEditable = localUnitDetailsResponse?.status === VALIDATED;
@@ -624,7 +622,7 @@ function LocalUnitsFormModal(props: Props) {
                             withDiffView={withDiffView}
                             prevValue={prevValue?.subtype}
                         />
-                        {value.type !== TYPE_HEALTH_CARE && (
+                        {fieldVisibility.level && (
                             <SelectInput
                                 label={strings.coverage}
                                 name="level"
@@ -660,7 +658,7 @@ function LocalUnitsFormModal(props: Props) {
                             withDiffView={withDiffView}
                             prevValue={prevValue?.local_branch_name}
                         />
-                        {value.type !== TYPE_HEALTH_CARE && hasUpdatePermission && (
+                        {fieldVisibility.phone && hasUpdatePermission && (
                             <>
                                 <TextInput
                                     label={strings.phone}
@@ -684,7 +682,7 @@ function LocalUnitsFormModal(props: Props) {
                                 />
                             </>
                         )}
-                        {value.type !== TYPE_HEALTH_CARE && (
+                        {fieldVisibility.link && (
                             <TextInput
                                 label={strings.website}
                                 name="link"
@@ -706,7 +704,7 @@ function LocalUnitsFormModal(props: Props) {
                             withDiffView={withDiffView}
                             prevValue={prevValue?.postcode}
                         />
-                        {value.type === TYPE_HEALTH_CARE && hasUpdatePermission && (
+                        {fieldVisibility.focal_person_en && hasUpdatePermission && (
                             <>
                                 <TextInput
                                     name="focal_person_en"
@@ -754,7 +752,7 @@ function LocalUnitsFormModal(props: Props) {
                                 />
                             </>
                         )}
-                        {value.type !== TYPE_HEALTH_CARE && (
+                        {fieldVisibility.focal_person_loc && (
                             <>
                                 <TextInput
                                     required
@@ -789,7 +787,7 @@ function LocalUnitsFormModal(props: Props) {
                                 />
                             </>
                         )}
-                        {value.type === TYPE_HEALTH_CARE && (
+                        {fieldVisibility.health && (
                             <>
                                 <SelectInput
                                     label={strings.affiliation}
@@ -805,7 +803,7 @@ function LocalUnitsFormModal(props: Props) {
                                     withDiffView={withDiffView}
                                     prevValue={prevValue?.health?.affiliation}
                                 />
-                                {value.health?.affiliation === OTHER_AFFILIATION && (
+                                {healthVisibility?.other_affiliation && (
                                     <TextInput
                                         label={strings.otherAffiliation}
                                         name="other_affiliation"
@@ -912,9 +910,10 @@ function LocalUnitsFormModal(props: Props) {
                         />
                     </ListView>
                 </Section>
-                {value.type === TYPE_HEALTH_CARE && (
+                {fieldVisibility.health && (
                     <HealthFields
                         value={value?.health}
+                        visibility={healthVisibility}
                         prevValue={prevValue?.health}
                         error={healthFormError}
                         setFieldValue={setHealthFieldValue}
