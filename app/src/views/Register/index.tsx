@@ -170,6 +170,7 @@ const formSchema: FormSchema = {
                     ? {
                         justification: {
                             forceValue: undefinedValue,
+                            hidden: true,
                         },
                     }
                     : {
@@ -204,6 +205,7 @@ export function Component() {
 
     const {
         value: formValue,
+        visibility,
         error: formError,
         setFieldValue,
         setError,
@@ -269,8 +271,6 @@ export function Component() {
     const isNationalSociety = formValue.organization_type === 'NTLS';
 
     const nationalSocietyOptions = useNationalSociety();
-
-    const justificationNeeded = isJustificationNeeded(formValue, whitelistedDomains);
 
     const loginInfo = resolveToComponent(
         strings.registerAccountPresent,
@@ -430,7 +430,7 @@ export function Component() {
                         error={getErrorString(fieldError?.phone_number)}
                     />
                 </ListView>
-                {justificationNeeded && (
+                {visibility.justification && (
                     <ListView layout="block">
                         <Description variant="light">
                             {strings.registerJustify}
@@ -455,7 +455,7 @@ export function Component() {
                         onClick={handleFormSubmit}
                         disabled={pending}
                     >
-                        {justificationNeeded
+                        {visibility.justification
                             ? strings.requestAccess
                             : strings.registerSubmit}
                     </Button>
