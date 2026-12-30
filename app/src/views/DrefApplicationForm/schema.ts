@@ -375,6 +375,15 @@ const schema: DrefFormSchema = {
                         did_ns_request_fund: {},
                         lessons_learned: {},
                         event_scope: {},
+                    };
+                }
+
+                if (
+                    val?.type_of_dref === TYPE_RESPONSE
+                    || val?.type_of_dref === TYPE_ASSESSMENT
+                ) {
+                    conditionalFields = {
+                        ...conditionalFields,
                         people_in_need: { validations: [positiveIntegerCondition] },
                     };
                 }

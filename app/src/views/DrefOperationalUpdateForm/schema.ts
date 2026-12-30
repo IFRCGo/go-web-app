@@ -321,6 +321,12 @@ const schema: OpsUpdateFormSchema = {
                     conditionalFields = {
                         ...conditionalFields,
                         event_scope: {},
+                    };
+                }
+
+                if (val?.type_of_dref !== TYPE_LOAN) {
+                    conditionalFields = {
+                        ...conditionalFields,
                         people_in_need: { validations: [positiveIntegerCondition] },
                     };
                 }
