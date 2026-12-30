@@ -50,8 +50,8 @@ importers:
         specifier: ^0.3.0
         version: 0.3.0(patch_hash=fe1d220210bda82674555f3cc9155dbf39857245b4000a4ec22e9755b6cdfbcb)(mapbox-gl@1.13.3)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@togglecorp/toggle-form':
-        specifier: ^2.0.4
-        version: 2.0.4(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+        specifier: file:../../toggle-form/lib
+        version: file:../toggle-form/lib(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@togglecorp/toggle-request':
         specifier: 1.0.0-beta.3
         version: 1.0.0-beta.3(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -3474,8 +3474,8 @@ packages:
       react: ^17.0.2
       react-dom: ^17.0.2
 
-  '@togglecorp/toggle-form@2.0.4':
-    resolution: {integrity: sha512-+EzRzXK/PKlisu44yARpxOkoeowz+0oKk2Rl3CdhxtBfTVfzG28aHAklDTubTBssS8hneGBTav2aInCqmwChfg==}
+  '@togglecorp/toggle-form@file:../toggle-form/lib':
+    resolution: {directory: ../toggle-form/lib, type: directory}
     peerDependencies:
       react: ^18.2.0
       react-dom: ^18.2.0
@@ -11831,10 +11831,11 @@ snapshots:
       react: 19.2.4
       react-dom: 19.2.4(react@19.2.4)
 
-  '@togglecorp/toggle-form@2.0.4(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
+  '@togglecorp/toggle-form@file:../toggle-form/lib(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
     dependencies:
       '@babel/runtime-corejs3': 7.29.2
       '@togglecorp/fujs': 2.2.0
+      core-js-pure: 3.49.0
       react: 19.2.4
       react-dom: 19.2.4(react@19.2.4)
 

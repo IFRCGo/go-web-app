@@ -50,7 +50,7 @@
         "@tinymce/tinymce-react": "^6.0.0",
         "@togglecorp/fujs": "^2.2.0",
         "@togglecorp/re-map": "^0.3.0",
-        "@togglecorp/toggle-form": "^2.0.4",
+        "@togglecorp/toggle-form": "file:../../toggle-form/lib",
         "@togglecorp/toggle-request": "1.0.0-beta.3",
         "@turf/bbox": "^7.0.0",
         "@turf/buffer": "^7.0.0",
