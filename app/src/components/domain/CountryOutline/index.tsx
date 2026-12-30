@@ -5,6 +5,7 @@ import {
 import { type LineLayer } from 'mapbox-gl';
 
 import { COLOR_PRIMARY_BLUE } from '#utils/constants';
+import { type MapLayerOptions } from '#utils/map';
 
 // NOTE: the GO countries tileset of the base style, for an outline of single countries
 const countriesSourceOptions = {
@@ -28,7 +29,7 @@ function CountryOutline(props: Props) {
         return null;
     }
 
-    const outlineLayerOptions: Omit<LineLayer, 'id'> = {
+    const outlineLayerOptions: MapLayerOptions<LineLayer> = {
         type: 'line',
         'source-layer': 'go-countries',
         filter: ['in', ['get', 'iso3'], ['literal', countryIso3List]],

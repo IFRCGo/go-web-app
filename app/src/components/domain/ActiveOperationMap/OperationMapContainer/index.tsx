@@ -54,7 +54,7 @@ import i18n from './i18n.json';
 
 type AppealResponse = GoApiResponse<'/api/v2/appeal/'>;
 
-const sourceOptions: mapboxgl.GeoJSONSourceRaw = {
+const sourceOptions: mapboxgl.GeoJSONSourceSpecification = {
     type: 'geojson',
 };
 

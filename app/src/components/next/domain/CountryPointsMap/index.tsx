@@ -24,8 +24,9 @@ import GoMapContainer from '#components/GoMapContainer';
 import MapPopup from '#components/MapPopup';
 import Link from '#components/next/Link';
 import useCountryRaw from '#hooks/domain/useCountryRaw';
+import { type MapLayerOptions } from '#utils/map';
 
-const sourceOptions: mapboxgl.GeoJSONSourceRaw = {
+const sourceOptions: mapboxgl.GeoJSONSourceSpecification = {
     type: 'geojson',
 };
 
@@ -35,7 +36,7 @@ const pointPaint: CirclePaint = {
     'circle-color': ['get', 'color'],
     'circle-opacity': 0.8,
 };
-const pointLayerOptions: Omit<CircleLayer, 'id'> = {
+const pointLayerOptions: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     paint: pointPaint,
 };

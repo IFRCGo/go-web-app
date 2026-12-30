@@ -9,6 +9,7 @@ import {
     COLOR_RED,
     COLOR_YELLOW,
 } from '#utils/constants';
+import { type MapLayerOptions } from '#utils/map';
 
 export const COLOR_WITHOUT_IFRC_RESPONSE = COLOR_RED;
 export const COLOR_WITH_IFRC_RESPONSE = COLOR_YELLOW;
@@ -18,7 +19,7 @@ export const RESPONSE_LEVEL_WITHOUT_IFRC_RESPONSE = 0;
 export const RESPONSE_LEVEL_WITH_IFRC_RESPONSE = 1;
 export const RESPONSE_LEVEL_MIXED_RESPONSE = 2;
 
-const circleColor: CirclePaint['circle-color'] = [
+const circleColor: NonNullable<CirclePaint>['circle-color'] = [
     'match',
     ['get', 'responseLevel'],
     RESPONSE_LEVEL_WITH_IFRC_RESPONSE,
@@ -36,7 +37,7 @@ const basePointPaint: CirclePaint = {
     'circle-opacity': 0.8,
 };
 
-export const basePointLayerOptions: Omit<CircleLayer, 'id'> = {
+export const basePointLayerOptions: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     paint: basePointPaint,
 };
@@ -80,12 +81,12 @@ const outerCirclePaintForPeopleAffected: CirclePaint = {
     ],
 };
 
-export const outerCircleLayerOptionsForNumEvents: Omit<CircleLayer, 'id'> = {
+export const outerCircleLayerOptionsForNumEvents: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     paint: outerCirclePaintForNumEvents,
 };
 
-export const outerCircleLayerOptionsForPeopleTargeted: Omit<CircleLayer, 'id'> = {
+export const outerCircleLayerOptionsForPeopleTargeted: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     paint: outerCirclePaintForPeopleAffected,
 };

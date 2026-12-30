@@ -8,16 +8,21 @@ import Map, {
     MapLayer,
     MapSource,
 } from '@togglecorp/re-map';
-import { type SymbolLayer } from 'mapbox-gl';
+import mapboxgl, { type SymbolLayer } from 'mapbox-gl';
 
+import { mbtoken } from '#config';
 import {
     defaultMapOptions,
     defaultMapStyle,
     defaultNavControlOptions,
     defaultNavControlPosition,
+    type MapLayerOptions,
 } from '#utils/map';
 
 import styles from './styles.module.css';
+
+// NOTE: set here instead of the app root so that only pages with a map load mapbox-gl
+mapboxgl.accessToken = mbtoken;
 
 type MapProps = Parameters<typeof Map>[0];
 
@@ -43,7 +48,7 @@ function BaseMapWithoutErrorBoundary(props: Props) {
 
     const { currentLanguage } = useContext(LanguageContext);
 
-    const adminLabelLayerOptions : Omit<SymbolLayer, 'id'> = useMemo(
+    const adminLabelLayerOptions : MapLayerOptions<SymbolLayer> = useMemo(
         () => {
             // ar, es, fr
             let label: string;

@@ -24,10 +24,8 @@ import {
     isDefined,
     unique,
 } from '@togglecorp/fujs';
-import mapboxgl from 'mapbox-gl';
 
 import RouterLink from '#components/next/RouterLink';
-import { mbtoken } from '#config';
 import RouteContext from '#contexts/route';
 import UserContext, {
     type UserAuth,
@@ -68,13 +66,6 @@ const linkContextValue: LinkContextProps = {
 };
 const sentryCreateBrowserRouter = Sentry.wrapCreateBrowserRouterV7(createBrowserRouter);
 const router = sentryCreateBrowserRouter(unwrappedRoutes);
-mapboxgl.accessToken = mbtoken;
-mapboxgl.setRTLTextPlugin(
-    'https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-rtl-text/v0.2.3/mapbox-gl-rtl-text.js',
-    // eslint-disable-next-line no-console
-    (err) => { console.error(err); },
-    true,
-);
 
 function Application() {
     // ALERTS

@@ -17,6 +17,7 @@ import {
     COLOR_BLACK,
     type CountryRecordTypeEnum,
 } from '#utils/constants';
+import { type MapLayerOptions } from '#utils/map';
 
 export interface AdminZeroFeatureProperties {
     country_id: number;
@@ -141,7 +142,7 @@ function GlobalMap(props: Props) {
         0,
     ], [hoveredCountryIso3]);
 
-    const adminZeroHighlightLayerOptions = useMemo<Omit<FillLayer, 'id'>>(
+    const adminZeroHighlightLayerOptions = useMemo<MapLayerOptions<FillLayer>>(
         () => ({
             type: 'fill',
             layout: {
@@ -154,7 +155,7 @@ function GlobalMap(props: Props) {
         [fillSortKey, withoutHoverHighlight],
     );
 
-    const adminZeroBaseLayerOptions = useMemo<Omit<FillLayer, 'id'>>(
+    const adminZeroBaseLayerOptions = useMemo<MapLayerOptions<FillLayer>>(
         () => ({
             type: 'fill',
             layout: {

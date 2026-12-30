@@ -98,6 +98,7 @@ import {
     getCountryAdminOneBoundaryLayerOptions,
     getCountryAdminOneLabelLayerOptions,
     getCountryMatchColor,
+    type MapLayerOptions,
     mutedCountryBoundaryLayerOptions,
 } from '#utils/map';
 import { type CountryOutletContext } from '#utils/outletContext';
@@ -136,7 +137,7 @@ function legendLabelSelector(option: LegendOption) {
 function legendColorSelector(option: LegendOption) {
     return option.color;
 }
-const sourceOptions: mapboxgl.GeoJSONSourceRaw = {
+const sourceOptions: mapboxgl.GeoJSONSourceSpecification = {
     type: 'geojson',
 };
 
@@ -202,7 +203,7 @@ export function Component() {
         }),
         [countryIso3List],
     );
-    const countryLabelLayerOptions = useMemo<Omit<SymbolLayer, 'id'>>(
+    const countryLabelLayerOptions = useMemo<MapLayerOptions<SymbolLayer>>(
         () => ({
             type: 'symbol',
             layout: { visibility: 'visible' },
@@ -409,6 +410,7 @@ export function Component() {
                             },
                             properties: {
                                 id: country.iso3,
+                                variant: 'appeal',
                                 appealType: operation.appealType,
                                 peopleTargeted: operation.peopleTargeted,
                                 financialRequirements: operation.financialRequirements,

@@ -47,6 +47,7 @@ import {
     DURATION_MAP_ZOOM,
 } from '#utils/constants';
 import { getGeoJsonBounds } from '#utils/geo';
+import { type MapLayerOptions } from '#utils/map';
 import { type GoApiResponse } from '#utils/restRequest';
 
 import i18n from './i18n.json';
@@ -67,7 +68,7 @@ interface ClickedPoint {
     lngLat: mapboxgl.LngLatLike;
 }
 
-const hiddenSymbolLayerOptions: Omit<SymbolLayer, 'id'> = {
+const hiddenSymbolLayerOptions: MapLayerOptions<SymbolLayer> = {
     type: 'symbol',
     layout: { visibility: 'none' },
 };
@@ -205,7 +206,7 @@ function PopulationMap(props: Props) {
         [setClickedPointProperties],
     );
 
-    const districtFillOptions = useMemo<Omit<FillLayer, 'id'>>(
+    const districtFillOptions = useMemo<MapLayerOptions<FillLayer>>(
         () => {
             if (
                 isNotDefined(data)
@@ -260,7 +261,7 @@ function PopulationMap(props: Props) {
         [data, populationGroups],
     );
 
-    const countryFillOptions = useMemo<Omit<FillLayer, 'id'>>(
+    const countryFillOptions = useMemo<MapLayerOptions<FillLayer>>(
         () => {
             if (isNotDefined(data) || isNotDefined(data.iso3)) {
                 return {
@@ -292,7 +293,7 @@ function PopulationMap(props: Props) {
         [data],
     );
 
-    const countryLineOptions = useMemo<Omit<LineLayer, 'id'>>(
+    const countryLineOptions = useMemo<MapLayerOptions<LineLayer>>(
         () => ({
             type: 'line',
             layout: {
@@ -302,7 +303,7 @@ function PopulationMap(props: Props) {
         [],
     );
 
-    const districtLineOptions = useMemo<Omit<LineLayer, 'id'>>(
+    const districtLineOptions = useMemo<MapLayerOptions<LineLayer>>(
         () => {
             if (isNotDefined(data) || isNotDefined(data.iso3)) {
                 return {
@@ -333,7 +334,7 @@ function PopulationMap(props: Props) {
         [data],
     );
 
-    const districtSymbolOptions = useMemo<Omit<SymbolLayer, 'id'>>(
+    const districtSymbolOptions = useMemo<MapLayerOptions<SymbolLayer>>(
         () => {
             if (isNotDefined(data) || isNotDefined(data.iso3)) {
                 return {

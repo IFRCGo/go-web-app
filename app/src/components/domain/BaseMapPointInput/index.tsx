@@ -23,9 +23,9 @@ import { type ObjectError } from '@togglecorp/toggle-form';
 import {
     type AnySourceData,
     type CircleLayer,
+    type EasingOptions,
     type FillLayer,
     type FitBoundsOptions,
-    type FlyToOptions,
     type LngLat,
     type Map,
     type MapboxGeoJSONFeature,
@@ -39,7 +39,10 @@ import {
     COLOR_PRIMARY_RED,
 } from '#utils/constants';
 import { getGeoJsonBounds } from '#utils/geo';
-import { localUnitMapStyle } from '#utils/map';
+import {
+    localUnitMapStyle,
+    type MapLayerOptions,
+} from '#utils/map';
 
 import ActiveCountryBaseMapLayer from '../ActiveCountryBaseMapLayer';
 import CountryOutline from '../CountryOutline';
@@ -51,7 +54,7 @@ import styles from './styles.module.css';
 const centerOptions = {
     zoom: 16,
     duration: 1000,
-} satisfies FlyToOptions;
+} satisfies EasingOptions;
 
 const geoJsonSourceOptions = {
     type: 'geojson',
@@ -156,7 +159,7 @@ function BaseMapPointInput<NAME extends string>(props: Props<NAME>) {
         [name, onChange, onClick, country],
     );
 
-    const adminOneLayerOptions = useMemo<Omit<FillLayer, 'id'>>(
+    const adminOneLayerOptions = useMemo<MapLayerOptions<FillLayer>>(
         () => ({
             type: 'fill',
             layout: { visibility: 'visible' },
@@ -168,7 +171,7 @@ function BaseMapPointInput<NAME extends string>(props: Props<NAME>) {
         [],
     );
 
-    const circleLayerOptions = useMemo<Omit<CircleLayer, 'id'>>(
+    const circleLayerOptions = useMemo<MapLayerOptions<CircleLayer>>(
         () => ({
             type: 'circle',
             layout: {
