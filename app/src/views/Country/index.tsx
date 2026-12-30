@@ -98,7 +98,7 @@ export function Component() {
 
         const regionPath = generatePath(
             regionIndex.absoluteForwardPath,
-            { regionId },
+            { regionId: isDefined(regionId) ? String(regionId) : undefined },
         );
 
         return (

@@ -51,7 +51,7 @@ function CountryNavigate(props: CountryNavigateProps) {
     if (isDefined(regionId)) {
         const regionPath = generatePath(
             regionRoutes.regionIndex.absoluteForwardPath,
-            { regionId },
+            { regionId: String(regionId) },
         );
         return (
             <Navigate
@@ -62,9 +62,10 @@ function CountryNavigate(props: CountryNavigateProps) {
     }
 
     if (to) {
+        const countryIdParam = isDefined(countryId) ? String(countryId) : undefined;
         return (
             <Navigate
-                to={generatePath(to, { countryId })}
+                to={generatePath(to, { countryId: countryIdParam })}
                 replace
             />
         );
