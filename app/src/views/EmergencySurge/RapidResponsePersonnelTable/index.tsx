@@ -2,16 +2,15 @@ import {
     useCallback,
     useMemo,
 } from 'react';
-import {
-    Container,
-    Pager,
-    Table,
-} from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    createLinkColumn,
     createStringColumn,
     createTimelineColumn,
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
     isValidDate,
     maxSafe,
     minSafe,
@@ -22,18 +21,18 @@ import {
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
 import { COUNTRY_RECORD_TYPE_REGION } from '#utils/constants';
 import { countryIdToRegionIdMap } from '#utils/domain/country';
-import { createLinkColumn } from '#utils/domain/tableHelpers';
+import { createCountryColumn } from '#utils/domain/tableColumns';
 import {
     type GoApiResponse,
     useRequest,
 } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type PersonnelTableItem = NonNullable<GoApiResponse<'/api/v2/personnel/'>['results']>[number];
 const now = new Date().toISOString();
@@ -45,19 +44,19 @@ interface Props {
 export default function RapidResponsePersonnelTable(props: Props) {
     const { emergencyId } = props;
 
+    const filterState = useFilterState<object>({
+        filter: {},
+        pageSize: 10,
+    });
     const {
-        page,
-        setPage,
         sortState,
         ordering,
         offset,
         limit,
-    } = useFilterState<object>({
-        filter: {},
-        pageSize: 10,
-    });
+    } = filterState;
 
     const strings = useTranslation(i18n);
+    const getRouteHref = useRouteHref();
 
     const getTypeName = useCallback((type: PersonnelTableItem['type']) => {
         if (type === 'rr') {
@@ -83,32 +82,12 @@ export default function RapidResponsePersonnelTable(props: Props) {
 
     const dateRange = useMemo(
         () => {
-            if (
-                isNotDefined(personnelResponse)
-                    || isNotDefined(personnelResponse.results)
-                    || personnelResponse.results.length === 0
-            ) {
-                return undefined;
-            }
+            const dates = (personnelResponse?.results ?? []).flatMap(
+                ({ start_date, end_date }) => [start_date, end_date],
+            ).filter(isValidDate).map((date) => new Date(date).getTime());
 
-            const startDateList = personnelResponse.results.map(
-                ({ start_date }) => (
-                    isValidDate(start_date)
-                        ? new Date(start_date).getTime()
-                        : undefined
-                ),
-            ).filter(isDefined);
-
-            const endDateList = personnelResponse.results.map(
-                ({ end_date }) => (
-                    isValidDate(end_date)
-                        ? new Date(end_date).getTime()
-                        : undefined
-                ),
-            ).filter(isDefined);
-
-            const start = minSafe([...startDateList, ...endDateList]);
-            const end = maxSafe([...startDateList, ...endDateList]);
+            const start = minSafe(dates);
+            const end = maxSafe(dates);
 
             if (isNotDefined(start) || isNotDefined(end)) {
                 return undefined;
@@ -130,23 +109,26 @@ export default function RapidResponsePersonnelTable(props: Props) {
                 (item) => item.role,
                 {
                     sortable: true,
-                    columnClassName: styles.role,
+                    stretch: true,
                 },
             ),
             createStringColumn<PersonnelTableItem, number>(
                 'type',
                 strings.personnelTableType,
                 (item) => getTypeName(item.type),
-                { sortable: true },
+                {
+                    sortable: true,
+                    width: 'xs',
+                },
             ),
-            // NOTE:We don't have proper mapping for region
+            // NOTE: a deploying party can be a region, which links to the region
             createLinkColumn<PersonnelTableItem, number>(
                 'country_from',
                 strings.personnelTableDeployedParty,
                 (item) => item.country_from?.society_name,
                 (item) => {
                     if (isNotDefined(item.country_from)) {
-                        return { to: undefined };
+                        return undefined;
                     }
 
                     const countryId = item.country_from.id;
@@ -156,37 +138,41 @@ export default function RapidResponsePersonnelTable(props: Props) {
                             ? countryIdToRegionIdMap[countryId]
                             : undefined;
 
-                        return {
+                        return getRouteHref({
                             to: 'regionsLayout',
                             urlParams: { regionId },
-                        };
+                        });
                     }
 
-                    return {
+                    return getRouteHref({
                         to: 'countriesLayout',
                         urlParams: { countryId },
-                    };
+                    });
                 },
-                { sortable: true },
+                {
+                    sortable: true,
+                    width: 'sm',
+                },
             ),
-            createLinkColumn<PersonnelTableItem, number>(
+            createCountryColumn<PersonnelTableItem, number>(
                 'deployment',
                 strings.personnelTableDeployedTo,
-                (item) => item.country_to?.name,
-                (item) => ({
-                    to: 'countriesLayout',
-                    urlParams: { countryId: item.country_to?.id },
-                }),
+                (item) => item.country_to,
+                getRouteHref,
                 { sortable: true },
             ),
             createStringColumn<PersonnelTableItem, number>(
                 'name',
                 strings.personnelTableName,
                 (item) => item.name,
-                { sortable: true },
+                {
+                    sortable: true,
+                    width: 'sm',
+                },
             ),
             createTimelineColumn<PersonnelTableItem, number>(
                 'timeline',
+                strings.personnelTableTimeline,
                 dateRange,
                 (item) => ({
                     startDate: item.start_date,
@@ -200,43 +186,39 @@ export default function RapidResponsePersonnelTable(props: Props) {
             strings.personnelTableDeployedParty,
             strings.personnelTableDeployedTo,
             strings.personnelTableName,
+            strings.personnelTableTimeline,
             getTypeName,
+            getRouteHref,
             dateRange,
         ],
     );
 
     return (
-        <Container
-            className={styles.rapidResponsePersonnelTable}
+        <Section
             heading={strings.rapidResponseTitle}
-            withHeaderBorder
-            headerActions={(
+            actions={(
                 <Link
                     to="allDeployedPersonnel"
                     withLinkIcon
-                    withUnderline
+                    variant="underline"
                 >
                     {strings.deployedPersonnelViewAll}
                 </Link>
             )}
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={personnelResponse?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
+            list={{
+                state: filterState,
+                response: personnelResponse,
+                pending: personnelPending,
+            }}
         >
-            <SortContext.Provider value={sortState}>
-                <Table
-                    filtered={false}
-                    pending={personnelPending}
-                    data={personnelResponse?.results}
-                    keySelector={numericIdSelector}
-                    columns={columns}
-                />
-            </SortContext.Provider>
-        </Container>
+            <Table
+                caption={strings.rapidResponseTitle}
+                data={personnelResponse?.results}
+                keySelector={numericIdSelector}
+                columns={columns}
+                sorting={sortState.sorting}
+                onSortingChange={sortState.setSorting}
+            />
+        </Section>
     );
 }

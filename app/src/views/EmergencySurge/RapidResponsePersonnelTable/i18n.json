@@ -8,6 +8,7 @@
         "personnelTableType": "Type",
         "personnelTableDeployedTo": "Deploying To",
         "personnelTableDeployedParty": "Deploying Party",
+        "personnelTableTimeline": "Deployment Timeline",
         "deployedPersonnelViewAll": "View All Deployed Personnel"
     }
 }
