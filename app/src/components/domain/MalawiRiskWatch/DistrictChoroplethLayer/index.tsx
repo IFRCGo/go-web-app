@@ -9,7 +9,10 @@ import type {
 } from 'mapbox-gl';
 
 import { COLOR_DARK_GREY } from '#utils/constants';
-import { getAdmin2Tileset } from '#utils/map';
+import {
+    getAdmin2Tileset,
+    type MapLayerOptions,
+} from '#utils/map';
 
 import { BASEMAP_ADMIN_1_BOUNDARY_LAYER } from '../constants';
 
@@ -28,7 +31,7 @@ function DistrictChoroplethLayer(props: Props) {
 
     const tileset = getAdmin2Tileset(iso3);
 
-    const fillLayerOptions = useMemo<Omit<FillLayer, 'id'>>(
+    const fillLayerOptions = useMemo<MapLayerOptions<FillLayer>>(
         () => {
             const entries = Object.entries(colorByPcode).flat();
             return {
@@ -45,7 +48,7 @@ function DistrictChoroplethLayer(props: Props) {
         [colorByPcode, tileset.sourceLayer],
     );
 
-    const outlineLayerOptions = useMemo<Omit<LineLayer, 'id'>>(
+    const outlineLayerOptions = useMemo<MapLayerOptions<LineLayer>>(
         () => ({
             type: 'line',
             'source-layer': tileset.sourceLayer,

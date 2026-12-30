@@ -60,7 +60,7 @@ import {
 
 import i18n from './i18n.json';
 
-const sourceOptions: mapboxgl.GeoJSONSourceRaw = {
+const sourceOptions: mapboxgl.GeoJSONSourceSpecification = {
     type: 'geojson',
 };
 

@@ -24,6 +24,7 @@ import {
     COLOR_PRIMARY_RED,
     COLOR_WHITE,
 } from '#utils/constants';
+import { type MapLayerOptions } from '#utils/map';
 
 import { BASEMAP_ADMIN_1_BOUNDARY_LAYER } from '../constants';
 import useLocalUnits, {
@@ -33,7 +34,7 @@ import useLocalUnits, {
 
 import i18n from './i18n.json';
 
-const sourceOptions: mapboxgl.GeoJSONSourceRaw = {
+const sourceOptions: mapboxgl.GeoJSONSourceSpecification = {
     type: 'geojson',
 };
 
@@ -42,7 +43,7 @@ const mapImageOptions = {
     sdf: true,
 };
 
-const iconLayerOptions: Omit<SymbolLayer, 'id'> = {
+const iconLayerOptions: MapLayerOptions<SymbolLayer> = {
     type: 'symbol',
     layout: {
         'icon-image': ['get', 'iconKey'],
@@ -78,7 +79,7 @@ function LocalUnitsLayer() {
     const iconsReady = types.length > 0
         && types.every((type) => loadedIcons[getLocalUnitIconKey(type.code)]);
 
-    const circleLayerOptions = useMemo<Omit<CircleLayer, 'id'>>(
+    const circleLayerOptions = useMemo<MapLayerOptions<CircleLayer>>(
         () => ({
             type: 'circle',
             paint: {

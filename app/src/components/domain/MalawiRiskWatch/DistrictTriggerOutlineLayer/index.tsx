@@ -6,7 +6,10 @@ import {
 import type { LineLayer } from 'mapbox-gl';
 
 import { COLOR_PRIMARY_RED } from '#utils/constants';
-import { getAdmin2Tileset } from '#utils/map';
+import {
+    getAdmin2Tileset,
+    type MapLayerOptions,
+} from '#utils/map';
 
 interface Props {
     iso3: string;
@@ -24,7 +27,7 @@ function DistrictTriggerOutlineLayer(props: Props) {
 
     const tileset = getAdmin2Tileset(iso3);
 
-    const outlineLayerOptions = useMemo<Omit<LineLayer, 'id'>>(
+    const outlineLayerOptions = useMemo<MapLayerOptions<LineLayer>>(
         () => ({
             type: 'line',
             'source-layer': tileset.sourceLayer,

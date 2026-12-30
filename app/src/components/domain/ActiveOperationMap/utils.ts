@@ -14,6 +14,7 @@ import {
     DISASTER_CATEGORY_YELLOW,
     type DisasterCategory,
 } from '#utils/constants';
+import { type MapLayerOptions } from '#utils/map';
 
 export const COLOR_EMERGENCY_APPEAL = COLOR_RED;
 export const COLOR_DREF = COLOR_DREF_YELLOW;
@@ -37,7 +38,7 @@ export const severityOrderMapping: Record<DisasterCategory, number> = {
     [DISASTER_CATEGORY_YELLOW]: 3,
 };
 
-const circleColor: CirclePaint['circle-color'] = [
+const circleColor: NonNullable<CirclePaint>['circle-color'] = [
     'match',
     ['get', 'variant'],
     'appeal',
@@ -75,7 +76,7 @@ const basePointPaint: CirclePaint = {
     'circle-opacity': 0.8,
 };
 
-export const basePointLayerOptions: Omit<CircleLayer, 'id'> = {
+export const basePointLayerOptions: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     paint: basePointPaint,
 };
@@ -119,12 +120,12 @@ const outerCirclePaintForPeopleTargeted: CirclePaint = {
     ],
 };
 
-export const outerCircleLayerOptionsForFinancialRequirements: Omit<CircleLayer, 'id'> = {
+export const outerCircleLayerOptionsForFinancialRequirements: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     paint: outerCirclePaintForFinancialRequirements,
 };
 
-export const outerCircleLayerOptionsForPeopleTargeted: Omit<CircleLayer, 'id'> = {
+export const outerCircleLayerOptionsForPeopleTargeted: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     paint: outerCirclePaintForPeopleTargeted,
 };

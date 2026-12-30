@@ -36,6 +36,7 @@ import {
     getAdmin2CentroidTileset,
     getAdmin2Tileset,
     getBboxListBoundingBox,
+    type MapLayerOptions,
 } from '#utils/map';
 
 import BaseMap from '../BaseMap';
@@ -166,7 +167,7 @@ function AdminAreaMap(props: Props) {
         return getGeoJsonBounds(countryDetails.bbox);
     }, [showAdmin2, admin2Details, countryDetails]);
 
-    const adminOneLabelLayerOptions: Omit<SymbolLayer, 'id'> = useMemo(() => ({
+    const adminOneLabelLayerOptions: MapLayerOptions<SymbolLayer> = useMemo(() => ({
         type: 'symbol',
         paint: {
             'text-opacity': [
@@ -193,7 +194,7 @@ function AdminAreaMap(props: Props) {
 
         const countryFilter: Expression = ['==', ['get', 'country_iso3'], iso3.toUpperCase()];
 
-        const fill: Omit<FillLayer, 'id'> = {
+        const fill: MapLayerOptions<FillLayer> = {
             type: 'fill',
             filter: countryFilter,
             paint: {
@@ -215,7 +216,7 @@ function AdminAreaMap(props: Props) {
             },
         };
 
-        const line: Omit<LineLayer, 'id'> = {
+        const line: MapLayerOptions<LineLayer> = {
             type: 'line',
             filter: countryFilter,
             paint: {
@@ -239,7 +240,7 @@ function AdminAreaMap(props: Props) {
         };
     }, [iso3, isSelectedAdminOneExpression]);
 
-    const adminOneSelectedLabelLayerOptions = useMemo<Omit<SymbolLayer, 'id'>>(
+    const adminOneSelectedLabelLayerOptions = useMemo<MapLayerOptions<SymbolLayer>>(
         () => ({
             type: 'symbol',
             'source-layer': getAdmin1CentroidTileset().sourceLayer,
@@ -269,7 +270,7 @@ function AdminAreaMap(props: Props) {
         const { sourceLayer } = getAdmin2Tileset(iso3);
         const { sourceLayer: centroidSourceLayer } = getAdmin2CentroidTileset(iso3);
 
-        const fill: Omit<FillLayer, 'id'> = {
+        const fill: MapLayerOptions<FillLayer> = {
             type: 'fill',
             'source-layer': sourceLayer,
             paint: {
@@ -291,7 +292,7 @@ function AdminAreaMap(props: Props) {
             },
         };
 
-        const line: Omit<LineLayer, 'id'> = {
+        const line: MapLayerOptions<LineLayer> = {
             type: 'line',
             'source-layer': sourceLayer,
             paint: {
@@ -309,7 +310,7 @@ function AdminAreaMap(props: Props) {
             },
         };
 
-        const label: Omit<SymbolLayer, 'id'> = {
+        const label: MapLayerOptions<SymbolLayer> = {
             type: 'symbol',
             'source-layer': centroidSourceLayer,
             filter: isSelectedAdminTwoExpression,

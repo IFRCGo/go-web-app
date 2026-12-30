@@ -18,6 +18,8 @@ import type {
     RasterLayer,
 } from 'mapbox-gl';
 
+import { type MapLayerOptions } from '#utils/map';
+
 import {
     type CogInfo,
     getLngLatCorners,
@@ -49,7 +51,7 @@ function CogRasterLayer(props: Props) {
     const { map } = useContext(MapChildContext);
 
     // MapSource only reads these once; the image and corners come from updateImage
-    const sourceOptions = useMemo<mapboxgl.ImageSourceRaw>(
+    const sourceOptions = useMemo<mapboxgl.ImageSourceSpecification>(
         () => ({
             type: 'image',
             url: TRANSPARENT_PIXEL,
@@ -57,7 +59,7 @@ function CogRasterLayer(props: Props) {
         }),
         [cog],
     );
-    const layerOptions = useMemo<Omit<RasterLayer, 'id'>>(
+    const layerOptions = useMemo<MapLayerOptions<RasterLayer>>(
         () => ({
             type: 'raster',
             paint: {

@@ -23,7 +23,10 @@ import {
     DEFAULT_MAP_PADDING,
     DURATION_MAP_ZOOM,
 } from '#utils/constants';
-import { getCountryListBoundingBox } from '#utils/map';
+import {
+    getCountryListBoundingBox,
+    type MapLayerOptions,
+} from '#utils/map';
 import type { EmergencyOutletContext } from '#utils/outletContext';
 
 import i18n from './i18n.json';
@@ -97,7 +100,7 @@ function ActivitiesMap(props: Props) {
         [emergencyProjectCountByDistrictList],
     );
 
-    const adminOneLabelSelectedLayerOptions = useMemo<Omit<FillLayer, 'id'>>(
+    const adminOneLabelSelectedLayerOptions = useMemo<MapLayerOptions<FillLayer>>(
         () => ({
             type: 'fill',
             layout: { visibility: 'visible' },
@@ -110,7 +113,7 @@ function ActivitiesMap(props: Props) {
         [districtIdList],
     );
 
-    const adminOneHighlightLayerOptions = useMemo<Omit<FillLayer, 'id'>>(
+    const adminOneHighlightLayerOptions = useMemo<MapLayerOptions<FillLayer>>(
         () => {
             if (isNotDefined((emergencyProjectCountByDistrictList))
                 || emergencyProjectCountByDistrictList.length < 1) {

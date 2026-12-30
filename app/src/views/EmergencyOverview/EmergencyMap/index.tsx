@@ -33,6 +33,7 @@ import {
     getCountryAdminOneLabelLayerOptions,
     getCountryListBoundingBox,
     getCountryMatchColor,
+    type MapLayerOptions,
     mutedCountryBoundaryLayerOptions,
 } from '#utils/map';
 import { type GoApiResponse } from '#utils/restRequest';
@@ -61,7 +62,7 @@ interface Props {
     event: EventItem;
 }
 
-const hiddenFillLayerOptions: Omit<FillLayer, 'id'> = {
+const hiddenFillLayerOptions: MapLayerOptions<FillLayer> = {
     type: 'fill',
     layout: { visibility: 'none' },
 };
@@ -128,7 +129,7 @@ function EmergencyMap(props: Props) {
         [event],
     );
 
-    const adminOneHighlightLayerOptions = useMemo<Omit<FillLayer, 'id'>>(
+    const adminOneHighlightLayerOptions = useMemo<MapLayerOptions<FillLayer>>(
         () => ({
             type: 'fill',
             layout: { visibility: 'visible' },
@@ -146,7 +147,7 @@ function EmergencyMap(props: Props) {
     );
 
     // FIXME: this might be a mistake
-    const adminOneLabelSelectedLayerOptions = useMemo<Omit<FillLayer, 'id'>>(
+    const adminOneLabelSelectedLayerOptions = useMemo<MapLayerOptions<FillLayer>>(
         () => ({
             type: 'fill',
             layout: { visibility: 'visible' },
@@ -159,7 +160,7 @@ function EmergencyMap(props: Props) {
         [districtIdList],
     );
 
-    const adminZeroLayerOptions = useMemo<Omit<FillLayer, 'id'>>(
+    const adminZeroLayerOptions = useMemo<MapLayerOptions<FillLayer>>(
         () => ({
             type: 'fill',
             layout: { visibility: 'visible' },
@@ -176,7 +177,7 @@ function EmergencyMap(props: Props) {
         [countryIso3List],
     );
 
-    const countryLabelLayerOptions = useMemo<Omit<SymbolLayer, 'id'>>(
+    const countryLabelLayerOptions = useMemo<MapLayerOptions<SymbolLayer>>(
         () => ({
             type: 'symbol',
             layout: { visibility: 'visible' },

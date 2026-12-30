@@ -15,6 +15,7 @@ import type {
 
 import MapPopup from '#components/MapPopup';
 import { COLOR_WHITE } from '#utils/constants';
+import { type MapLayerOptions } from '#utils/map';
 
 import { BASEMAP_ADMIN_1_BOUNDARY_LAYER } from '../constants';
 import { type GridDataset } from '../useMapDatasets';
@@ -25,11 +26,11 @@ export interface GridCellProperties {
     count: number | undefined;
 }
 
-const sourceOptions: mapboxgl.GeoJSONSourceRaw = {
+const sourceOptions: mapboxgl.GeoJSONSourceSpecification = {
     type: 'geojson',
 };
 
-const fillLayerOptions: Omit<FillLayer, 'id'> = {
+const fillLayerOptions: MapLayerOptions<FillLayer> = {
     type: 'fill',
     paint: {
         'fill-color': ['get', 'color'],
@@ -38,7 +39,7 @@ const fillLayerOptions: Omit<FillLayer, 'id'> = {
 };
 
 // NOTE: thin light edges keep neighbouring cells of the same class apart
-const outlineLayerOptions: Omit<LineLayer, 'id'> = {
+const outlineLayerOptions: MapLayerOptions<LineLayer> = {
     type: 'line',
     paint: {
         'line-color': COLOR_WHITE,

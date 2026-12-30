@@ -10,9 +10,12 @@ import {
     COLOR_ACTIVE_REGION,
     COLOR_LIGHT_GREY,
 } from '#utils/constants';
-import { getCountryAdminOneBoundaryLayerOptions } from '#utils/map';
+import {
+    getCountryAdminOneBoundaryLayerOptions,
+    type MapLayerOptions,
+} from '#utils/map';
 
-const hiddenFillLayerOptions: Omit<FillLayer, 'id'> = {
+const hiddenFillLayerOptions: MapLayerOptions<FillLayer> = {
     type: 'fill',
     layout: {
         visibility: 'none',
@@ -26,7 +29,7 @@ interface Props {
 function ActiveCountryBaseMapLayer(props: Props) {
     const { activeCountryIso3 } = props;
 
-    const adminZeroHighlightLayerOptions = useMemo<Omit<FillLayer, 'id'>>(
+    const adminZeroHighlightLayerOptions = useMemo<MapLayerOptions<FillLayer>>(
         () => ({
             type: 'fill',
             layout: { visibility: 'visible' },
@@ -59,7 +62,7 @@ function ActiveCountryBaseMapLayer(props: Props) {
         [activeCountryIso3],
     );
 
-    const adminOneLabelLayerOptions = useMemo<Omit<SymbolLayer, 'id'>>(
+    const adminOneLabelLayerOptions = useMemo<MapLayerOptions<SymbolLayer>>(
         () => ({
             type: 'symbol',
             layout: {

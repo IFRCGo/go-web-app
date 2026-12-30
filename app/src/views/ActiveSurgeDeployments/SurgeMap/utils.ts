@@ -9,6 +9,7 @@ import {
     COLOR_RED,
     COLOR_YELLOW,
 } from '#utils/constants';
+import { type MapLayerOptions } from '#utils/map';
 
 export const COLOR_ERU_AND_PERSONNEL = COLOR_BLUE;
 export const COLOR_ERU_ONLY = COLOR_RED;
@@ -19,7 +20,7 @@ export const SURGE_TYPE_ERU = 0;
 export const SURGE_TYPE_PERSONNEL = 1;
 export const SURGE_TYPE_ERU_AND_PERSONNEL = 2;
 
-const circleColor: CirclePaint['circle-color'] = [
+const circleColor: NonNullable<CirclePaint>['circle-color'] = [
     'case',
     ['all', ['>', ['get', 'units'], 0], ['>', ['get', 'personnel'], 0]],
     COLOR_ERU_AND_PERSONNEL,
@@ -36,7 +37,7 @@ const basePointPaint: CirclePaint = {
     'circle-opacity': 0.8,
 };
 
-export const basePointLayerOptions: Omit<CircleLayer, 'id'> = {
+export const basePointLayerOptions: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     paint: basePointPaint,
 };
@@ -80,12 +81,12 @@ const outerCirclePaintForPersonnel: CirclePaint = {
     ],
 };
 
-export const outerCircleLayerOptionsForEru: Omit<CircleLayer, 'id'> = {
+export const outerCircleLayerOptionsForEru: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     paint: outerCirclePaintForEru,
 };
 
-export const outerCircleLayerOptionsForPersonnel: Omit<CircleLayer, 'id'> = {
+export const outerCircleLayerOptionsForPersonnel: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     paint: outerCirclePaintForPersonnel,
 };

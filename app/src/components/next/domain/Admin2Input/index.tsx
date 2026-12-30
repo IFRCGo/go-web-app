@@ -56,6 +56,7 @@ import { getGeoJsonBounds } from '#utils/geo';
 import {
     getAdmin2CentroidTileset,
     getAdmin2Tileset,
+    type MapLayerOptions,
 } from '#utils/map';
 import { useRequest } from '#utils/restRequest';
 
@@ -180,7 +181,7 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
         ['literal', selectedCodes],
     ];
 
-    const adminOneLabelLayerOptions = useMemo<Omit<SymbolLayer, 'id'>>(
+    const adminOneLabelLayerOptions = useMemo<MapLayerOptions<SymbolLayer>>(
         () => ({
             type: 'symbol',
             paint: {
@@ -200,7 +201,7 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
         [countryId],
     );
 
-    const adminTwoFillLayerOptions: Omit<FillLayer, 'id'> | undefined = iso3 ? {
+    const adminTwoFillLayerOptions: MapLayerOptions<FillLayer> | undefined = iso3 ? {
         type: 'fill',
         'source-layer': getAdmin2Tileset(iso3).sourceLayer,
         paint: {
@@ -220,7 +221,7 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
         },
     } : undefined;
 
-    const adminTwoLineLayerOptions: Omit<LineLayer, 'id'> | undefined = iso3 ? {
+    const adminTwoLineLayerOptions: MapLayerOptions<LineLayer> | undefined = iso3 ? {
         type: 'line',
         'source-layer': getAdmin2Tileset(iso3).sourceLayer,
         paint: {
@@ -232,7 +233,7 @@ function Admin2Input<const NAME>(props: Props<NAME>) {
         },
     } : undefined;
 
-    const adminTwoLabelLayerOptions: Omit<SymbolLayer, 'id'> | undefined = iso3 ? {
+    const adminTwoLabelLayerOptions: MapLayerOptions<SymbolLayer> | undefined = iso3 ? {
         type: 'symbol',
         'source-layer': getAdmin2CentroidTileset(iso3).sourceLayer,
         paint: {

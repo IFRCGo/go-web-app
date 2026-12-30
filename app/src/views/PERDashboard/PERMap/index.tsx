@@ -485,7 +485,7 @@ function PERMap({
             map.current.on('style.load', () => {
                 const layers = map.current?.getStyle().layers;
                 const labelLayers = layers?.filter((layer) => layer.type === 'symbol'
-                    && (layer.layout as mapboxgl.SymbolLayout)['text-field']);
+                    && layer.layout?.['text-field']);
 
                 if (!showLabels) {
                     labelLayers?.forEach((layer) => {

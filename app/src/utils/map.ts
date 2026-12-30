@@ -1,8 +1,8 @@
 import { isDefined } from '@togglecorp/fujs';
 import type {
     Expression,
+    LayerSpecification,
     LineLayer,
-    Map,
     NavigationControl,
     SymbolLayer,
 } from 'mapbox-gl';
@@ -17,13 +17,15 @@ import { getGeoJsonBounds } from '#utils/geo';
 export const defaultMapStyle = 'mapbox://styles/go-ifrc/ckrfe16ru4c8718phmckdfjh0';
 export const localUnitMapStyle = 'mapbox://styles/go-ifrc/clvvgugzh00x501pc1n00b8cz';
 
+// NOTE: re-map assigns the id and source of a layer
+export type MapLayerOptions<LAYER extends LayerSpecification> = Omit<LAYER, 'id' | 'source'>;
+
 type NavControlOptions = NonNullable<ConstructorParameters<typeof NavigationControl>[0]>;
 export const defaultNavControlOptions: NavControlOptions = {
     showCompass: false,
 };
 
-type ControlPosition = NonNullable<Parameters<Map['addControl']>[1]>;
-export const defaultNavControlPosition: ControlPosition = 'top-right';
+export const defaultNavControlPosition = 'top-right' as const;
 
 export const defaultMapOptions: Omit<mapboxgl.MapboxOptions, 'style' | 'container'> = {
     logoPosition: 'bottom-left' as const,
@@ -108,7 +110,7 @@ export function getAdmin2CentroidTileset(iso3: string) {
 // CountryOutline component)
 
 /** Borders between the other countries recede */
-export const mutedCountryBoundaryLayerOptions: Omit<LineLayer, 'id'> = {
+export const mutedCountryBoundaryLayerOptions: MapLayerOptions<LineLayer> = {
     type: 'line',
     layout: { visibility: 'visible' },
     paint: { 'line-color': COLOR_LIGHT_GREY },
@@ -130,7 +132,7 @@ export function getCountryMatchColor(
 /** District borders in white within the given countries, and none in the rest */
 export function getCountryAdminOneBoundaryLayerOptions(
     countryIso3List: string[],
-): Omit<LineLayer, 'id'> {
+): MapLayerOptions<LineLayer> {
     return {
         type: 'line',
         layout: { visibility: 'visible' },
@@ -146,7 +148,7 @@ export function getCountryAdminOneBoundaryLayerOptions(
 /** District names within the given countries, and none in the rest */
 export function getCountryAdminOneLabelLayerOptions(
     countryIso3List: string[],
-): Omit<SymbolLayer, 'id'> {
+): MapLayerOptions<SymbolLayer> {
     return {
         type: 'symbol',
         layout: { visibility: 'visible' },

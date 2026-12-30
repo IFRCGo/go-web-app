@@ -7,7 +7,6 @@ import type {
     CirclePaint,
     Expression,
     FillLayer,
-    Layout,
     LineLayer,
     SymbolLayout,
 } from 'mapbox-gl';
@@ -27,6 +26,7 @@ import {
     COLOR_WHITE,
 } from '#utils/constants';
 import { hazardTypeToColorMap } from '#utils/domain/risk';
+import { type MapLayerOptions } from '#utils/map';
 
 import {
     type RiskLayerSeverity,
@@ -53,7 +53,7 @@ const mapIcons = mapToList(
     (icon, key) => (icon ? ({ key, icon }) : undefined),
 ).filter(isDefined);
 
-const iconImage: SymbolLayout['icon-image'] = [
+const iconImage: NonNullable<SymbolLayout>['icon-image'] = [
     'match',
     ['get', 'hazard_type'],
     ...(mapIcons).flatMap(({ key }) => [key, key]),
@@ -72,15 +72,15 @@ const severityColorStyle: Expression = [
     COLOR_DARK_GREY,
 ];
 
-export const geojsonSourceOptions: mapboxgl.GeoJSONSourceRaw = { type: 'geojson' };
-const hazardTypeColorPaint: CirclePaint['circle-color'] = [
+export const geojsonSourceOptions: mapboxgl.GeoJSONSourceSpecification = { type: 'geojson' };
+const hazardTypeColorPaint: NonNullable<CirclePaint>['circle-color'] = [
     'match',
     ['get', 'hazard_type'],
     ...mapToList(hazardTypeToColorMap, (value, key) => [key, value]).flat(),
     COLOR_BLACK,
 ];
 
-export const activeHazardPointLayer: Omit<CircleLayer, 'id'> = {
+export const activeHazardPointLayer: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     filter: [
         '==',
@@ -94,7 +94,7 @@ export const activeHazardPointLayer: Omit<CircleLayer, 'id'> = {
     },
 };
 
-export const hazardPointLayer: Omit<CircleLayer, 'id'> = {
+export const hazardPointLayer: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     paint: {
         'circle-radius': 12,
@@ -111,21 +111,21 @@ export const hazardPointLayer: Omit<CircleLayer, 'id'> = {
     },
 };
 
-export const invisibleLayout: Layout = {
-    visibility: 'none',
+export const invisibleLayout = {
+    visibility: 'none' as const,
 };
 
-export const invisibleFillLayer: Omit<FillLayer, 'id'> = {
+export const invisibleFillLayer: MapLayerOptions<FillLayer> = {
     type: 'fill',
     layout: invisibleLayout,
 };
 
-export const invisibleLineLayer: Omit<LineLayer, 'id'> = {
+export const invisibleLineLayer: MapLayerOptions<LineLayer> = {
     type: 'line',
     layout: invisibleLayout,
 };
 
-export const invisibleCircleLayer: Omit<CircleLayer, 'id'> = {
+export const invisibleCircleLayer: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     layout: invisibleLayout,
 };
@@ -137,7 +137,7 @@ export const hazardPointIconLayout: SymbolLayout = {
     'icon-allow-overlap': true,
 };
 
-export const exposureFillLayer: Omit<FillLayer, 'id'> = {
+export const exposureFillLayer: MapLayerOptions<FillLayer> = {
     type: 'fill',
     filter: [
         '==',
@@ -151,7 +151,7 @@ export const exposureFillLayer: Omit<FillLayer, 'id'> = {
     layout: { visibility: 'visible' },
 };
 
-export const exposureFillOutlineLayer: Omit<LineLayer, 'id'> = {
+export const exposureFillOutlineLayer: MapLayerOptions<LineLayer> = {
     type: 'line',
     filter: [
         '==',
@@ -166,7 +166,7 @@ export const exposureFillOutlineLayer: Omit<LineLayer, 'id'> = {
     layout: { visibility: 'visible' },
 };
 
-export const uncertaintyConeLayer: Omit<LineLayer, 'id'> = {
+export const uncertaintyConeLayer: MapLayerOptions<LineLayer> = {
     type: 'line',
     filter: [
         '==',
@@ -182,7 +182,7 @@ export const uncertaintyConeLayer: Omit<LineLayer, 'id'> = {
     layout: { visibility: 'visible' },
 };
 
-export const trackLineLayer: Omit<LineLayer, 'id'> = {
+export const trackLineLayer: MapLayerOptions<LineLayer> = {
     type: 'line',
     filter: [
         '==',
@@ -198,7 +198,7 @@ export const trackLineLayer: Omit<LineLayer, 'id'> = {
 };
 
 /*
-export const trackArrowLayer: Omit<SymbolLayer, 'id'> = {
+export const trackArrowLayer: MapLayerOptions<SymbolLayer> = {
     type: 'symbol',
     filter: [
         '==',
@@ -220,7 +220,7 @@ export const trackArrowLayer: Omit<SymbolLayer, 'id'> = {
 };
 */
 
-export const trackPointLayer: Omit<CircleLayer, 'id'> = {
+export const trackPointLayer: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     filter: [
         '==',
@@ -242,7 +242,7 @@ export const trackPointLayer: Omit<CircleLayer, 'id'> = {
     layout: { visibility: 'visible' },
 };
 
-export const trackPointOuterCircleLayer: Omit<CircleLayer, 'id'> = {
+export const trackPointOuterCircleLayer: MapLayerOptions<CircleLayer> = {
     type: 'circle',
     filter: [
         '==',

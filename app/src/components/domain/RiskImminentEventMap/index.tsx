@@ -39,6 +39,7 @@ import {
     DURATION_MAP_ZOOM,
 } from '#utils/constants';
 import { getGeoJsonBounds } from '#utils/geo';
+import { type MapLayerOptions } from '#utils/map';
 
 import LayerOptions, { type LayerOptionsValue } from './LayerOptions';
 import {
@@ -350,7 +351,7 @@ function RiskImminentEventMap<
         [loadedIcons],
     );
 
-    const hazardPointIconLayer = useMemo<Omit<SymbolLayer, 'id'>>(
+    const hazardPointIconLayer = useMemo<MapLayerOptions<SymbolLayer>>(
         () => ({
             type: 'symbol',
             paint: {

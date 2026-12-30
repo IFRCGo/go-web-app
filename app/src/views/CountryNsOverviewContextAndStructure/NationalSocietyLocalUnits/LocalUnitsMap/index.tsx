@@ -62,7 +62,10 @@ import {
     MAX_PAGE_LIMIT,
 } from '#utils/constants';
 import { getGeoJsonBounds } from '#utils/geo';
-import { localUnitMapStyle } from '#utils/map';
+import {
+    localUnitMapStyle,
+    type MapLayerOptions,
+} from '#utils/map';
 import { type CountryOutletContext } from '#utils/outletContext';
 import {
     type GoApiResponse,
@@ -98,7 +101,7 @@ function primaryRedColorSelector() {
     return COLOR_PRIMARY_RED;
 }
 
-const localUnitIconLayerOptions: Omit<SymbolLayer, 'id'> = {
+const localUnitIconLayerOptions: MapLayerOptions<SymbolLayer> = {
     layout: {
         visibility: 'visible',
         'icon-size': 0.2,
@@ -119,7 +122,7 @@ const mapImageOption = {
     sdf: true,
 };
 
-const sourceOption: mapboxgl.GeoJSONSourceRaw = {
+const sourceOption: mapboxgl.GeoJSONSourceSpecification = {
     type: 'geojson',
 };
 

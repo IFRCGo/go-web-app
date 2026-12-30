@@ -10,6 +10,7 @@ import {
 import type { CircleLayer } from 'mapbox-gl';
 
 import { COLOR_WHITE } from '#utils/constants';
+import { type MapLayerOptions } from '#utils/map';
 
 import {
     BASEMAP_ADMIN_1_BOUNDARY_LAYER,
@@ -20,7 +21,7 @@ import {
     getAdminAreaCentroid,
 } from '../utils';
 
-const sourceOptions: mapboxgl.GeoJSONSourceRaw = {
+const sourceOptions: mapboxgl.GeoJSONSourceSpecification = {
     type: 'geojson',
 };
 
@@ -57,7 +58,7 @@ function BubbleLayer(props: Props) {
         [valueByPcode, adminAreaByCode],
     );
 
-    const layerOptions = useMemo<Omit<CircleLayer, 'id'>>(
+    const layerOptions = useMemo<MapLayerOptions<CircleLayer>>(
         () => ({
             type: 'circle',
             paint: {

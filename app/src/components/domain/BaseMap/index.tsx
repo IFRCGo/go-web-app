@@ -15,6 +15,7 @@ import {
     defaultMapStyle,
     defaultNavControlOptions,
     defaultNavControlPosition,
+    type MapLayerOptions,
 } from '#utils/map';
 
 import styles from './styles.module.css';
@@ -43,7 +44,7 @@ function BaseMapWithoutErrorBoundary(props: Props) {
 
     const { currentLanguage } = useContext(LanguageContext);
 
-    const adminLabelLayerOptions : Omit<SymbolLayer, 'id'> = useMemo(
+    const adminLabelLayerOptions : MapLayerOptions<SymbolLayer> = useMemo(
         () => {
             // ar, es, fr
             let label: string;
