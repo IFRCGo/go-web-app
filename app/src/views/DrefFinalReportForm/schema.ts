@@ -2,6 +2,7 @@ import { type DeepReplace } from '@ifrc-go/ui/utils';
 import {
     isDefined,
     type Maybe,
+    pick,
 } from '@togglecorp/fujs';
 import {
     addCondition,
@@ -526,10 +527,10 @@ const schema: FinalReportFormSchema = {
         formFields = addCondition(
             formFields,
             formValue,
-            ['change_in_operational_strategy'],
+            ['type_of_dref', 'change_in_operational_strategy'],
             ['change_in_operational_strategy_text'],
             (val): Pick<FinalReportFormSchemaFields, 'change_in_operational_strategy_text'> => {
-                if (val?.change_in_operational_strategy) {
+                if (val?.type_of_dref !== TYPE_IMMINENT && val?.change_in_operational_strategy) {
                     return {
                         change_in_operational_strategy_text: {},
                     };
@@ -721,6 +722,89 @@ const schema: FinalReportFormSchema = {
         );
 
         // none
+
+        // NOT REPORTED BY IMMINENT DREFS
+
+        const nonImminentFields = [
+            'disaster_category',
+            'event_map_file',
+            'people_in_need',
+            'images_file',
+            'operation_objective',
+            'response_strategy',
+            'people_assisted',
+            'selection_criteria',
+            'change_in_operational_strategy',
+            'has_anti_fraud_corruption_policy',
+            'has_anti_sexual_harassment_policy',
+            'has_sexual_abuse_policy',
+            'has_whistleblower_protection_policy',
+            'has_child_protection_policy',
+            'risk_security',
+            'risk_security_concern',
+            'has_child_safeguarding_risk_analysis_assessment',
+            'total_dref_allocation',
+            'planned_interventions',
+        ] as const;
+        type NonImminentFields = Pick<
+            FinalReportFormSchemaFields,
+            typeof nonImminentFields[number]
+        >;
+        formFields = addCondition(
+            formFields,
+            formValue,
+            ['type_of_dref'],
+            nonImminentFields,
+            (val): NonImminentFields => {
+                if (val?.type_of_dref !== TYPE_IMMINENT) {
+                    return pick(formFields, [...nonImminentFields]);
+                }
+                return {
+                    disaster_category: { forceValue: nullValue },
+                    event_map_file: { forceValue: nullValue },
+                    people_in_need: { forceValue: nullValue },
+                    images_file: { forceValue: [] },
+                    operation_objective: { forceValue: nullValue },
+                    response_strategy: { forceValue: nullValue },
+                    people_assisted: { forceValue: nullValue },
+                    selection_criteria: { forceValue: nullValue },
+                    // NOTE: the server does not take null for it, so it keeps its value
+                    change_in_operational_strategy: {
+                        forceValue: undefinedValue,
+                        hidden: true,
+                    },
+                    has_anti_fraud_corruption_policy: { forceValue: nullValue },
+                    has_anti_sexual_harassment_policy: { forceValue: nullValue },
+                    has_sexual_abuse_policy: { forceValue: nullValue },
+                    has_whistleblower_protection_policy: { forceValue: nullValue },
+                    has_child_protection_policy: { forceValue: nullValue },
+                    risk_security: { forceValue: [] },
+                    risk_security_concern: { forceValue: nullValue },
+                    has_child_safeguarding_risk_analysis_assessment: { forceValue: nullValue },
+                    total_dref_allocation: { forceValue: nullValue },
+                    planned_interventions: { forceValue: [] },
+                };
+            },
+        );
+
+        formFields = addCondition(
+            formFields,
+            formValue,
+            ['type_of_dref'],
+            ['mitigation_efforts_and_achievements', 'lessons_learned_and_challenges'],
+            (val) => {
+                if (val?.type_of_dref === TYPE_IMMINENT) {
+                    return pick(formFields, [
+                        'mitigation_efforts_and_achievements',
+                        'lessons_learned_and_challenges',
+                    ]);
+                }
+                return {
+                    mitigation_efforts_and_achievements: { forceValue: nullValue },
+                    lessons_learned_and_challenges: { forceValue: nullValue },
+                };
+            },
+        );
 
         return formFields;
     },

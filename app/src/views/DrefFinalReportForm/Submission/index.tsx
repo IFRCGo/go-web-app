@@ -20,6 +20,7 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import ContactFieldGroup from '#components/next/domain/ContactFieldGroup';
@@ -34,6 +35,7 @@ type Value = PartialFinalReport;
 
 interface Props {
     value: Value;
+    visibility: VisibilityMap<Value>;
     setFieldValue: (...entries: EntriesAsList<Value>) => void;
     error: Error<Value> | undefined;
     readOnly: boolean;
@@ -45,6 +47,7 @@ function Submission(props: Props) {
         error: formError,
         setFieldValue,
         value,
+        visibility,
         readOnly,
         disabled,
     } = props;
@@ -113,7 +116,7 @@ function Submission(props: Props) {
                         onChange={handleOperationStartDateChange}
                         error={getErrorString(error?.operation_start_date)}
                     />
-                    {value.type_of_dref === TYPE_IMMINENT ? (
+                    {visibility.total_operation_timeframe_imminent && (
                         <NumberInput
                             name="total_operation_timeframe_imminent"
                             label={strings.finalReportTotalOperatingTimeFrame}
@@ -122,7 +125,8 @@ function Submission(props: Props) {
                             error={getErrorString(error?.total_operation_timeframe_imminent)}
                             readOnly
                         />
-                    ) : (
+                    )}
+                    {visibility.total_operation_timeframe && (
                         <NumberInput
                             name="total_operation_timeframe"
                             label={strings.finalReportTotalOperatingTimeFrame}

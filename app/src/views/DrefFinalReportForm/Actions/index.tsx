@@ -25,15 +25,13 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
 import { type GoApiResponse } from '#utils/restRequest';
 
-import {
-    TYPE_ASSESSMENT,
-    TYPE_IMMINENT,
-} from '../common';
+import { TYPE_IMMINENT } from '../common';
 import { type PartialFinalReport } from '../schema';
 import NeedInput from './NeedInput';
 
@@ -50,6 +48,7 @@ function needOptionKeySelector(option: NeedOption) {
 
 interface Props {
     value: Value;
+    visibility: VisibilityMap<Value>;
     setFieldValue: (...entries: EntriesAsList<Value>) => void;
     error: Error<Value> | undefined;
     readOnly: boolean;
@@ -59,6 +58,7 @@ interface Props {
 function Actions(props: Props) {
     const {
         value,
+        visibility,
         setFieldValue,
         error: formError,
         readOnly,
@@ -117,7 +117,7 @@ function Actions(props: Props) {
                         error={getErrorString(error?.has_national_society_conducted)}
                     />
                 </FieldGroup>
-                {value.has_national_society_conducted === true && (
+                {visibility.national_society_conducted_description && (
                     <FieldGroup heading={strings.finalReportDescriptionOfAdditionalActivities}>
                         <TextArea
                             name="national_society_conducted_description"
@@ -217,7 +217,7 @@ function Actions(props: Props) {
                         onChange={setFieldValue}
                         error={getErrorString(error?.is_there_major_coordination_mechanism)}
                     />
-                    {value.is_there_major_coordination_mechanism && (
+                    {visibility.major_coordination_mechanism && (
                         <TextArea
                             name="major_coordination_mechanism"
                             label={strings.drefFormActionDescription}
@@ -230,7 +230,7 @@ function Actions(props: Props) {
                 </FieldGroup>
             </FormSection>
             {/* NOTE: This condition was not there before */}
-            {value?.type_of_dref !== TYPE_ASSESSMENT && (
+            {visibility.needs_identified && (
                 <FormSection
                     heading={value?.type_of_dref === TYPE_IMMINENT
                         ? strings.drefFormImminentNeedsIdentified

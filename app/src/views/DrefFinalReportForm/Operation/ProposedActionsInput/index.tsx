@@ -19,6 +19,7 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type ObjectVisibility,
 } from '@togglecorp/toggle-form';
 
 import earlyActionsLogo from '#assets/icons/early_actions.svg';
@@ -50,6 +51,7 @@ function sectorKeySelector(option: ActivityOptions) {
 
 interface Props {
     value: ProposedActionsFormFields;
+    visibility: ObjectVisibility<ProposedActionsFormFields> | undefined;
     readOnly: boolean;
     /** The row's own error (the list error keyed by its client_id) */
     error: Error<ProposedActionsFormFields> | undefined;
@@ -60,6 +62,7 @@ interface Props {
 function ProposedActionsInput(props: Props) {
     const {
         value,
+        visibility,
         readOnly,
         error: errorFromProps,
         onChange,
@@ -159,7 +162,7 @@ function ProposedActionsInput(props: Props) {
                     required
                 />
             </ListView>
-            {!readOnly && (
+            {visibility?.activities && !readOnly && (
                 <InlineView
                     alignItems="end"
                     after={(
@@ -186,7 +189,7 @@ function ProposedActionsInput(props: Props) {
                     />
                 </InlineView>
             )}
-            {value.activities?.map((activity) => (
+            {visibility?.activities && value.activities?.map((activity) => (
                 <ActivitiesInput
                     key={activity.client_id}
                     value={activity}

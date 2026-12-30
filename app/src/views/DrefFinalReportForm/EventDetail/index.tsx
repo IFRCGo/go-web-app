@@ -14,6 +14,7 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import MultiFileObjectInput from '#components/next/domain/MultiFileObjectInput';
@@ -23,7 +24,6 @@ import { DREF_ERF_URL } from '#utils/domain/dref';
 
 import {
     ONSET_SUDDEN,
-    TYPE_ASSESSMENT,
     TYPE_IMMINENT,
 } from '../common';
 import { type PartialFinalReport } from '../schema';
@@ -34,6 +34,7 @@ type Value = PartialFinalReport;
 
 interface Props {
     value: Value;
+    visibility: VisibilityMap<Value>;
     setFieldValue: (...entries: EntriesAsList<Value>) => void;
     error: Error<Value> | undefined;
     fileIdToUrlMap: Record<number, string>;
@@ -49,6 +50,7 @@ function EventDetail(props: Props) {
         error: formError,
         setFieldValue,
         value,
+        visibility,
         fileIdToUrlMap,
         setFileIdToUrlMap,
         readOnly,
@@ -83,7 +85,7 @@ function EventDetail(props: Props) {
             <FormSection
                 heading={strings.drefFormDescriptionEvent}
             >
-                {!isImminent && (
+                {visibility.event_date && (
                     <FieldGroup heading={eventDateLabel}>
                         <DateInput
                             name="event_date"
@@ -119,7 +121,7 @@ function EventDetail(props: Props) {
                         onChange={setFieldValue}
                         error={getErrorString(error?.number_of_people_affected)}
                     />
-                    {!isImminent && (
+                    {visibility.people_in_need && (
                         <NumberInput
                             name="people_in_need"
                             label={strings.drefFormPeopleInNeed}
@@ -179,7 +181,7 @@ function EventDetail(props: Props) {
                         error={getErrorString(error?.event_description)}
                     />
                 </FieldGroup>
-                {!isImminent && (
+                {visibility.images_file && (
                     <FieldGroup
                         heading={strings.drefFormUploadPhotos}
                         description={strings.drefFormUploadPhotosLimitation}
@@ -200,7 +202,7 @@ function EventDetail(props: Props) {
                     </FieldGroup>
                 )}
                 {/* FIXME: The logic is not present in Final Form */}
-                {value.type_of_dref !== TYPE_ASSESSMENT && (
+                {visibility.event_scope && (
                     <FieldGroup
                         heading={eventScopeLabel}
                         description={isImminent

@@ -34,6 +34,7 @@ import {
     getErrorObject,
     getErrorString,
     type SetBaseValueArg,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import DrefShareModal from '#components/domain/DrefShareModal';
@@ -81,6 +82,7 @@ function onsetTypeKeySelector(option: OnsetTypeOption) {
 
 interface Props {
     value: PartialFinalReport;
+    visibility: VisibilityMap<PartialFinalReport>;
     setFieldValue: (...entries: EntriesAsList<PartialFinalReport>) => void;
     error: Error<PartialFinalReport> | undefined;
     readOnly: boolean;
@@ -97,6 +99,7 @@ interface Props {
 function Overview(props: Props) {
     const {
         value,
+        visibility,
         setFieldValue,
         isPreviousImminent,
         error: formError,
@@ -297,7 +300,7 @@ function Overview(props: Props) {
                         readOnly={isImminent || readOnly}
                         required
                     />
-                    {!isImminent && (
+                    {visibility.disaster_category && (
                         <SelectInput
                             name="disaster_category"
                             label={strings.drefFormDisasterCategoryLabel}
@@ -376,7 +379,7 @@ function Overview(props: Props) {
                         />
                     </InlineView>
                 </FieldGroup>
-                {!isImminent && (
+                {visibility.event_map_file && (
                     <FieldGroup
                         heading={strings.drefFormUploadMap}
                         description={strings.drefFormUploadMapDescription}

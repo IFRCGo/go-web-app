@@ -34,7 +34,9 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    getVisibilityObject,
     type SetBaseValueArg,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
@@ -70,6 +72,7 @@ function plannedInterventionKeySelector(option: PlannedInterventionOption) {
 
 interface Props {
     value: Value;
+    visibility: VisibilityMap<Value>;
     setFieldValue: (...entries: EntriesAsList<Value>) => void;
     setValue: (value: SetBaseValueArg<Value>, partialUpdate?: boolean) => void;
     error: Error<Value> | undefined;
@@ -89,6 +92,7 @@ function Operation(props: Props) {
 
     const {
         value,
+        visibility,
         setFieldValue,
         setValue,
         error: formError,
@@ -117,6 +121,7 @@ function Operation(props: Props) {
     const riskSecurityError = getErrorObject(error?.risk_security);
 
     const proposedActionsError = getErrorObject(error?.proposed_action);
+    const proposedActionsVisibility = getVisibilityObject(visibility.proposed_action);
 
     const handleInterventionAddButtonClick = useCallback(
         (
@@ -215,7 +220,7 @@ function Operation(props: Props) {
             disabled={disabled}
             readOnly={readOnly}
         >
-            {!isImminent && (
+            {visibility.operation_objective && (
                 <FormSection
                     heading={strings.drefFormObjectiveAndStrategy}
                 >
@@ -260,7 +265,7 @@ function Operation(props: Props) {
                     </FieldGroup>
                 </FormSection>
             )}
-            {!isImminent && (
+            {visibility.people_assisted && (
                 <FormSection
                     heading={strings.drefFormTargetingStrategy}
                 >
@@ -297,7 +302,7 @@ function Operation(props: Props) {
                             error={getErrorString(error?.change_in_operational_strategy)}
                         />
                     </FieldGroup>
-                    {value.change_in_operational_strategy && (
+                    {visibility.change_in_operational_strategy_text && (
                         <FieldGroup heading={strings.finalReportChangeToOperationStrategyExplain}>
                             <TextArea
                                 name="change_in_operational_strategy_text"
@@ -335,7 +340,7 @@ function Operation(props: Props) {
                     layoutOptions={{ numPreferredColumns: 2 }}
                 >
                     {/* NOTE: This condition was not present */}
-                    {!isAssessment && (
+                    {visibility.assisted_num_of_women && (
                         <>
                             <NumberInput
                                 name="assisted_num_of_women"
@@ -401,7 +406,7 @@ function Operation(props: Props) {
                         onChange={setFieldValue}
                         error={getErrorString(error?.displaced_people)}
                     />
-                    {isImminent && (
+                    {visibility.people_targeted_with_early_actions && (
                         <NumberInput
                             name="people_targeted_with_early_actions"
                             label={strings.drefFormPeopleTargetedWithEarlyActions}
@@ -431,7 +436,7 @@ function Operation(props: Props) {
                     />
                 </FieldGroup>
             </FormSection>
-            {!isImminent && (
+            {visibility.risk_security && (
                 <FormSection
                     heading={strings.drefFormRiskSecurity}
                 >
@@ -604,7 +609,7 @@ function Operation(props: Props) {
                     </FieldGroup>
                 </FormSection>
             )}
-            {isImminent && (
+            {visibility.proposed_action && (
                 <FormSection
                     heading={strings.drefFormProposedActions}
                 >
@@ -617,6 +622,7 @@ function Operation(props: Props) {
                         <ProposedActionsInput
                             key={action.client_id}
                             value={action}
+                            visibility={proposedActionsVisibility?.[action.client_id]}
                             onChange={handleProposedActionChange}
                             error={getErrorObject(proposedActionsError?.[action.client_id])}
                             disabled={disabled}
@@ -673,7 +679,7 @@ function Operation(props: Props) {
                     </FieldGroup>
                 </FormSection>
             )}
-            {isImminent && (
+            {visibility.mitigation_efforts_and_achievements && (
                 <FormSection
                     heading={strings.drefFormActionTaken}
                 >
@@ -700,7 +706,7 @@ function Operation(props: Props) {
                     </FieldGroup>
                 </FormSection>
             )}
-            {!isImminent && (
+            {visibility.total_dref_allocation && (
                 <FormSection
                     heading={strings.drefFormPlannedIntervention}
                 >
