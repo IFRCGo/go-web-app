@@ -8,8 +8,9 @@ import Map, {
     MapLayer,
     MapSource,
 } from '@togglecorp/re-map';
-import { type SymbolLayer } from 'mapbox-gl';
+import mapboxgl, { type SymbolLayer } from 'mapbox-gl';
 
+import { mbtoken } from '#config';
 import {
     defaultMapOptions,
     defaultMapStyle,
@@ -19,6 +20,9 @@ import {
 } from '#utils/map';
 
 import styles from './styles.module.css';
+
+// NOTE: set here instead of the app root so that only pages with a map load mapbox-gl
+mapboxgl.accessToken = mbtoken;
 
 type MapProps = Parameters<typeof Map>[0];
 

@@ -124,7 +124,6 @@ export default defineConfig(({ command, mode }) => {
                     entryFileNames: `${env.npm_package_version}/entry-[name].[hash].js`,
                     assetFileNames: `${env.npm_package_version}/asset-[name]-[hash].[ext]`,
                     manualChunks: {
-                        'mapbox-gl': ['mapbox-gl'],
                         'exceljs': ['exceljs'],
                     }
                     // experimentalMinChunkSize: 500_000,
