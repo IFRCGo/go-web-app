@@ -410,6 +410,7 @@ export function Component() {
                             },
                             properties: {
                                 id: country.iso3,
+                                variant: 'appeal',
                                 appealType: operation.appealType,
                                 peopleTargeted: operation.peopleTargeted,
                                 financialRequirements: operation.financialRequirements,
