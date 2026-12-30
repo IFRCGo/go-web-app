@@ -20,7 +20,11 @@ import {
     urlCondition,
 } from '@togglecorp/toggle-form';
 
-import { MAX_GLIDE_CODE_LENGTH } from '#utils/constants';
+import {
+    DISASTER_CATEGORY_ORANGE,
+    DISASTER_CATEGORY_RED,
+    MAX_GLIDE_CODE_LENGTH,
+} from '#utils/constants';
 import {
     dateGreaterThanOrEqualCondition,
     eachLengthSmallerOrEqualToCondition,
@@ -186,7 +190,6 @@ const schema: DrefFormSchema = {
 
             // OPERATION
             targeting_strategy_support_file: {},
-            amount_requested: { validations: [positiveNumberCondition] },
 
             // none
 
@@ -251,7 +254,7 @@ const schema: DrefFormSchema = {
             'event_map_file',
             'cover_image_file',
             'disaster_category',
-            'disaster_category_analysis',
+            'emergency_appeal_planned',
         ] as const;
         type OverviewDrefTypeRelatedFields = Pick<
             DrefFormSchemaFields,
@@ -267,13 +270,12 @@ const schema: DrefFormSchema = {
                     event_map_file: { forceValue: nullValue }, // NOTE: check if this works
                     cover_image_file: { forceValue: nullValue },
                     disaster_category: { forceValue: nullValue },
-                    disaster_category_analysis: { forceValue: nullValue },
+                    emergency_appeal_planned: { forceValue: nullValue },
                 };
                 if (val?.type_of_dref === TYPE_LOAN) {
                     return {
                         ...conditionalFields,
                         disaster_category: {},
-                        disaster_category_analysis: {},
                     };
                 }
                 if (val?.type_of_dref === TYPE_IMMINENT) {
@@ -291,7 +293,7 @@ const schema: DrefFormSchema = {
                 return {
                     ...conditionalFields,
                     disaster_category: {},
-                    disaster_category_analysis: {},
+                    emergency_appeal_planned: {},
                     event_map_file: {
                         fields: (): EventMapFileFields => ({
                             client_id: {},
@@ -310,14 +312,26 @@ const schema: DrefFormSchema = {
             },
         );
 
+        formFields = addCondition(
+            formFields,
+            formValue,
+            ['type_of_dref', 'disaster_category'],
+            ['disaster_category_analysis'],
+            (val): Pick<DrefFormSchemaFields, 'disaster_category_analysis'> => {
+                const isOrangeOrRed = val?.disaster_category === DISASTER_CATEGORY_ORANGE
+                    || val?.disaster_category === DISASTER_CATEGORY_RED;
+                if (val?.type_of_dref !== TYPE_IMMINENT && isOrangeOrRed) {
+                    return { disaster_category_analysis: {} };
+                }
+                return { disaster_category_analysis: { forceValue: nullValue } };
+            },
+        );
+
         // EVENT DETAILS
 
         const eventDetailDrefTypeRelatedFields = [
             'people_in_need',
             'did_it_affect_same_area',
-            'did_it_affect_same_population',
-            'did_ns_respond',
-            'did_ns_request_fund',
             'lessons_learned',
             'child_safeguarding_risk_level',
             'complete_child_safeguarding_risk',
@@ -347,12 +361,9 @@ const schema: DrefFormSchema = {
                 let conditionalFields: EventDetailDrefTypeRelatedFields = {
                     people_in_need: { forceValue: nullValue },
                     did_it_affect_same_area: { forceValue: nullValue },
-                    did_it_affect_same_population: { forceValue: nullValue },
-                    did_ns_respond: { forceValue: nullValue },
-                    did_ns_request_fund: { forceValue: nullValue },
                     lessons_learned: { forceValue: nullValue },
-                    complete_child_safeguarding_risk: {},
-                    child_safeguarding_risk_level: {},
+                    complete_child_safeguarding_risk: { forceValue: nullValue },
+                    child_safeguarding_risk_level: { forceValue: nullValue },
                     event_scope: { forceValue: nullValue },
                     source_information: { forceValue: [] },
                     event_text: { forceValue: nullValue },
@@ -370,10 +381,9 @@ const schema: DrefFormSchema = {
                     conditionalFields = {
                         ...conditionalFields,
                         did_it_affect_same_area: {},
-                        did_it_affect_same_population: {},
-                        did_ns_respond: {},
-                        did_ns_request_fund: {},
                         lessons_learned: {},
+                        complete_child_safeguarding_risk: {},
+                        child_safeguarding_risk_level: {},
                         event_scope: {},
                     };
                 }
@@ -463,53 +473,39 @@ const schema: DrefFormSchema = {
             },
         );
 
-        formFields = addCondition(
-            formFields,
-            formValue,
-            ['type_of_dref', 'did_ns_request_fund'],
-            ['ns_request_text'],
-            (val): Pick<DrefFormSchemaFields, 'ns_request_text'> => {
-                if (
-                    val?.type_of_dref !== TYPE_ASSESSMENT
-                    && val?.type_of_dref !== TYPE_LOAN
-                    && val?.did_ns_request_fund
-                ) {
-                    return {
-                        ns_request_text: {},
-                    };
-                }
-                return {
-                    ns_request_text: { forceValue: nullValue },
-                };
-            },
-        );
-
+        const previousOperationFields = [
+            'did_it_affect_same_population',
+            'did_ns_respond',
+            'did_ns_request_fund',
+            'ns_request_text',
+            'dref_recurrent_text',
+        ] as const;
         formFields = addCondition(
             formFields,
             formValue,
             [
                 'type_of_dref',
-                'did_ns_request_fund',
-                'did_ns_respond',
-                'did_it_affect_same_population',
                 'did_it_affect_same_area',
+                'did_it_affect_same_population',
+                'did_ns_respond',
+                'did_ns_request_fund',
             ],
-            ['dref_recurrent_text'],
-            (val): Pick<DrefFormSchemaFields, 'dref_recurrent_text'> => {
-                if (
-                    val?.type_of_dref !== TYPE_ASSESSMENT
-                    && val?.type_of_dref !== TYPE_LOAN
-                    && val?.did_ns_request_fund
-                    && val?.did_ns_respond
-                    && val?.did_it_affect_same_population
-                    && val?.did_it_affect_same_area
-                ) {
-                    return {
-                        dref_recurrent_text: {},
-                    };
-                }
+            previousOperationFields,
+            (val): Pick<DrefFormSchemaFields, typeof previousOperationFields[number]> => {
+                // NOTE: each question is asked only after a yes to the one before it, so an
+                // answer left behind by a hidden question cannot show the next one
+                const sameArea = val?.type_of_dref === TYPE_RESPONSE
+                    && !!val.did_it_affect_same_area;
+                const samePopulation = sameArea && !!val?.did_it_affect_same_population;
+                const nsResponded = samePopulation && !!val?.did_ns_respond;
+                const nsRequestedFund = nsResponded && !!val?.did_ns_request_fund;
+
                 return {
-                    dref_recurrent_text: { forceValue: nullValue },
+                    did_it_affect_same_population: sameArea ? {} : { forceValue: nullValue },
+                    did_ns_respond: samePopulation ? {} : { forceValue: nullValue },
+                    did_ns_request_fund: nsResponded ? {} : { forceValue: nullValue },
+                    ns_request_text: nsRequestedFund ? {} : { forceValue: nullValue },
+                    dref_recurrent_text: nsRequestedFund ? {} : { forceValue: nullValue },
                 };
             },
         );
@@ -680,6 +676,7 @@ const schema: DrefFormSchema = {
             'has_child_protection_policy',
             'has_whistleblower_protection_policy',
             'has_anti_sexual_harassment_policy',
+            'amount_requested',
             'budget_file',
             'planned_interventions',
             'proposed_action',
@@ -726,11 +723,12 @@ const schema: DrefFormSchema = {
                     risk_security: { forceValue: [] },
                     risk_security_concern: { forceValue: nullValue },
                     budget_file: { forceValue: nullValue },
-                    has_anti_fraud_corruption_policy: {},
-                    has_anti_sexual_harassment_policy: {},
-                    has_sexual_abuse_policy: {},
-                    has_whistleblower_protection_policy: {},
-                    has_child_protection_policy: {},
+                    has_anti_fraud_corruption_policy: { forceValue: nullValue },
+                    has_anti_sexual_harassment_policy: { forceValue: nullValue },
+                    has_sexual_abuse_policy: { forceValue: nullValue },
+                    has_whistleblower_protection_policy: { forceValue: nullValue },
+                    has_child_protection_policy: { forceValue: nullValue },
+                    amount_requested: { forceValue: nullValue },
                     planned_interventions: { forceValue: [] },
                     proposed_action: { forceValue: [] },
                     human_resource: { forceValue: nullValue },
@@ -747,7 +745,10 @@ const schema: DrefFormSchema = {
                     targeting_strategy_support_file: { forceValue: nullValue },
                 };
                 if (val?.type_of_dref === TYPE_LOAN) {
-                    return conditionalFields;
+                    return {
+                        ...conditionalFields,
+                        amount_requested: { validations: [positiveNumberCondition] },
+                    };
                 }
                 if (val?.type_of_dref === TYPE_IMMINENT) {
                     let imminentConditionalFields: OperationDrefTypeRelatedFields = {
@@ -896,6 +897,12 @@ const schema: DrefFormSchema = {
                 conditionalFields = {
                     ...conditionalFields,
 
+                    has_anti_fraud_corruption_policy: {},
+                    has_anti_sexual_harassment_policy: {},
+                    has_sexual_abuse_policy: {},
+                    has_whistleblower_protection_policy: {},
+                    has_child_protection_policy: {},
+                    amount_requested: { validations: [positiveNumberCondition] },
                     operation_objective: {},
                     response_strategy: {},
                     people_assisted: {},

@@ -201,6 +201,7 @@ export function Component() {
 
     const {
         value,
+        visibility,
         error: formError,
         setFieldValue,
         validate,
@@ -836,6 +837,7 @@ export function Component() {
                         <TabPanel name="overview">
                             <Overview
                                 value={value}
+                                visibility={visibility}
                                 readOnly={readOnly}
                                 setFieldValue={setFieldValue}
                                 setValue={setValue}
@@ -852,6 +854,7 @@ export function Component() {
                         <TabPanel name="eventDetail">
                             <EventDetail
                                 value={value}
+                                visibility={visibility}
                                 readOnly={readOnly}
                                 setFieldValue={setFieldValue}
                                 fileIdToUrlMap={fileIdToUrlMap}
@@ -863,6 +866,7 @@ export function Component() {
                         <TabPanel name="actions">
                             <Actions
                                 value={value}
+                                visibility={visibility}
                                 readOnly={readOnly}
                                 setFieldValue={setFieldValue}
                                 fileIdToUrlMap={fileIdToUrlMap}
@@ -874,6 +878,7 @@ export function Component() {
                         <TabPanel name="operation">
                             <Operation
                                 value={value}
+                                visibility={visibility}
                                 readOnly={readOnly}
                                 setFieldValue={setFieldValue}
                                 setValue={setValue}
@@ -887,6 +892,7 @@ export function Component() {
                             <Submission
                                 readOnly={readOnly}
                                 value={value}
+                                visibility={visibility}
                                 setFieldValue={setFieldValue}
                                 error={formError}
                                 disabled={disabled}

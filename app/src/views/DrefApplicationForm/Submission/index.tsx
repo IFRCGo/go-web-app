@@ -20,15 +20,13 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import ContactFieldGroup from '#components/next/domain/ContactFieldGroup';
 import GlideCodesInput from '#components/next/domain/GlideCodesInput';
 
-import {
-    TYPE_IMMINENT,
-    TYPE_LOAN,
-} from '../common';
+import { TYPE_IMMINENT } from '../common';
 import { type PartialDref } from '../schema';
 
 import i18n from './i18n.json';
@@ -37,6 +35,7 @@ type Value = PartialDref;
 
 interface Props {
     value: Value;
+    visibility: VisibilityMap<Value>;
     readOnly: boolean;
     setFieldValue: (...entries: EntriesAsList<Value>) => void;
     error: Error<Value> | undefined;
@@ -48,6 +47,7 @@ function Submission(props: Props) {
         error: formError,
         setFieldValue,
         value,
+        visibility,
         readOnly,
         disabled,
     } = props;
@@ -57,7 +57,6 @@ function Submission(props: Props) {
     const error = getErrorObject(formError);
 
     const isImminent = value?.type_of_dref === TYPE_IMMINENT;
-    const isLoan = value?.type_of_dref === TYPE_LOAN;
 
     const handleOperationTimeframeChange = useCallback(
         (
@@ -154,7 +153,7 @@ function Submission(props: Props) {
                         onChange={handleDateOfApproval}
                         error={getErrorString(error?.date_of_approval)}
                     />
-                    {!isImminent && (
+                    {visibility.operation_timeframe && (
                         <NumberInput
                             name="operation_timeframe"
                             label={strings.drefFormOperationTimeframeSubmission}
@@ -164,7 +163,7 @@ function Submission(props: Props) {
                             error={getErrorString(error?.operation_timeframe)}
                         />
                     )}
-                    {isImminent && (
+                    {visibility.operation_timeframe_imminent && (
                         <NumberInput
                             name="operation_timeframe_imminent"
                             label={strings.drefFormOperationTimeframeSubmissionForImminent}
@@ -175,7 +174,7 @@ function Submission(props: Props) {
                             readOnly
                         />
                     )}
-                    {!isLoan && (
+                    {visibility.end_date && (
                         <DateInput
                             name="end_date"
                             label={strings.drefFormSubmissionEndDate}
@@ -186,7 +185,7 @@ function Submission(props: Props) {
                             readOnly
                         />
                     )}
-                    {!isLoan && (
+                    {visibility.publishing_date && (
                         <DateInput
                             name="publishing_date"
                             label={strings.drefFormPublishingDate}
@@ -214,7 +213,7 @@ function Submission(props: Props) {
                         error={getErrorString(error?.appeal_code)}
                     />
                 </FieldGroup>
-                {!isLoan && !isImminent && (
+                {visibility.glide_codes && (
                     <FieldGroup
                         heading={strings.drefFormGlideNum}
                         layoutOptions={{ numPreferredColumns: 2 }}
@@ -243,7 +242,7 @@ function Submission(props: Props) {
                     setFieldValue={setFieldValue}
                     error={formError}
                 />
-                {!isLoan && (
+                {visibility.national_society_contact_name && (
                     <ContactFieldGroup
                         heading={strings.drefFormNationalSocietyContact}
                         namePrefix="national_society_contact"
@@ -252,7 +251,7 @@ function Submission(props: Props) {
                         error={formError}
                     />
                 )}
-                {!isLoan && (
+                {visibility.ifrc_emergency_name && (
                     <ContactFieldGroup
                         heading={isImminent
                             ? strings.drefFormIfrcOperation
@@ -270,7 +269,7 @@ function Submission(props: Props) {
                     setFieldValue={setFieldValue}
                     error={formError}
                 />
-                {!isLoan && (
+                {visibility.media_contact_name && (
                     <ContactFieldGroup
                         heading={strings.drefFormMediaContact}
                         namePrefix="media_contact"

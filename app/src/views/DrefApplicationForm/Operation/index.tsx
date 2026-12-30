@@ -34,7 +34,9 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    getVisibilityObject,
     type SetBaseValueArg,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
@@ -50,7 +52,6 @@ import {
     calculateProposedActionsCost,
     calculateTotalTargetedPopulation,
     TYPE_ASSESSMENT,
-    TYPE_IMMINENT,
 } from '../common';
 import { type PartialDref } from '../schema';
 import InterventionInput from './InterventionInput';
@@ -71,6 +72,7 @@ function plannedInterventionKeySelector(option: PlannedInterventionOption) {
 
 interface Props {
     value: Value;
+    visibility: VisibilityMap<Value>;
     readOnly: boolean;
     setFieldValue: (...entries: EntriesAsList<Value>) => void;
     setValue: (value: SetBaseValueArg<Value>, partialUpdate?: boolean) => void;
@@ -88,6 +90,7 @@ function Operation(props: Props) {
 
     const {
         value,
+        visibility,
         readOnly,
         setFieldValue,
         error: formError,
@@ -121,6 +124,7 @@ function Operation(props: Props) {
     const riskSecurityError = getErrorObject(error?.risk_security);
 
     const proposedActionsError = getErrorObject(error?.proposed_action);
+    const proposedActionsVisibility = getVisibilityObject(visibility.proposed_action);
 
     // NOTE: the proposed actions also set the costs derived from their budgets
     const handleProposedActionChange = useCallback(
@@ -193,7 +197,6 @@ function Operation(props: Props) {
         [setValue],
     );
 
-    const isImminent = value?.type_of_dref === TYPE_IMMINENT;
     const isAssessment = value?.type_of_dref === TYPE_ASSESSMENT;
 
     const totalTargetedPopulationMismatch = isDefined(value?.total_targeted_population)
@@ -273,7 +276,7 @@ function Operation(props: Props) {
             disabled={disabled}
             readOnly={readOnly}
         >
-            {!isImminent && (
+            {visibility.operation_objective && (
                 <FormSection
                     heading={strings.drefFormObjectiveAndStrategy}
                 >
@@ -318,7 +321,7 @@ function Operation(props: Props) {
                     </FieldGroup>
                 </FormSection>
             )}
-            {!isImminent && (
+            {visibility.people_assisted && (
                 <FormSection
                     heading={strings.drefFormTargetingStrategy}
                 >
@@ -364,7 +367,7 @@ function Operation(props: Props) {
                     </FieldGroup>
                 </FormSection>
             )}
-            {!isImminent && (
+            {visibility.total_targeted_population && (
                 <FormSection
                     heading={strings.drefFormAssistedPopulation}
                     description={!isAssessment && totalTargetedPopulationMismatch && (
@@ -377,7 +380,7 @@ function Operation(props: Props) {
                         heading={strings.drefFormTargetedPopulation}
                         layoutOptions={{ numPreferredColumns: 2 }}
                     >
-                        {!isAssessment && (
+                        {visibility.women && (
                             <>
                                 <NumberInput
                                     name="women"
@@ -457,7 +460,7 @@ function Operation(props: Props) {
                     </FieldGroup>
                 </FormSection>
             )}
-            {!isImminent && (
+            {visibility.risk_security && (
                 <FormSection
                     heading={strings.drefFormRiskSecurity}
                 >
@@ -633,7 +636,7 @@ function Operation(props: Props) {
                     </FieldGroup>
                 </FormSection>
             )}
-            {!isImminent && (
+            {visibility.budget_file && (
                 <FormSection
                     heading={strings.drefFormPlannedIntervention}
                 >
@@ -718,7 +721,7 @@ function Operation(props: Props) {
             <FormSection
                 heading={strings.drefFormSupportServices}
             >
-                {!isImminent && (
+                {visibility.human_resource && (
                     <FieldGroup
                         heading={strings.drefFormHumanResourceTitle}
                         description={(
@@ -741,7 +744,7 @@ function Operation(props: Props) {
                         />
                     </FieldGroup>
                 )}
-                {!isImminent && (
+                {visibility.is_volunteer_team_diverse && (
                     <FieldGroup
                         heading={strings.drefFormIsVolunteerTeamDiverseTitle}
                         description={strings.drefFormIsVolunteerTeamDiverseDescription}
@@ -773,7 +776,7 @@ function Operation(props: Props) {
                         onChange={handleSurgeDeployedChange}
                         error={getErrorString(error?.is_surge_personnel_deployed)}
                     />
-                    {value?.is_surge_personnel_deployed && (
+                    {visibility.surge_personnel_deployed && (
                         <TextArea
                             name="surge_personnel_deployed"
                             label={strings.drefFormOperationDescription}
@@ -783,7 +786,7 @@ function Operation(props: Props) {
                         />
                     )}
                 </FieldGroup>
-                {!isAssessment && !isImminent && (
+                {visibility.logistic_capacity_of_ns && (
                     <>
                         <FieldGroup
                             heading={strings.drefFormLogisticCapacityOfNs}
@@ -864,7 +867,7 @@ function Operation(props: Props) {
                         </FieldGroup>
                     </>
                 )}
-                {isImminent && (
+                {visibility.addressed_humanitarian_impacts && (
                     <FieldGroup
                         heading={strings.drefHumanitarianTitle}
                         description={strings.drefHumanitarianDescription}
@@ -878,7 +881,7 @@ function Operation(props: Props) {
                         />
                     </FieldGroup>
                 )}
-                {isImminent && (
+                {visibility.contingency_plans_supporting_document && (
                     <FieldGroup
                         heading={strings.drefFormUploadDocumentButtonLabel}
                         description={strings.drefUploadSupportingDocumentTitle}
@@ -900,7 +903,7 @@ function Operation(props: Props) {
                     </FieldGroup>
                 )}
             </FormSection>
-            {isImminent && (
+            {visibility.proposed_action && (
                 <FormSection
                     heading={strings.drefFormProposedActions}
                 >
@@ -913,6 +916,7 @@ function Operation(props: Props) {
                         <ProposedActionsInput
                             key={action.client_id}
                             value={action}
+                            visibility={proposedActionsVisibility?.[action.client_id]}
                             onChange={handleProposedActionChange}
                             error={getErrorObject(proposedActionsError?.[action.client_id])}
                             disabled={disabled}
@@ -932,7 +936,7 @@ function Operation(props: Props) {
                             readOnly
                             required
                         />
-                        {value.is_surge_personnel_deployed && (
+                        {visibility.surge_deployment_cost && (
                             <NumberInput
                                 name="surge_deployment_cost"
                                 label={strings.drefFormProposedActionSurgeDeployment}

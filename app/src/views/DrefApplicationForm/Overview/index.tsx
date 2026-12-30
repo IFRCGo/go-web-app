@@ -41,6 +41,7 @@ import {
     getErrorObject,
     getErrorString,
     type SetBaseValueArg,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import DrefShareModal from '#components/domain/DrefShareModal';
@@ -55,10 +56,6 @@ import Link from '#components/next/Link';
 import useCountry from '#hooks/domain/useCountry';
 import useDisasterType from '#hooks/domain/useDisasterType';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
-import {
-    DISASTER_CATEGORY_ORANGE,
-    DISASTER_CATEGORY_RED,
-} from '#utils/constants';
 import { getUserName } from '#utils/domain/user';
 import {
     type GoApiResponse,
@@ -66,15 +63,11 @@ import {
 } from '#utils/restRequest';
 
 import {
-    DISASTER_FIRE,
-    DISASTER_FLASH_FLOOD,
-    DISASTER_FLOOD,
     EARLY_ACTION,
     EARLY_RESPONSE,
     ONSET_SUDDEN,
     OPERATION_TIMEFRAME_IMMINENT,
     TYPE_IMMINENT,
-    TYPE_LOAN,
 } from '../common';
 import { type PartialDref } from '../schema';
 import EventInputSection from './EventInputSection';
@@ -101,6 +94,7 @@ function onsetTypeKeySelector(option: OnsetTypeOption) {
 
 interface Props {
     value: PartialDref;
+    visibility: VisibilityMap<PartialDref>;
     readOnly: boolean;
     setFieldValue: (...entries: EntriesAsList<PartialDref>) => void;
     setValue: (value: SetBaseValueArg<PartialDref>, partialUpdate?: boolean) => void;
@@ -118,6 +112,7 @@ interface Props {
 function Overview(props: Props) {
     const {
         value,
+        visibility,
         readOnly,
         setFieldValue,
         setValue,
@@ -146,14 +141,6 @@ function Overview(props: Props) {
     const disasterTypes = useDisasterType();
 
     const isImminent = value?.type_of_dref === TYPE_IMMINENT;
-    const showManMadeEvent = value?.disaster_type === DISASTER_FIRE
-        || value?.disaster_type === DISASTER_FLASH_FLOOD
-        || value?.disaster_type === DISASTER_FLOOD;
-    const showCrisisCategorizationUpload = (
-        value?.disaster_category === DISASTER_CATEGORY_ORANGE
-        || value?.disaster_category === DISASTER_CATEGORY_RED
-    ) && !isImminent;
-    const isResponseOrAssessment = value?.type_of_dref !== TYPE_LOAN && !isImminent;
 
     const handleNSChange = useCallback(
         (nationalSociety: number | undefined) => {
@@ -370,7 +357,7 @@ function Overview(props: Props) {
                         readOnly={isImminent || readOnly}
                         required
                     />
-                    {showManMadeEvent && (
+                    {visibility.is_man_made_event && (
                         <BooleanInput
                             name="is_man_made_event"
                             label={strings.drefFormManMadeEvent}
@@ -379,7 +366,7 @@ function Overview(props: Props) {
                             error={getErrorString(error?.is_man_made_event)}
                         />
                     )}
-                    {!isImminent && (
+                    {visibility.disaster_category && (
                         <SelectInput
                             name="disaster_category"
                             label={strings.drefFormDisasterCategoryLabel}
@@ -401,7 +388,7 @@ function Overview(props: Props) {
                         />
                     )}
                 </FieldGroup>
-                {showCrisisCategorizationUpload && (
+                {visibility.disaster_category_analysis && (
                     <FieldGroup heading={strings.drefFormUploadCrisisDocument}>
                         <GoSingleFileInput
                             name="disaster_category_analysis"
@@ -473,7 +460,7 @@ function Overview(props: Props) {
                         />
                     </InlineView>
                 </FieldGroup>
-                {isResponseOrAssessment && (
+                {visibility.emergency_appeal_planned && (
                     <FieldGroup heading={strings.drefFormEmergencyAppealPlanned}>
                         <BooleanInput
                             name="emergency_appeal_planned"
@@ -484,7 +471,7 @@ function Overview(props: Props) {
                         />
                     </FieldGroup>
                 )}
-                {isResponseOrAssessment && (
+                {visibility.event_map_file && (
                     <FieldGroup
                         heading={strings.drefFormUploadMap}
                         description={strings.drefFormUploadMapDescription}
@@ -503,7 +490,7 @@ function Overview(props: Props) {
                         />
                     </FieldGroup>
                 )}
-                {value?.type_of_dref !== TYPE_LOAN && (
+                {visibility.cover_image_file && (
                     <FieldGroup
                         heading={strings.drefFormUploadCoverImage}
                         description={strings.drefFormUploadCoverImageDescription}

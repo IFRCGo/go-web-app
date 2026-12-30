@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
     BooleanInput,
@@ -18,6 +17,7 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import GoSingleFileInput from '#components/next/domain/GoSingleFileInput';
@@ -30,7 +30,6 @@ import {
     ONSET_SUDDEN,
     TYPE_IMMINENT,
     TYPE_LOAN,
-    TYPE_RESPONSE,
 } from '../common';
 import { type PartialDref } from '../schema';
 
@@ -40,6 +39,7 @@ type Value = PartialDref;
 
 interface Props {
     value: Value;
+    visibility: VisibilityMap<Value>;
     setFieldValue: (...entries: EntriesAsList<Value>) => void;
     error: Error<Value> | undefined;
     fileIdToUrlMap: Record<number, string>;
@@ -55,6 +55,7 @@ function EventDetail(props: Props) {
         error: formError,
         setFieldValue,
         value,
+        visibility,
         fileIdToUrlMap,
         setFileIdToUrlMap,
         disabled,
@@ -72,49 +73,6 @@ function EventDetail(props: Props) {
 
     const isImminent = value.type_of_dref === TYPE_IMMINENT;
     const isLoan = value.type_of_dref === TYPE_LOAN;
-    const isResponseOrAssessment = !isLoan && !isImminent;
-    const isRecurrentEvent = value.did_ns_request_fund
-        && value.did_ns_respond
-        && value.did_it_affect_same_population
-        && value.did_it_affect_same_area;
-
-    const handleDidItAffectSafeAreaChange = useCallback(
-        (newValue: boolean | undefined) => {
-            setFieldValue(newValue, 'did_it_affect_same_area');
-            setFieldValue(undefined, 'did_it_affect_same_population');
-            setFieldValue(undefined, 'did_ns_respond');
-            setFieldValue(undefined, 'did_ns_request_fund');
-            setFieldValue(undefined, 'ns_request_text');
-        },
-        [setFieldValue],
-    );
-
-    const handleDidItAffectSamePopulationChange = useCallback(
-        (newValue: boolean | undefined) => {
-            setFieldValue(newValue, 'did_it_affect_same_population');
-            setFieldValue(undefined, 'did_ns_respond');
-            setFieldValue(undefined, 'did_ns_request_fund');
-            setFieldValue(undefined, 'ns_request_text');
-        },
-        [setFieldValue],
-    );
-
-    const handleDidNsRespondChange = useCallback(
-        (newValue: boolean | undefined) => {
-            setFieldValue(newValue, 'did_ns_respond');
-            setFieldValue(undefined, 'did_ns_request_fund');
-            setFieldValue(undefined, 'ns_request_text');
-        },
-        [setFieldValue],
-    );
-
-    const handleDidNsRequestFundChange = useCallback(
-        (newValue: boolean | undefined) => {
-            setFieldValue(newValue, 'did_ns_request_fund');
-            setFieldValue(undefined, 'ns_request_text');
-        },
-        [setFieldValue],
-    );
 
     const sourceInformationInput = (
         <FieldGroup
@@ -144,7 +102,7 @@ function EventDetail(props: Props) {
             disabled={disabled}
             readOnly={readOnly}
         >
-            {value.type_of_dref === TYPE_RESPONSE && (
+            {visibility.did_it_affect_same_area && (
                 <FormSection
                     heading={strings.drefFormPreviousOperations}
                     description={resolveToComponent(
@@ -167,44 +125,44 @@ function EventDetail(props: Props) {
                             name="did_it_affect_same_area"
                             ariaLabel={strings.drefFormAffectSameArea}
                             value={value.did_it_affect_same_area}
-                            onChange={handleDidItAffectSafeAreaChange}
+                            onChange={setFieldValue}
                             error={getErrorString(error?.did_it_affect_same_area)}
                         />
                     </FieldGroup>
-                    {value.did_it_affect_same_area && (
+                    {visibility.did_it_affect_same_population && (
                         <FieldGroup heading={strings.drefFormAffectedThePopulationTitle}>
                             <BooleanInput
                                 name="did_it_affect_same_population"
                                 ariaLabel={strings.drefFormAffectedThePopulationTitle}
                                 value={value.did_it_affect_same_population}
-                                onChange={handleDidItAffectSamePopulationChange}
+                                onChange={setFieldValue}
                                 error={getErrorString(error?.did_it_affect_same_population)}
                             />
                         </FieldGroup>
                     )}
-                    {value.did_it_affect_same_population && (
+                    {visibility.did_ns_respond && (
                         <FieldGroup heading={strings.drefFormNsRespond}>
                             <BooleanInput
                                 name="did_ns_respond"
                                 ariaLabel={strings.drefFormNsRespond}
                                 value={value.did_ns_respond}
-                                onChange={handleDidNsRespondChange}
+                                onChange={setFieldValue}
                                 error={getErrorString(error?.did_ns_respond)}
                             />
                         </FieldGroup>
                     )}
-                    {value.did_ns_respond && (
+                    {visibility.did_ns_request_fund && (
                         <FieldGroup heading={strings.drefFormNsRequestFund}>
                             <BooleanInput
                                 name="did_ns_request_fund"
                                 ariaLabel={strings.drefFormNsRequestFund}
                                 value={value.did_ns_request_fund}
-                                onChange={handleDidNsRequestFundChange}
+                                onChange={setFieldValue}
                                 error={getErrorString(error?.did_ns_request_fund)}
                             />
                         </FieldGroup>
                     )}
-                    {value.did_ns_request_fund && (
+                    {visibility.ns_request_text && (
                         <FieldGroup heading={strings.drefFormNsFundingDetail}>
                             <TextInput
                                 name="ns_request_text"
@@ -216,7 +174,7 @@ function EventDetail(props: Props) {
                             />
                         </FieldGroup>
                     )}
-                    {isRecurrentEvent && (
+                    {visibility.dref_recurrent_text && (
                         <FieldGroup heading={strings.drefFormRecurrentText}>
                             <TextArea
                                 name="dref_recurrent_text"
@@ -260,7 +218,7 @@ function EventDetail(props: Props) {
             <FormSection
                 heading={strings.drefFormDescriptionEvent}
             >
-                {!isImminent && (
+                {visibility.event_date && (
                     <FieldGroup
                         heading={value.type_of_onset === ONSET_SUDDEN
                             ? strings.drefFormEventDate
@@ -302,7 +260,7 @@ function EventDetail(props: Props) {
                         onChange={setFieldValue}
                         error={getErrorString(error?.num_affected)}
                     />
-                    {isResponseOrAssessment && (
+                    {visibility.people_in_need && (
                         <NumberInput
                             name="people_in_need"
                             label={strings.drefFormPeopleInNeed}
@@ -355,7 +313,7 @@ function EventDetail(props: Props) {
                         />
                     </FieldGroup>
                 )}
-                {isResponseOrAssessment && (
+                {visibility.event_description && (
                     <FieldGroup
                         heading={strings.drefFormWhatWhereWhen}
                         description={(
@@ -378,7 +336,7 @@ function EventDetail(props: Props) {
                         />
                     </FieldGroup>
                 )}
-                {value.type_of_dref === TYPE_RESPONSE && (
+                {visibility.event_scope && (
                     <FieldGroup
                         heading={strings.drefFormScopeAndScaleEvent}
                         description={strings.drefFormScopeAndScaleDescription}
@@ -392,84 +350,87 @@ function EventDetail(props: Props) {
                         />
                     </FieldGroup>
                 )}
-                {isResponseOrAssessment && (
-                    <>
-                        {sourceInformationInput}
-                        <FieldGroup
-                            heading={strings.drefFormUploadPhotos}
-                            description={strings.drefFormUploadPhotosLimitation}
+                {!isImminent && visibility.source_information && sourceInformationInput}
+                {visibility.images_file && (
+                    <FieldGroup
+                        heading={strings.drefFormUploadPhotos}
+                        description={strings.drefFormUploadPhotosLimitation}
+                    >
+                        <MultiFileObjectInput
+                            name="images_file"
+                            url="/api/v2/dref-files/multiple/"
+                            accept="image/*"
+                            value={value.images_file}
+                            onChange={setFieldValue}
+                            error={getErrorObject(error?.images_file)}
+                            fileIdToUrlMap={fileIdToUrlMap}
+                            setFileIdToUrlMap={setFileIdToUrlMap}
+                            useCurrentLanguageForMutation
                         >
-                            <MultiFileObjectInput
-                                name="images_file"
-                                url="/api/v2/dref-files/multiple/"
-                                accept="image/*"
-                                value={value.images_file}
-                                onChange={setFieldValue}
-                                error={getErrorObject(error?.images_file)}
-                                fileIdToUrlMap={fileIdToUrlMap}
-                                setFileIdToUrlMap={setFileIdToUrlMap}
-                                useCurrentLanguageForMutation
-                            >
-                                {strings.drefFormSelectImages}
-                            </MultiFileObjectInput>
-                        </FieldGroup>
-                    </>
+                            {strings.drefFormSelectImages}
+                        </MultiFileObjectInput>
+                    </FieldGroup>
                 )}
-                {isImminent && (
-                    <>
-                        <FieldGroup heading={strings.drefHazardExpectedLabel}>
-                            <DateInput
-                                name="hazard_date"
-                                ariaLabel={strings.drefHazardExpectedLabel}
-                                value={value.hazard_date}
-                                onChange={setFieldValue}
-                                error={getErrorString(error?.hazard_date)}
-                            />
-                        </FieldGroup>
-                        <FieldGroup
-                            heading={strings.drefHazardExpectedTitle}
-                            description={strings.drefHazardExpectedDescription}
+                {visibility.hazard_date && (
+                    <FieldGroup heading={strings.drefHazardExpectedLabel}>
+                        <DateInput
+                            name="hazard_date"
+                            ariaLabel={strings.drefHazardExpectedLabel}
+                            value={value.hazard_date}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.hazard_date)}
+                        />
+                    </FieldGroup>
+                )}
+                {visibility.hazard_date_and_location && (
+                    <FieldGroup
+                        heading={strings.drefHazardExpectedTitle}
+                        description={strings.drefHazardExpectedDescription}
+                    >
+                        <TextArea
+                            name="hazard_date_and_location"
+                            ariaLabel={strings.drefHazardExpectedTitle}
+                            value={value.hazard_date_and_location}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.hazard_date_and_location)}
+                        />
+                    </FieldGroup>
+                )}
+                {visibility.hazard_vulnerabilities_and_risks && (
+                    <FieldGroup
+                        heading={strings.drefHazardTitle}
+                        description={strings.drefHazardDescription}
+                    >
+                        <TextArea
+                            name="hazard_vulnerabilities_and_risks"
+                            ariaLabel={strings.drefHazardTitle}
+                            value={value.hazard_vulnerabilities_and_risks}
+                            onChange={setFieldValue}
+                            error={getErrorString(error?.hazard_vulnerabilities_and_risks)}
+                        />
+                    </FieldGroup>
+                )}
+                {/* NOTE: an imminent DREF lists its sources after the hazard */}
+                {isImminent && visibility.source_information && sourceInformationInput}
+                {visibility.scenario_analysis_supporting_document && (
+                    <FieldGroup heading={strings.drefFormUploadSupportingDocument}>
+                        <GoSingleFileInput
+                            name="scenario_analysis_supporting_document"
+                            accept=".pdf, .docx, .pptx"
+                            url="/api/v2/dref-files/"
+                            value={value.scenario_analysis_supporting_document}
+                            onChange={setFieldValue}
+                            error={getErrorString(
+                                error?.scenario_analysis_supporting_document,
+                            )}
+                            fileIdToUrlMap={fileIdToUrlMap}
+                            setFileIdToUrlMap={setFileIdToUrlMap}
+                            clearable
+                            useCurrentLanguageForMutation
                         >
-                            <TextArea
-                                name="hazard_date_and_location"
-                                ariaLabel={strings.drefHazardExpectedTitle}
-                                value={value.hazard_date_and_location}
-                                onChange={setFieldValue}
-                                error={getErrorString(error?.hazard_date_and_location)}
-                            />
-                        </FieldGroup>
-                        <FieldGroup
-                            heading={strings.drefHazardTitle}
-                            description={strings.drefHazardDescription}
-                        >
-                            <TextArea
-                                name="hazard_vulnerabilities_and_risks"
-                                ariaLabel={strings.drefHazardTitle}
-                                value={value.hazard_vulnerabilities_and_risks}
-                                onChange={setFieldValue}
-                                error={getErrorString(error?.hazard_vulnerabilities_and_risks)}
-                            />
-                        </FieldGroup>
-                        {sourceInformationInput}
-                        <FieldGroup heading={strings.drefFormUploadSupportingDocument}>
-                            <GoSingleFileInput
-                                name="scenario_analysis_supporting_document"
-                                accept=".pdf, .docx, .pptx"
-                                url="/api/v2/dref-files/"
-                                value={value.scenario_analysis_supporting_document}
-                                onChange={setFieldValue}
-                                error={getErrorString(
-                                    error?.scenario_analysis_supporting_document,
-                                )}
-                                fileIdToUrlMap={fileIdToUrlMap}
-                                setFileIdToUrlMap={setFileIdToUrlMap}
-                                clearable
-                                useCurrentLanguageForMutation
-                            >
-                                {strings.drefFormUploadSupportingDocumentButton}
-                            </GoSingleFileInput>
-                        </FieldGroup>
-                    </>
+                            {strings.drefFormUploadSupportingDocumentButton}
+                        </GoSingleFileInput>
+                    </FieldGroup>
                 )}
             </FormSection>
         </TabPage>
