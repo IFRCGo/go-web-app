@@ -141,6 +141,7 @@ export function Component() {
 
     const {
         value,
+        visibility,
         error,
         setFieldValue,
         validate,
@@ -605,7 +606,7 @@ export function Component() {
                                 error={error}
                                 onValueChange={setFieldValue}
                                 value={value}
-                                reportType={reportType}
+                                visibility={visibility}
                                 isReviewCountry={isReviewCountry}
                             />
                         </TabPanel>

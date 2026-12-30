@@ -21,6 +21,7 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import { type GlobalEnums } from '#contexts/domain';
@@ -29,7 +30,6 @@ import useUserMe from '#hooks/domain/useUserMe';
 import {
     type ContactType,
     ORGANIZATION_TYPE_OTHER,
-    type ReportType,
     REQUEST_CHOICES_NO,
     VISIBILITY_IFRC_NS,
     VISIBILITY_IFRC_SECRETARIAT,
@@ -63,7 +63,7 @@ interface Props {
     error: Error<PartialFormValue> | undefined;
     onValueChange: (...entries: EntriesAsList<PartialFormValue>) => void;
     value: PartialFormValue;
-    reportType: ReportType;
+    visibility: VisibilityMap<PartialFormValue>;
     isReviewCountry?: boolean;
 }
 
@@ -72,8 +72,8 @@ function ResponseFields(props: Props) {
         error: formError,
         onValueChange,
         value,
-        reportType,
         isReviewCountry,
+        visibility,
     } = props;
 
     const userMe = useUserMe();
@@ -192,7 +192,7 @@ function ResponseFields(props: Props) {
 
     return (
         <TabPage>
-            {reportType !== 'COVID' && (
+            {visibility.dref && (
                 <FormSection
                     heading={strings.fieldReportFormResponseTitle}
                     description={strings.fieldReportFormResponseLabel}
@@ -299,7 +299,7 @@ function ResponseFields(props: Props) {
                             required={eruRequired}
                         />
                     </FieldGroup>
-                    {reportType === 'EW' && (
+                    {visibility.forecast_based_action && (
                         <FieldGroup
                             heading={strings
                                 .fieldsStep4PlannedResponseRowsForecastBasedActionEWLabel}
