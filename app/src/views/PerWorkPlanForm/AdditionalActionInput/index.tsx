@@ -16,11 +16,11 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type ObjectVisibility,
 } from '@togglecorp/toggle-form';
 
 import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
-import { NATIONAL_SOCIETY } from '#utils/constants';
 import { type GoApiResponse } from '#utils/restRequest';
 
 import { type PartialWorkPlan } from '../schema';
@@ -42,6 +42,7 @@ function organizationTypeKeySelector(option: PerWorkPlanOrganizationTypeOption) 
 
 interface Props {
     value: Value;
+    visibility: ObjectVisibility<Value> | undefined;
     /** The row's own error (the list error keyed by its client_id) */
     error: Error<Value> | undefined;
     onChange: (clientId: string, value: Value) => void;
@@ -52,6 +53,7 @@ interface Props {
 function AdditionalActionInput(props: Props) {
     const {
         value,
+        visibility,
         error: errorFromProps,
         onChange,
         onRemove,
@@ -121,7 +123,7 @@ function AdditionalActionInput(props: Props) {
                         value={value.supported_by_organization_type}
                         error={getErrorString(error?.supported_by_organization_type)}
                     />
-                    {value.supported_by_organization_type === NATIONAL_SOCIETY && (
+                    {visibility?.supported_by && (
                         <NationalSocietySelectInput
                             name="supported_by"
                             label={strings.actionInputSupportedByLabel}

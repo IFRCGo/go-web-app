@@ -27,6 +27,7 @@ import {
     createSubmitHandler,
     getErrorObject,
     getErrorString,
+    getVisibilityObject,
     useForm,
     useFormArray,
 } from '@togglecorp/toggle-form';
@@ -76,6 +77,7 @@ export function Component() {
 
     const {
         value,
+        visibility,
         validate,
         setFieldValue,
         setError,
@@ -357,6 +359,9 @@ export function Component() {
                             key={componentResponse.component}
                             index={componentResponseMapping[componentResponse.component]?.index}
                             value={componentResponseMapping[componentResponse.component]?.value}
+                            visibility={getVisibilityObject(
+                                visibility.prioritized_action_responses,
+                            )?.[componentResponse.component]}
                             onChange={setComponentValue}
                             component={componentResponse.component_details}
                             error={componentResponseError?.[componentResponse.component]}
@@ -379,6 +384,9 @@ export function Component() {
                                 key={customComponent.client_id}
                                 actionNumber={i + 1}
                                 value={customComponent}
+                                visibility={getVisibilityObject(
+                                    visibility.additional_action_responses,
+                                )?.[customComponent.client_id]}
                                 onChange={additionalActions.update}
                                 onRemove={additionalActions.remove}
                                 error={customComponentError?.[customComponent.client_id]}

@@ -15,6 +15,7 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type ObjectVisibility,
     type SetValueArg,
     useFormObject,
 } from '@togglecorp/toggle-form';
@@ -45,6 +46,7 @@ function organizationTypeKeySelector(option: PerWorkPlanOrganizationTypeOption) 
 }
 interface Props {
     value: Value | undefined;
+    visibility: ObjectVisibility<Value> | undefined;
     onChange: (value: SetValueArg<Value>, index: number | undefined) => void;
     index: number | undefined;
     error: Error<Value> | undefined;
@@ -56,6 +58,7 @@ function PrioritizedActionInput(props: Props) {
         onChange,
         index,
         value,
+        visibility,
         component,
         error: formError,
     } = props;
@@ -135,7 +138,7 @@ function PrioritizedActionInput(props: Props) {
                 value={value?.supported_by_organization_type}
                 error={getErrorString(error?.supported_by_organization_type)}
             />
-            {value?.supported_by_organization_type === NATIONAL_SOCIETY && (
+            {visibility?.supported_by && (
                 <NationalSocietySelectInput
                     name="supported_by"
                     label={strings.componentSupportedByInputLabel}
