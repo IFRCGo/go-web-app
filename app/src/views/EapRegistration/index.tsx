@@ -48,7 +48,6 @@ import {
     type EapRegisterFormFields,
     type EapRegisterRequestBody,
     formSchema,
-    isDisasterSubTypeApplicable,
 } from './schema';
 
 import i18n from './i18n.json';
@@ -75,6 +74,7 @@ export function Component() {
 
     const {
         value,
+        visibility,
         setFieldValue,
         error: formError,
         setError,
@@ -263,7 +263,7 @@ export function Component() {
                         onChange={handleDisasterTypeChange}
                         error={getErrorString(error?.disaster_type)}
                     />
-                    {isDisasterSubTypeApplicable(value?.disaster_type) && (
+                    {visibility.disaster_sub_type && (
                         <TextInput
                             name="disaster_sub_type"
                             ariaLabel={strings.disasterSubTypeLabel}

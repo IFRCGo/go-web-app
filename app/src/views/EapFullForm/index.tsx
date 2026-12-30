@@ -181,6 +181,7 @@ export function Component() {
 
     const {
         value,
+        visibility,
         setFieldValue,
         setValue,
         error: formError,
@@ -1054,6 +1055,7 @@ export function Component() {
                         <TabPanel name="overview">
                             <Overview
                                 value={value}
+                                visibility={visibility}
                                 setFieldValue={setFieldValue}
                                 error={formError}
                                 fileIdToUrlMap={fileIdToUrlMap}

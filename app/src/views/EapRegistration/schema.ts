@@ -23,7 +23,7 @@ export const defaultFormValue: EapRegisterFormFields = {
 
 export type EapRegisterFormFields = PartialForm<EapRegisterRequestBody>;
 
-export function isDisasterSubTypeApplicable(
+function isDisasterSubTypeApplicable(
     disasterType: EapRegisterFormFields['disaster_type'],
 ) {
     return disasterType === DISASTER_TYPE_EPIDEMIC || disasterType === DISASTER_TYPE_OTHER;

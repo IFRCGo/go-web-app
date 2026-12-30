@@ -23,6 +23,7 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type VisibilityMap,
 } from '@togglecorp/toggle-form';
 
 import ContactFieldGroup from '#components/next/domain/ContactFieldGroup';
@@ -48,6 +49,7 @@ type EapRegisterRequestDetails = GoApiResponse<'/api/v2/eap-registration/{id}/'>
 
 interface Props {
     value: PartialEapFullFormType;
+    visibility: VisibilityMap<PartialEapFullFormType>;
     setFieldValue: (...entries: EntriesAsList<PartialEapFullFormType>) => void;
     error: Error<PartialEapFullFormType> | undefined;
     fileIdToUrlMap: Record<number, string>;
@@ -60,6 +62,7 @@ interface Props {
 function Overview(props: Props) {
     const {
         value,
+        visibility,
         setFieldValue,
         error: formError,
         fileIdToUrlMap,
@@ -289,7 +292,7 @@ function Overview(props: Props) {
                         onChange={setFieldValue}
                         error={getErrorString(error?.is_worked_with_government)}
                     />
-                    {value.is_worked_with_government && (
+                    {visibility.worked_with_government_description && (
                         <TextArea
                             name="worked_with_government_description"
                             label={strings.workWithGovernmentDescriptionLabel}
@@ -366,7 +369,7 @@ function Overview(props: Props) {
                         onChange={setFieldValue}
                         error={getErrorString(error?.is_technical_working_groups)}
                     />
-                    {value.is_technical_working_groups && (
+                    {visibility.technically_working_group_title && (
                         <>
                             <TextInput
                                 name="technically_working_group_title"
