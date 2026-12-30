@@ -49,6 +49,7 @@ import {
     createSubmitHandler,
     getErrorObject,
     getErrorString,
+    getVisibilityObject,
     useForm,
 } from '@togglecorp/toggle-form';
 
@@ -143,6 +144,7 @@ export function Component() {
 
     const {
         value,
+        visibility,
         setFieldValue,
         setValue,
         error: formError,
@@ -734,7 +736,7 @@ export function Component() {
                                 error={getErrorString(error?.activity_lead)}
                             />
                         </FieldGroup>
-                        {value.activity_lead === 'national_society' && (
+                        {visibility.reporting_ns && (
                             <>
                                 <FieldGroup
                                     heading={strings.nationalSocietyInputTitle}
@@ -782,7 +784,7 @@ export function Component() {
                                 </FieldGroup>
                             </>
                         )}
-                        {value.activity_lead === 'deployed_eru' && (
+                        {visibility.deployed_eru && (
                             <FieldGroup
                                 heading={strings.eruDeployedTitle}
                                 description={strings.eruDeployedDescription}
@@ -832,6 +834,7 @@ export function Component() {
                                 setValue={setValue}
                                 disabled={disabled}
                                 error={formError}
+                                visibility={getVisibilityObject(visibility.activities)}
                                 setFieldValue={setFieldValue}
                                 actions={actionItemsBySector?.[sector]}
                             />

@@ -25,6 +25,7 @@ import {
     type Error,
     getErrorObject,
     getErrorString,
+    type ObjectVisibility,
     type SetValueArg,
     useFormArray,
     useFormObject,
@@ -76,6 +77,7 @@ type Props = {
     error: Error<PartialActivityItem> | undefined;
     sectorKey: number;
     value: PartialActivityItem;
+    visibility: ObjectVisibility<PartialActivityItem> | undefined;
 } & ({
     type: 'custom';
     handleRemoveClick: (clientId: string) => void;
@@ -99,6 +101,7 @@ function ActivityInput(props: Props) {
         sectorKey,
         error: errorFromProps,
         value,
+        visibility,
         type,
     } = props;
 
@@ -255,7 +258,7 @@ function ActivityInput(props: Props) {
             {isDefined(rowError) && (
                 <Description status="negative">{rowError}</Description>
             )}
-            {type === 'custom' && (
+            {visibility?.custom_action && (
                 <TextInput
                     name="custom_action"
                     label={strings.activityTitleLabel}
@@ -271,7 +274,7 @@ function ActivityInput(props: Props) {
                 onChange={handleDetailedReportingChange}
                 error={getErrorString(error?.is_simplified_report)}
             />
-            {value?.is_simplified_report && (
+            {visibility?.people_households && (
                 <RadioInput
                     name="people_households"
                     ariaLabel={strings.peopleHouseholdsLabel}
@@ -284,7 +287,7 @@ function ActivityInput(props: Props) {
                     required
                 />
             )}
-            {value?.is_simplified_report && value?.people_households === 'households' && (
+            {visibility?.household_count && (
                 <NumberInput
                     name="household_count"
                     label={strings.householdsCountLabel}
@@ -293,7 +296,7 @@ function ActivityInput(props: Props) {
                     error={getErrorString(error?.household_count)}
                 />
             )}
-            {value?.is_simplified_report && value?.people_households === 'people' && (
+            {visibility?.people_count && (
                 <ListView layoutOptions={{ wrap: true }}>
                     <NumberInput
                         name="people_count"
@@ -322,7 +325,7 @@ function ActivityInput(props: Props) {
                     />
                 </ListView>
             )}
-            {!value?.is_simplified_report && (
+            {visibility?.male_0_1_count && (
                 <DisaggregationInput
                     value={value}
                     error={error}
@@ -356,7 +359,7 @@ function ActivityInput(props: Props) {
                     />
                 </ListView>
             )}
-            {value?.is_simplified_report && hasLocation && (
+            {visibility?.point_count && hasLocation && (
                 <NumberInput
                     name="point_count"
                     label={strings.pointCountLabel}
@@ -365,7 +368,7 @@ function ActivityInput(props: Props) {
                     error={getErrorString(error?.point_count)}
                 />
             )}
-            {!value?.is_simplified_report && hasLocation && (
+            {visibility?.points && hasLocation && (
                 <FieldGroup heading={strings.locationsContainerHeading}>
                     <RepeatableList
                         addLabel={strings.addLocationButtonLabel}

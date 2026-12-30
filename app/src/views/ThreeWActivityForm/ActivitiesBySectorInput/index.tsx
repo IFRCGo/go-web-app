@@ -14,6 +14,7 @@ import {
     randomString,
 } from '@togglecorp/fujs';
 import {
+    type ArrayVisibility,
     type EntriesAsList,
     type Error,
     getErrorObject,
@@ -40,6 +41,7 @@ interface Props {
     sectorDetails: Options['sectors'][number] | undefined;
     setValue: (value: SetBaseValueArg<FormType>, partialUpdate?: boolean) => void;
     error?: Error<FormType>;
+    visibility: ArrayVisibility<PartialActivityItem> | undefined;
     setFieldValue: (...entries: EntriesAsList<FormType>) => void;
     disabled?: boolean;
 }
@@ -54,6 +56,7 @@ function ActivitiesBySectorInput(props: Props) {
         setValue,
         setFieldValue,
         disabled,
+        visibility,
     } = props;
 
     const strings = useTranslation(i18n);
@@ -187,6 +190,7 @@ function ActivitiesBySectorInput(props: Props) {
                     clientId={activity.client_id}
                     key={activity.client_id}
                     value={activity}
+                    visibility={visibility?.[activity.client_id]}
                     onChange={setActivity}
                     mainIndex={activity.mainIndex}
                     sectorKey={sectorKey}
@@ -204,6 +208,7 @@ function ActivitiesBySectorInput(props: Props) {
                     mainIndex={activity.mainIndex}
                     sectorKey={sectorKey}
                     value={activity}
+                    visibility={visibility?.[activity.client_id]}
                     onChange={setActivity}
                     itemNumber={index + 1}
                     handleRemoveClick={handleItemRemove}
