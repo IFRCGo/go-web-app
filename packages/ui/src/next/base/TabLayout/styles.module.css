@@ -274,13 +274,14 @@
         }
     }
 
+    /* NOTE: a label takes up to its step's whole width and wraps into even
+    lines */
     .tab-layout { /* stylelint-disable-line no-descending-specificity */
         align-self: center;
         width: fit-content;
-        /* FIXME: use css variable */
-        max-width: 13rem;
         overflow-wrap: break-word;
         text-align: center;
+        text-wrap: balance;
 
         /* NOTE: a narrow step keeps its longest word; the list scrolls instead */
         .step-label {
