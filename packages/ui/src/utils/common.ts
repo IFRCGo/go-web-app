@@ -686,6 +686,17 @@ export function toDateTimeString(value: string | undefined) {
     return new Date(`${value}T00:00:00`).toISOString();
 }
 
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+// NOTE: `new Date` reads date-only strings as UTC midnight, which is the
+// previous day in the timezones behind UTC
+function toLocalDate(date: string | Date) {
+    if (typeof date === 'string' && DATE_ONLY_PATTERN.test(date)) {
+        return new Date(`${date}T00:00:00`);
+    }
+    return new Date(date);
+}
+
 // Add number of months to the date, sets the date to the end of the month
 export function addNumMonthsToDate(
     date: string | Date | undefined,
@@ -695,8 +706,8 @@ export function addNumMonthsToDate(
         return undefined;
     }
 
-    const dateSafe = new Date(date);
-    if (Number.isNaN(dateSafe)) {
+    const dateSafe = toLocalDate(date);
+    if (Number.isNaN(dateSafe.getTime())) {
         return undefined;
     }
 
@@ -718,7 +729,7 @@ export function addNumDaysToDate(
         return undefined;
     }
 
-    const dateSafe = new Date(date);
+    const dateSafe = toLocalDate(date);
     if (Number.isNaN(dateSafe.getTime())) {
         return undefined;
     }
@@ -732,7 +743,7 @@ export function ceilToEndOfMonth(date: string | Date | undefined) {
         return undefined;
     }
 
-    const dateSafe = new Date(date);
+    const dateSafe = toLocalDate(date);
     if (Number.isNaN(dateSafe.getTime())) {
         return undefined;
     }

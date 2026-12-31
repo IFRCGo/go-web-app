@@ -1,11 +1,18 @@
 import { isNotDefined } from '@togglecorp/fujs';
 import {
+    afterEach,
+    describe,
     expect,
     test,
+    vi,
 } from 'vitest';
 
 import {
+    addNumDaysToDate,
+    addNumMonthsToDate,
+    ceilToEndOfMonth,
     denormalizeList,
+    formatDate,
     formatNumber,
     getWordCount,
     splitList,
@@ -227,4 +234,54 @@ test('Format number with unit', () => {
     // previously ignored: unit without style 'unit'
     expect(formatNumber(12, { unit: 'kilometer', language: 'en' })).toBe('12 km');
     expect(formatNumber(64, { unit: 'percent', language: 'en' })).toBe('64%');
+});
+
+function toDateOnly(date: Date | undefined) {
+    return formatDate(date, 'yyyy-MM-dd');
+}
+
+describe.each([
+    'America/Panama',
+    'UTC',
+    'Asia/Kathmandu',
+])('Date-only strings in %s', (timeZone) => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    test('Add number of months to date', () => {
+        vi.stubEnv('TZ', timeZone);
+
+        expect(toDateOnly(addNumMonthsToDate('2026-03-01', 3))).toEqual('2026-06-30');
+        expect(toDateOnly(addNumMonthsToDate('2026-03-15', 3))).toEqual('2026-06-30');
+        expect(toDateOnly(addNumMonthsToDate('2026-03-31', 3))).toEqual('2026-06-30');
+        expect(toDateOnly(addNumMonthsToDate('2026-01-01', 1))).toEqual('2026-02-28');
+    });
+
+    test('Add number of days to date', () => {
+        vi.stubEnv('TZ', timeZone);
+
+        expect(toDateOnly(addNumDaysToDate('2026-03-01', 0))).toEqual('2026-03-01');
+        expect(toDateOnly(addNumDaysToDate('2026-03-17', 45))).toEqual('2026-05-01');
+    });
+
+    test('Ceil to the end of month', () => {
+        vi.stubEnv('TZ', timeZone);
+
+        expect(toDateOnly(ceilToEndOfMonth('2026-03-01'))).toEqual('2026-03-31');
+        expect(toDateOnly(ceilToEndOfMonth(addNumDaysToDate('2026-03-17', 45)))).toEqual('2026-05-31');
+    });
+});
+
+test('Add number of days to date with time', () => {
+    const date = new Date(2026, 2, 1, 15, 30);
+    const nextDay = new Date(2026, 2, 2, 15, 30);
+
+    expect(addNumDaysToDate(date, 1)).toEqual(nextDay);
+    expect(addNumDaysToDate(date.toISOString(), 1)).toEqual(nextDay);
+});
+
+test('Add to invalid date', () => {
+    expect(addNumDaysToDate('invalid', 1)).toBeUndefined();
+    expect(addNumMonthsToDate('invalid', 1)).toBeUndefined();
 });
