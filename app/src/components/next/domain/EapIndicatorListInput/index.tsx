@@ -43,6 +43,8 @@ function EapIndicatorListInput<const NAME>(props: Props<NAME>) {
         <FieldGroup
             heading={strings.eapIndicatorListInputHeading}
             required
+            withFullWidth
+            surface="contrast"
         >
             <RepeatableList
                 addLabel={strings.eapIndicatorListInputAddLabel}

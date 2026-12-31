@@ -95,6 +95,8 @@ function EapOperationActivityListInput<const NAME extends ActivityInputType>(
             heading={heading}
             description={description}
             info={<Description>{info}</Description>}
+            withFullWidth
+            surface="contrast"
         >
             <RepeatableList
                 addLabel={strings.eapOperationActivityListInputAddLabel}
