@@ -46,6 +46,7 @@ function Tab<const NAME extends TabKey>(props: Props<NAME>) {
         unregisterTab,
         setStep,
         step: currentStep,
+        previousStep,
         tabs,
         idBase,
         activeTab,
@@ -63,6 +64,11 @@ function Tab<const NAME extends TabKey>(props: Props<NAME>) {
             setStep(step);
         }
     }, [active, setStep, step]);
+
+    // NOTE: a step shows as active only once the step state has caught up
+    // with the active tab, so all steps restyle at once, timed from the step
+    // left behind
+    const stepActive = currentStep === step;
 
     const vertical = variant === 'vertical' || variant === 'vertical-compact';
     // NOTE: roving tabindex; with no active tab the first one stays reachable
@@ -113,11 +119,15 @@ function Tab<const NAME extends TabKey>(props: Props<NAME>) {
                 className={className}
                 tone={tone}
                 variant={variant}
-                active={active}
+                active={variant === 'step' ? stepActive : active}
                 disabled={disabled}
                 errored={errored}
                 before={before}
                 stepCompleted={variant === 'step' && (currentStep ?? 0) > step}
+                stepsFromPrevious={variant === 'step' ? step - (previousStep ?? 0) : undefined}
+                stepsMoved={variant === 'step'
+                    ? Math.abs((currentStep ?? 0) - (previousStep ?? 0))
+                    : undefined}
             >
                 {children}
             </TabLayout>

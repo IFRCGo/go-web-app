@@ -53,6 +53,13 @@ export interface Props extends Omit<InlineLayoutProps, 'withPadding'> {
 
     // FIXME: only for step variant
     stepCompleted?: boolean;
+    /**
+     * How many steps this one lies after the step active before (negative
+     * when before it), which times its part of the animation between steps
+     */
+    stepsFromPrevious?: number;
+    /** How many steps the last move between steps covered */
+    stepsMoved?: number;
 }
 
 function TabLayout(props: Props) {
@@ -68,6 +75,8 @@ function TabLayout(props: Props) {
         spacing,
         tabWrapperClassName,
         stepCompleted,
+        stepsFromPrevious,
+        stepsMoved,
         errored,
         after,
         beforeContainerClassName,
@@ -145,6 +154,10 @@ function TabLayout(props: Props) {
                     active && styles.active,
                     stepCompleted && styles.completed,
                 )}
+                style={{
+                    '--steps-from-previous': stepsFromPrevious,
+                    '--steps-moved': stepsMoved,
+                } as React.CSSProperties}
             >
                 <div className={styles.dotWrapper}>
                     <div className={styles.beforeLine} />

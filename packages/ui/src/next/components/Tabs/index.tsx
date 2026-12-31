@@ -42,8 +42,23 @@ function Tabs<const VALUE extends TabKey>(props: Props<VALUE>) {
     } = props;
 
     const [tabs, setTabs] = useState<TabKey[]>([]);
-    const [step, setStep] = useState(0);
+    // NOTE: the step left behind sets where the step animation starts
+    const [steps, setSteps] = useState({
+        step: 0,
+        previousStep: 0,
+    });
     const idBase = useId();
+
+    const setStep = useCallback((newStep: number) => {
+        setSteps((prevSteps) => (
+            prevSteps.step === newStep
+                ? prevSteps
+                : {
+                    step: newStep,
+                    previousStep: prevSteps.step,
+                }
+        ));
+    }, []);
 
     const registerTab = useCallback((name: TabKey) => {
         setTabs((prevTabs) => (prevTabs.includes(name) ? prevTabs : [...prevTabs, name]));
@@ -62,10 +77,22 @@ function Tabs<const VALUE extends TabKey>(props: Props<VALUE>) {
         unregisterTab,
         activeTab: value,
         setActiveTab: onChange as (key: TabKey) => void,
-        step,
+        step: steps.step,
+        previousStep: steps.previousStep,
         setStep,
         idBase,
-    }), [variant, disabled, tabs, registerTab, unregisterTab, value, onChange, step, idBase]);
+    }), [
+        variant,
+        disabled,
+        tabs,
+        registerTab,
+        unregisterTab,
+        value,
+        onChange,
+        steps,
+        setStep,
+        idBase,
+    ]);
 
     return (
         <TabContext.Provider value={contextValue}>
