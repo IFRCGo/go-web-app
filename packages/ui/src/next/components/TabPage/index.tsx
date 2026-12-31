@@ -24,6 +24,7 @@ import Heading from '../Heading';
 import Link from '../Link';
 import type { Props as PageProps } from '../Page';
 import TabActionsContext from '../Page/tabActions';
+import PageVariantContext, { getPageSpacing } from '../Page/variant';
 
 import styles from './styles.module.css';
 
@@ -100,6 +101,7 @@ function TabPage(props: Props) {
     const parentHeadingLevel = useContext(HeadingLevelContext);
 
     const tabActionsElement = useContext(TabActionsContext);
+    const pageVariant = useContext(PageVariantContext);
     const [
         subTabActionsElement,
         setSubTabActionsElement,
@@ -206,7 +208,7 @@ function TabPage(props: Props) {
                 <FormStateContext.Provider value={formState}>
                     <ContainerLayout
                         layout="block"
-                        spacing="4xl"
+                        spacing={getPageSpacing(pageVariant)}
                         // eslint-disable-next-line react/jsx-props-no-spreading
                         {...getAsyncStateLayoutProps(asyncStateProps)}
                     >

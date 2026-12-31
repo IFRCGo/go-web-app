@@ -23,6 +23,10 @@ import type { DateLike } from '#utils/common';
 import LastUpdated from '../LastUpdated';
 import Link from '../Link';
 import TabActionsContext from './tabActions';
+import PageVariantContext, {
+    getPageSpacing,
+    type PageVariant,
+} from './variant';
 
 import styles from './styles.module.css';
 
@@ -62,8 +66,8 @@ export interface Props extends AsyncStateProps {
     headerTabs?: React.ReactNode;
     /** A photo behind the header; its text switches to the on-dark colours */
     background?: React.ReactNode;
-    /** default: white main area; form: gray main area for forms */
-    variant?: 'default' | 'form';
+    /** default: white main area; form: gray main area for forms, its sections closer together */
+    variant?: PageVariant;
     /** Disables every input on the page */
     disabled?: boolean;
     /** Makes every input on the page read-only */
@@ -193,14 +197,16 @@ function Page(props: Props) {
                         <TabActionsContext.Provider
                             value={(navigation || headerTabs) ? tabActionsElement : null}
                         >
-                            <ContainerLayout
-                                layout="block"
-                                spacing="4xl"
-                                // eslint-disable-next-line react/jsx-props-no-spreading
-                                {...getAsyncStateLayoutProps(asyncStateProps)}
-                            >
-                                {children}
-                            </ContainerLayout>
+                            <PageVariantContext.Provider value={variant}>
+                                <ContainerLayout
+                                    layout="block"
+                                    spacing={getPageSpacing(variant)}
+                                    // eslint-disable-next-line react/jsx-props-no-spreading
+                                    {...getAsyncStateLayoutProps(asyncStateProps)}
+                                >
+                                    {children}
+                                </ContainerLayout>
+                            </PageVariantContext.Provider>
                         </TabActionsContext.Provider>
                     </FormStateContext.Provider>
                 </SurfaceContext.Provider>

@@ -30,7 +30,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 
 - A different kind of container is a separate flavour (`Section`, `Card`, `FormSection`, ...), not a flag on one component.
 - A `Page` has two places for a tab list: `navigation` is the page's own navigation (a `NavigationTabList`, boxed tabs by default) at the top of the main area, and `headerTabs` is a tab list that belongs to the header, such as a form's steps.
-- `TabPage` is the root of routed tab content (a `Page`'s navigation outlet) and stacks it with the tab spacing. A page shown inside a tab that has its own title and back link sets its `heading` and `backLink`: the title keeps its own case and follows nesting, so Sections under it get the next level. A tab's own `actions` (without a `heading`) go to the end of the Page's tab row, and to a row above the tab's content when there is no tab row.
+- `TabPage` is the root of routed tab content (a `Page`'s navigation outlet) and stacks it with the tab spacing, which is closer on a form `Page` (`variant="form"`), whose sections are boxes on grey. A page shown inside a tab that has its own title and back link sets its `heading` and `backLink`: the title keeps its own case and follows nesting, so Sections under it get the next level. A tab's own `actions` (without a `heading`) go to the end of the Page's tab row, and to a row above the tab's content when there is no tab row.
 - Anything that depends on position comes from context, and a prop only overrides it:
   - heading level from nesting (a `Card` inside a `Section` gets the next level), with the look from the flavour
   - `disabled`, `readOnly` and the input look from the surrounding `Page`, `FormSection`, section filters or table

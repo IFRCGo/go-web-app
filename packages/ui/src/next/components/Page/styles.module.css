@@ -49,15 +49,22 @@
         flex-grow: 1;
         background-color: var(--go-ui-color-foreground);
 
-        &.form-variant {
-            background-color: var(--go-ui-color-background);
-        }
-
         .main-content {
             display: flex;
             flex-direction: column;
             gap: var(--go-ui-spacing-4xl);
             padding: var(--go-ui-spacing-4xl) var(--go-ui-spacing-lg);
+        }
+
+        /* NOTE: a form's steps sit on the same grey as its sections; with
+        the bottom padding of the steps row, the first section follows the
+        steps as closely as the sections follow each other */
+        &.form-variant {
+            background-color: var(--go-ui-color-background);
+
+            .main-content {
+                padding-block-start: calc(var(--go-ui-spacing-2xl) - var(--go-ui-spacing-lg));
+            }
         }
     }
 
