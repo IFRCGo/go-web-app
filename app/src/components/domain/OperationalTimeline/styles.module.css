@@ -1,0 +1,53 @@
+.operational-timeline {
+    /* NOTE: the sectors are as wide as the phase header, so their columns line up with it */
+    --timeline-columns: var(--go-ui-width-column-md) minmax(8rem, 1.6fr) repeat(4, minmax(4rem, 1fr)) repeat(4, minmax(5rem, 1.25fr)) minmax(7rem, 1.3fr);
+    --timeline-min-width: 68rem;
+    --timeline-hover-color: color-mix(in srgb, var(--go-ui-color-primary-red) 8%, var(--go-ui-color-foreground));
+    isolation: isolate;
+    /* NOTE: room for the shadows of the sectors, which the scrolling would cut */
+    margin-inline: calc(-1 * var(--go-ui-spacing-2xs));
+
+    .header {
+        position: sticky;
+        z-index: 1;
+        inset-block-start: 0;
+        padding-inline: var(--go-ui-spacing-2xs);
+        /* NOTE: scrolled along with the content */
+        overflow: hidden;
+
+        .phase-header {
+            display: grid;
+            grid-template-columns: var(--timeline-columns);
+            background-color: var(--go-ui-color-gray-20);
+            min-width: var(--timeline-min-width);
+
+            .phase {
+                border-inline-end: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator-light);
+                padding: var(--go-ui-spacing-xs);
+                letter-spacing: var(--go-ui-letter-spacing-wide);
+
+                &:first-child {
+                    grid-column-start: 2;
+                }
+
+                &.edge-phase {
+                    background-color: var(--go-ui-color-gray-30);
+                }
+            }
+        }
+    }
+
+    .content {
+        /* NOTE: the sector headers size themselves to the visible width */
+        container-type: inline-size;
+        /* NOTE: keeps the sectors below the phase header */
+        isolation: isolate;
+        padding-block-end: var(--go-ui-spacing-2xs);
+        padding-inline: var(--go-ui-spacing-2xs);
+        overflow-x: auto;
+
+        .sectors {
+            min-width: var(--timeline-min-width);
+        }
+    }
+}

@@ -1,0 +1,129 @@
+.sector {
+    /* NOTE: hidden would trap the sticky header */
+    overflow: clip;
+
+    .header {
+        display: flex;
+        position: sticky;
+        align-items: center;
+        width: 100cqi;
+        max-width: 100%;
+        inset-inline-start: 0;
+        padding-inline-start: var(--go-ui-spacing-md);
+        color: var(--go-ui-color-text-black);
+
+        &:hover {
+            /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties */
+            background-color: var(--timeline-hover-color);
+
+            .indicator {
+                color: var(--go-ui-color-primary-red);
+            }
+        }
+
+        .toggle-button {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+            justify-content: flex-end;
+            padding: var(--go-ui-spacing-xs) var(--go-ui-spacing-md);
+
+            &:focus-visible {
+                outline-offset: calc(-1 * var(--go-ui-width-separator-md));
+            }
+
+            .indicator {
+                transition: transform var(--go-ui-duration-transition-medium) ease-in-out;
+                font-size: var(--go-ui-height-icon-multiplier);
+
+                &.expanded {
+                    transform: rotate(180deg);
+                }
+            }
+        }
+    }
+
+    .content {
+        display: grid;
+        /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties */
+        grid-template-columns: var(--timeline-columns);
+        border-block-start: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator-light);
+
+        .description {
+            padding: var(--go-ui-spacing-sm) var(--go-ui-spacing-md);
+        }
+
+        .lanes {
+            display: grid;
+            position: relative;
+            align-content: start;
+            grid-column: 2 / -1;
+            grid-template-columns: subgrid;
+            padding-block: var(--go-ui-spacing-sm);
+
+            .phase {
+                position: absolute;
+                border-inline-end: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator-light);
+                inset: 0;
+
+                &.edge-phase {
+                    background-color: var(--go-ui-color-gray-10);
+                }
+            }
+
+            .message {
+                position: relative;
+                grid-column: 2 / -2;
+                padding-inline: var(--go-ui-spacing-sm);
+            }
+
+            .connector-spine,
+            .connector-branch {
+                --dot-size: 0.375rem;
+                position: relative;
+                grid-column-start: 2;
+                pointer-events: none;
+
+                &::after {
+                    position: absolute;
+                    border-radius: var(--go-ui-border-radius-full);
+                    background-color: var(--go-ui-color-primary-red);
+                    width: var(--dot-size);
+                    height: var(--dot-size);
+                    content: '';
+                }
+            }
+
+            /* NOTE: runs from the middle of the first lane to the middle of the last connected one */
+            .connector-spine {
+                --num-lanes: 1;
+                --half-lane: calc(50% / var(--num-lanes));
+                grid-row-start: 1;
+                z-index: 1;
+
+                &::before {
+                    position: absolute;
+                    border-inline-start: var(--go-ui-width-separator-thin) dashed var(--go-ui-color-primary-red);
+                    inset-block: var(--half-lane);
+                    inset-inline-start: 0;
+                    content: '';
+                }
+
+                &::after {
+                    inset-block-start: calc(var(--half-lane) - var(--dot-size) / 2);
+                    inset-inline-start: calc(var(--dot-size) / -2);
+                }
+            }
+
+            .connector-branch {
+                align-self: center;
+                border-block-start: var(--go-ui-width-separator-thin) dashed var(--go-ui-color-primary-red);
+
+                &::after {
+                    inset-block-start: calc(var(--dot-size) / -2);
+                    inset-inline-end: 0;
+                }
+            }
+        }
+    }
+}

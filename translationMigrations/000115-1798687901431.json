@@ -1,0 +1,1859 @@
+{
+    "parent": "000114-1798613262665.json",
+    "actions": [
+        {
+            "action": "add",
+            "key": "barCea1",
+            "namespace": "operationalTimeline",
+            "value": "Identify CEA surge focal point"
+        },
+        {
+            "action": "add",
+            "key": "barCea1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to confirm who technically leads CEA for the response before activities scale up."
+        },
+        {
+            "action": "add",
+            "key": "barCea2",
+            "namespace": "operationalTimeline",
+            "value": "Brief staff and volunteers on CEA"
+        },
+        {
+            "action": "add",
+            "key": "barCea2Description",
+            "namespace": "operationalTimeline",
+            "value": "Run this briefing with staff, volunteers, and assessment teams so everyone applies CEA consistently in the field."
+        },
+        {
+            "action": "add",
+            "key": "barCea3",
+            "namespace": "operationalTimeline",
+            "value": "Share information with communities"
+        },
+        {
+            "action": "add",
+            "key": "barCea3Description",
+            "namespace": "operationalTimeline",
+            "value": "Follow this guidance to keep communities updated as the response evolves, on a regular cadence."
+        },
+        {
+            "action": "add",
+            "key": "barCea4",
+            "namespace": "operationalTimeline",
+            "value": "Establish approaches for community participation"
+        },
+        {
+            "action": "add",
+            "key": "barCea4Description",
+            "namespace": "operationalTimeline",
+            "value": "Reference this to decide how communities will be involved in shaping the response, not just informed about it."
+        },
+        {
+            "action": "add",
+            "key": "barCea5",
+            "namespace": "operationalTimeline",
+            "value": "Set up a community feedback mechanism"
+        },
+        {
+            "action": "add",
+            "key": "barCea5Description",
+            "namespace": "operationalTimeline",
+            "value": "Set this up early so feedback can start flowing in and shaping decisions as the operation progresses."
+        },
+        {
+            "action": "add",
+            "key": "barCea6",
+            "namespace": "operationalTimeline",
+            "value": "Discuss response closure with communities"
+        },
+        {
+            "action": "add",
+            "key": "barCea6Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this when planning closure, to make sure communities understand what's ending and what comes next."
+        },
+        {
+            "action": "add",
+            "key": "barCea7",
+            "namespace": "operationalTimeline",
+            "value": "Support NS long-term CEA plan"
+        },
+        {
+            "action": "add",
+            "key": "barCea7Description",
+            "namespace": "operationalTimeline",
+            "value": "Apply this to help the National Society turn short-term CEA work into a lasting capability."
+        },
+        {
+            "action": "add",
+            "key": "barCommunications1",
+            "namespace": "operationalTimeline",
+            "value": "Identify spokesperson"
+        },
+        {
+            "action": "add",
+            "key": "barCommunications1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to confirm who speaks for the operation at each level, so messaging stays consistent from the start."
+        },
+        {
+            "action": "add",
+            "key": "barCommunications2",
+            "namespace": "operationalTimeline",
+            "value": "Issue press release"
+        },
+        {
+            "action": "add",
+            "key": "barCommunications2Description",
+            "namespace": "operationalTimeline",
+            "value": "Draft and issue this to put the humanitarian needs and RCRC's response on record early with media."
+        },
+        {
+            "action": "add",
+            "key": "barCommunications3",
+            "namespace": "operationalTimeline",
+            "value": "Define key messages"
+        },
+        {
+            "action": "add",
+            "key": "barCommunications3Description",
+            "namespace": "operationalTimeline",
+            "value": "Reference this to align spokespeople on core messages and prepare responses to likely questions."
+        },
+        {
+            "action": "add",
+            "key": "barCommunications4",
+            "namespace": "operationalTimeline",
+            "value": "Develop communications plans"
+        },
+        {
+            "action": "add",
+            "key": "barCommunications4Description",
+            "namespace": "operationalTimeline",
+            "value": "Build this out to guide how communications will run across the operation, not just in the first days."
+        },
+        {
+            "action": "add",
+            "key": "barCommunications5",
+            "namespace": "operationalTimeline",
+            "value": "Gather communication materials"
+        },
+        {
+            "action": "add",
+            "key": "barCommunications5Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to collect and share materials (photos, stories, updates) through the right channels as they're produced."
+        },
+        {
+            "action": "add",
+            "key": "barCommunications6",
+            "namespace": "operationalTimeline",
+            "value": "Establish media and social media monitoring"
+        },
+        {
+            "action": "add",
+            "key": "barCommunications6Description",
+            "namespace": "operationalTimeline",
+            "value": "Set this up to track coverage and public sentiment, so communications can adjust as the operation unfolds."
+        },
+        {
+            "action": "add",
+            "key": "barCoordination10",
+            "namespace": "operationalTimeline",
+            "value": "Hold in-country coordination meetings"
+        },
+        {
+            "action": "add",
+            "key": "barCoordination11",
+            "namespace": "operationalTimeline",
+            "value": "Engage external coordination mechanisms"
+        },
+        {
+            "action": "add",
+            "key": "barCoordination11Description",
+            "namespace": "operationalTimeline",
+            "value": "Participate actively in existing external coordination forums relevant to the response."
+        },
+        {
+            "action": "add",
+            "key": "barCoordination12",
+            "namespace": "operationalTimeline",
+            "value": "Movement overview snapshot"
+        },
+        {
+            "action": "add",
+            "key": "barCoordination12Description",
+            "namespace": "operationalTimeline",
+            "value": "Compile and maintain a shared overview of Movement capacities, presence, and activities in the operation."
+        },
+        {
+            "action": "add",
+            "key": "barCoordination2",
+            "namespace": "operationalTimeline",
+            "value": "Activate Shelter cluster"
+        },
+        {
+            "action": "add",
+            "key": "barCoordination2Description",
+            "namespace": "operationalTimeline",
+            "value": "Trigger formal coordination of Cluster when officially requested and confirm cluster lead responsibilities for the response."
+        },
+        {
+            "action": "add",
+            "key": "barCoordination3",
+            "namespace": "operationalTimeline",
+            "value": "Hold mini-summit"
+        },
+        {
+            "action": "add",
+            "key": "barCoordination3Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to ensure key parameters of the Movement's collective response are agreed and to set the overall direction and define Movement partners respective roles and responsibilities."
+        },
+        {
+            "action": "add",
+            "key": "barCoordination4",
+            "namespace": "operationalTimeline",
+            "value": "Joint statement"
+        },
+        {
+            "action": "add",
+            "key": "barCoordination4Description",
+            "namespace": "operationalTimeline",
+            "value": "Issue a unified public statement outlining the Movement's shared position and initial response commitments."
+        },
+        {
+            "action": "add",
+            "key": "barCoordination5",
+            "namespace": "operationalTimeline",
+            "value": "Create external coordination plan"
+        },
+        {
+            "action": "add",
+            "key": "barCoordination5Description",
+            "namespace": "operationalTimeline",
+            "value": "Map out how to engage with external actors and set the approach for overall coordination."
+        },
+        {
+            "action": "add",
+            "key": "barCoordination6",
+            "namespace": "operationalTimeline",
+            "value": "Establish in-country coordination structure"
+        },
+        {
+            "action": "add",
+            "key": "barCoordination6Description",
+            "namespace": "operationalTimeline",
+            "value": "Set up the internal structure through which Membership in country coordinates the response."
+        },
+        {
+            "action": "add",
+            "key": "barCoordination7",
+            "namespace": "operationalTimeline",
+            "value": "Establish approach and response plan"
+        },
+        {
+            "action": "add",
+            "key": "barCoordination7Description",
+            "namespace": "operationalTimeline",
+            "value": "Agree on a consolidated Federation-wide strategy and plan to guide the overall response."
+        },
+        {
+            "action": "add",
+            "key": "barCoordination8",
+            "namespace": "operationalTimeline",
+            "value": "Establish Movement coordination framework"
+        },
+        {
+            "action": "add",
+            "key": "barCoordination8Description",
+            "namespace": "operationalTimeline",
+            "value": "Set up and periodically update the framework governing how Movement partners coordinate throughout the operation."
+        },
+        {
+            "action": "add",
+            "key": "barCoordination9",
+            "namespace": "operationalTimeline",
+            "value": "Establish internal coordination mechanism"
+        },
+        {
+            "action": "add",
+            "key": "barCoordination9Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to establish internal IFRC Secretariat coordination spaces as per ERF requirements."
+        },
+        {
+            "action": "add",
+            "key": "barCva1",
+            "namespace": "operationalTimeline",
+            "value": "Conduct assessments"
+        },
+        {
+            "action": "add",
+            "key": "barCva1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to assess needs and feasibility for cash and voucher assistance before designing the response."
+        },
+        {
+            "action": "add",
+            "key": "barCva2",
+            "namespace": "operationalTimeline",
+            "value": "Establish response analysis"
+        },
+        {
+            "action": "add",
+            "key": "barCva2Description",
+            "namespace": "operationalTimeline",
+            "value": "Reference this to decide the right modality (cash, vouchers, or in-kind) based on the assessment findings."
+        },
+        {
+            "action": "add",
+            "key": "barCva3",
+            "namespace": "operationalTimeline",
+            "value": "Set up monitoring and evaluation"
+        },
+        {
+            "action": "add",
+            "key": "barCva3Description",
+            "namespace": "operationalTimeline",
+            "value": "Set this up to track whether CVA is reaching people as intended and adjust the approach as needed."
+        },
+        {
+            "action": "add",
+            "key": "barCva4",
+            "namespace": "operationalTimeline",
+            "value": "Implement accountability, registration, distribution, and others"
+        },
+        {
+            "action": "add",
+            "key": "barCva4Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to guide day-to-day CVA delivery, covering accountability, registration, and distribution."
+        },
+        {
+            "action": "add",
+            "key": "barEmptyFolderMessage",
+            "namespace": "operationalTimeline",
+            "value": "This folder does not have any resources yet."
+        },
+        {
+            "action": "add",
+            "key": "barGreenResponse1",
+            "namespace": "operationalTimeline",
+            "value": "Account for environmental risks"
+        },
+        {
+            "action": "add",
+            "key": "barGreenResponse1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to factor environmental risks into assessments and planning, and to prompt sector leads to explore greener solutions."
+        },
+        {
+            "action": "add",
+            "key": "barGreenResponse2",
+            "namespace": "operationalTimeline",
+            "value": "Conduct environmental screening"
+        },
+        {
+            "action": "add",
+            "key": "barGreenResponse2Description",
+            "namespace": "operationalTimeline",
+            "value": "Run this screening to identify the environmental impacts of planned activities."
+        },
+        {
+            "action": "add",
+            "key": "barGreenResponse3",
+            "namespace": "operationalTimeline",
+            "value": "Reduce environmental footprint"
+        },
+        {
+            "action": "add",
+            "key": "barGreenResponse3Description",
+            "namespace": "operationalTimeline",
+            "value": "Apply this to cut the environmental footprint of offices, warehouses, and logistics through energy efficiency, waste reduction, and sustainable procurement."
+        },
+        {
+            "action": "add",
+            "key": "barGreenResponse4",
+            "namespace": "operationalTimeline",
+            "value": "Integrate awareness raising"
+        },
+        {
+            "action": "add",
+            "key": "barGreenResponse4Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to weave environmental messages into ongoing activities and encourage positive practices in communities."
+        },
+        {
+            "action": "add",
+            "key": "barGreenResponse5",
+            "namespace": "operationalTimeline",
+            "value": "Support NS in environmental policy"
+        },
+        {
+            "action": "add",
+            "key": "barGreenResponse5Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this at transition to help the National Society carry environmental gains forward through a formal policy."
+        },
+        {
+            "action": "add",
+            "key": "barHealth1",
+            "namespace": "operationalTimeline",
+            "value": "Identify expertise needed"
+        },
+        {
+            "action": "add",
+            "key": "barHealth1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to work out what health personnel and equipment are needed, then request the right ERU or technical support (when relevant)."
+        },
+        {
+            "action": "add",
+            "key": "barHealth2",
+            "namespace": "operationalTimeline",
+            "value": "Conduct health assessment"
+        },
+        {
+            "action": "add",
+            "key": "barHealth2Description",
+            "namespace": "operationalTimeline",
+            "value": "Run this assessment to map health needs against what RCRC can already deliver, and spot the gaps."
+        },
+        {
+            "action": "add",
+            "key": "barHealth3",
+            "namespace": "operationalTimeline",
+            "value": "Adapt existing health services"
+        },
+        {
+            "action": "add",
+            "key": "barHealth3Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to guide how existing services are scaled up and new programming is shaped around emergency needs."
+        },
+        {
+            "action": "add",
+            "key": "barHealth4",
+            "namespace": "operationalTimeline",
+            "value": "Conduct data collection, M&E"
+        },
+        {
+            "action": "add",
+            "key": "barHealth4Description",
+            "namespace": "operationalTimeline",
+            "value": "Set this up to track health data quality and performance against KPIs throughout the response."
+        },
+        {
+            "action": "add",
+            "key": "barHealth5",
+            "namespace": "operationalTimeline",
+            "value": "Transition to long-term health approach"
+        },
+        {
+            "action": "add",
+            "key": "barHealth5Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this when planning the shift from emergency health response into recovery or longer-term programming."
+        },
+        {
+            "action": "add",
+            "key": "barHr1",
+            "namespace": "operationalTimeline",
+            "value": "Workforce planning"
+        },
+        {
+            "action": "add",
+            "key": "barHr1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use these resources to conduct strategic workforce planning to ensure the right skills and expertise are engaged to support the response."
+        },
+        {
+            "action": "add",
+            "key": "barHr2",
+            "namespace": "operationalTimeline",
+            "value": "Identifying HR priorities with NS"
+        },
+        {
+            "action": "add",
+            "key": "barHr2Description",
+            "namespace": "operationalTimeline",
+            "value": "Use these resources to work with the NS to identify their HR needs, and in partnership, action priorities to ensure they are enabled to respond effectively."
+        },
+        {
+            "action": "add",
+            "key": "barHr3",
+            "namespace": "operationalTimeline",
+            "value": "Safe recruitment"
+        },
+        {
+            "action": "add",
+            "key": "barHr3Description",
+            "namespace": "operationalTimeline",
+            "value": "Use these resources to quickly identify, assess and hire suitable individuals who can contribute effectively to the response."
+        },
+        {
+            "action": "add",
+            "key": "barHr4",
+            "namespace": "operationalTimeline",
+            "value": "Contracting and engagement"
+        },
+        {
+            "action": "add",
+            "key": "barHr4Description",
+            "namespace": "operationalTimeline",
+            "value": "Use these resources to understand the available contracting modalities and the steps involved throughout engaging personnel. Includes salary scale development and benchmarking resources."
+        },
+        {
+            "action": "add",
+            "key": "barHr5",
+            "namespace": "operationalTimeline",
+            "value": "Employee lifecycle management"
+        },
+        {
+            "action": "add",
+            "key": "barHr5Description",
+            "namespace": "operationalTimeline",
+            "value": "Use these resources for staff induction processes, performance management support and exit processes."
+        },
+        {
+            "action": "add",
+            "key": "barHr6",
+            "namespace": "operationalTimeline",
+            "value": "Manage staff well-being"
+        },
+        {
+            "action": "add",
+            "key": "barHr6Description",
+            "namespace": "operationalTimeline",
+            "value": "Use these resources to ensure the mental and physical welfare of personnel is managed effectively."
+        },
+        {
+            "action": "add",
+            "key": "barHr7",
+            "namespace": "operationalTimeline",
+            "value": "Safeguarding & reporting concerns"
+        },
+        {
+            "action": "add",
+            "key": "barHr7Description",
+            "namespace": "operationalTimeline",
+            "value": "Reference this to understand how to raise and handle safeguarding concerns during the operation."
+        },
+        {
+            "action": "add",
+            "key": "barHumanitarianDiplomacy1",
+            "namespace": "operationalTimeline",
+            "value": "Develop stakeholder mapping"
+        },
+        {
+            "action": "add",
+            "key": "barHumanitarianDiplomacy1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to identify key stakeholders and plan how to engage them, updating it as the operation evolves."
+        },
+        {
+            "action": "add",
+            "key": "barHumanitarianDiplomacy2",
+            "namespace": "operationalTimeline",
+            "value": "Develop key messages"
+        },
+        {
+            "action": "add",
+            "key": "barHumanitarianDiplomacy2Description",
+            "namespace": "operationalTimeline",
+            "value": "Reference this to keep advocacy messaging aligned with the issues that matter most as they emerge."
+        },
+        {
+            "action": "add",
+            "key": "barHumanitarianDiplomacy3",
+            "namespace": "operationalTimeline",
+            "value": "Develop trackers of positions"
+        },
+        {
+            "action": "add",
+            "key": "barHumanitarianDiplomacy3Description",
+            "namespace": "operationalTimeline",
+            "value": "Set this up to log stakeholder positions and track engagements over time."
+        },
+        {
+            "action": "add",
+            "key": "barHumanitarianDiplomacy4",
+            "namespace": "operationalTimeline",
+            "value": "Set up HD support group"
+        },
+        {
+            "action": "add",
+            "key": "barHumanitarianDiplomacy4Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to establish a coordination group that supports humanitarian diplomacy efforts across the operation."
+        },
+        {
+            "action": "add",
+            "key": "barIdl1",
+            "namespace": "operationalTimeline",
+            "value": "Request access to authorities"
+        },
+        {
+            "action": "add",
+            "key": "barIdl1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to formally request access from authorities so response activities can begin without delay."
+        },
+        {
+            "action": "add",
+            "key": "barIdl2",
+            "namespace": "operationalTimeline",
+            "value": "Develop IDRL factsheet"
+        },
+        {
+            "action": "add",
+            "key": "barIdl2Description",
+            "namespace": "operationalTimeline",
+            "value": "Build and maintain this factsheet to guide logistics and operations on legal and regulatory requirements."
+        },
+        {
+            "action": "add",
+            "key": "barIm1",
+            "namespace": "operationalTimeline",
+            "value": "Task SIMS"
+        },
+        {
+            "action": "add",
+            "key": "barIm1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to assign the Surge Information Management System support needed for the operation."
+        },
+        {
+            "action": "add",
+            "key": "barIm2",
+            "namespace": "operationalTimeline",
+            "value": "Maintain GO page"
+        },
+        {
+            "action": "add",
+            "key": "barIm2Description",
+            "namespace": "operationalTimeline",
+            "value": "Keep updating the GO platform, so that it reflects accurate, current information on the operation throughout its lifecycle."
+        },
+        {
+            "action": "add",
+            "key": "barIm3",
+            "namespace": "operationalTimeline",
+            "value": "Support situational overview"
+        },
+        {
+            "action": "add",
+            "key": "barIm3Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to keep decision-makers informed with a running picture of the situation as it develops."
+        },
+        {
+            "action": "add",
+            "key": "barIm4",
+            "namespace": "operationalTimeline",
+            "value": "Define IM strategy"
+        },
+        {
+            "action": "add",
+            "key": "barIm4Description",
+            "namespace": "operationalTimeline",
+            "value": "Reference this to set the approach for how information will be managed and shared across the operation."
+        },
+        {
+            "action": "add",
+            "key": "barIm5",
+            "namespace": "operationalTimeline",
+            "value": "Produce membership picture"
+        },
+        {
+            "action": "add",
+            "key": "barIm5Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to map which RCRC members are present and active in the response."
+        },
+        {
+            "action": "add",
+            "key": "barLogistics1",
+            "namespace": "operationalTimeline",
+            "value": "Conduct logistics assessment"
+        },
+        {
+            "action": "add",
+            "key": "barLogistics10",
+            "namespace": "operationalTimeline",
+            "value": "Start mobilization of fleet"
+        },
+        {
+            "action": "add",
+            "key": "barLogistics10Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to begin mobilizing regional fleet resources once the fleet plan is in place."
+        },
+        {
+            "action": "add",
+            "key": "barLogistics11",
+            "namespace": "operationalTimeline",
+            "value": "Revise log. plan of action"
+        },
+        {
+            "action": "add",
+            "key": "barLogistics11Description",
+            "namespace": "operationalTimeline",
+            "value": "Update this to align logistics planning with the operation's longer-term direction."
+        },
+        {
+            "action": "add",
+            "key": "barLogistics1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to assess infrastructure, damage, and access conditions before planning supply routes."
+        },
+        {
+            "action": "add",
+            "key": "barLogistics2",
+            "namespace": "operationalTimeline",
+            "value": "Set up mobilization table"
+        },
+        {
+            "action": "add",
+            "key": "barLogistics2Description",
+            "namespace": "operationalTimeline",
+            "value": "Set this up to track mobilization needs, and keep it updated as the operation evolves."
+        },
+        {
+            "action": "add",
+            "key": "barLogistics3",
+            "namespace": "operationalTimeline",
+            "value": "Establish supply chain reporting"
+        },
+        {
+            "action": "add",
+            "key": "barLogistics3Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to establish regular reporting on the status of the supply chain."
+        },
+        {
+            "action": "add",
+            "key": "barLogistics4",
+            "namespace": "operationalTimeline",
+            "value": "Analyze surge needs"
+        },
+        {
+            "action": "add",
+            "key": "barLogistics4Description",
+            "namespace": "operationalTimeline",
+            "value": "Reference this to work out what logistics surge personnel are needed for the response."
+        },
+        {
+            "action": "add",
+            "key": "barLogistics5",
+            "namespace": "operationalTimeline",
+            "value": "Gather preliminary needs data"
+        },
+        {
+            "action": "add",
+            "key": "barLogistics5Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to collect early needs data as the basis for a first draft procurement plan."
+        },
+        {
+            "action": "add",
+            "key": "barLogistics6",
+            "namespace": "operationalTimeline",
+            "value": "Set up fleet plan"
+        },
+        {
+            "action": "add",
+            "key": "barLogistics6Description",
+            "namespace": "operationalTimeline",
+            "value": "Build this plan to organize vehicle resources, including local rental options."
+        },
+        {
+            "action": "add",
+            "key": "barLogistics7",
+            "namespace": "operationalTimeline",
+            "value": "Create log. plan of action"
+        },
+        {
+            "action": "add",
+            "key": "barLogistics7Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to map out import routes, agents, warehousing, and transport for the operation."
+        },
+        {
+            "action": "add",
+            "key": "barLogistics8",
+            "namespace": "operationalTimeline",
+            "value": "Develop procurement plan"
+        },
+        {
+            "action": "add",
+            "key": "barLogistics8Description",
+            "namespace": "operationalTimeline",
+            "value": "Build this plan to guide what needs to be procured and how, based on identified needs."
+        },
+        {
+            "action": "add",
+            "key": "barLogistics9",
+            "namespace": "operationalTimeline",
+            "value": "Revise procurement plan"
+        },
+        {
+            "action": "add",
+            "key": "barLogistics9Description",
+            "namespace": "operationalTimeline",
+            "value": "Revisit this regularly to keep the procurement plan aligned with evolving operational needs."
+        },
+        {
+            "action": "add",
+            "key": "barMigrationDisplacement1",
+            "namespace": "operationalTimeline",
+            "value": "Closure and transition"
+        },
+        {
+            "action": "add",
+            "key": "barMigrationDisplacement1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use these resources to guide the wind-down of the operation and the handover to longer-term plans."
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting1",
+            "namespace": "operationalTimeline",
+            "value": "Create sitreps every 2 days"
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting10",
+            "namespace": "operationalTimeline",
+            "value": "Communicate decisions on future operations"
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting10Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to share decisions on the operation's direction in the 12-month update."
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting11",
+            "namespace": "operationalTimeline",
+            "value": "Communicate decisions on the future of the operation"
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting11Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this at transition to formally communicate what happens next for the operation."
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting12",
+            "namespace": "operationalTimeline",
+            "value": "Use final report template"
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting12Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this template to structure the final report for the operation."
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to keep stakeholders updated with a sitrep every two days during the early response."
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting2",
+            "namespace": "operationalTimeline",
+            "value": "Create sitreps weekly"
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting2Description",
+            "namespace": "operationalTimeline",
+            "value": "Switch to this cadence to keep reporting continuously as the response stabilizes."
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting3",
+            "namespace": "operationalTimeline",
+            "value": "Develop ops update 1"
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting3Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to produce the first formal operations update for the response."
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting4",
+            "namespace": "operationalTimeline",
+            "value": "Develop M&E plan"
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting4Description",
+            "namespace": "operationalTimeline",
+            "value": "Build this plan to define how the operation's progress and results will be tracked."
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting5",
+            "namespace": "operationalTimeline",
+            "value": "Develop ops update 2"
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting5Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to produce the second operations update as the response develops."
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting6",
+            "namespace": "operationalTimeline",
+            "value": "Create indicator tracking table"
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting6Description",
+            "namespace": "operationalTimeline",
+            "value": "Set this up to track indicators against the M&E plan as data comes in."
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting7",
+            "namespace": "operationalTimeline",
+            "value": "Conduct RTE"
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting7Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to carry out a Real-Time Evaluation and capture early lessons from the response."
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting8",
+            "namespace": "operationalTimeline",
+            "value": "Conduct Fed-wide reporting"
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting8Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to fulfill Federation-wide reporting requirements for the operation."
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting9",
+            "namespace": "operationalTimeline",
+            "value": "Revise M&E plan"
+        },
+        {
+            "action": "add",
+            "key": "barMonitoringEvaluationReporting9Description",
+            "namespace": "operationalTimeline",
+            "value": "Revisit this to update the M&E plan based on how the operation has evolved."
+        },
+        {
+            "action": "add",
+            "key": "barNsd1",
+            "namespace": "operationalTimeline",
+            "value": "Map NSD support services"
+        },
+        {
+            "action": "add",
+            "key": "barNsd1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to map what NSD support services are available to the National Society from the start."
+        },
+        {
+            "action": "add",
+            "key": "barNsd2",
+            "namespace": "operationalTimeline",
+            "value": "Run NSDIE rapid review"
+        },
+        {
+            "action": "add",
+            "key": "barNsd2Description",
+            "namespace": "operationalTimeline",
+            "value": "Run this review to quickly assess the National Society's development needs and existing capacities."
+        },
+        {
+            "action": "add",
+            "key": "barNsd3",
+            "namespace": "operationalTimeline",
+            "value": "Establish NSD task force"
+        },
+        {
+            "action": "add",
+            "key": "barNsd3Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to set up and sustain a coordination structure for NSD throughout the operation."
+        },
+        {
+            "action": "add",
+            "key": "barNsd4",
+            "namespace": "operationalTimeline",
+            "value": "Implement NSD priorities"
+        },
+        {
+            "action": "add",
+            "key": "barNsd4Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to guide NSD priorities and keep a single NSD plan current as the operation progresses."
+        },
+        {
+            "action": "add",
+            "key": "barPer1",
+            "namespace": "operationalTimeline",
+            "value": "Design NS capacity strengthening actions"
+        },
+        {
+            "action": "add",
+            "key": "barPer1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to plan targeted actions that build on the capacity gaps already identified."
+        },
+        {
+            "action": "add",
+            "key": "barPer2",
+            "namespace": "operationalTimeline",
+            "value": "Analyze NS response capacity"
+        },
+        {
+            "action": "add",
+            "key": "barPer2Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to assess where the National Society's response capacity currently stands."
+        },
+        {
+            "action": "add",
+            "key": "barPer3",
+            "namespace": "operationalTimeline",
+            "value": "Monitor NS response capacity"
+        },
+        {
+            "action": "add",
+            "key": "barPer3Description",
+            "namespace": "operationalTimeline",
+            "value": "Keep this running to track how NS response capacity evolves as the operation progresses."
+        },
+        {
+            "action": "add",
+            "key": "barPer4",
+            "namespace": "operationalTimeline",
+            "value": "Carry out ops. learning review"
+        },
+        {
+            "action": "add",
+            "key": "barPer4Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this at closure to capture lessons learned and inform future operations."
+        },
+        {
+            "action": "add",
+            "key": "barSafetySecurity1",
+            "namespace": "operationalTimeline",
+            "value": "Conduct security risk assessment"
+        },
+        {
+            "action": "add",
+            "key": "barSafetySecurity1Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to assess security risks in the operating environment."
+        },
+        {
+            "action": "add",
+            "key": "barSafetySecurity2",
+            "namespace": "operationalTimeline",
+            "value": "Develop MEDEVAC plan"
+        },
+        {
+            "action": "add",
+            "key": "barSafetySecurity2Description",
+            "namespace": "operationalTimeline",
+            "value": "Build this plan to ensure medical evacuation procedures are in place if needed."
+        },
+        {
+            "action": "add",
+            "key": "barSafetySecurity3",
+            "namespace": "operationalTimeline",
+            "value": "Develop security management system"
+        },
+        {
+            "action": "add",
+            "key": "barSafetySecurity3Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to set up a security management system meeting IFRC minimum requirements."
+        },
+        {
+            "action": "add",
+            "key": "barSafetySecurity4",
+            "namespace": "operationalTimeline",
+            "value": "Monitor security situation"
+        },
+        {
+            "action": "add",
+            "key": "barSafetySecurity4Description",
+            "namespace": "operationalTimeline",
+            "value": "Keep this running to track the security situation and adjust plans as conditions change."
+        },
+        {
+            "action": "add",
+            "key": "barSprm1",
+            "namespace": "operationalTimeline",
+            "value": "Create RM funding table"
+        },
+        {
+            "action": "add",
+            "key": "barSprm1Description",
+            "namespace": "operationalTimeline",
+            "value": "Set this up to track funding needs and status from the start of the operation."
+        },
+        {
+            "action": "add",
+            "key": "barSprm2",
+            "namespace": "operationalTimeline",
+            "value": "Schedule partner calls"
+        },
+        {
+            "action": "add",
+            "key": "barSprm2Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to line up calls and briefings that introduce the Emergency Appeal to partners."
+        },
+        {
+            "action": "add",
+            "key": "barSprm3",
+            "namespace": "operationalTimeline",
+            "value": "Develop RM plan"
+        },
+        {
+            "action": "add",
+            "key": "barSprm3Description",
+            "namespace": "operationalTimeline",
+            "value": "Build this plan to guide resource mobilization efforts during the emergency phase."
+        },
+        {
+            "action": "add",
+            "key": "barSprm4",
+            "namespace": "operationalTimeline",
+            "value": "Schedule partner calls for OS"
+        },
+        {
+            "action": "add",
+            "key": "barSprm4Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to line up calls and briefings that present the Operational Strategy to partners."
+        },
+        {
+            "action": "add",
+            "key": "barSprm5",
+            "namespace": "operationalTimeline",
+            "value": "Manage RM funding table"
+        },
+        {
+            "action": "add",
+            "key": "barSprm5Description",
+            "namespace": "operationalTimeline",
+            "value": "Keep this updated to reflect current funding and pledge status throughout the operation."
+        },
+        {
+            "action": "add",
+            "key": "barSprm6",
+            "namespace": "operationalTimeline",
+            "value": "Support pledge monitoring"
+        },
+        {
+            "action": "add",
+            "key": "barSprm6Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to help track pledges, donor requirements, and donor interest as they evolve."
+        },
+        {
+            "action": "add",
+            "key": "barSprm7",
+            "namespace": "operationalTimeline",
+            "value": "Schedule regular partner calls"
+        },
+        {
+            "action": "add",
+            "key": "barSprm7Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this to keep partners informed as the EA and OS are revised over time."
+        },
+        {
+            "action": "add",
+            "key": "barSprm8",
+            "namespace": "operationalTimeline",
+            "value": "Update RM plan & strategy"
+        },
+        {
+            "action": "add",
+            "key": "barSprm8Description",
+            "namespace": "operationalTimeline",
+            "value": "Revisit this regularly to keep the RM plan and strategy aligned with the operation's needs."
+        },
+        {
+            "action": "add",
+            "key": "barSurge1",
+            "namespace": "operationalTimeline",
+            "value": "Rapid Response Guidelines"
+        },
+        {
+            "action": "add",
+            "key": "barSurge10",
+            "namespace": "operationalTimeline",
+            "value": "ERU Hand over and transition checklist"
+        },
+        {
+            "action": "add",
+            "key": "barSurge10Description",
+            "namespace": "operationalTimeline",
+            "value": "To guide the handover process to ensure all necessary aspects are considered from start to end. Using this checklist will also help to complete the handover plan template."
+        },
+        {
+            "action": "add",
+            "key": "barSurge12",
+            "namespace": "operationalTimeline",
+            "value": "Rapid Response Handover report"
+        },
+        {
+            "action": "add",
+            "key": "barSurge12Description",
+            "namespace": "operationalTimeline",
+            "value": "This template guides the Rapid Response personnel for their end of mission mandatory requirements."
+        },
+        {
+            "action": "add",
+            "key": "barSurge13",
+            "namespace": "operationalTimeline",
+            "value": "ERU EoM performance appraisal"
+        },
+        {
+            "action": "add",
+            "key": "barSurge13Description",
+            "namespace": "operationalTimeline",
+            "value": "ERU members are expected to do a performance appraisal with their Team Leader by the end of their mission. This template is guidance for this process. ERU Team Leaders are expected to also complete the process with their team leaders, fill up and share this form."
+        },
+        {
+            "action": "add",
+            "key": "barSurge14",
+            "namespace": "operationalTimeline",
+            "value": "ERU Hand over certificate"
+        },
+        {
+            "action": "add",
+            "key": "barSurge14Description",
+            "namespace": "operationalTimeline",
+            "value": "This support document is used to guide the assets donation from the ERU team to the NS. It should be accompanied by an inventory list."
+        },
+        {
+            "action": "add",
+            "key": "barSurge15",
+            "namespace": "operationalTimeline",
+            "value": "ERU Handover report"
+        },
+        {
+            "action": "add",
+            "key": "barSurge15Description",
+            "namespace": "operationalTimeline",
+            "value": "This document should be filled up by the ERU TL. This handover document should be shared with sending and receiving NS, IFRC CD/CCD/RO and Surge RO/GVA."
+        },
+        {
+            "action": "add",
+            "key": "barSurge1Description",
+            "namespace": "operationalTimeline",
+            "value": "Ensure familiarity with the RR guidelines to support your RR deployment cycle."
+        },
+        {
+            "action": "add",
+            "key": "barSurge2",
+            "namespace": "operationalTimeline",
+            "value": "ERU Guidelines"
+        },
+        {
+            "action": "add",
+            "key": "barSurge2Description",
+            "namespace": "operationalTimeline",
+            "value": "Ensure familiarity with the ERU guidelines to support your ERU deployment cycle."
+        },
+        {
+            "action": "add",
+            "key": "barSurge3",
+            "namespace": "operationalTimeline",
+            "value": "Packing list for ERU Members"
+        },
+        {
+            "action": "add",
+            "key": "barSurge3Description",
+            "namespace": "operationalTimeline",
+            "value": "Use this individual packing list as guidance for potential items to bring to the operation. Please cross check your ToR and deployment order."
+        },
+        {
+            "action": "add",
+            "key": "barSurge4",
+            "namespace": "operationalTimeline",
+            "value": "Rapid Response Medical clearance"
+        },
+        {
+            "action": "add",
+            "key": "barSurge4Description",
+            "namespace": "operationalTimeline",
+            "value": "A template that can be used to obtain your medical clearance before deployment as Rapid Response."
+        },
+        {
+            "action": "add",
+            "key": "barSurge5",
+            "namespace": "operationalTimeline",
+            "value": "ERU Request template"
+        },
+        {
+            "action": "add",
+            "key": "barSurge5Description",
+            "namespace": "operationalTimeline",
+            "value": "It is used to trigger the deployment. This template is filled up at Country level, signed at regional level and validated at Global level."
+        },
+        {
+            "action": "add",
+            "key": "barSurge6",
+            "namespace": "operationalTimeline",
+            "value": "ERU ToRs"
+        },
+        {
+            "action": "add",
+            "key": "barSurge6Description",
+            "namespace": "operationalTimeline",
+            "value": "The Terms of reference and deployment order describe your role and responsibilities for your mission. It should be discussed when arriving in Country."
+        },
+        {
+            "action": "add",
+            "key": "barSurge7",
+            "namespace": "operationalTimeline",
+            "value": "Rapid Response ToRs"
+        },
+        {
+            "action": "add",
+            "key": "barSurge7Description",
+            "namespace": "operationalTimeline",
+            "value": "The Terms of reference and deployment order describe your role and responsibilities for your mission. It should be discussed when arriving in Country."
+        },
+        {
+            "action": "add",
+            "key": "barSurge8",
+            "namespace": "operationalTimeline",
+            "value": "ERU Sit Rep"
+        },
+        {
+            "action": "add",
+            "key": "barSurge8Description",
+            "namespace": "operationalTimeline",
+            "value": "ERU Situation Reports are submitted every 48 hours for the first 8 days after arrival and weekly after, unless specified otherwise."
+        },
+        {
+            "action": "add",
+            "key": "barSurge9",
+            "namespace": "operationalTimeline",
+            "value": "ERU deployment value"
+        },
+        {
+            "action": "add",
+            "key": "barSurge9Description",
+            "namespace": "operationalTimeline",
+            "value": "The deployment value template should be filled up by ERU deploying NS at the early stages of the emergency (deployment cost estimates) and when the deployment is over (Final cost ERU deployment)."
+        },
+        {
+            "action": "add",
+            "key": "endOfMissionLabel",
+            "namespace": "operationalTimeline",
+            "value": "End of Mission requirements"
+        },
+        {
+            "action": "add",
+            "key": "inductionLabel",
+            "namespace": "operationalTimeline",
+            "value": "Inductions and onboarding"
+        },
+        {
+            "action": "add",
+            "key": "openResourceLabel",
+            "namespace": "operationalTimeline",
+            "value": "Open resource"
+        },
+        {
+            "action": "add",
+            "key": "phaseClosure",
+            "namespace": "operationalTimeline",
+            "value": "Transition"
+        },
+        {
+            "action": "add",
+            "key": "phaseMonth2",
+            "namespace": "operationalTimeline",
+            "value": "Month 2"
+        },
+        {
+            "action": "add",
+            "key": "phaseMonth3",
+            "namespace": "operationalTimeline",
+            "value": "Month 3"
+        },
+        {
+            "action": "add",
+            "key": "phaseMonth4",
+            "namespace": "operationalTimeline",
+            "value": "Month 4"
+        },
+        {
+            "action": "add",
+            "key": "phaseMonth5To12",
+            "namespace": "operationalTimeline",
+            "value": "Month 5-12"
+        },
+        {
+            "action": "add",
+            "key": "phasePreDisaster",
+            "namespace": "operationalTimeline",
+            "value": "Pre-Disaster"
+        },
+        {
+            "action": "add",
+            "key": "phaseW1",
+            "namespace": "operationalTimeline",
+            "value": "W1"
+        },
+        {
+            "action": "add",
+            "key": "phaseW2",
+            "namespace": "operationalTimeline",
+            "value": "W2"
+        },
+        {
+            "action": "add",
+            "key": "phaseW3",
+            "namespace": "operationalTimeline",
+            "value": "W3"
+        },
+        {
+            "action": "add",
+            "key": "phaseW4",
+            "namespace": "operationalTimeline",
+            "value": "W4"
+        },
+        {
+            "action": "add",
+            "key": "preparednessDescription",
+            "namespace": "operationalTimeline",
+            "value": "Use these resources to prepare and put the right structures in place before a disaster strikes."
+        },
+        {
+            "action": "add",
+            "key": "preparednessLabel",
+            "namespace": "operationalTimeline",
+            "value": "Pre-disaster preparedness"
+        },
+        {
+            "action": "add",
+            "key": "sectorCea",
+            "namespace": "operationalTimeline",
+            "value": "CEA"
+        },
+        {
+            "action": "add",
+            "key": "sectorCeaDescription",
+            "namespace": "operationalTimeline",
+            "value": "Actions to keep communities informed, engaged, and able to give feedback throughout the response"
+        },
+        {
+            "action": "add",
+            "key": "sectorCommunications",
+            "namespace": "operationalTimeline",
+            "value": "Communications"
+        },
+        {
+            "action": "add",
+            "key": "sectorCommunicationsDescription",
+            "namespace": "operationalTimeline",
+            "value": "Steps to manage messaging, media relations, and public communications during the response"
+        },
+        {
+            "action": "add",
+            "key": "sectorCoordination",
+            "namespace": "operationalTimeline",
+            "value": "Coordination"
+        },
+        {
+            "action": "add",
+            "key": "sectorCoordinationDescription",
+            "namespace": "operationalTimeline",
+            "value": "Guidance for membership and Movement coordination"
+        },
+        {
+            "action": "add",
+            "key": "sectorCva",
+            "namespace": "operationalTimeline",
+            "value": "CVA"
+        },
+        {
+            "action": "add",
+            "key": "sectorCvaDescription",
+            "namespace": "operationalTimeline",
+            "value": "Guidance for planning, delivering, and monitoring cash and voucher assistance"
+        },
+        {
+            "action": "add",
+            "key": "sectorDigitalSurge",
+            "namespace": "operationalTimeline",
+            "value": "Digital Surge"
+        },
+        {
+            "action": "add",
+            "key": "sectorDigitalSurgeDescription",
+            "namespace": "operationalTimeline",
+            "value": "Digital and remote support resources for scaling up operations"
+        },
+        {
+            "action": "add",
+            "key": "sectorGreenResponse",
+            "namespace": "operationalTimeline",
+            "value": "Green Response"
+        },
+        {
+            "action": "add",
+            "key": "sectorGreenResponseDescription",
+            "namespace": "operationalTimeline",
+            "value": "Actions to reduce environmental impact and build climate resilience into the response"
+        },
+        {
+            "action": "add",
+            "key": "sectorHealth",
+            "namespace": "operationalTimeline",
+            "value": "Health"
+        },
+        {
+            "action": "add",
+            "key": "sectorHealthDescription",
+            "namespace": "operationalTimeline",
+            "value": "Steps to assess needs and deliver, adapt, and monitor health services"
+        },
+        {
+            "action": "add",
+            "key": "sectorHr",
+            "namespace": "operationalTimeline",
+            "value": "HR"
+        },
+        {
+            "action": "add",
+            "key": "sectorHrDescription",
+            "namespace": "operationalTimeline",
+            "value": "Guidance on strategic planning, recruitment, engagement and ongoing support of personnel throughout the response"
+        },
+        {
+            "action": "add",
+            "key": "sectorHumanitarianDiplomacy",
+            "namespace": "operationalTimeline",
+            "value": "Humanitarian Diplomacy"
+        },
+        {
+            "action": "add",
+            "key": "sectorHumanitarianDiplomacyDescription",
+            "namespace": "operationalTimeline",
+            "value": "Stakeholder engagement and advocacy actions to support the response"
+        },
+        {
+            "action": "add",
+            "key": "sectorIdl",
+            "namespace": "operationalTimeline",
+            "value": "IDL"
+        },
+        {
+            "action": "add",
+            "key": "sectorIdlDescription",
+            "namespace": "operationalTimeline",
+            "value": "Steps to secure humanitarian access and navigate legal/regulatory requirements"
+        },
+        {
+            "action": "add",
+            "key": "sectorIm",
+            "namespace": "operationalTimeline",
+            "value": "IM"
+        },
+        {
+            "action": "add",
+            "key": "sectorImDescription",
+            "namespace": "operationalTimeline",
+            "value": "Information management actions to support decision-making and reporting"
+        },
+        {
+            "action": "add",
+            "key": "sectorLogistics",
+            "namespace": "operationalTimeline",
+            "value": "Logistics"
+        },
+        {
+            "action": "add",
+            "key": "sectorLogisticsDescription",
+            "namespace": "operationalTimeline",
+            "value": "Steps to assess, plan, and manage supply chain, fleet, and procurement needs"
+        },
+        {
+            "action": "add",
+            "key": "sectorMigrationDisplacement",
+            "namespace": "operationalTimeline",
+            "value": "Migration & Displacement"
+        },
+        {
+            "action": "add",
+            "key": "sectorMigrationDisplacementDescription",
+            "namespace": "operationalTimeline",
+            "value": "Guidance for responding to the needs of migrants and displaced populations"
+        },
+        {
+            "action": "add",
+            "key": "sectorMonitoringEvaluationReporting",
+            "namespace": "operationalTimeline",
+            "value": "Monitoring, Evaluation, & Reporting"
+        },
+        {
+            "action": "add",
+            "key": "sectorMonitoringEvaluationReportingDescription",
+            "namespace": "operationalTimeline",
+            "value": "Steps to track progress, report on the operation, and plan its evaluation"
+        },
+        {
+            "action": "add",
+            "key": "sectorNsd",
+            "namespace": "operationalTimeline",
+            "value": "NSD"
+        },
+        {
+            "action": "add",
+            "key": "sectorNsdDescription",
+            "namespace": "operationalTimeline",
+            "value": "Actions to strengthen National Society capacity throughout the response"
+        },
+        {
+            "action": "add",
+            "key": "sectorPer",
+            "namespace": "operationalTimeline",
+            "value": "PER"
+        },
+        {
+            "action": "add",
+            "key": "sectorPerDescription",
+            "namespace": "operationalTimeline",
+            "value": "Steps to assess and strengthen National Society preparedness and response capacity"
+        },
+        {
+            "action": "add",
+            "key": "sectorSafetySecurity",
+            "namespace": "operationalTimeline",
+            "value": "Safety & Security"
+        },
+        {
+            "action": "add",
+            "key": "sectorSafetySecurityDescription",
+            "namespace": "operationalTimeline",
+            "value": "Steps to assess risks and manage staff safety throughout the response"
+        },
+        {
+            "action": "add",
+            "key": "sectorSprm",
+            "namespace": "operationalTimeline",
+            "value": "SPRM"
+        },
+        {
+            "action": "add",
+            "key": "sectorSprmDescription",
+            "namespace": "operationalTimeline",
+            "value": "Resource mobilization actions to fund and sustain the operation"
+        },
+        {
+            "action": "add",
+            "key": "sectorSurge",
+            "namespace": "operationalTimeline",
+            "value": "Surge"
+        },
+        {
+            "action": "add",
+            "key": "sectorSurgeDescription",
+            "namespace": "operationalTimeline",
+            "value": "Guidance to support Rapid Response personnel and ERU teams to follow established processes and procedures"
+        },
+        {
+            "action": "add",
+            "key": "sectorToggleLabel",
+            "namespace": "operationalTimeline",
+            "value": "{sector} timeline"
+        },
+        {
+            "action": "add",
+            "key": "sectorWithoutTimelineMessage",
+            "namespace": "operationalTimeline",
+            "value": "These resources are not organized by timeline yet. Open the sector folder to browse them."
+        },
+        {
+            "action": "add",
+            "key": "operationalToolboxHeading",
+            "namespace": "surgeOperationalToolbox",
+            "value": "Operational Toolbox"
+        },
+        {
+            "action": "add",
+            "key": "operationalToolboxSubHeading",
+            "namespace": "surgeOperationalToolbox",
+            "value": "For Orange & Red Emergencies"
+        },
+        {
+            "action": "add",
+            "key": "overviewFeedback",
+            "namespace": "surgeOperationalToolbox",
+            "value": "If you have any feedback or improvement suggestions, please email {emailOne} and {emailTwo}."
+        },
+        {
+            "action": "add",
+            "key": "overviewIntroOne",
+            "namespace": "surgeOperationalToolbox",
+            "value": "This operational toolbox is a central repository with key operational documents helpful for your mission like templates, checklists, guidance and examples."
+        },
+        {
+            "action": "add",
+            "key": "overviewIntroTwo",
+            "namespace": "surgeOperationalToolbox",
+            "value": "The timeline below outlines the expected actions throughout the first 12 months of the response cycle. This timeline functions as a guide for RCRC personnel and represents key milestones, deliverables and documents linked to them."
+        },
+        {
+            "action": "remove",
+            "key": "bottlenecks",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "capacity",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "framework",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "here",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "information",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "learnings",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "overviewNavigationHowTo",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "overviewSectionFooter",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "overviewSectionHeader",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "per",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "perSectionFive",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "perSectionFooter",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "perSectionFour",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "perSectionHeading",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "perSectionOne",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "perSectionSix",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "perSectionThree",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "perSectionTwo",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "surgeOperationalToolboxHeadingDescription",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "timelineLabel",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "timelineValue",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "toolboxLabel",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "toolboxValue",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "remove",
+            "key": "weAreLookingFor",
+            "namespace": "surgeOperationalToolbox"
+        },
+        {
+            "action": "update",
+            "key": "operationalToolboxOverviewHeading",
+            "newKey": "overviewHeading",
+            "namespace": "surgeOperationalToolbox"
+        }
+    ]
+}

@@ -3,6 +3,10 @@
     display: inline-flex;
     position: static;
     border-radius: var(--go-ui-border-radius-full);
+
+    &.with-full-width {
+        width: 100%;
+    }
 }
 
 .dropdown-icon {

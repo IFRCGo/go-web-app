@@ -1,0 +1,7 @@
+{
+    "namespace": "operationalTimeline",
+    "strings": {
+        "sectorToggleLabel": "{sector} timeline",
+        "sectorWithoutTimelineMessage": "These resources are not organized by timeline yet. Open the sector folder to browse them."
+    }
+}
