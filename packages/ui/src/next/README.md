@@ -44,7 +44,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 
 ### Strict types
 
-- Props that exclude each other are a union whose other branches are `?: never`: an input takes exactly one of `label` and `ariaLabel`; `Button` takes `onClick` or `onConfirm`; `MenuItem` takes `href`, `onClick` or `onConfirm`; `variant="icon"` requires `ariaLabel` and other variants reject it; a `FieldGroup` with `withFullWidth` takes no heading-column props.
+- Props that exclude each other are a union whose other branches are `?: never`: an input takes exactly one of `label` and `ariaLabel`; `Button` takes `onClick` or `onConfirm`; `MenuItem` takes `href`, `onClick` or `onConfirm`; `variant="icon"` requires `ariaLabel` and other variants reject it.
 - A wrapper that omits props from a union type uses a distributive omit (`DistributiveOmit` in the app), since a plain `Omit` merges the branches and loses these rules.
 - Props that only work together are required together (sorting with its change handler, sub-rows with the expanded keys).
 - One concept has one prop: no `withX` next to `withoutX`, and no two props that can contradict each other.
@@ -54,7 +54,7 @@ The work lands on the `project/go-ui-v3` branch. This document holds the rules e
 ### Forms and tables
 
 - An input shows one message under it: the error, else the `warning` (a cross-field caution about that input), else the `hint`.
-- A `FieldGroup` has a heading column and an input column. Without a heading, the heading column stays empty, so its inputs line up with the rest of the form; `withFullWidth` spans the whole width for content that should.
+- A `FieldGroup` has a heading column and an input column. Without a heading, the heading column stays empty, so its inputs line up with the rest of the form; `withFullWidth` spans the whole width for content that should, with the heading above it. A group inside a white card (an `ExpandableSection` of a form) takes `surface="contrast"` to stand apart; its rows (`RemovableItem`) then turn white cards instead of outlined boxes.
 - A select-then-add picker sits in a `FieldGroup` whose heading also names the select (`ariaLabel`), so the select stays in the input column.
 - A table column of progress bars (`ProgressBar` with `withPercentage` and no heading) keeps one bar length: the percentage after each bar has a fixed width.
 - Tables load sub-rows lazily: `hasSubRows` decides which rows can expand, and `getSubRows` returns `undefined` while a row's sub-rows load. Column helpers take `invalidText`; `''` leaves a cell blank. A column's `width` is also its minimum, so a narrow screen scrolls the table instead of squeezing its columns.

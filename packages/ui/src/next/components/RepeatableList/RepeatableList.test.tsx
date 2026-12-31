@@ -4,10 +4,14 @@ import {
     test,
 } from 'vitest';
 
+import SurfaceContext from '#contexts/surface';
+
 import FileInputButton from '../FileInputButton';
 import FormSection from '../FormSection';
 import RemovableItem from '../RemovableItem';
 import RepeatableList from '.';
+
+import removableItemStyles from '../RemovableItem/styles.module.css';
 
 function noop() {}
 
@@ -130,4 +134,22 @@ test('a read-only file button cannot open the file picker', () => {
         </FileInputButton>,
     );
     expect(html).toMatch(/<input[^>]*type="file"[^>]*disabled/);
+});
+
+test('a row is an outlined box on white and a white card on grey', () => {
+    const row = (
+        <RemovableItem
+            name="r"
+            onRemove={noop}
+            removeLabel="Remove"
+        >
+            row
+        </RemovableItem>
+    );
+    expect(renderToStaticMarkup(row)).not.toContain(removableItemStyles.onBackground);
+    expect(renderToStaticMarkup(
+        <SurfaceContext.Provider value={{ background: 'background', dark: false }}>
+            {row}
+        </SurfaceContext.Provider>,
+    )).toContain(removableItemStyles.onBackground);
 });

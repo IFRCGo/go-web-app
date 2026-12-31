@@ -11,6 +11,7 @@ import {
 } from '@togglecorp/fujs';
 
 import HeadingLevelContext from '#contexts/heading-level';
+import SurfaceContext from '#contexts/surface';
 import ListLayout from '#next/base/ListLayout';
 import getLayoutProps from '#next/base/ListLayout/layoutProps';
 import TextLayout from '#next/base/TextLayout';
@@ -66,6 +67,8 @@ export type Props = BaseProps & ContentLayoutProps;
  * content, find-in-page opens it, and sections sharing a `name` close each
  * other. Actions sit on the summary row, outside the toggle.
  */
+const cardSurface = { background: 'foreground', dark: false } as const;
+
 function ExpandableSection(props: Props) {
     const {
         className,
@@ -107,100 +110,108 @@ function ExpandableSection(props: Props) {
         [onExpansionChange],
     );
 
+    // NOTE: a card is white, so what sits in it contrasts with white; the text
+    // variant sits on its parent's surface
+    const parentSurface = useContext(SurfaceContext);
+    const surfaceValue = variant === 'card' ? cardSurface : parentSurface;
+
     return (
-        <div
-            id={id}
-            className={_cs(
-                styles.expandableSection,
-                variant === 'text' && styles.textVariant,
-                withActions && styles.withActions,
-                className,
-            )}
-        >
-            <details
+        <SurfaceContext.Provider value={surfaceValue}>
+            <div
+                id={id}
                 className={_cs(
-                    styles.details,
-                    withSummary && styles.withFacts,
+                    styles.expandableSection,
+                    variant === 'text' && styles.textVariant,
+                    withActions && styles.withActions,
+                    className,
                 )}
-                name={name}
-                open={initiallyExpanded}
-                onToggle={handleDetailsToggle}
             >
-                <summary
+                <details
                     className={_cs(
-                        styles.summary,
-                        isDefined(icon) && styles.withIcon,
+                        styles.details,
                         withSummary && styles.withFacts,
                     )}
-                    // NOTE: named by the heading alone; the description and facts are read after it
-                    aria-labelledby={describedBy ? headingId : undefined}
-                    aria-describedby={describedBy || undefined}
+                    name={name}
+                    open={initiallyExpanded}
+                    onToggle={handleDetailsToggle}
                 >
-                    {icon && (
-                        <span
-                            className={styles.icon}
-                            aria-hidden
-                        >
-                            {icon}
-                        </span>
-                    )}
-                    {variant === 'text' ? (
-                        <TextLayout
-                            className={styles.heading}
-                            id={headingId}
-                            as="span"
-                            fontWeight="medium"
-                        >
-                            {heading}
-                        </TextLayout>
-                    ) : (
-                        <Heading
-                            className={styles.heading}
-                            id={headingId}
-                            level={level}
-                            variant={headingVariant}
-                        >
-                            {heading}
-                        </Heading>
-                    )}
-                    {withDescription && (
-                        <TextLayout
-                            className={styles.description}
-                            id={descriptionId}
-                            as="span"
-                            textColor="light"
-                        >
-                            {description}
-                        </TextLayout>
-                    )}
-                    {withSummary && (
-                        <span
-                            id={summaryId}
-                            className={styles.facts}
-                        >
-                            {summary}
-                        </span>
-                    )}
-                    <ArrowDownSmallFillIcon className={styles.indicator} />
-                </summary>
-                <ListLayout
-                    // eslint-disable-next-line react/jsx-props-no-spreading
-                    {...contentLayoutProps}
-                    className={styles.content}
-                >
-                    <HeadingLevelContext.Provider
-                        value={heading ? contextValue : parentHeadingLevel}
+                    <summary
+                        className={_cs(
+                            styles.summary,
+                            isDefined(icon) && styles.withIcon,
+                            withSummary && styles.withFacts,
+                        )}
+                        // NOTE: named by the heading alone; the description and facts
+                        // are read after it
+                        aria-labelledby={describedBy ? headingId : undefined}
+                        aria-describedby={describedBy || undefined}
                     >
-                        {children}
-                    </HeadingLevelContext.Provider>
-                </ListLayout>
-            </details>
-            {withActions && (
-                <div className={styles.actions}>
-                    {actions}
-                </div>
-            )}
-        </div>
+                        {icon && (
+                            <span
+                                className={styles.icon}
+                                aria-hidden
+                            >
+                                {icon}
+                            </span>
+                        )}
+                        {variant === 'text' ? (
+                            <TextLayout
+                                className={styles.heading}
+                                id={headingId}
+                                as="span"
+                                fontWeight="medium"
+                            >
+                                {heading}
+                            </TextLayout>
+                        ) : (
+                            <Heading
+                                className={styles.heading}
+                                id={headingId}
+                                level={level}
+                                variant={headingVariant}
+                            >
+                                {heading}
+                            </Heading>
+                        )}
+                        {withDescription && (
+                            <TextLayout
+                                className={styles.description}
+                                id={descriptionId}
+                                as="span"
+                                textColor="light"
+                            >
+                                {description}
+                            </TextLayout>
+                        )}
+                        {withSummary && (
+                            <span
+                                id={summaryId}
+                                className={styles.facts}
+                            >
+                                {summary}
+                            </span>
+                        )}
+                        <ArrowDownSmallFillIcon className={styles.indicator} />
+                    </summary>
+                    <ListLayout
+                        // eslint-disable-next-line react/jsx-props-no-spreading
+                        {...contentLayoutProps}
+                        className={styles.content}
+                    >
+                        <HeadingLevelContext.Provider
+                            value={heading ? contextValue : parentHeadingLevel}
+                        >
+                            {children}
+                        </HeadingLevelContext.Provider>
+                    </ListLayout>
+                </details>
+                {withActions && (
+                    <div className={styles.actions}>
+                        {actions}
+                    </div>
+                )}
+            </div>
+        </SurfaceContext.Provider>
     );
 }
 

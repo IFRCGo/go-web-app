@@ -5,6 +5,11 @@
     border: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator);
     border-radius: var(--go-ui-border-radius-md);
     padding: var(--go-ui-spacing-md);
+
+    &.on-background {
+        border-color: transparent;
+        background-color: var(--go-ui-color-foreground);
+    }
 }
 
 /* NOTE: also the hook for finding the next row's remove button */
