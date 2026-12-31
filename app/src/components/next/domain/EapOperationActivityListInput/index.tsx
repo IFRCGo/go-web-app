@@ -102,6 +102,8 @@ function EapOperationActivityListInput<const NAME extends ActivityInputType>(
                 addLabel={strings.eapOperationActivityListInputAddLabel}
                 onAdd={handleAdd}
                 error={getErrorString(error)}
+                addButtonAlignment="end"
+                messages={{ empty: strings.eapOperationActivityListInputEmptyMessage }}
             >
                 {value?.map((activity) => (
                     <EapOperationActivityInput

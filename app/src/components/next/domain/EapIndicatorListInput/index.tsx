@@ -50,6 +50,8 @@ function EapIndicatorListInput<const NAME>(props: Props<NAME>) {
                 addLabel={strings.eapIndicatorListInputAddLabel}
                 onAdd={indicators.add}
                 error={getErrorString(error)}
+                addButtonAlignment="end"
+                messages={{ empty: strings.eapIndicatorListInputEmptyMessage }}
             >
                 {value?.map((indicator) => (
                     <EapIndicatorInput

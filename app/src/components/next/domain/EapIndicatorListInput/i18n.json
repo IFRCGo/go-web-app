@@ -2,6 +2,7 @@
     "namespace": "common",
     "strings": {
         "eapIndicatorListInputHeading": "Indicators",
-        "eapIndicatorListInputAddLabel": "Add Indicator"
+        "eapIndicatorListInputAddLabel": "Add Indicator",
+        "eapIndicatorListInputEmptyMessage": "No indicators added"
     }
 }
