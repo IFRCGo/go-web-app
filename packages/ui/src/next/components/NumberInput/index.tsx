@@ -12,6 +12,7 @@ import {
 } from '#next/utils/input';
 import { getHighlightMode } from '#utils/common';
 
+import MoreInfo from '../MoreInfo';
 import NumberDisplay from '../NumberDisplay';
 
 interface BaseProps<NAME> extends CommonInputProps<NAME> {
@@ -55,6 +56,7 @@ function NumberInput<const NAME>(props: Props<NAME>) {
         label,
         ariaLabel,
         hint,
+        info,
         warning,
         error,
         disabled: disabledFromProps,
@@ -119,6 +121,7 @@ function NumberInput<const NAME>(props: Props<NAME>) {
             label={label}
             withHiddenLabel={withHiddenLabel}
             hint={hint}
+            info={info && <MoreInfo heading={label}>{info}</MoreInfo>}
             warning={warning}
             error={error}
             inputId={inputId}

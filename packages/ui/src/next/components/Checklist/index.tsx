@@ -2,6 +2,7 @@ import {
     CheckboxBlankLineIcon,
     CheckboxFillIcon,
 } from '@ifrc-go/icons';
+import { _cs } from '@togglecorp/fujs';
 
 import CheckboxLayout from '#next/base/CheckboxLayout';
 import InputContainer from '#next/base/InputContainer';
@@ -18,6 +19,8 @@ import {
     type OptionLayoutProps,
 } from '#next/utils/options';
 
+import MoreInfo from '../MoreInfo';
+
 import styles from './styles.module.css';
 
 type ChecklistKey = string | number;
@@ -30,6 +33,12 @@ interface BaseProps<NAME, OPTION, KEY extends ChecklistKey>
     keySelector: (option: OPTION) => KEY;
     labelSelector: (option: OPTION) => React.ReactNode;
     descriptionSelector?: (option: OPTION) => React.ReactNode;
+    /**
+     * tile: no checkbox; each option is a small square showing its label,
+     * filled with the accent colour when chosen, for short options such as
+     * numbered days or months
+     */
+    variant?: 'tile';
 }
 
 export type Props<NAME, OPTION, KEY extends ChecklistKey> = BaseProps<NAME, OPTION, KEY>
@@ -47,6 +56,7 @@ function Checklist<const NAME, OPTION, KEY extends ChecklistKey>(
         label,
         ariaLabel,
         hint,
+        info,
         warning,
         error,
         disabled: disabledFromProps,
@@ -62,7 +72,10 @@ function Checklist<const NAME, OPTION, KEY extends ChecklistKey>(
         prevValue,
         layout,
         layoutOptions,
+        variant,
     } = props;
+
+    const withTiles = variant === 'tile';
 
     const {
         disabled,
@@ -124,6 +137,7 @@ function Checklist<const NAME, OPTION, KEY extends ChecklistKey>(
             label={label}
             ariaLabel={ariaLabel}
             hint={hint}
+            info={info && <MoreInfo heading={label}>{info}</MoreInfo>}
             warning={warning}
             error={error}
             hintId={hintId}
@@ -143,20 +157,31 @@ function Checklist<const NAME, OPTION, KEY extends ChecklistKey>(
                     {...getOptionListLayoutProps(
                         { layout, layoutOptions } as OptionLayoutProps,
                     )}
-                    spacingOffset={-2}
+                    // NOTE: tiles have visible edges, so they sit closer, and their
+                    // gaps need no correction for the hidden space of a line of text
+                    spacingOffset={withTiles ? -4 : -2}
+                    withoutSpacingOpticalCorrection={withTiles}
                 >
                     {options?.map((option) => {
                         const key = keySelector(option);
                         const checked = selectedKeys.includes(key);
+                        let indicator: React.ReactNode;
+                        if (!withTiles) {
+                            indicator = checked
+                                ? <CheckboxFillIcon className={styles.checked} />
+                                : <CheckboxBlankLineIcon />;
+                        }
                         return (
                             <CheckboxLayout
                                 key={String(key)}
+                                className={_cs(
+                                    withTiles && styles.tile,
+                                    withTiles && checked && styles.chosenTile,
+                                )}
                                 name={key}
                                 checked={checked}
                                 onChange={handleCheck}
-                                indicator={checked
-                                    ? <CheckboxFillIcon className={styles.checked} />
-                                    : <CheckboxBlankLineIcon />}
+                                indicator={indicator}
                                 label={labelSelector(option)}
                                 description={descriptionSelector?.(option)}
                                 disabled={disabled}

@@ -36,6 +36,8 @@ export interface Props {
     actions?: React.ReactNode;
 
     hint?: React.ReactNode;
+    /** A rendered explanation marker beside the label (the exposed inputs pass a MoreInfo) */
+    info?: React.ReactNode;
     /** A caution with the warning status; an error hides it, and it hides the hint */
     warning?: React.ReactNode;
     error?: React.ReactNode;
@@ -95,6 +97,7 @@ function InputContainer(props: Props) {
         error,
         errorOnTooltip = false,
         hint,
+        info,
         warning,
         icons,
         input,
@@ -178,15 +181,29 @@ function InputContainer(props: Props) {
             backgroundColor={backgroundColor}
             withPadding={withPadding}
         >
-            <InputLabel
-                className={_cs(labelClassName, withHiddenLabel && styles.hiddenLabel)}
-                id={labelId}
-                htmlFor={inputId}
-                disabled={disabled}
-                required={isRequired}
-            >
-                {label}
-            </InputLabel>
+            {(info && !withHiddenLabel) ? (
+                <div className={_cs(styles.labelWithInfo, labelClassName)}>
+                    <InputLabel
+                        id={labelId}
+                        htmlFor={inputId}
+                        disabled={disabled}
+                        required={isRequired}
+                    >
+                        {label}
+                    </InputLabel>
+                    {info}
+                </div>
+            ) : (
+                <InputLabel
+                    className={_cs(labelClassName, withHiddenLabel && styles.hiddenLabel)}
+                    id={labelId}
+                    htmlFor={inputId}
+                    disabled={disabled}
+                    required={isRequired}
+                >
+                    {label}
+                </InputLabel>
+            )}
             <InlineLayout
                 className={_cs(
                     styles.inputSection,

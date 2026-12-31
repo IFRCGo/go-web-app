@@ -30,6 +30,8 @@ export interface Props {
     disabled?: boolean;
     /** Defaults to the surrounding form section or page; hides the add button */
     readOnly?: boolean;
+    /** Where the add button sits under the rows; defaults to the start */
+    addButtonAlignment?: 'start' | 'end';
 }
 
 /**
@@ -47,6 +49,7 @@ function RepeatableList(props: Props) {
         messages,
         disabled: disabledFromProps,
         readOnly: readOnlyFromProps,
+        addButtonAlignment = 'start',
     } = props;
 
     const { disabled, readOnly } = useInputState({
@@ -74,7 +77,11 @@ function RepeatableList(props: Props) {
             )}
             {children}
             {!readOnly && (
-                <div data-repeatable-list-add>
+                <ListLayout
+                    layout="inline"
+                    align={addButtonAlignment}
+                    data-repeatable-list-add
+                >
                     <Button
                         name={undefined}
                         onClick={onAdd}
@@ -83,7 +90,7 @@ function RepeatableList(props: Props) {
                     >
                         {addLabel}
                     </Button>
-                </div>
+                </ListLayout>
             )}
         </ListLayout>
     );

@@ -36,6 +36,8 @@ export interface Props<NAME, OPTION, KEY extends RadioKey> {
     label?: React.ReactNode;
     ariaLabel?: string;
     hint?: React.ReactNode;
+    /** A rendered explanation marker beside the label (the exposed inputs pass a MoreInfo) */
+    info?: React.ReactNode;
     warning?: React.ReactNode;
     error?: React.ReactNode;
     disabled?: boolean;
@@ -73,6 +75,7 @@ function RadioGroupLayout<const NAME, OPTION, KEY extends RadioKey>(
         label,
         ariaLabel,
         hint,
+        info,
         warning,
         error,
         disabled = false,
@@ -107,6 +110,7 @@ function RadioGroupLayout<const NAME, OPTION, KEY extends RadioKey>(
             label={label}
             ariaLabel={ariaLabel}
             hint={hint}
+            info={info}
             warning={warning}
             error={error}
             hintId={hintId}

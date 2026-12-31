@@ -18,8 +18,11 @@ export interface Props<NAME> {
     /** Partly checked, such as a "select all" over a partial selection */
     indeterminate?: boolean;
     onChange: (checked: boolean, name: NAME) => void;
-    /** The visible indicator: a checkmark or a switch track */
-    indicator: React.ReactNode;
+    /**
+     * The visible indicator: a checkmark or a switch track; without one, the
+     * whole option is the control (a tile)
+     */
+    indicator?: React.ReactNode;
     label?: React.ReactNode;
     /** Accessible name when there is no visible label */
     ariaLabel?: string;
@@ -94,6 +97,7 @@ function CheckboxLayout<const NAME>(props: Props<NAME>) {
             className={_cs(
                 styles.checkboxLayout,
                 withLabelFirst && styles.withLabelFirst,
+                !indicator && styles.withoutIndicator,
                 (checked || indeterminate) && styles.checked,
                 disabled && styles.disabled,
                 readOnly && styles.readOnly,

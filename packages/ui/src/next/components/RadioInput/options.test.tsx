@@ -13,6 +13,7 @@ import SegmentInput from '../SegmentInput';
 import Switch from '../Switch';
 import RadioInput from '.';
 
+import checklistStyles from '../Checklist/styles.module.css';
 import segmentStyles from '../SegmentInput/styles.module.css';
 import switchStyles from '../Switch/styles.module.css';
 import radioStyles from './styles.module.css';
@@ -220,6 +221,25 @@ test('a checklist is a labelled group of checkboxes', () => {
     expect(html).toContain('role="group"');
     expect(html.match(/type="checkbox"/g)).toHaveLength(2);
     expect(html.match(/checked=""/g)).toHaveLength(1);
+});
+
+test('a tile checklist keeps its checkboxes and marks the chosen tiles', () => {
+    const html = renderToStaticMarkup(
+        <Checklist
+            name="n"
+            label="Pick some"
+            options={options}
+            keySelector={keySelector}
+            labelSelector={labelSelector}
+            value={['a']}
+            onChange={noop}
+            variant="tile"
+        />,
+    );
+    expect(html.match(/type="checkbox"/g)).toHaveLength(2);
+    expect(html.match(new RegExp(checklistStyles.tile, 'g'))).toHaveLength(2);
+    expect(html.match(new RegExp(checklistStyles.chosenTile, 'g'))).toHaveLength(1);
+    expect(html).not.toContain('<svg');
 });
 
 test('yes and no come from the library strings', () => {

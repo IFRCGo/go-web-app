@@ -16,7 +16,7 @@ import {
 
 import styles from './styles.module.css';
 
-interface BaseProps<NAME> extends Omit<CommonInputProps<NAME>, 'variant' | 'hint'> {
+interface BaseProps<NAME> extends Omit<CommonInputProps<NAME>, 'variant' | 'hint' | 'info'> {
     value: boolean | null | undefined;
     onChange: (value: boolean, name: NAME) => void;
     /** Shown under the label */

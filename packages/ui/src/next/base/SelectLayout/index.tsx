@@ -31,7 +31,8 @@ type MultipleValueProps<NAME, KEY extends OptionKey> = {
 
 type ContainerProps = Pick<
     InputContainerProps,
-    'className' | 'label' | 'ariaLabel' | 'hint' | 'warning' | 'error' | 'disabled' | 'readOnly'
+    'className' | 'label' | 'ariaLabel' | 'hint' | 'info' | 'warning' | 'error' | 'disabled'
+    | 'readOnly'
     | 'required' | 'variant' | 'icons' | 'actions' | 'highlightMode' | 'prevValue'
     | 'withPrevValue'
 >;
