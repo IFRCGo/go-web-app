@@ -148,6 +148,9 @@ function Gdacs(props: Props) {
         variant,
     } = props;
 
+    // eslint-disable-next-line react/destructuring-assignment
+    const regionId = variant === 'region' ? props.regionId : undefined;
+
     const {
         pending: pendingCountryRiskResponse,
         response: countryRiskResponse,
@@ -281,6 +284,7 @@ function Gdacs(props: Props) {
             sidePanelHeading={title}
             footprintSelector={footprintSelector}
             bbox={bbox}
+            regionId={regionId}
             activeEventExposure={exposureResponse}
             activeEventExposurePending={exposureResponsePending}
             onActiveEventChange={handleActiveEventChange}

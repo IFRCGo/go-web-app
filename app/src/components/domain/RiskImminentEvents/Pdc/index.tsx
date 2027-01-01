@@ -53,6 +53,9 @@ function Pdc(props: Props) {
         variant,
     } = props;
 
+    // eslint-disable-next-line react/destructuring-assignment
+    const regionId = variant === 'region' ? props.regionId : undefined;
+
     const [activeEventId, setActiveEventId] = useState<number | undefined>();
 
     const {
@@ -255,6 +258,7 @@ function Pdc(props: Props) {
             sidePanelHeading={title}
             footprintSelector={footprintSelector}
             bbox={bbox}
+            regionId={regionId}
             activeEventExposure={exposureResponse}
             activeEventExposurePending={exposureResponsePending}
             onActiveEventChange={handleActiveEventChange}

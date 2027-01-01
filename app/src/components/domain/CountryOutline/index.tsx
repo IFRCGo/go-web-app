@@ -5,11 +5,12 @@ import {
 import { type LineLayer } from 'mapbox-gl';
 
 import { COLOR_PRIMARY_BLUE } from '#utils/constants';
+import { getCountryTileset } from '#utils/map';
 
-// NOTE: the GO countries tileset of the base style, for an outline of single countries
+const countryTileset = getCountryTileset();
 const countriesSourceOptions = {
     type: 'vector',
-    url: 'mapbox://go-ifrc.go-countries',
+    url: countryTileset.url,
 } as const;
 
 interface Props {
@@ -30,7 +31,7 @@ function CountryOutline(props: Props) {
 
     const outlineLayerOptions: Omit<LineLayer, 'id'> = {
         type: 'line',
-        'source-layer': 'go-countries',
+        'source-layer': countryTileset.sourceLayer,
         filter: ['in', ['get', 'iso3'], ['literal', countryIso3List]],
         paint: {
             'line-color': COLOR_PRIMARY_BLUE,

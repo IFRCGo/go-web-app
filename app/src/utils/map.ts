@@ -9,6 +9,7 @@ import type {
 
 import { type Country } from '#hooks/domain/useCountryRaw';
 import {
+    COLOR_AFFECTED_COUNTRY,
     COLOR_LIGHT_GREY,
     COLOR_WHITE,
 } from '#utils/constants';
@@ -91,6 +92,11 @@ function getTileset(sourceLayer: string) {
     };
 }
 
+/** The countries of the base style, for layers of a map's own over them */
+export function getCountryTileset() {
+    return getTileset('go-countries');
+}
+
 export function getAdmin1CentroidTileset() {
     return getTileset('go-district-centroids');
 }
@@ -125,6 +131,21 @@ export function getCountryMatchColor(
         return otherColor;
     }
     return ['match', ['get', iso3Property], countryIso3List, countryColor, otherColor];
+}
+
+const FADED_COUNTRY_OPACITY = 0.4;
+
+/**
+ * Full opacity for the countries of the given region, and faded for the rest;
+ * both the country shapes and their labels carry the region
+ */
+export function getRegionFadeOpacity(regionId: number): Expression {
+    return ['match', ['get', 'region_id'], regionId, 1, FADED_COUNTRY_OPACITY];
+}
+
+/** The tint of the countries a map is about for the given region, and plain land for the rest */
+export function getRegionTintColor(regionId: number): Expression {
+    return ['match', ['get', 'region_id'], regionId, COLOR_AFFECTED_COUNTRY, COLOR_LIGHT_GREY];
 }
 
 /** District borders in white within the given countries, and none in the rest */

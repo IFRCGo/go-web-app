@@ -75,6 +75,8 @@ interface Props {
     presentationModeAdditionalAfterContent?: React.ReactNode;
     mapTitle: string;
     bbox: LngLatBoundsLike | undefined;
+    /** The region the map is about, which stands out from the rest of the world */
+    regionId?: number;
     appealResponse?: AppealResponse;
     legendOptions: LegendOptions[];
     onPresentationModeChange: (presentation: boolean) => void;
@@ -88,6 +90,7 @@ function OperationMapContainer(props: Props) {
         presentationModeAdditionalAfterContent,
         mapTitle,
         bbox,
+        regionId,
         appealResponse,
         legendOptions,
         onPresentationModeChange,
@@ -217,7 +220,10 @@ function OperationMapContainer(props: Props) {
         : undefined;
 
     return (
-        <GlobalMap onAdminZeroFillClick={handleCountryClick}>
+        <GlobalMap
+            onAdminZeroFillClick={handleCountryClick}
+            highlightedRegionId={regionId}
+        >
             <GoMapContainer
                 presentationModeAdditionalAfterContent={
                     presentationModeAdditionalAfterContent
