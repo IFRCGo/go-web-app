@@ -18,6 +18,7 @@ export function extractInputContainerProps<MIXED_PROPS extends Partial<InputCont
         input: true,
         actions: true,
         hint: true,
+        info: true,
         warning: true,
         error: true,
         errorOnTooltip: true,

@@ -69,5 +69,11 @@
         padding-block: var(--go-ui-spacing-xs);
         min-height: auto;
         text-align: start;
+
+        /* NOTE: beside a single line of text, the icon steps down a size */
+        .icon,
+        .icon .spinner {
+            font-size: var(--go-ui-height-icon-md);
+        }
     }
 }

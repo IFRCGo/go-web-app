@@ -4,10 +4,14 @@ import {
     test,
 } from 'vitest';
 
+import SurfaceContext from '#contexts/surface';
+
 import FileInputButton from '../FileInputButton';
 import FormSection from '../FormSection';
 import RemovableItem from '../RemovableItem';
 import RepeatableList from '.';
+
+import removableItemStyles from '../RemovableItem/styles.module.css';
 
 function noop() {}
 
@@ -98,6 +102,40 @@ test('an empty editable list shows only its add button; a read-only one says it 
     expect(readOnly).toContain('None added');
 });
 
+test('the add button sits in the footer, after the rows, at either end', () => {
+    const rows = (
+        <RemovableItem
+            name="a"
+            onRemove={noop}
+            removeLabel="Remove source"
+        >
+            first row
+        </RemovableItem>
+    );
+    const start = renderToStaticMarkup(
+        <RepeatableList
+            addLabel="Add source"
+            onAdd={noop}
+        >
+            {rows}
+        </RepeatableList>,
+    );
+    const end = renderToStaticMarkup(
+        <RepeatableList
+            addLabel="Add source"
+            onAdd={noop}
+            addButtonAlignment="end"
+        >
+            {rows}
+        </RepeatableList>,
+    );
+    [start, end].forEach((html) => {
+        expect(html.indexOf('Add source')).toBeGreaterThan(html.indexOf('first row'));
+        expect(html).toContain('data-repeatable-list-add');
+    });
+    expect(end).not.toEqual(start);
+});
+
 test('a read-only form hides the add and remove buttons', () => {
     const html = renderToStaticMarkup(
         <FormSection readOnly>
@@ -130,4 +168,22 @@ test('a read-only file button cannot open the file picker', () => {
         </FileInputButton>,
     );
     expect(html).toMatch(/<input[^>]*type="file"[^>]*disabled/);
+});
+
+test('a row is an outlined box on white and a white card on grey', () => {
+    const row = (
+        <RemovableItem
+            name="r"
+            onRemove={noop}
+            removeLabel="Remove"
+        >
+            row
+        </RemovableItem>
+    );
+    expect(renderToStaticMarkup(row)).not.toContain(removableItemStyles.onBackground);
+    expect(renderToStaticMarkup(
+        <SurfaceContext.Provider value={{ background: 'background', dark: false }}>
+            {row}
+        </SurfaceContext.Provider>,
+    )).toContain(removableItemStyles.onBackground);
 });

@@ -1,30 +1,19 @@
 import {
-    useCallback,
     useMemo,
     useState,
 } from 'react';
-import {
-    Table,
-    TableBodyContent,
-} from '@ifrc-go/ui';
-import { type RowOptions } from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
+    createLinkColumn,
+    createStringColumn,
+    createTimelineColumn,
     FilterBar,
     Legend,
     Pagination,
     Section,
     SelectInput,
+    Table,
 } from '@ifrc-go/ui/next';
-import {
-    createEmptyColumn,
-    createExpandColumn,
-    createMultiTimelineColumn,
-    createStringColumn,
-    createTimelineColumn,
-    numericIdSelector,
-} from '@ifrc-go/ui/utils';
 import {
     isDefined,
     isNotDefined,
@@ -33,28 +22,45 @@ import {
 import Link from '#components/next/Link';
 import { type components } from '#generated/types';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
 import {
     COLOR_LIGHT_GREY,
     COLOR_PRIMARY_RED,
 } from '#utils/constants';
 import { getEruEventDates } from '#utils/domain/eru';
-import { createLinkColumn } from '#utils/domain/tableHelpers';
-import {
-    type GoApiResponse,
-    useRequest,
-} from '#utils/restRequest';
+import { useRequest } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
 type DeploymentsEruTypeEnum = components<'read'>['schemas']['DeploymentsEruTypeEnum'];
 
-type GetEruByEventResponse = GoApiResponse<'/api/v2/deployed_eru_by_event/'>;
-type EruByEvent = NonNullable<GetEruByEventResponse['results']>[number];
-type EruListItem = NonNullable<EruByEvent['active_erus']>[number];
+/** An emergency, or one of the ERUs deployed to it as its sub-row */
+interface DeploymentRow {
+    key: string;
+    name: string | null | undefined;
+    /** Only an emergency links to its page */
+    emergencyId?: number;
+    organisation?: string | null;
+    country?: {
+        id: number;
+        name?: string | null;
+    } | null;
+    startDate: Date | string | null | undefined;
+    endDate: Date | string | null | undefined;
+    /** The appeals of an emergency, around the deployments to it */
+    contextStartDate?: Date;
+    contextEndDate?: Date;
+    subRows?: DeploymentRow[];
+}
 
-const deployedEruKeySelector = (item: EruByEvent) => item.id;
+function deploymentRowKeySelector(row: DeploymentRow) {
+    return row.key;
+}
+
+function getSubRows(row: DeploymentRow) {
+    return row.subRows ?? [];
+}
 
 const emergencyResponseUnitTypeKeySelector = (item: DeploymentsEruTypeEnum) => item.key;
 const emergencyResponseUnitTypeLabelSelector = (item: DeploymentsEruTypeEnum) => item.value ?? '?';
@@ -73,9 +79,9 @@ const legendColorSelector = (option: LegendOption) => option.color;
 
 function OngoingEruDeployments() {
     const strings = useTranslation(i18n);
+    const getRouteHref = useRouteHref();
 
     const {
-        sortState,
         page,
         setPage,
         limit,
@@ -94,7 +100,7 @@ function OngoingEruDeployments() {
         deployments_eru_type: eruTypes,
     } = useGlobalEnums();
 
-    const [expandedRow, setExpandedRow] = useState<EruByEvent | undefined>();
+    const [expandedKeys, setExpandedKeys] = useState<string[]>([]);
 
     const {
         pending: deployedEruResponsePending,
@@ -109,174 +115,102 @@ function OngoingEruDeployments() {
         },
     });
 
-    const eruEventDates = useMemo(() => {
-        if (isNotDefined(deployedEruResponse)) {
-            return undefined;
-        }
-        return getEruEventDates(deployedEruResponse.results);
-    }, [deployedEruResponse]);
-
     const timelineDateRange = useMemo(() => {
-        if (isNotDefined(eruEventDates)) {
-            return undefined;
-        }
-        if (isNotDefined(eruEventDates.timelineStartDate)
-            || isNotDefined(eruEventDates.timelineEndDate)) {
+        const eventDates = getEruEventDates(deployedEruResponse?.results);
+        if (isNotDefined(eventDates?.timelineStartDate)
+            || isNotDefined(eventDates?.timelineEndDate)) {
             return undefined;
         }
         return {
-            start: eruEventDates.timelineStartDate,
-            end: eruEventDates.timelineEndDate,
+            start: eventDates.timelineStartDate,
+            end: eventDates.timelineEndDate,
         };
-    }, [eruEventDates]);
+    }, [deployedEruResponse]);
 
-    const handleExpandClick = useCallback(
-        (row: EruByEvent) => {
-            setExpandedRow(
-                (prevValue) => (prevValue?.id === row.id ? undefined : row),
-            );
-        },
-        [],
+    const rows = useMemo(
+        () => deployedEruResponse?.results?.map((event): DeploymentRow => {
+            const eventDates = getEruEventDates([event]);
+            return {
+                key: `emergency-${event.id}`,
+                name: event.name,
+                emergencyId: event.id,
+                startDate: eventDates?.eruStartDate,
+                endDate: eventDates?.eruEndDate,
+                contextStartDate: eventDates?.appealStartDate,
+                contextEndDate: eventDates?.appealEndDate,
+                subRows: event.active_erus?.map((eru) => ({
+                    key: `eru-${eru.id}`,
+                    name: eru.type_display,
+                    organisation: eru.eru_owner_details
+                        ?.national_society_country_details?.society_name,
+                    country: eru.deployed_to,
+                    startDate: eru.start_date,
+                    endDate: eru.end_date,
+                })),
+            };
+        }),
+        [deployedEruResponse],
     );
 
     const columns = useMemo(
         () => ([
-            createLinkColumn<EruByEvent, number>(
+            createLinkColumn<DeploymentRow, string>(
                 'name',
                 strings.eruEmergency,
-                (item) => item.name,
-                (item) => ({
-                    to: 'emergenciesLayout',
-                    urlParams: {
-                        emergencyId: String(item.id),
-                    },
-                }),
-                { columnClassName: styles.name },
+                (row) => row.name,
+                (row) => (isDefined(row.emergencyId)
+                    ? getRouteHref({
+                        to: 'emergenciesLayout',
+                        urlParams: { emergencyId: row.emergencyId },
+                    })
+                    : undefined),
+                { stretch: true },
             ),
-            createStringColumn<EruByEvent, number>(
+            createStringColumn<DeploymentRow, string>(
                 'organisation',
                 strings.eruOrganisation,
-                () => '',
+                (row) => row.organisation,
                 {
-                    defaultEmptyValue: '',
-                    columnClassName: styles.organisation,
+                    width: 'sm',
+                    invalidText: '',
                 },
             ),
-            createStringColumn<EruByEvent, number>(
+            createLinkColumn<DeploymentRow, string>(
                 'country',
                 strings.eruDeploymentCountry,
-                () => '',
+                (row) => row.country?.name,
+                (row) => (isDefined(row.country)
+                    ? getRouteHref({
+                        to: 'countriesLayout',
+                        urlParams: { countryId: row.country.id },
+                    })
+                    : undefined),
                 {
-                    defaultEmptyValue: '',
-                    columnClassName: styles.country,
+                    width: 'sm',
+                    invalidText: '',
                 },
             ),
-            createMultiTimelineColumn<EruByEvent, number>(
+            createTimelineColumn<DeploymentRow, string>(
                 'timeline',
+                strings.eruDeploymentTimeline,
                 timelineDateRange,
-                (item) => {
-                    const itemDateRange = getEruEventDates([item]);
-                    return {
-                        startDate: itemDateRange?.appealStartDate,
-                        endDate: itemDateRange?.appealEndDate,
-                        highlightedStartDate: itemDateRange?.eruStartDate,
-                        highlightedEndDate: itemDateRange?.eruEndDate,
-                        startDateLabel: strings.ongoingEmergencyStartDate,
-                        endDateLabel: strings.ongoingEmergencyEndDate,
-                        highlightedStartDateLabel: strings.eruStartDate,
-                        highlightedEndDateLabel: strings.eruEndDate,
-                    };
-                },
-                { columnClassName: styles.timeline },
-            ),
-            createExpandColumn<EruByEvent, number>(
-                'expandRow',
-                '',
                 (row) => ({
-                    onClick: handleExpandClick,
-                    expanded: row.id === expandedRow?.id,
+                    startDate: row.startDate,
+                    endDate: row.endDate,
+                    contextStartDate: row.contextStartDate,
+                    contextEndDate: row.contextEndDate,
                 }),
-                { columnClassName: styles.actions },
+                { contextLabel: strings.eruEmergencyTimeline },
             ),
         ]),
         [
-            handleExpandClick,
-            expandedRow,
+            getRouteHref,
             timelineDateRange,
             strings.eruEmergency,
             strings.eruOrganisation,
-            strings.ongoingEmergencyStartDate,
-            strings.ongoingEmergencyEndDate,
-            strings.eruStartDate,
-            strings.eruEndDate,
             strings.eruDeploymentCountry,
-        ],
-    );
-
-    const eruColumns = useMemo(
-        () => ([
-            createStringColumn<EruListItem, number>(
-                'name',
-                strings.eruName,
-                (item) => item?.type_display,
-            ),
-            createStringColumn<EruListItem, number>(
-                'society_name',
-                strings.eruOrganisation,
-                (item) => item?.eru_owner_details?.national_society_country_details?.society_name,
-            ),
-            createLinkColumn<EruListItem, number>(
-                'country',
-                strings.eruDeploymentCountry,
-                (item) => item.deployed_to.name,
-                (item) => ({
-                    to: 'countriesLayout',
-                    urlParams: {
-                        countryId: item.deployed_to.id,
-                    },
-                }),
-            ),
-            createTimelineColumn<EruListItem, number>(
-                'timeline',
-                timelineDateRange,
-                (item) => ({
-                    startDate: item.start_date,
-                    endDate: item.end_date,
-                }),
-            ),
-            createEmptyColumn<EruListItem, number>(),
-        ]),
-        [
-            timelineDateRange,
-            strings.eruOrganisation,
-            strings.eruDeploymentCountry,
-            strings.eruName,
-        ],
-    );
-
-    const rowModifier = useCallback(
-        ({ row, datum }: RowOptions<EruByEvent, number>) => {
-            if (datum.id !== expandedRow?.id) {
-                return row;
-            }
-
-            const subRows = datum.active_erus;
-
-            return (
-                <>
-                    {row}
-                    <TableBodyContent
-                        keySelector={numericIdSelector}
-                        data={subRows}
-                        columns={eruColumns}
-                        cellClassName={styles.subCell}
-                    />
-                </>
-            );
-        },
-        [
-            expandedRow,
-            eruColumns,
+            strings.eruDeploymentTimeline,
+            strings.eruEmergencyTimeline,
         ],
     );
 
@@ -343,17 +277,17 @@ function OngoingEruDeployments() {
                 />
             )}
         >
-            <SortContext.Provider value={sortState}>
-                <Table
-                    className={styles.table}
-                    pending={deployedEruResponsePending}
-                    columns={columns}
-                    rowModifier={rowModifier}
-                    keySelector={deployedEruKeySelector}
-                    data={deployedEruResponse?.results}
-                    filtered={filtered}
-                />
-            </SortContext.Provider>
+            <Table
+                caption={strings.eruHeading}
+                pending={deployedEruResponsePending}
+                filtered={filtered}
+                data={rows}
+                keySelector={deploymentRowKeySelector}
+                columns={columns}
+                getSubRows={getSubRows}
+                expandedKeys={expandedKeys}
+                onExpandedKeysChange={setExpandedKeys}
+            />
         </Section>
     );
 }

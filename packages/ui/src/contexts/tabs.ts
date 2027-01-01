@@ -18,7 +18,9 @@ export interface TabContextProps {
     activeTab: TabKey | undefined;
     setActiveTab: (key: TabKey) => void;
     step: number | undefined;
-    setStep: React.Dispatch<React.SetStateAction<number>>;
+    /** The step active before the current one */
+    previousStep: number | undefined;
+    setStep: (step: number) => void;
     /** Stable id prefix used to wire each tab to its panel (aria-controls/labelledby). */
     idBase: string;
 }
@@ -40,6 +42,7 @@ const TabContext = createContext<TabContextProps>({
     tabs: [],
     activeTab: undefined,
     step: undefined,
+    previousStep: undefined,
     idBase: '',
 
     // eslint-disable-next-line no-console

@@ -43,11 +43,15 @@ function EapIndicatorListInput<const NAME>(props: Props<NAME>) {
         <FieldGroup
             heading={strings.eapIndicatorListInputHeading}
             required
+            withFullWidth
+            surface="contrast"
         >
             <RepeatableList
                 addLabel={strings.eapIndicatorListInputAddLabel}
                 onAdd={indicators.add}
                 error={getErrorString(error)}
+                addButtonAlignment="end"
+                messages={{ empty: strings.eapIndicatorListInputEmptyMessage }}
             >
                 {value?.map((indicator) => (
                     <EapIndicatorInput

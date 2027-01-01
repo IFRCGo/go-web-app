@@ -16,6 +16,8 @@ import {
     type SelectValueProps,
 } from '#next/utils/select';
 
+import MoreInfo from '../MoreInfo';
+
 const noOptions: never[] = [];
 
 interface BaseProps<NAME, OPTION, KEY extends OptionKey> extends CommonInputProps<NAME> {
@@ -75,6 +77,7 @@ function SearchSelectInput<const NAME, OPTION extends object, KEY extends Option
         label,
         ariaLabel,
         hint,
+        info,
         warning,
         error,
         disabled: disabledFromProps,
@@ -129,6 +132,7 @@ function SearchSelectInput<const NAME, OPTION extends object, KEY extends Option
             label={label}
             ariaLabel={ariaLabel}
             hint={hint}
+            info={info && <MoreInfo heading={label}>{info}</MoreInfo>}
             warning={warning}
             error={error}
             disabled={disabled}

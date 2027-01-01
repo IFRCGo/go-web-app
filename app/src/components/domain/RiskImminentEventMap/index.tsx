@@ -112,6 +112,8 @@ interface Props<EVENT, EXPOSURE, KEY extends string | number> {
     pending: boolean;
     sidePanelHeading: React.ReactNode;
     bbox: LngLatBoundsLike | undefined;
+    /** The region the map is about, which stands out from the rest of the world */
+    regionId?: number;
     onActiveEventChange: (eventId: KEY | undefined) => void;
     activeEventExposurePending: boolean;
     // Shows the exposed-area toggle in the storm layer options
@@ -148,6 +150,7 @@ function RiskImminentEventMap<
         footprintSelector,
         sidePanelHeading,
         bbox,
+        regionId,
         onActiveEventChange,
         activeEventExposurePending,
         withExposureAreaControl = false,
@@ -377,6 +380,7 @@ function RiskImminentEventMap<
             <GlobalMap
                 mapOptions={{ bounds }}
                 baseLayers={baseLayers}
+                highlightedRegionId={regionId}
             >
                 <GoMapContainer
                     className={styles.mapContainer}

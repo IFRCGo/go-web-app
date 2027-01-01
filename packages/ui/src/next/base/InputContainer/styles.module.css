@@ -14,6 +14,14 @@
         white-space: nowrap;
     }
 
+    /* NOTE: the info trigger sits beside the label, outside it, so it stays
+    out of the input's name */
+    .label-with-info {
+        display: flex;
+        align-items: center;
+        gap: var(--go-ui-spacing-2xs);
+    }
+
     .input-section {
         align-items: center;
         transition: var(--go-ui-duration-transition-medium) var(--go-ui-color-gray-10) ease-in-out;

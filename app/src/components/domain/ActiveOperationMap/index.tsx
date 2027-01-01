@@ -373,6 +373,7 @@ function ActiveOperationMap(props: Props) {
                     onPresentationModeChange={handlePresentationMode}
                     mapTitle={mapTitle}
                     bbox={bbox}
+                    regionId={regionId}
                     appealResponse={appealResponse}
                     scaleOptions={scaleOptions}
                     legendOptions={legendOptions}

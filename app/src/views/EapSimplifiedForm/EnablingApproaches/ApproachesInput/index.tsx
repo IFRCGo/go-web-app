@@ -75,6 +75,17 @@ function ApproachesInput(props: Props) {
         <ExpandableSection
             heading={approachTitle ?? '--'}
             initiallyExpanded
+            actions={!readOnly && (
+                <Button
+                    name={index}
+                    variant="icon"
+                    ariaLabel={strings.approachRemoveButton}
+                    onConfirm={onRemove}
+                    confirmMessage={strings.enablingApproachRemoveConfirmation}
+                >
+                    <DeleteBinTwoLineIcon />
+                </Button>
+            )}
         >
             <ListView
                 layout="grid"
@@ -124,19 +135,6 @@ function ApproachesInput(props: Props) {
                 isSimplifiedEap
                 leadTimeframeUnit={leadTimeframeUnit}
             />
-            {!readOnly && (
-                <ListView layoutOptions={{ align: 'end' }}>
-                    <Button
-                        name={index}
-                        variant="tertiary"
-                        before={<DeleteBinTwoLineIcon />}
-                        onConfirm={onRemove}
-                        confirmMessage={strings.enablingApproachRemoveConfirmation}
-                    >
-                        {strings.approachRemoveButton}
-                    </Button>
-                </ListView>
-            )}
         </ExpandableSection>
     );
 }

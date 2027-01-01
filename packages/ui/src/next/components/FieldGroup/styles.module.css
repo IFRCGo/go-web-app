@@ -3,10 +3,19 @@
     background-color: var(--go-ui-color-foreground);
     padding: var(--go-ui-spacing-md) var(--go-ui-spacing-lg);
 
+    &.on-background {
+        background-color: var(--go-ui-color-background);
+    }
+
     .header {
         display: flex;
         flex-direction: column;
         gap: var(--go-ui-spacing-xs);
+
+        /* NOTE: above the inputs, the description reads as the heading's subtitle */
+        &.header-above-inputs {
+            gap: var(--go-ui-spacing-4xs);
+        }
     }
 
     .heading-row {

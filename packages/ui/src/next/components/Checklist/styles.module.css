@@ -2,6 +2,27 @@
     color: var(--go-ui-color-primary-red);
 }
 
+.tile {
+    justify-content: center;
+    transition: var(--go-ui-duration-transition-medium) ease-in-out;
+    transition-property: background-color, border-color, color;
+    border: var(--go-ui-width-separator-thin) solid var(--go-ui-color-gray-60);
+    border-radius: var(--go-ui-border-radius-md);
+    padding: var(--go-ui-spacing-5xs) var(--go-ui-spacing-4xs);
+    min-width: 2em;
+    font-size: var(--go-ui-font-size-sm);
+
+    &:hover {
+        background-color: var(--go-ui-color-background-hover);
+    }
+
+    &.chosen-tile {
+        border-color: var(--go-ui-color-primary-red);
+        background-color: var(--go-ui-color-primary-red);
+        color: var(--go-ui-color-text-on-dark);
+    }
+}
+
 .prev-label:not(:last-child)::after {
     content: ', ';
 }

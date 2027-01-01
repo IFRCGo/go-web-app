@@ -33,6 +33,7 @@ import {
 
 import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import Link from '#components/next/Link';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
@@ -65,6 +66,7 @@ export function Component() {
     const strings = useTranslation(i18n);
     const { navigate } = useRouting();
     const alert = useAlert();
+    const showValidationErrorAlert = useValidationErrorAlert();
     const {
         fetchingStatus,
         statusResponse,
@@ -250,7 +252,8 @@ export function Component() {
 
     const handleFormError = useCallback(() => {
         formContentRef.current?.scrollIntoView();
-    }, []);
+        showValidationErrorAlert();
+    }, [showValidationErrorAlert]);
 
     // FIXME(frozenhelium): toggle-form submit callbacks are ref-backed
     const handleSave = createSubmitHandler(

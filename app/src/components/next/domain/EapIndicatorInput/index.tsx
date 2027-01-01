@@ -25,6 +25,9 @@ interface Props {
 }
 
 /** One indicator of an EAP operation and its target, as a row of a RepeatableList */
+// NOTE: a target is a number, so the name gets the room
+const INDICATOR_COLUMNS = [3, 1];
+
 function EapIndicatorInput(props: Props) {
     const {
         value,
@@ -58,7 +61,10 @@ function EapIndicatorInput(props: Props) {
         >
             <ListView
                 layout="grid"
-                layoutOptions={{ numPreferredColumns: 2 }}
+                layoutOptions={{
+                    columnProportions: INDICATOR_COLUMNS,
+                    minColumnSize: 'xs',
+                }}
             >
                 <TextInput
                     name="title"

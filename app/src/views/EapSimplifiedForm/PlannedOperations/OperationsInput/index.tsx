@@ -76,6 +76,17 @@ function OperationsInput(props: Props) {
         <ExpandableSection
             heading={operationTitle ?? '--'}
             initiallyExpanded
+            actions={!readOnly && (
+                <Button
+                    name={index}
+                    variant="icon"
+                    ariaLabel={strings.operationRemoveButton}
+                    onConfirm={onRemove}
+                    confirmMessage={strings.plannedOperationsSectorRemoveConfirmation}
+                >
+                    <DeleteBinTwoLineIcon />
+                </Button>
+            )}
         >
             <ListView
                 layout="grid"
@@ -133,19 +144,6 @@ function OperationsInput(props: Props) {
                 isSimplifiedEap
                 leadTimeframeUnit={leadTimeframeUnit}
             />
-            {!readOnly && (
-                <ListView layoutOptions={{ align: 'end' }}>
-                    <Button
-                        name={index}
-                        variant="tertiary"
-                        before={<DeleteBinTwoLineIcon />}
-                        onConfirm={onRemove}
-                        confirmMessage={strings.plannedOperationsSectorRemoveConfirmation}
-                    >
-                        {strings.operationRemoveButton}
-                    </Button>
-                </ListView>
-            )}
         </ExpandableSection>
     );
 }

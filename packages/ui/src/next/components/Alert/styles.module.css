@@ -22,17 +22,36 @@
         --status-color: var(--go-ui-color-warning);
     }
 
-    /* NOTE: tripled to win over the dark surface's own background; information
-       toasts stay the v2 dark gray */
-    &.toast.toast.toast {
-        background-color: var(--status-color);
+    &.toast {
+        border-inline-start: var(--go-ui-width-separator-lg) solid var(--status-color);
+        animation: fade-in var(--go-ui-duration-transition-medium) ease-in;
 
-        &.information {
-            --status-color: var(--go-ui-color-gray-80);
-        }
+        /* NOTE: a toast drops in and its icon pops once, to draw the eye to it */
+        @media (prefers-reduced-motion: no-preference) {
+            animation: drop-in var(--go-ui-duration-transition-slow) cubic-bezier(0.34, 1.56, 0.64, 1);
 
-        .icon {
-            color: inherit;
+            .icon {
+                animation: pop var(--go-ui-duration-transition-slow) ease-in-out var(--go-ui-duration-transition-medium);
+            }
         }
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes drop-in {
+    from {
+        transform: translateY(calc(-1 * var(--go-ui-spacing-md)));
+        opacity: 0;
+    }
+}
+
+@keyframes pop {
+    50% {
+        transform: scale(1.25);
     }
 }

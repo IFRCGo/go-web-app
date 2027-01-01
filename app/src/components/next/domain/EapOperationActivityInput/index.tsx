@@ -84,6 +84,11 @@ interface Props {
  * One activity of an EAP operation with its activations and when it runs,
  * as a row of a RepeatableList
  */
+// NOTE: the activity gets the room; the timeframe and the activations have a
+// few short options
+const COLUMNS_WITH_TIMEFRAME = [4, 1, 2];
+const COLUMNS_WITH_ACTIVATIONS = [4, 1];
+
 function EapOperationActivityInput(props: Props) {
     const {
         value,
@@ -202,6 +207,13 @@ function EapOperationActivityInput(props: Props) {
         [onChange, value],
     );
 
+    let columnProportions: number[] | undefined;
+    if (!withoutTimeframeSelection) {
+        columnProportions = COLUMNS_WITH_TIMEFRAME;
+    } else if (withActivationSelection) {
+        columnProportions = COLUMNS_WITH_ACTIVATIONS;
+    }
+
     return (
         <RemovableItem
             name={value.client_id}
@@ -211,7 +223,10 @@ function EapOperationActivityInput(props: Props) {
         >
             <ListView
                 layout="grid"
-                layoutOptions={{ numPreferredColumns: 2 }}
+                layoutOptions={{
+                    columnProportions,
+                    minColumnSize: 'xs',
+                }}
             >
                 <TextInput
                     name="activity"
@@ -221,22 +236,22 @@ function EapOperationActivityInput(props: Props) {
                     error={getErrorString(error?.activity)}
                     required
                 />
-                <ListView layout="block">
-                    {withActivationSelection && (
-                        <Checklist
-                            name={undefined}
-                            label={strings.eapOperationActivityInputActivationLabel}
-                            options={activationOptions}
-                            keySelector={activationKeySelector}
-                            labelSelector={activationLabelSelector}
-                            value={selectedActivations}
-                            onChange={handleActivationsChange}
-                            error={getErrorString(error?.activation_one)
-                                ?? getErrorString(error?.activation_two)}
-                        />
-                    )}
-                    {!withoutTimeframeSelection && (
-                        <>
+                {(withActivationSelection || !withoutTimeframeSelection) && (
+                    <ListView layout="block">
+                        {withActivationSelection && (
+                            <Checklist
+                                name={undefined}
+                                label={strings.eapOperationActivityInputActivationLabel}
+                                options={activationOptions}
+                                keySelector={activationKeySelector}
+                                labelSelector={activationLabelSelector}
+                                value={selectedActivations}
+                                onChange={handleActivationsChange}
+                                error={getErrorString(error?.activation_one)
+                                    ?? getErrorString(error?.activation_two)}
+                            />
+                        )}
+                        {!withoutTimeframeSelection && (
                             <SelectInput
                                 name="timeframe"
                                 label={strings.eapOperationActivityInputTimeframeLabel}
@@ -246,30 +261,31 @@ function EapOperationActivityInput(props: Props) {
                                 value={value.timeframe}
                                 onChange={handleTimeframeChange}
                                 error={getErrorString(error?.timeframe)}
-                                hint={isTimeframeFixedToLeadTime ? leadTimeHint : undefined}
+                                info={isTimeframeFixedToLeadTime ? leadTimeHint : undefined}
                                 // NOTE: false would override a read-only form section
                                 readOnly={isTimeframeLocked || undefined}
                                 required
                             />
-                            {isDefined(value.timeframe) && (
-                                <Checklist
-                                    name="time_value"
-                                    label={strings.eapOperationActivityInputTimeSpanLabel}
-                                    options={getTimeValueOptions(value.timeframe)}
-                                    keySelector={timeValueKeySelector}
-                                    labelSelector={stringValueSelector}
-                                    value={value.time_value}
-                                    onChange={handleTimeValueChange}
-                                    error={getErrorString(error?.time_value)}
-                                    hint={isTimeframeFixedToLeadTime
-                                        ? strings.eapOperationActivityInputTimeSpanHint
-                                        : undefined}
-                                    required
-                                />
-                            )}
-                        </>
-                    )}
-                </ListView>
+                        )}
+                    </ListView>
+                )}
+                {!withoutTimeframeSelection && isDefined(value.timeframe) && (
+                    <Checklist
+                        name="time_value"
+                        label={strings.eapOperationActivityInputTimeSpanLabel}
+                        variant="tile"
+                        options={getTimeValueOptions(value.timeframe)}
+                        keySelector={timeValueKeySelector}
+                        labelSelector={stringValueSelector}
+                        value={value.time_value}
+                        onChange={handleTimeValueChange}
+                        error={getErrorString(error?.time_value)}
+                        info={isTimeframeFixedToLeadTime
+                            ? strings.eapOperationActivityInputTimeSpanHint
+                            : undefined}
+                        required
+                    />
+                )}
             </ListView>
         </RemovableItem>
     );

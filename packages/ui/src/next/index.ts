@@ -144,10 +144,13 @@ export type { Props as TabProps } from './components/Tab';
 export { default as Tab } from './components/Tab';
 export type { Props as TableProps } from './components/Table';
 export { default as Table } from './components/Table';
+export type { TimelineDateRange } from './components/Table/cells';
 export type {
     ActionColumnParams,
     ColumnOptions,
     TableColumn,
+    TimelineColumnOptions,
+    TimelinePeriod,
     ValueColumnOptions,
 } from './components/Table/columns';
 export {
@@ -159,6 +162,7 @@ export {
     createNumberColumn,
     createStringColumn,
     createTagColumn,
+    createTimelineColumn,
 } from './components/Table/columns';
 export type { Props as TableActionsProps } from './components/TableActions';
 export { default as TableActions } from './components/TableActions';

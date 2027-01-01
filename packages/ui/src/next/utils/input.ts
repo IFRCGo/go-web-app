@@ -27,6 +27,8 @@ export interface CommonInputProps<NAME> {
     className?: string;
     name: NAME;
     hint?: React.ReactNode;
+    /** Guidance too long for a hint, behind an info icon beside the label */
+    info?: React.ReactNode;
     /**
      * A caution about the value, usually in light of other fields, shown
      * under the input; an error hides it, and it hides the hint

@@ -113,49 +113,48 @@ function OperationCard(props: OperationCardProps) {
         countriesInfoDisplay = strings.highlightedOperationsMultipleCountriesLabel;
     }
 
+    const severityDetails = isDefined(severityColor) ? (
+        <ListView
+            layout="block"
+            spacing="sm"
+        >
+            <ListView spacing="xs">
+                <ColorPreview
+                    value={severityColor}
+                    size="sm"
+                />
+                {ifrc_severity_level_display}
+                <DateDisplay value={ifrc_severity_level_update_date} />
+            </ListView>
+            <InlineView
+                before={<FocusLineIcon />}
+                spacing="xs"
+                wrapBreakpoint="none"
+            >
+                {countriesInfoDisplay}
+            </InlineView>
+        </ListView>
+    ) : undefined;
+
     return (
         <Card
+            icon={isDefined(severityColor) ? (
+                // NOTE: the tooltip belongs to its parent element, so the dot gets its own
+                <span>
+                    <ColorPreview value={severityColor} />
+                    <Tooltip description={severityDetails} />
+                </span>
+            ) : undefined}
             heading={(
                 <>
-                    {isDefined(severityColor) && (
-                        <>
-                            <ColorPreview value={severityColor} />
-                            {' '}
-                        </>
-                    )}
                     <Link
                         to="emergenciesLayout"
                         urlParams={{ emergencyId: id }}
                     >
                         {name}
                     </Link>
-                    {/* NOTE: shown on hovering the heading (the dot and the title) */}
-                    {isDefined(severityColor) && (
-                        <Tooltip
-                            description={(
-                                <ListView
-                                    layout="block"
-                                    spacing="sm"
-                                >
-                                    <ListView spacing="xs">
-                                        <ColorPreview
-                                            value={severityColor}
-                                            size="sm"
-                                        />
-                                        {ifrc_severity_level_display}
-                                        <DateDisplay value={ifrc_severity_level_update_date} />
-                                    </ListView>
-                                    <InlineView
-                                        before={<FocusLineIcon />}
-                                        spacing="xs"
-                                        wrapBreakpoint="none"
-                                    >
-                                        {countriesInfoDisplay}
-                                    </InlineView>
-                                </ListView>
-                            )}
-                        />
-                    )}
+                    {/* NOTE: the title also shows the severity, as keyboard users reach it */}
+                    {isDefined(severityDetails) && <Tooltip description={severityDetails} />}
                 </>
             )}
             actions={isAuthenticated && (

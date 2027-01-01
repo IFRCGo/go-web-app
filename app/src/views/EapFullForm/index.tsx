@@ -48,6 +48,7 @@ import {
 
 import EapObsoleteResolutionModal from '#components/domain/EapObsoleteResolutionModal';
 import EapShareModal from '#components/domain/EapShareModal';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import Link from '#components/next/Link';
 import Page from '#components/next/Page';
 import useAlert from '#hooks/useAlert';
@@ -143,6 +144,8 @@ export function Component() {
     const { navigate } = useRouting();
 
     const alert = useAlert();
+
+    const showValidationErrorAlert = useValidationErrorAlert();
 
     const {
         pending: fetchingEap,
@@ -867,13 +870,6 @@ export function Component() {
         tabListRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, []);
 
-    const handleFormError = () => {
-        alert.show(
-            strings.validationErrorAlertMessage,
-            { variant: 'warning' },
-        );
-    };
-
     const handleSave = createSubmitHandler(
         validate,
         setError,
@@ -881,7 +877,7 @@ export function Component() {
          * handle obsolete payload while submitting form */
         /* eslint-disable-next-line react-hooks/refs */
         handleValidationSuccess,
-        handleFormError,
+        showValidationErrorAlert,
     );
 
     const handleObsoletePayloadOverwriteButtonClick = useCallback(

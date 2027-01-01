@@ -42,6 +42,7 @@ import { type EventItem as EventSearchItem } from '#components/next/domain/Event
 import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
 import LanguageMismatchMessage from '#components/next/domain/LanguageMismatchMessage';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import Link from '#components/next/Link';
 import Page from '#components/next/Page';
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
@@ -172,6 +173,8 @@ export function Component() {
     );
 
     const alert = useAlert();
+
+    const showValidationErrorAlert = useValidationErrorAlert();
     const { navigate } = useRouting();
     const strings = useTranslation(i18n);
 
@@ -623,6 +626,7 @@ export function Component() {
             const result = validate();
             if (result.errored) {
                 setError(result.error);
+                showValidationErrorAlert();
                 return;
             }
 
@@ -642,7 +646,7 @@ export function Component() {
                 createDref(body as DrefRequestPostBody);
             }
         },
-        [validate, setError, updateDref, createDref, drefId],
+        [validate, setError, showValidationErrorAlert, updateDref, createDref, drefId],
     );
 
     const handleObsoletePayloadOverwriteButtonClick = useCallback(

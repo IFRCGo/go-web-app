@@ -30,6 +30,7 @@ import {
 } from '@togglecorp/toggle-form';
 
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import Link from '#components/next/Link';
 import Page from '#components/next/Page';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -86,6 +87,8 @@ export function Component() {
     const { goBack } = useRouting();
 
     const alert = useAlertContext();
+
+    const showValidationErrorAlert = useValidationErrorAlert();
     const {
         deployments_eru_type: eruTypeOptions,
     } = useGlobalEnums();
@@ -251,7 +254,12 @@ export function Component() {
         }
     }, [eruReadinessId, updateEruReadiness, createEruReadiness]);
 
-    const handleFormSubmit = createSubmitHandler(validate, setError, handleSubmit);
+    const handleFormSubmit = createSubmitHandler(
+        validate,
+        setError,
+        handleSubmit,
+        showValidationErrorAlert,
+    );
 
     const pending = updateEruReadinessPending
         || eruOwnerPending

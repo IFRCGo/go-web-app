@@ -32,6 +32,7 @@ import CountrySelectInput from '#components/next/domain/CountrySelectInput';
 import DisasterTypeSelectInput from '#components/next/domain/DisasterTypeSelectInput';
 import EapMonthYearInput from '#components/next/domain/EapMonthYearInput';
 import NationalSocietySelectInput from '#components/next/domain/NationalSocietySelectInput';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import Link from '#components/next/Link';
 import Page from '#components/next/Page';
 import useGlobalEnums from '#hooks/domain/useGlobalEnums';
@@ -71,6 +72,7 @@ function eapTypeKeySelector(option: EapTypeRadioOption) {
 export function Component() {
     const strings = useTranslation(i18n);
     const alert = useAlert();
+    const showValidationErrorAlert = useValidationErrorAlert();
     const { navigate } = useRouting();
 
     const {
@@ -149,8 +151,9 @@ export function Component() {
     const handleFormError = useCallback(
         () => {
             pageRef.current?.scrollIntoView();
+            showValidationErrorAlert();
         },
-        [pageRef],
+        [pageRef, showValidationErrorAlert],
     );
 
     // NOTE: built on click, since the error handler reads the page ref

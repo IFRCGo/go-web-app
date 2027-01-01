@@ -253,7 +253,20 @@
     }
 }
 
+/* NOTE: moving between steps, the red line runs from the dot left behind to
+the dot reached, one line half after another, and a ring then grows around
+the reached dot; the run takes the same time however many steps it covers,
+and each step times its part (its line, dot, ring and label) by how far it
+lies from the step left behind */
 .step-wrapper {
+    --steps-from-previous: 0;
+    --steps-moved: 1;
+    --line-duration: calc(1.5 * var(--go-ui-duration-transition-medium));
+    --line-half-duration: calc(var(--line-duration) / (2 * max(1, var(--steps-moved))));
+    --forward-delay: calc(2 * var(--steps-from-previous) * var(--line-half-duration));
+    --backward-delay: calc(-2 * var(--steps-from-previous) * var(--line-half-duration));
+    --ring-delay: max(var(--forward-delay), var(--backward-delay));
+
     display: flex;
     align-items: stretch;
     flex-direction: column;
@@ -263,6 +276,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        outline: var(--go-ui-width-separator-sm) solid transparent;
+        outline-offset: calc(-1 * var(--go-ui-width-separator-sm));
         border-radius: 50%;
         background-color: var(--go-ui-color-text-light);
         width: 1rem;
@@ -274,13 +289,14 @@
         }
     }
 
+    /* NOTE: a label takes up to its step's whole width and wraps into even
+    lines */
     .tab-layout { /* stylelint-disable-line no-descending-specificity */
         align-self: center;
         width: fit-content;
-        /* FIXME: use css variable */
-        max-width: 13rem;
         overflow-wrap: break-word;
         text-align: center;
+        text-wrap: balance;
 
         /* NOTE: a narrow step keeps its longest word; the list scrolls instead */
         .step-label {
@@ -294,45 +310,54 @@
         align-items: center;
         padding: var(--go-ui-spacing-xs) 0;
 
-        .before-line {
+        .before-line,
+        .after-line {
+            position: relative;
             flex-grow: 1;
             border: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator);
+
+            /* NOTE: the red part of the line, which grows over the grey one */
+            &::after {
+                position: absolute;
+                transform: scaleX(0);
+                transform-origin: left;
+                inset: calc(-1 * var(--go-ui-width-separator-thin));
+                background-color: var(--go-ui-color-primary-red);
+                content: '';
+            }
+
+            &:dir(rtl)::after {
+                transform-origin: right;
+            }
         }
 
         .dot {
             flex-shrink: 0;
         }
-
-        .after-line {
-            flex-grow: 1;
-            border: var(--go-ui-width-separator-thin) solid var(--go-ui-color-separator);
-        }
     }
 
     &.active {
         .dot {
-            outline: var(--go-ui-width-separator-sm) solid var(--go-ui-color-primary-red);
             outline-offset: calc(var(--go-ui-spacing-xs) / 2);
+            outline-color: var(--go-ui-color-primary-red);
             background-color: var(--go-ui-color-primary-red);
         }
 
-        .before-line {
-            border-color: var(--go-ui-color-primary-red);
+        .before-line::after {
+            transform: none;
         }
     }
 
     &.completed {
         color: var(--go-ui-color-primary-red);
 
-        &:not(.active) {
-            .dot {
-                background-color: var(--go-ui-color-primary-red);
-            }
+        .dot {
+            background-color: var(--go-ui-color-primary-red);
         }
 
-        .after-line,
-        .before-line {
-            border-color: var(--go-ui-color-primary-red);
+        .after-line::after,
+        .before-line::after {
+            transform: none;
         }
     }
 
@@ -340,7 +365,60 @@
     single child of its list item (a link or a button) */
     :first-child > & .dot-wrapper .before-line,
     :last-child > & .dot-wrapper .after-line {
-        border-color: transparent;
+        visibility: hidden;
+    }
+
+    /* NOTE: a transition takes its timing from the state it moves to: the
+    line fills only when moving forward and empties only when moving back */
+    @media (prefers-reduced-motion: no-preference) {
+        .dot {
+            transition:
+                background-color var(--go-ui-duration-transition-fast) linear var(--backward-delay),
+                outline-color var(--go-ui-duration-transition-medium) ease-out,
+                outline-offset var(--go-ui-duration-transition-medium) ease-out;
+        }
+
+        .before-line::after {
+            transition: transform var(--line-half-duration) linear var(--backward-delay);
+        }
+
+        .after-line::after {
+            transition: transform var(--line-half-duration) linear max(0s, var(--backward-delay) - var(--line-half-duration));
+        }
+
+        .tab-layout {
+            transition: color var(--go-ui-duration-transition-fast) linear var(--backward-delay);
+        }
+
+        &.completed {
+            .dot {
+                transition:
+                    background-color var(--go-ui-duration-transition-fast) linear var(--forward-delay),
+                    outline-color var(--go-ui-duration-transition-medium) ease-out,
+                    outline-offset var(--go-ui-duration-transition-medium) ease-out;
+            }
+
+            .after-line::after {
+                transition: transform var(--line-half-duration) linear var(--forward-delay);
+            }
+        }
+
+        &.active,
+        &.completed {
+            .before-line::after {
+                transition: transform var(--line-half-duration) linear max(0s, var(--forward-delay) - var(--line-half-duration));
+            }
+
+            .tab-layout {
+                transition: color var(--go-ui-duration-transition-fast) linear var(--forward-delay);
+            }
+        }
+
+        &.active .dot {
+            transition:
+                background-color var(--go-ui-duration-transition-fast) linear var(--forward-delay),
+                outline-color var(--go-ui-duration-transition-medium) ease-out var(--ring-delay),
+                outline-offset var(--go-ui-duration-transition-medium) cubic-bezier(0.34, 1.56, 0.64, 1) var(--ring-delay);
+        }
     }
 }
-

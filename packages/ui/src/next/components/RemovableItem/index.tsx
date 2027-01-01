@@ -1,7 +1,11 @@
-import { useRef } from 'react';
+import {
+    useContext,
+    useRef,
+} from 'react';
 import { DeleteBinTwoLineIcon } from '@ifrc-go/icons';
 import { _cs } from '@togglecorp/fujs';
 
+import SurfaceContext from '#contexts/surface';
 import InlineLayout from '#next/base/InlineLayout';
 import InputError from '#next/base/InputError';
 import ListLayout from '#next/base/ListLayout';
@@ -35,6 +39,8 @@ export interface Props<NAME> {
  * One row of a RepeatableList: its content with a remove button at the end.
  * The button is hidden when the form is read-only.
  */
+const whiteSurface = { background: 'foreground', dark: false } as const;
+
 function RemovableItem<const NAME>(props: Props<NAME>) {
     const {
         className,
@@ -51,6 +57,9 @@ function RemovableItem<const NAME>(props: Props<NAME>) {
         disabled: disabledFromProps,
         readOnly: readOnlyFromProps,
     });
+
+    // NOTE: on grey, a row is a white card; on white, an outlined box
+    const onBackground = useContext(SurfaceContext).background === 'background';
 
     const rowRef = useRef<HTMLDivElement>(null);
     const handleRemove = (itemName: NAME) => {
@@ -69,29 +78,35 @@ function RemovableItem<const NAME>(props: Props<NAME>) {
     return (
         <div
             ref={rowRef}
-            className={_cs(styles.removableItem, className)}
+            className={_cs(
+                styles.removableItem,
+                onBackground && styles.onBackground,
+                className,
+            )}
         >
-            {error && <InputError>{error}</InputError>}
-            <InlineLayout
-                wrapBreakpoint="sm"
-                contentAlignment="start"
-                after={!readOnly && (
-                    <Button
-                        className={styles.removeButton}
-                        name={name}
-                        onClick={handleRemove}
-                        variant="icon"
-                        ariaLabel={removeLabel}
-                        disabled={disabled}
-                    >
-                        <DeleteBinTwoLineIcon />
-                    </Button>
-                )}
-            >
-                <ListLayout layout="block">
-                    {children}
-                </ListLayout>
-            </InlineLayout>
+            <SurfaceContext.Provider value={whiteSurface}>
+                {error && <InputError>{error}</InputError>}
+                <InlineLayout
+                    wrapBreakpoint="sm"
+                    contentAlignment="start"
+                    after={!readOnly && (
+                        <Button
+                            className={styles.removeButton}
+                            name={name}
+                            onClick={handleRemove}
+                            variant="icon"
+                            ariaLabel={removeLabel}
+                            disabled={disabled}
+                        >
+                            <DeleteBinTwoLineIcon />
+                        </Button>
+                    )}
+                >
+                    <ListLayout layout="block">
+                        {children}
+                    </ListLayout>
+                </InlineLayout>
+            </SurfaceContext.Provider>
         </div>
     );
 }

@@ -48,6 +48,7 @@ import {
 
 import EapObsoleteResolutionModal from '#components/domain/EapObsoleteResolutionModal';
 import EapShareModal from '#components/domain/EapShareModal';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import Link from '#components/next/Link';
 import Page from '#components/next/Page';
 import useAlert from '#hooks/useAlert';
@@ -123,6 +124,7 @@ export function Component() {
     const { navigate } = useRouting();
     const { state } = useLocation();
     const alert = useAlert();
+    const showValidationErrorAlert = useValidationErrorAlert();
     const { eapId } = useParams<{ eapId: string }>();
     const [searchParams] = useSearchParams();
     const versionFromParams = searchParams.get('version') ?? undefined;
@@ -631,15 +633,6 @@ export function Component() {
 
     const [activeTab, setActiveTab] = useState<TabKeys>('overview');
 
-    const handleFormError = useCallback(() => {
-        alert.show(
-            strings.validationErrorAlertMessage,
-            { variant: 'warning' },
-        );
-
-        // setShouldSubmit(false);
-    }, [alert, strings.validationErrorAlertMessage]);
-
     const handleSave = createSubmitHandler(
         validate,
         setError,
@@ -647,7 +640,7 @@ export function Component() {
          * handle obsolete payload while submitting form */
         /* eslint-disable-next-line react-hooks/refs */
         handleValidationSuccess,
-        handleFormError,
+        showValidationErrorAlert,
     );
 
     const handleObsoletePayloadOverwriteButtonClick = useCallback(

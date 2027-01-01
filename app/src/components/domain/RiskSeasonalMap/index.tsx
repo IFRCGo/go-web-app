@@ -890,6 +890,7 @@ function RiskSeasonalMap(props: Props) {
                 <GlobalMap
                     onAdminZeroFillClick={handleCountryClick}
                     adminZeroFillPaint={paintOptions}
+                    highlightedRegionId={regionId}
                 >
                     <GoMapContainer
                         // FIXME: use strings

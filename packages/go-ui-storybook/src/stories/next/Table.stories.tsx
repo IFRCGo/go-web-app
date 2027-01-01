@@ -10,6 +10,7 @@ import {
     createLinkColumn,
     createNumberColumn,
     createTagColumn,
+    createTimelineColumn,
     FilterBar,
     MenuItem,
     ProgressBar,
@@ -290,6 +291,75 @@ export const ProgressColumn: Story = {
                         withPercentage: true,
                     }),
                     { width: 'sm' },
+                ),
+            ]}
+        />
+    ),
+};
+
+interface Deployment {
+    id: number;
+    name: string;
+    start: string;
+    end: string;
+    emergencyStart: string;
+    emergencyEnd: string;
+}
+
+const deployments: Deployment[] = [
+    {
+        id: 1,
+        name: 'Nepal Floods',
+        start: '2026-02-10',
+        end: '2026-04-20',
+        emergencyStart: '2026-01-15',
+        emergencyEnd: '2026-07-31',
+    },
+    {
+        id: 2,
+        name: 'Cyclone Freddy',
+        start: '2026-03-01',
+        end: '2026-03-31',
+        emergencyStart: '2026-02-20',
+        emergencyEnd: '2026-05-15',
+    },
+    {
+        id: 3,
+        name: 'Kenya Drought',
+        start: '2026-05-05',
+        end: '2026-08-30',
+        emergencyStart: '2026-04-01',
+        emergencyEnd: '2026-09-30',
+    },
+];
+
+// NOTE: the rows share the timeline, from the first to the last date of the
+// periods; the grey bar is the emergency around each deployment
+export const TimelineColumn: Story = {
+    name: 'Timeline column',
+    args: {
+        data: operations,
+        keySelector,
+        columns,
+    },
+    render: () => (
+        <Table
+            caption="Deployments"
+            data={deployments}
+            keySelector={(deployment) => deployment.id}
+            columns={[
+                createLinkColumn<Deployment, number>('name', 'Emergency', (row) => row.name, (row) => `/emergencies/${row.id}/`, { stretch: true }),
+                createTimelineColumn<Deployment, number>(
+                    'timeline',
+                    'Deployment',
+                    { start: new Date('2026-01-15'), end: new Date('2026-09-30') },
+                    (row) => ({
+                        startDate: row.start,
+                        endDate: row.end,
+                        contextStartDate: row.emergencyStart,
+                        contextEndDate: row.emergencyEnd,
+                    }),
+                    { contextLabel: 'Emergency' },
                 ),
             ]}
         />

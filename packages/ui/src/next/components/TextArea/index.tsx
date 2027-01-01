@@ -20,6 +20,8 @@ import {
 } from '#utils/common';
 import { resolveToString } from '#utils/translation';
 
+import MoreInfo from '../MoreInfo';
+
 import styles from './styles.module.css';
 
 const BULLET = '•';
@@ -50,6 +52,7 @@ function TextArea<const NAME>(props: Props<NAME>) {
         label,
         ariaLabel,
         hint,
+        info,
         warning,
         error,
         disabled: disabledFromProps,
@@ -129,6 +132,7 @@ function TextArea<const NAME>(props: Props<NAME>) {
             label={label}
             withHiddenLabel={withHiddenLabel}
             hint={hint}
+            info={info && <MoreInfo heading={label}>{info}</MoreInfo>}
             warning={warning}
             error={error}
             inputId={inputId}

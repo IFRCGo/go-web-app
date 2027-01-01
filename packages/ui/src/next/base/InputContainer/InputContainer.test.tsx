@@ -27,6 +27,12 @@ test('the label points at the control', () => {
     expect(render({})).toContain('<label for="title"');
 });
 
+test('an info marker sits beside the label, outside it', () => {
+    const html = render({ info: <button type="button">More info</button> });
+    expect(html).toContain(styles.labelWithInfo);
+    expect(html).toMatch(/<\/label><button type="button">More info<\/button>/);
+});
+
 test('the hint carries its id for aria-describedby', () => {
     const html = render({ hint: 'Name the event the way the National Society refers to it.' });
     expect(html).toContain('id="title-hint"');

@@ -100,6 +100,9 @@ function WfpAdam(props: Props) {
         variant,
     } = props;
 
+    // eslint-disable-next-line react/destructuring-assignment
+    const regionId = variant === 'region' ? props.regionId : undefined;
+
     const {
         pending: pendingCountryRiskResponse,
         response: countryRiskResponse,
@@ -224,6 +227,7 @@ function WfpAdam(props: Props) {
             sidePanelHeading={title}
             footprintSelector={footprintSelector}
             bbox={bbox}
+            regionId={regionId}
             activeEventExposure={exposureResponse}
             activeEventExposurePending={exposureResponsePending}
             onActiveEventChange={handleActiveEventChange}

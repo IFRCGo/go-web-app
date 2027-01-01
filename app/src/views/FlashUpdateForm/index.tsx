@@ -34,6 +34,7 @@ import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMes
 import LanguageMismatchMessage from '#components/next/domain/LanguageMismatchMessage';
 import NonEnglishFormCreationMessage from '#components/next/domain/NonEnglishFormCreationMessage';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import Page from '#components/next/Page';
 import useCurrentLanguage from '#hooks/domain/useCurrentLanguage';
 import useAlert from '#hooks/useAlert';
@@ -71,6 +72,7 @@ export function Component() {
     const strings = useTranslation(i18n);
     const { flashUpdateId } = useParams<{ flashUpdateId: string }>();
     const alert = useAlert();
+    const showValidationErrorAlert = useValidationErrorAlert();
     const { navigate } = useRouting();
 
     const [activeTab, setActiveTab] = useState<TabKeys>('context');
@@ -311,6 +313,7 @@ export function Component() {
 
     const handleFormError = () => {
         formContentRef.current?.scrollIntoView();
+        showValidationErrorAlert();
     };
 
     const handleSubmit = (data: FormType) => {

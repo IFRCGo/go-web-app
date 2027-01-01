@@ -26,6 +26,8 @@ import {
 } from '#next/utils/options';
 import { getHighlightMode } from '#utils/common';
 
+import MoreInfo from '../MoreInfo';
+
 import styles from './styles.module.css';
 
 interface BaseProps<NAME, OPTION, KEY extends RadioKey>
@@ -182,6 +184,7 @@ function RadioInput<const NAME, OPTION, KEY extends RadioKey>(
         label,
         ariaLabel,
         hint,
+        info,
         warning,
         error,
         disabled: disabledFromProps,
@@ -227,6 +230,7 @@ function RadioInput<const NAME, OPTION, KEY extends RadioKey>(
             label={label}
             ariaLabel={ariaLabel}
             hint={hint}
+            info={info && <MoreInfo heading={label}>{info}</MoreInfo>}
             warning={warning}
             error={error}
             disabled={disabled}

@@ -38,6 +38,7 @@ import {
 import FormFailedToLoadMessage from '#components/next/domain/FormFailedToLoadMessage';
 import PerAssessmentSummary from '#components/next/domain/PerAssessmentSummary';
 import FormErrorAlert from '#components/next/FormErrorAlert';
+import useValidationErrorAlert from '#components/next/FormErrorAlert/useValidationErrorAlert';
 import MenuItem from '#components/next/MenuItem';
 import useAlert from '#hooks/useAlert';
 import useRouting from '#hooks/useRouting';
@@ -69,6 +70,7 @@ export function Component() {
     const { perId } = useParams<{ perId: string }>();
     const { navigate } = useRouting();
     const alert = useAlert();
+    const showValidationErrorAlert = useValidationErrorAlert();
     const strings = useTranslation(i18n);
     const [sortBy, setSortBy] = useState<SortKey>('component');
     const formContentRef = useRef<HTMLDivElement>(null);
@@ -320,7 +322,8 @@ export function Component() {
 
     const handleFormError = useCallback(() => {
         formContentRef.current?.scrollIntoView();
-    }, []);
+        showValidationErrorAlert();
+    }, [showValidationErrorAlert]);
 
     // FIXME(frozenhelium): toggle-form submit callbacks are ref-backed
     const handleFormSubmit = createSubmitHandler(

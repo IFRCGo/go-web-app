@@ -1,70 +1,87 @@
 import {
-    useCallback,
     useMemo,
     useState,
 } from 'react';
-import {
-    Container,
-    LegendItem,
-    ListView,
-    Pager,
-    Table,
-    TableBodyContent,
-} from '@ifrc-go/ui';
-import { type RowOptions } from '@ifrc-go/ui';
-import { SortContext } from '@ifrc-go/ui/contexts';
 import { useTranslation } from '@ifrc-go/ui/hooks';
 import {
-    createEmptyColumn,
-    createExpandColumn,
-    createMultiTimelineColumn,
+    createLinkColumn,
     createStringColumn,
     createTimelineColumn,
-    numericIdSelector,
-} from '@ifrc-go/ui/utils';
-import { isNotDefined } from '@togglecorp/fujs';
+    Legend,
+    Section,
+    Table,
+} from '@ifrc-go/ui/next';
+import {
+    isDefined,
+    isNotDefined,
+} from '@togglecorp/fujs';
 
-import Link from '#components/Link';
+import Link from '#components/next/Link';
+import useRouteHref from '#hooks/domain/useRouteHref';
 import useFilterState from '#hooks/useFilterState';
 import {
     COLOR_LIGHT_GREY,
     COLOR_PRIMARY_RED,
 } from '#utils/constants';
 import { getRapidResponseEventDates } from '#utils/domain/eru';
-import { createLinkColumn } from '#utils/domain/tableHelpers';
-import {
-    type GoApiResponse,
-    useRequest,
-} from '#utils/restRequest';
+import { useRequest } from '#utils/restRequest';
 
 import i18n from './i18n.json';
-import styles from './styles.module.css';
 
-type GetRapidResponseByEvent = GoApiResponse<'/api/v2/personnel_by_event/'>;
-type RapidResponseByEventItem = NonNullable<GetRapidResponseByEvent['results']>[number];
-type Personnel = NonNullable<NonNullable<RapidResponseByEventItem['deployments']>[number]['personnel']>[number] & {
-    country_deployed_to?: NonNullable<RapidResponseByEventItem['deployments']>[number]['country_deployed_to'];
-};
+/** An emergency, or one of the personnel deployed to it as its sub-row */
+interface DeploymentRow {
+    key: string;
+    name: string | null | undefined;
+    /** Only an emergency links to its page */
+    emergencyId?: number;
+    role?: string | null;
+    organisation?: string | null;
+    country?: {
+        id: number;
+        name?: string | null;
+    } | null;
+    startDate: Date | string | null | undefined;
+    endDate: Date | string | null | undefined;
+    /** The appeals of an emergency, around the deployments to it */
+    contextStartDate?: Date;
+    contextEndDate?: Date;
+    subRows?: DeploymentRow[];
+}
 
-const rapidResponsesKeySelector = (item: RapidResponseByEventItem) => item.id;
+function deploymentRowKeySelector(row: DeploymentRow) {
+    return row.key;
+}
+
+function getSubRows(row: DeploymentRow) {
+    return row.subRows ?? [];
+}
+
+interface LegendOption {
+    key: string;
+    label: string;
+    color: string;
+}
+
+const legendKeySelector = (option: LegendOption) => option.key;
+const legendLabelSelector = (option: LegendOption) => option.label;
+const legendColorSelector = (option: LegendOption) => option.color;
 
 const PAGE_SIZE = 5;
 
 function OngoingRapidResponseDeployments() {
     const strings = useTranslation(i18n);
+    const getRouteHref = useRouteHref();
 
-    const {
-        sortState,
-        page,
-        setPage,
-        limit,
-        offset,
-    } = useFilterState<object>({
+    const filterState = useFilterState<object>({
         filter: {},
         pageSize: PAGE_SIZE,
     });
+    const {
+        limit,
+        offset,
+    } = filterState;
 
-    const [expandedRow, setExpandedRow] = useState<RapidResponseByEventItem | undefined>();
+    const [expandedKeys, setExpandedKeys] = useState<string[]>([]);
 
     const {
         pending: rapidResponsePending,
@@ -78,253 +95,169 @@ function OngoingRapidResponseDeployments() {
         },
     });
 
-    const rapidResponseEventDates = useMemo(() => {
-        if (isNotDefined(rapidResponse)) {
-            return undefined;
-        }
-        return getRapidResponseEventDates(rapidResponse.results);
-    }, [rapidResponse]);
-
     const timelineDateRange = useMemo(() => {
-        if (isNotDefined(rapidResponseEventDates)) {
-            return undefined;
-        }
-        if (isNotDefined(rapidResponseEventDates.timelineStartDate)
-            || isNotDefined(rapidResponseEventDates.timelineEndDate)) {
+        const eventDates = getRapidResponseEventDates(rapidResponse?.results);
+        if (isNotDefined(eventDates?.timelineStartDate)
+            || isNotDefined(eventDates?.timelineEndDate)) {
             return undefined;
         }
         return {
-            start: rapidResponseEventDates.timelineStartDate,
-            end: rapidResponseEventDates.timelineEndDate,
+            start: eventDates.timelineStartDate,
+            end: eventDates.timelineEndDate,
         };
-    }, [rapidResponseEventDates]);
+    }, [rapidResponse]);
 
-    const handleExpandClick = useCallback(
-        (row: RapidResponseByEventItem) => {
-            setExpandedRow(
-                (prevValue) => (prevValue?.id === row.id ? undefined : row),
-            );
-        },
-        [],
+    const rows = useMemo(
+        () => rapidResponse?.results?.map((event): DeploymentRow => {
+            const eventDates = getRapidResponseEventDates([event]);
+            return {
+                key: `emergency-${event.id}`,
+                name: event.name,
+                emergencyId: event.id,
+                startDate: eventDates?.personnelStartDate,
+                endDate: eventDates?.personnelEndDate,
+                contextStartDate: eventDates?.appealStartDate,
+                contextEndDate: eventDates?.appealEndDate,
+                subRows: event.deployments?.flatMap((deployment) => (
+                    deployment.personnel.map((personnel) => ({
+                        key: `personnel-${personnel.id}`,
+                        name: personnel.name,
+                        role: personnel.role,
+                        organisation: personnel.country_from?.society_name,
+                        country: deployment.country_deployed_to,
+                        startDate: personnel.start_date,
+                        endDate: personnel.end_date,
+                    }))
+                )),
+            };
+        }),
+        [rapidResponse],
     );
 
     const columns = useMemo(
         () => ([
-            createLinkColumn<RapidResponseByEventItem, number>(
-                'emergency',
+            createLinkColumn<DeploymentRow, string>(
+                'name',
                 strings.rapidResponseEmergency,
-                (item) => item.name,
-                (item) => ({
-                    to: 'emergenciesLayout',
-                    urlParams: {
-                        emergencyId: String(item.id),
-                    },
-                }),
-                {
-                    columnClassName: styles.name,
-                },
+                (row) => row.name,
+                (row) => (isDefined(row.emergencyId)
+                    ? getRouteHref({
+                        to: 'emergenciesLayout',
+                        urlParams: { emergencyId: row.emergencyId },
+                    })
+                    : undefined),
+                { stretch: true },
             ),
-            createStringColumn<RapidResponseByEventItem, number>(
+            createStringColumn<DeploymentRow, string>(
                 'role',
                 strings.rapidResponsePosition,
-                () => '',
+                (row) => row.role,
                 {
-                    defaultEmptyValue: '',
-                    columnClassName: styles.role,
+                    width: 'sm',
+                    invalidText: '',
                 },
             ),
-            createStringColumn<RapidResponseByEventItem, number>(
+            createStringColumn<DeploymentRow, string>(
                 'organisation',
                 strings.rapidResponseDeployingOrganisation,
-                () => '',
+                (row) => row.organisation,
                 {
-                    columnClassName: styles.organisation,
-                    defaultEmptyValue: '',
+                    width: 'sm',
+                    invalidText: '',
                 },
             ),
-            createStringColumn<RapidResponseByEventItem, number>(
+            createLinkColumn<DeploymentRow, string>(
                 'country',
                 strings.rapidResponseDeploymentCountry,
-                () => '',
+                (row) => row.country?.name,
+                (row) => (isDefined(row.country)
+                    ? getRouteHref({
+                        to: 'countriesLayout',
+                        urlParams: { countryId: row.country.id },
+                    })
+                    : undefined),
                 {
-                    defaultEmptyValue: '',
-                    columnClassName: styles.country,
+                    width: 'sm',
+                    invalidText: '',
                 },
             ),
-            createMultiTimelineColumn<RapidResponseByEventItem, number>(
+            createTimelineColumn<DeploymentRow, string>(
                 'timeline',
+                strings.deploymentDate,
                 timelineDateRange,
-                (item) => {
-                    const itemDateRange = getRapidResponseEventDates([item]);
-                    return {
-                        startDate: itemDateRange?.appealStartDate,
-                        endDate: itemDateRange?.appealEndDate,
-                        highlightedStartDate: itemDateRange?.personnelStartDate,
-                        highlightedEndDate: itemDateRange?.personnelEndDate,
-                        startDateLabel: strings.emergencyStartDate,
-                        endDateLabel: strings.emergencyEndDate,
-                        highlightedStartDateLabel: strings.deploymentStartDate,
-                        highlightedEndDateLabel: strings.deploymentEndDate,
-                    };
-                },
-                { columnClassName: styles.timeline },
-            ),
-            createExpandColumn<RapidResponseByEventItem, number>(
-                'expandRow',
-                '',
                 (row) => ({
-                    onClick: handleExpandClick,
-                    expanded: row.id === expandedRow?.id,
+                    startDate: row.startDate,
+                    endDate: row.endDate,
+                    contextStartDate: row.contextStartDate,
+                    contextEndDate: row.contextEndDate,
                 }),
-                { columnClassName: styles.actions },
+                { contextLabel: strings.emergencyTimeline },
             ),
         ]),
         [
-            handleExpandClick,
-            expandedRow,
+            getRouteHref,
             timelineDateRange,
             strings.rapidResponseEmergency,
             strings.rapidResponsePosition,
             strings.rapidResponseDeployingOrganisation,
             strings.rapidResponseDeploymentCountry,
-            strings.emergencyEndDate,
-            strings.emergencyStartDate,
-            strings.deploymentStartDate,
-            strings.deploymentEndDate,
+            strings.deploymentDate,
+            strings.emergencyTimeline,
         ],
     );
 
-    const personnelColumns = useMemo(
+    const legendOptions = useMemo<LegendOption[]>(
         () => ([
-            createStringColumn<Personnel, number>(
-                'name',
-                strings.rapidResponseName,
-                (item) => item?.name,
-                {
-                    columnClassName: styles.name,
-                },
-            ),
-            createStringColumn<Personnel, number>(
-                'role',
-                strings.rapidResponseRole,
-                (item) => item?.role,
-                {
-                    columnClassName: styles.role,
-                },
-            ),
-            createStringColumn<Personnel, number>(
-                'country_from',
-                strings.rapidResponseOrganisation,
-                (item) => item?.country_from?.society_name,
-            ),
-            createLinkColumn<Personnel, number>(
-                'country',
-                strings.rapidResponseDeploymentCountry,
-                (item) => item?.country_deployed_to?.name,
-                (item) => ({
-                    to: 'countriesLayout',
-                    urlParams: {
-                        countryId: item?.country_deployed_to?.id,
-                    },
-                }),
-            ),
-            createTimelineColumn<Personnel, number>(
-                'timeline',
-                timelineDateRange,
-                (item) => ({
-                    startDate: item.start_date,
-                    endDate: item.end_date,
-                }),
-            ),
-            createEmptyColumn<Personnel, number>(),
+            {
+                key: 'emergency',
+                label: strings.emergencyTimeline,
+                color: COLOR_LIGHT_GREY,
+            },
+            {
+                key: 'deployment',
+                label: strings.deploymentDate,
+                color: COLOR_PRIMARY_RED,
+            },
         ]),
-        [
-            timelineDateRange,
-            strings.rapidResponseRole,
-            strings.rapidResponseName,
-            strings.rapidResponseOrganisation,
-            strings.rapidResponseDeploymentCountry,
-        ],
-    );
-
-    const rowModifier = useCallback(
-        ({ row, datum }: RowOptions<RapidResponseByEventItem, number>) => {
-            if (datum.id !== expandedRow?.id) {
-                return row;
-            }
-
-            const subRows = datum.deployments?.flatMap((deployment) => (
-                deployment.personnel.map((personnel) => ({
-                    ...personnel,
-                    country_deployed_to: deployment.country_deployed_to,
-                }))
-            ));
-
-            return (
-                <>
-                    {row}
-                    <TableBodyContent
-                        keySelector={numericIdSelector}
-                        data={subRows}
-                        columns={personnelColumns}
-                        cellClassName={styles.subCell}
-                    />
-                </>
-            );
-        },
-        [
-            expandedRow,
-            personnelColumns,
-        ],
+        [strings.emergencyTimeline, strings.deploymentDate],
     );
 
     return (
-        <Container
-            className={styles.rapidResponseDeployments}
+        <Section
             heading={strings.rapidResponseDeploymentHeading}
-            withHeaderBorder
-            footerActions={(
-                <Pager
-                    activePage={page}
-                    itemsCount={rapidResponse?.count ?? 0}
-                    maxItemsPerPage={limit}
-                    onActivePageChange={setPage}
-                />
-            )}
-            headerActions={(
+            actions={(
                 <Link
                     to="allDeployedPersonnel"
                     withLinkIcon
-                    withUnderline
+                    variant="underline"
                 >
                     {strings.rapidResponseViewAll}
                 </Link>
             )}
             footer={(
-                <ListView withWrap>
-                    <LegendItem
-                        label={strings.emergencyTimeline}
-                        color={COLOR_LIGHT_GREY}
-                    />
-                    <LegendItem
-                        label={strings.deploymentDate}
-                        color={COLOR_PRIMARY_RED}
-                    />
-                </ListView>
-            )}
-        >
-            <SortContext.Provider value={sortState}>
-                <Table
-                    className={styles.table}
-                    pending={rapidResponsePending}
-                    columns={columns}
-                    rowModifier={rowModifier}
-                    keySelector={rapidResponsesKeySelector}
-                    data={rapidResponse?.results}
-                    filtered={false}
+                <Legend
+                    items={legendOptions}
+                    keySelector={legendKeySelector}
+                    labelSelector={legendLabelSelector}
+                    colorSelector={legendColorSelector}
                 />
-            </SortContext.Provider>
-        </Container>
+            )}
+            list={{
+                state: filterState,
+                response: rapidResponse,
+                pending: rapidResponsePending,
+            }}
+        >
+            <Table
+                caption={strings.rapidResponseDeploymentHeading}
+                data={rows}
+                keySelector={deploymentRowKeySelector}
+                columns={columns}
+                getSubRows={getSubRows}
+                expandedKeys={expandedKeys}
+                onExpandedKeysChange={setExpandedKeys}
+            />
+        </Section>
     );
 }
 

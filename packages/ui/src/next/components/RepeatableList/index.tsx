@@ -3,8 +3,8 @@ import { AddLineIcon } from '@ifrc-go/icons';
 import { isDefined } from '@togglecorp/fujs';
 
 import useTranslation from '#hooks/useTranslation';
+import ContainerLayout from '#next/base/ContainerLayout';
 import InputError from '#next/base/InputError';
-import ListLayout from '#next/base/ListLayout';
 import StateMessage from '#next/base/StateMessage';
 import { useInputState } from '#next/utils/input';
 
@@ -30,12 +30,14 @@ export interface Props {
     disabled?: boolean;
     /** Defaults to the surrounding form section or page; hides the add button */
     readOnly?: boolean;
+    /** Where the add button sits in the footer under the rows; defaults to the start */
+    addButtonAlignment?: 'start' | 'end';
 }
 
 /**
  * The frame of an array field: the list's own error, the rows (or the empty
- * message) and the add button below. The rows are mapped by the caller, so
- * any row shape works.
+ * message) and the add button in the footer below. The rows are mapped by
+ * the caller, so any row shape works.
  */
 function RepeatableList(props: Props) {
     const {
@@ -47,6 +49,7 @@ function RepeatableList(props: Props) {
         messages,
         disabled: disabledFromProps,
         readOnly: readOnlyFromProps,
+        addButtonAlignment = 'start',
     } = props;
 
     const { disabled, readOnly } = useInputState({
@@ -57,35 +60,53 @@ function RepeatableList(props: Props) {
     const strings = useTranslation(i18n);
     const empty = Children.toArray(children).length === 0;
     const showEmptyMessage = empty && (readOnly || isDefined(messages?.empty));
+    const withContent = !empty || showEmptyMessage || !!error;
+    const emptyMessage = messages?.empty ?? strings.repeatableListEmptyLabel;
+
+    // NOTE: RemovableItem finds the button by the wrapper, to focus it when
+    // the last row goes
+    const addButton = !readOnly ? (
+        <div data-repeatable-list-add>
+            <Button
+                name={undefined}
+                onClick={onAdd}
+                before={<AddLineIcon />}
+                disabled={disabled}
+            >
+                {addLabel}
+            </Button>
+        </div>
+    ) : undefined;
 
     return (
-        <ListLayout
+        <ContainerLayout
             className={className}
             layout="block"
+            // NOTE: rows have visible edges, so their gaps need no correction
+            // for the hidden space of a line of text
+            layoutOptions={{ withoutSpacingOpticalCorrection: true }}
+            spacing="xs"
+            contentSpacing="2xs"
+            withoutSpacingOpticalCorrection
+            footer={addButtonAlignment === 'start' ? addButton : undefined}
+            footerActions={addButtonAlignment === 'end' ? addButton : undefined}
             data-repeatable-list
         >
-            {error && <InputError>{error}</InputError>}
-            {showEmptyMessage && (
-                <StateMessage
-                    empty
-                    compact
-                    messages={{ empty: messages?.empty ?? strings.repeatableListEmptyLabel }}
-                />
-            )}
-            {children}
-            {!readOnly && (
-                <div data-repeatable-list-add>
-                    <Button
-                        name={undefined}
-                        onClick={onAdd}
-                        before={<AddLineIcon />}
-                        disabled={disabled}
-                    >
-                        {addLabel}
-                    </Button>
-                </div>
-            )}
-        </ListLayout>
+            {withContent ? (
+                <>
+                    {error && <InputError>{error}</InputError>}
+                    {showEmptyMessage && (
+                        <StateMessage
+                            empty
+                            compact
+                            layout="inline"
+                            messages={{ empty: emptyMessage }}
+                        />
+                    )}
+                    {children}
+                </>
+            ) : undefined}
+        </ContainerLayout>
     );
 }
 

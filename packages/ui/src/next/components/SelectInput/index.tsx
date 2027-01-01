@@ -12,6 +12,8 @@ import {
 } from '#next/utils/select';
 import { rankedSearchOnList } from '#utils/common';
 
+import MoreInfo from '../MoreInfo';
+
 interface BaseProps<NAME, OPTION, KEY extends OptionKey> extends CommonInputProps<NAME> {
     options: OPTION[] | null | undefined;
     keySelector: (option: OPTION) => KEY;
@@ -39,6 +41,7 @@ function SelectInput<const NAME, OPTION extends object, KEY extends OptionKey>(
         label,
         ariaLabel,
         hint,
+        info,
         warning,
         error,
         disabled: disabledFromProps,
@@ -84,6 +87,7 @@ function SelectInput<const NAME, OPTION extends object, KEY extends OptionKey>(
             label={label}
             ariaLabel={ariaLabel}
             hint={hint}
+            info={info && <MoreInfo heading={label}>{info}</MoreInfo>}
             warning={warning}
             error={error}
             disabled={disabled}

@@ -3,13 +3,13 @@ import {
     useRef,
     useState,
 } from 'react';
-import { AlertLineIcon } from '@ifrc-go/icons';
 import {
     _cs,
     isNotDefined,
 } from '@togglecorp/fujs';
 
-import InlineLayout from '../InlineLayout';
+import { getTextSizeClassName } from '#utils/style';
+
 import Popover from '../Popover';
 
 import styles from './styles.module.css';
@@ -24,9 +24,10 @@ export interface Props {
 }
 
 /**
- * Form-field error message (generic layer). Carries `role="alert"` so
- * validation errors are announced by assistive tech; can also float in
- * a Popover when `floating` is set.
+ * Form error message (generic layer) of a field, row, list or group, in the
+ * size of an input's hint. Carries `role="alert"` so validation errors are
+ * announced by assistive tech; can also float in a Popover when `floating`
+ * is set.
  */
 function InputError(props: Props) {
     const {
@@ -67,18 +68,17 @@ function InputError(props: Props) {
     );
 
     const content = (
-        <InlineLayout
+        <div
             id={id}
             role="alert"
-            className={_cs(styles.errorContent, !floating && className)}
-            before={(
-                <AlertLineIcon className={styles.icon} />
+            className={_cs(
+                styles.errorContent,
+                getTextSizeClassName('sm'),
+                !floating && className,
             )}
-            contentAlignment="start"
-            spacing="xs"
         >
             {children}
-        </InlineLayout>
+        </div>
     );
 
     if (!floating) {

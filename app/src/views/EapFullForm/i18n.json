@@ -24,7 +24,6 @@
         "submitFailedSuccess": "Failed to submit the EAP for approval!",
         "backToAccount": "Back",
         "readOnlyWarningMessage": "You’re viewing this form in read-only mode. Editing is currently disabled.",
-        "validationErrorAlertMessage": "Please fix all the errors before continuing!",
         "savingPendingMessage": "Saving data...",
         "submitFormErrorMessage": "Please make sure you've filled in all the required details before proceeding!",
         "submitButtonLabel": "Submit for Approval",

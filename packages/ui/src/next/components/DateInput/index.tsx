@@ -15,6 +15,7 @@ import {
 import { getHighlightMode } from '#utils/common';
 
 import DateDisplay from '../DateDisplay';
+import MoreInfo from '../MoreInfo';
 
 import styles from './styles.module.css';
 
@@ -44,6 +45,7 @@ function DateInput<const NAME>(props: Props<NAME>) {
         label,
         ariaLabel,
         hint,
+        info,
         warning,
         error,
         disabled: disabledFromProps,
@@ -91,6 +93,7 @@ function DateInput<const NAME>(props: Props<NAME>) {
             label={label}
             withHiddenLabel={withHiddenLabel}
             hint={hint}
+            info={info && <MoreInfo heading={label}>{info}</MoreInfo>}
             warning={warning}
             error={error}
             inputId={inputId}
