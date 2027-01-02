@@ -28,6 +28,7 @@ import SectorIcon from '#components/domain/SectorIcon';
 import ClampedContent from '#components/next/ClampedContent';
 import DrefSummaryDisclaimer from '#components/next/domain/DrefSummaryDisclaimer';
 import DrefSummarySourceLabel from '#components/next/domain/DrefSummarySourceLabel';
+import DrefSummaryText from '#components/next/domain/DrefSummaryText';
 import { type components } from '#generated/types';
 import {
     type EmergencyDrefRevisionKind,
@@ -342,9 +343,10 @@ export function Component() {
                                     />
                                 )}
                             >
-                                <Description withLineBreaks>
-                                    {drefSummary?.operational_strategy}
-                                </Description>
+                                <DrefSummaryText
+                                    value={drefSummary?.operational_strategy}
+                                    baseHeadingLevel={3}
+                                />
                             </Card>
                         )}
                         {isTruthyString(drefSummary?.people_centered_approach) && (
@@ -357,9 +359,10 @@ export function Component() {
                                     />
                                 )}
                             >
-                                <Description withLineBreaks>
-                                    {drefSummary?.people_centered_approach}
-                                </Description>
+                                <DrefSummaryText
+                                    value={drefSummary?.people_centered_approach}
+                                    baseHeadingLevel={3}
+                                />
                             </Card>
                         )}
                     </ListView>

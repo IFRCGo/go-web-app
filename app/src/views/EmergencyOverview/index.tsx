@@ -35,6 +35,7 @@ import EventTimeline, { type EventTimelineItem } from '#components/EventTimeline
 import ClampedContent from '#components/next/ClampedContent';
 import DrefSummaryDisclaimer from '#components/next/domain/DrefSummaryDisclaimer';
 import DrefSummarySourceLabel from '#components/next/domain/DrefSummarySourceLabel';
+import DrefSummaryText from '#components/next/domain/DrefSummaryText';
 import EmergencyLessonsLearnedFromPreviousOperations from '#components/next/domain/EmergencyLessonsLearnedFromPreviousOperations';
 import SeverityIndicator from '#components/next/domain/SeverityIndicator';
 import Link from '#components/next/Link';
@@ -435,13 +436,22 @@ export function Component() {
     // NOTE: a short overview gives the map beside it more room
     const isShortSituationalOverview = getPlainTextLength(displayedSituationalOverview)
         < SHORT_SITUATIONAL_OVERVIEW_LENGTH;
-    const situationalOverviewContent = isDrefStage ? (
-        <Description withLineBreaks>
-            {displayedSituationalOverview}
-        </Description>
-    ) : (
-        <HtmlDisplay value={emergencyResponse?.summary} />
-    );
+    // Only the AI-generated summary is Markdown; the raw text is shown as typed
+    let situationalOverviewContent = <HtmlDisplay value={emergencyResponse?.summary} />;
+    if (showSituationalOverviewSummary) {
+        situationalOverviewContent = (
+            <DrefSummaryText
+                value={situationalOverviewSummary}
+                baseHeadingLevel={3}
+            />
+        );
+    } else if (isDrefStage) {
+        situationalOverviewContent = (
+            <Description withLineBreaks>
+                {displayedSituationalOverview}
+            </Description>
+        );
+    }
 
     // The new endpoint encodes the first field report's assistance flags on the
     // attached field_report via `first_fr_*` fields.
@@ -1167,16 +1177,18 @@ export function Component() {
                     >
                         {isTruthyString(drefSummary?.challenges_identified) && (
                             <Card heading={strings.challengesIdentifiedHeading}>
-                                <Description withLineBreaks>
-                                    {drefSummary?.challenges_identified}
-                                </Description>
+                                <DrefSummaryText
+                                    value={drefSummary?.challenges_identified}
+                                    baseHeadingLevel={4}
+                                />
                             </Card>
                         )}
                         {isTruthyString(drefSummary?.lessons_learned) && (
                             <Card heading={strings.lessonsLearnedHeading}>
-                                <Description withLineBreaks>
-                                    {drefSummary?.lessons_learned}
-                                </Description>
+                                <DrefSummaryText
+                                    value={drefSummary?.lessons_learned}
+                                    baseHeadingLevel={4}
+                                />
                             </Card>
                         )}
                     </ListView>
